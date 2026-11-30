@@ -29,12 +29,12 @@ const bcard=()=>{go({tab:'meditate'});return els.panel.innerHTML;};
 S.bp=true;S.layer=10;S.xp.meditate=1e9;S.qi=1e12;
 S.inv={zj:5,pj:5};
 for(const [r,k,name] of [[0,'zj','築基丹'],[2,'zj','築基丹'],[3,'pj','破境丹'],[5,'pj','破境丹']]){
-  S.realm=r;S.layer=10;const h=bcard();assert(h.includes('服用'+name),'realm '+r+' shows '+name);
+  S.realm=r;S.layer=10;S.xp.vit=1e9;S.hp=d.maxHp();const h=bcard();assert(h.includes('服用'+name),'realm '+r+' shows '+name);
   const before=S.inv[k],other=S.inv[k==='zj'?'pj':'zj'];const R=Math.random;Math.random=()=>0.99;d.breakthrough();Math.random=R;
   assert(S.inv[k]===before-1&&S.inv[k==='zj'?'pj':'zj']===other,'realm '+r+' consumes '+name);}
 // 破境丹 does nothing in early realms, 築基丹 nothing in mid realms
-S.inv={pj:3};S.realm=1;assert(bcard().includes('服用築基丹（持有 0）'),'early needs 築基丹');
-S.inv={zj:3};S.realm=4;const hh=bcard();assert(hh.includes('服用破境丹（持有 0）'),'mid needs 破境丹');
+S.inv={pj:3};S.realm=1;S.layer=10;assert(bcard().includes('服用築基丹（持有 0）'),'early needs 築基丹');
+S.inv={zj:3};S.realm=4;S.layer=10;const hh=bcard();assert(hh.includes('服用破境丹（持有 0）'),'mid needs 破境丹');
 // late realms: no pill button, nothing consumed
 S.inv={zj:3,pj:3,dj:2};for(const r of [6,7]){S.realm=r;S.layer=10;assert(bcard().includes('服用渡厄丹'),'dj r'+r);const R=Math.random;Math.random=()=>0.99;d.breakthrough();Math.random=R;assert(S.inv.zj===3&&S.inv.pj===3,'only dj used r'+r);}
 assert(!('dj' in S.inv),'two dj consumed');

@@ -42,7 +42,7 @@ small{color:var(--ink2)}
 .realm{display:inline-block;margin-top:4px;font-size:12px;font-weight:500;padding:1px 8px;border-radius:3px;background:var(--seal-bg);color:var(--seal-ink);letter-spacing:.15em}
 .wallet{display:flex;gap:18px;text-align:right}
 .wallet small{display:block;font-size:12px}
-.wallet b{font-size:20px;font-weight:420;font-variant-numeric:tabular-nums}
+.wallet b{white-space:nowrap;font-size:20px;font-weight:420;font-variant-numeric:tabular-nums}
 
 .active{margin:10px 0 14px;background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center}
 .active canvas{width:96px;height:72px;flex:none;image-rendering:pixelated;background:var(--track);border-radius:8px}
@@ -126,8 +126,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.33';
+const VERSION='0.01.34';
 const PATCH_NOTES=[
+ ['0.01.34','2026-11-30',['天劫改為必定發生：築基期起每次嘗試突破都會先降天劫，扛過才擲成功率','「血量」改名為「生命」','靈氣新增上限：隨境界與層數提高，足夠支付目前的修煉與突破；滿了之後修行、歷練得到的靈氣不再增加，修行卡會標示「靈氣已滿」','頂部靈氣下方顯示上限，角色頁顯示「靈氣 目前 / 上限」']],
  ['0.01.33','2026-11-30',['新增天劫：築基期起，突破成功前要先承受天雷（築基 3 道，之後每個境界多 2 道），不能閃避、不會自動服丹，只能靠血量和防禦硬扛','扛不過：突破失敗，修為跌落三層，血量剩 10%；突破卡會預先顯示天雷數量、每道傷害與是否扛得過']],
  ['0.01.32','2026-11-30',['修行改為九個步驟，對應九大境界：吐納引氣、液化淬體、固化靈力、凝練元神、感悟天地、靈肉合一、凝聚法相、虛空悟道、融合規則；解鎖等級為各境界起點（Lv 1／15／30／45／60／72／82／90／95）','舊存檔：前六個步驟的精通沿用到同位置的新步驟，天人合一的精通移到融合規則']],
  ['0.01.31','2026-11-30',['新增區域首領：每個歷練區擊敗一般妖獸會提高首領出現率（每隻 +0.5%，最高 25%）；首領血量 8 倍、攻擊 1.6 倍，掉落首領材料，首次擊敗另有靈石獎勵','首領被擊敗後休養 30 分鐘（離線也計時），期間不會出現，出現率從 0 重新累積','新增「渡厄丹」：煉製 Lv 90，用紫雷竹 ×6、鬼王旗 ×1 煉製，合體、大乘突破時成功率 +20%']],
@@ -286,7 +287,7 @@ const layerCost=()=>Math.round(BCOST[S.realm]*S.layer/45), breakCost=()=>Math.ro
 const pillOn=()=>{const k=bpItem(S.realm);return S.bp&&!!k&&(S.inv[k]||0)>0;};
 const breakChance=()=>Math.min(100,Math.min(90,50+(lv('meditate')-BREQ[S.realm]))+(pillOn()?20:0));
 // six base attributes, all grown by cultivation: start 10, +2 per layer, +10 per breakthrough
-const ATTR=[['gen','根骨','血量、防禦'],['ling','靈力','攻擊'],['shen','身法','出手速度、閃避'],['sen','神識','暴擊率'],['wu','悟性','技能經驗'],['fu','福緣','掉落、靈石、雙倍產出']];
+const ATTR=[['gen','根骨','生命、防禦'],['ling','靈力','攻擊'],['shen','身法','出手速度、閃避'],['sen','神識','暴擊率'],['wu','悟性','技能經驗'],['fu','福緣','掉落、靈石、雙倍產出']];
 const attrBase=()=>10+2*(S.realm*9+S.layer-1)+10*S.realm, attr=()=>attrBase()+(S.eq.t?ITEMS[S.eq.t].at:0);
 const fmOn=k=>!!S.fm&&S.fm.i===k;
 const xpMult=()=>1+attr()*0.005;
@@ -326,7 +327,10 @@ function newT(){return{xp:{},items:{},stones:0,qi:0,kills:0,lvup:{},died:false};
 function L(m,c){if(T)return;S.log.unshift({m,c:c||''});if(S.log.length>40)S.log.length=40;dirty=true;}
 function addItem(id,n){S.inv[id]=(S.inv[id]||0)+n;if(T)T.items[id]=(T.items[id]||0)+n;}
 function addStones(n){S.stones+=n;if(T)T.stones+=n;}
-function addQi(n){S.qi+=n;if(T)T.qi+=n;}
+// 靈氣上限 grows with realm and layer: always enough for this layer's cost and, at layer 10, the breakthrough
+const qiMax=()=>Math.round(BCOST[S.realm]*(0.1+0.03*S.layer));
+// over the cap the gain is lost (old saves above the cap keep what they have)
+function addQi(n){const g=Math.max(0,Math.min(n,qiMax()-S.qi));S.qi+=g;if(T)T.qi+=g;}
 function addXp(sk,base){
   const n=Math.max(1,Math.round(base*XP_SCALE*xpMult()));
   const before=lv(sk);S.xp[sk]+=n;
@@ -381,7 +385,7 @@ function round(){
   S.hp-=Math.floor(Math.random()*(z.atk+1)*100/(100+defense())*(fmOn('f1')?0.7:1));
   if(S.hp>0&&S.hp<maxHp()*0.5&&S.pill&&(S.inv[S.pill]||0)>0){
     S.inv[S.pill]--;S.hp=Math.min(maxHp(),S.hp+ITEMS[S.pill].heal);
-    L('服下'+ITEMS[S.pill].n+'，血量回復');
+    L('服下'+ITEMS[S.pill].n+'，生命回復');
   }
   if(S.hp<=0){
     S.hp=Math.max(1,Math.floor(maxHp()*0.3));S.act=null;S.cm=null;
@@ -452,8 +456,8 @@ function breakthrough(){
   if(S.qi<breakCost()||lv('meditate')<BREQ[S.realm])return;
   const ch=breakChance();S.qi-=breakCost();
   if(pillOn()){const k=bpItem(S.realm);S.inv[k]--;if(S.inv[k]<=0)delete S.inv[k];}
+  if(S.realm>=1&&!tribulation())return;
   if(Math.random()*100<ch){
-    if(S.realm>=1&&!tribulation())return;
     S.realm++;S.layer=1;S.hp=maxHp();L('突破成功，踏入'+REALMS[S.realm]+'！','up');}
   else{S.hp=Math.max(1,Math.floor(maxHp()*0.3));L('突破失敗，靈氣潰散，身受重傷','bad');}
 }
@@ -596,7 +600,7 @@ function actCard(sk,a){
   const run=S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===a.id;
   const bits=[];
   if(a.out)bits.push('產出 '+ITEMS[a.out].n);
-  if(a.qi)bits.push('靈氣 +'+Math.round(a.qi*(1+0.15*S.up.qi)));
+  if(a.qi)bits.push('靈氣 +'+Math.round(a.qi*(1+0.15*S.up.qi))+(S.qi>=qiMax()?'（靈氣已滿）':''));
   const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+((S.inv[k]||0)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+(S.inv[k]||0)+'）</span>').join('　')+'</p>':'';
   const meta=(interval(sk,a)/1000).toFixed(1)+' 秒　經驗 '+Math.round(a.xp*XP_SCALE*xpMult());
   let extra='';
@@ -625,8 +629,8 @@ function realmCard(){
   const c=breakCost(),req=BREQ[S.realm],ok=S.qi>=c&&lv('meditate')>=req,ch=breakChance();
   return '<div class="card wide"><h3><span>境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+'</span><span class="tag num">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
     +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　修行需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'
-    +(S.realm>=1?'<p class="num">天劫：'+tribN()+' 道天雷，每道約 '+Math.round(tribHit())+' 傷害（已扣防禦）；目前血量 '+Math.floor(S.hp)+'，'+(S.hp>tribHit()*tribN()?'預計扛得過':'<span class="short">可能扛不過</span>')+'</p>':'')
-    +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；服用丹藥再 +20%（煉氣～金丹用築基丹，元嬰～煉虛用破境丹，合體、大乘用渡厄丹）。成功：踏入下一境界一層，回復全部血量；築基期起突破成功前要先扛過天劫（不能閃避或服丹），扛不過修為跌落三層。失敗：靈氣照扣，血量降至 30%，層數保留。</p>'
+    +(S.realm>=1?'<p class="num">天劫：'+tribN()+' 道天雷，每道約 '+Math.round(tribHit())+' 傷害（已扣防禦）；目前生命 '+Math.floor(S.hp)+'，'+(S.hp>tribHit()*tribN()?'預計扛得過':'<span class="short">可能扛不過</span>')+'</p>':'')
+    +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；服用丹藥再 +20%（煉氣～金丹用築基丹，元嬰～煉虛用破境丹，合體、大乘用渡厄丹）。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹），扛過才擲成功率，扛不過修為跌落三層。失敗：靈氣照扣，生命降至 30%，層數保留。</p>'
     +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="break" '+(ok?'':'disabled')+'>嘗試突破</button>'
     +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+((S.inv[bpItem(S.realm)]||0)>0?'':'disabled')+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div></div>';
 }
@@ -648,7 +652,7 @@ function combatPanel(){
   const hp=Math.max(0,S.hp),mh=maxHp();
   let h='<div class="head"><h2>'+ic('combat')+'歷練</h2><span class="num">劍道 Lv '+lv('sword')+'　體魄 Lv '+lv('vit')+'</span></div>';
   h+='<div class="stats">'
-    +'<div><small>血量</small><b class="num">'+Math.floor(hp)+' / '+mh+'</b></div>'
+    +'<div><small>生命</small><b class="num">'+Math.floor(hp)+' / '+mh+'</b></div>'
     +'<div><small>最大傷害</small><b class="num">'+maxHit().toFixed(1)+'</b></div>'
     +'<div><small>防禦</small><b class="num">'+defense().toFixed(1)+'</b></div>'
     +'<div><small>兵器</small><b>'+(S.eq.w?ITEMS[S.eq.w].n:'無')+'</b></div>'
@@ -669,9 +673,9 @@ function combatPanel(){
     const run=S.act&&S.act.t==='combat'&&S.act.z===i;
     const drops=z.drop.map(d=>ITEMS[d[0]].n).join('、');
     return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
-      +'<p class="num">血量 '+z.hp+'　攻擊 '+z.atk+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
+      +'<p class="num">生命 '+z.hp+'　攻擊 '+z.atk+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
       +'<p>靈石 '+z.st[0]+'–'+z.st[1]+'　掉落：'+drops+'</p>'
-      +(locked?'':'<p>首領：'+z.boss.m+'（血量 '+z.boss.hp+'　攻擊 '+z.boss.atk+'，掉落'+ITEMS['b'+i].n+'）　'+(bsOf(i).cd>0?'休養中，約 '+fmtLeft(bsOf(i).cd)+'後再出現':'出現率 '+(bossChance(i)*100).toFixed(1)+'%')+'</p>')
+      +(locked?'':'<p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'，掉落'+ITEMS['b'+i].n+'）　'+(bsOf(i).cd>0?'休養中，約 '+fmtLeft(bsOf(i).cd)+'後再出現':'出現率 '+(bossChance(i)*100).toFixed(1)+'%')+'</p>')
       +'<div class="push">'+(locked?'<small>需要 劍道 Lv '+z.lv+(z.rl?'、'+REALMS[z.rl]:'')+'</small>'
         :'<button class="btn '+(run?'stop':'')+'" data-a="fight" data-z="'+i+'">'+(run?'撤退':'出戰')+'</button>')+'</div></div>';
   }).join('')+'</div>';
@@ -699,7 +703,7 @@ function bagPanel(){
   return h;
 }
 // item dialog: category, what it does, what uses it and where it comes from — all derived from SK/ZONES so new recipes show up automatically
-const USE={herb:'煉製丹藥的材料，也可播種於靈田（每次 '+SEED+' 株）',ore:'煉製武器、法寶、陣圖的材料',pill:'歷練中血量偏低時自動服用（需在儲物戒設定）',
+const USE={herb:'煉製丹藥的材料，也可播種於靈田（每次 '+SEED+' 株）',ore:'煉製武器、法寶、陣圖的材料',pill:'歷練中生命偏低時自動服用（需在儲物戒設定）',
   elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',trs:'裝備後提高全部基本屬性',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料',boss:'首領掉落的稀有材料'};
 function itemInfo(id){
   const it=ITEMS[id],src=[],uses=[];
@@ -708,7 +712,7 @@ function itemInfo(id){
     if(a.inp&&a.inp[id])uses.push(NAME[k]+'「'+a.n+'」需 ×'+a.inp[id]);}
   ZONES.forEach(z=>{if(z.drop.some(d=>d[0]===id))src.push('歷練「'+z.n+'」掉落');});
   if(it.k==='herb')src.push('靈田收成');
-  const stat=(it.atk?'攻擊 +'+it.atk:'')+(it.def?'防禦 +'+it.def:'')+(it.heal?'回復血量 '+it.heal:'')+(it.at?'全屬性 +'+it.at:'')+(it.fe?it.fe+'，持續歷練 10 分鐘':'');
+  const stat=(it.atk?'攻擊 +'+it.atk:'')+(it.def?'防禦 +'+it.def:'')+(it.heal?'回復生命 '+it.heal:'')+(it.at?'全屬性 +'+it.at:'')+(it.fe?it.fe+'，持續歷練 10 分鐘':'');
   const realms=it.k==='elixir'?REALMS.slice(0,TOP).filter((_,r)=>bpItem(r)===id).join('、'):'';
   const li=[['分類',KIND_NAME[it.k]],['用途',USE[it.k]+(stat?'：'+stat:'')],realms&&['適用',realms+'突破'],
     uses.length&&['可製作',uses.join('、')],src.length&&['取得',src.join('、')],['售價',it.p+' 靈石　持有 '+fmt(S.inv[id]||0)]].filter(Boolean);
@@ -725,7 +729,8 @@ function charPanel(){
   h+='<div class="card"><h3><span>精氣神</span></h3>'+EN.map(([e,n])=>'<div class="row"><p>'+n+'</p><p class="num" style="color:var(--ink)">'+Math.floor(S.en[e])+' / '+EN_MAX+'</p></div><div class="bar en-'+e+'"><i style="width:'+S.en[e]/EN_MAX*100+'%"></i></div>').join('')
     +'<p style="font-size:12.5px">採集耗精；煉製丹藥耗氣、神，其他煉製耗精、神；歷練每擊敗一隻耗精、氣。修行回復精氣神。每分鐘自然回復 2（閒置 5）。用完時該行動速度變慢 1/3。</p></div>';
   h+='<div class="card"><h3><span>戰鬥屬性</span></h3>'
-    +row('血量',Math.floor(hp)+' / '+mh,'20 + 根骨 '+A+' × 4 + 體魄 Lv '+lv('vit')+' × 4')
+    +row('靈氣',fmt(S.qi)+' / '+fmt(qiMax()),'上限隨境界與層數提高；滿了之後修行、歷練得到的靈氣不再增加')
+    +row('生命',Math.floor(hp)+' / '+mh,'20 + 根骨 '+A+' × 4 + 體魄 Lv '+lv('vit')+' × 4')
     +row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+A+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 演武場 +'+5*S.up.dojo+'%')
     +row('防禦',defense().toFixed(1),'根骨 '+A+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0))
     +row('出手間隔',(atkIv()/1000).toFixed(2)+' 秒','2 秒 × 100 ÷（100 + 身法 '+A+'）')
@@ -801,7 +806,7 @@ function renderActive(){
 }
 function renderTop(){
   $('top').innerHTML='<div class="brand"><small class="ver">v'+VERSION+'　Idle Immortal<button class="theme" data-a="theme" aria-label="切換主題">主題：'+THEMES.find(t=>t[0]===theme)[1]+'</button></small><h1>數值修仙傳</h1><span class="realm">'+realmName()+'</span></div>'
-    +'<div class="wallet"><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b></div></div>';
+    +'<div class="wallet"><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b><small id="qim">上限 '+fmt(qiMax())+'</small></div></div>';
 }
 function renderLog(){
   $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map(e=>'<li class="'+e.c+'">'+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
@@ -816,7 +821,7 @@ function live(){
   const s=$('stones'),q=$('qi'),b=$('abar');
   for(const [e] of EN){const x=$('en'+e);if(x)x.style.width=S.en[e]/EN_MAX*100+'%';}
   if(s)s.textContent=fmt(S.stones);
-  if(q)q.textContent=fmt(S.qi);
+  if(q){q.textContent=fmt(S.qi);$('qim').textContent='上限 '+fmt(qiMax());}
   if(b)b.style.width=actPct()+'%';
   const mh=maxHp(),hp=Math.max(0,S.hp);
   const p=$('phb');if(p){p.style.width=(hp/mh*100)+'%';$('phv').textContent=Math.floor(hp)+' / '+mh;}
@@ -916,7 +921,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,layerMax,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,layerCost,breakCost,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,layerMax,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();

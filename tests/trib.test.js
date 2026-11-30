@@ -14,6 +14,13 @@ Math.random=()=>0;d.breakthrough();Math.random=R;assert(S.realm===2&&S.log[1].m.
 ready(2);S.xp.vit=0;S.hp=5;go({tab:'meditate'});assert(els.panel.innerHTML.includes('可能扛不過')&&els.panel.innerHTML.includes('5 道天雷'));
 Math.random=()=>0;d.breakthrough();Math.random=R;
 assert(S.realm===2&&S.layer===7&&S.hp===Math.floor(d.maxHp()*0.1)&&S.log[0].m.includes('修為跌落 3 層'),'fell '+S.layer+' '+S.log[0].m);
-// failed chance roll: no tribulation, layers kept
-ready(2);S.hp=5;Math.random=()=>0.99;d.breakthrough();Math.random=R;assert(S.layer===10&&!S.log[0].m.includes('天雷'),'chance fail skips trib');
+// tribulation always comes first: survive it, then the chance roll can still fail
+ready(2);S.xp.vit=1e9;S.hp=d.maxHp();Math.random=()=>0.99;d.breakthrough();Math.random=R;
+assert(S.realm===2&&S.layer===10&&S.log[1].m.includes('扛過')&&S.log[0].m.includes('突破失敗'),'trib then fail '+S.log[1].m+'/'+S.log[0].m);
 console.log('trib ok');
+// 靈氣上限: grows with layer, gains over the cap are lost, always covers layer cost and breakthrough
+ready(1);S.layer=3;S.qi=0;const cap3=d.qiMax();d.addQi(cap3*2);assert(S.qi===cap3,'capped');
+S.layer=4;assert(d.qiMax()>cap3,'cap grows with layer');
+for(let r=0;r<8;r++){S.realm=r;for(let l=1;l<=10;l++){S.layer=l;assert(d.qiMax()>=(l<10?d.layerCost():d.breakCost()),'cap covers cost r'+r+' l'+l);}}
+go({tab:'char'});assert(els.panel.innerHTML.includes('靈氣')&&els.panel.innerHTML.includes('生命'));
+console.log('qi cap ok');

@@ -22,6 +22,6 @@ S.en={j:99.9,q:99.9,s:99.9};d.advance(600e3);assert(S.en.j===100&&S.en.s===100,'
 S.en={j:100,q:100,s:100};S.inv={h0:99};S.xp.craft=0;go({a:'start',sk:'craft',id:'0'});d.advance(30e3);assert(S.en.q<100&&S.en.s<100&&S.en.j===100,'alch '+JSON.stringify(S.en));
 S.en={j:100,q:100,s:100};S.inv={o0:99};go({a:'start',sk:'craft',id:'200'});d.advance(30e3);assert(S.en.j<100&&S.en.s<100&&S.en.q===100,'forge');
 S.en={j:100,q:100,s:100};S.hp=d.maxHp();go({a:'fight',z:'0'});d.advance(60e3);assert(S.en.j<100&&S.en.q<100&&S.en.s===100,'combat '+JSON.stringify(S.en));
-// UI: 血量 label, char page card
-go({tab:'char'});assert(els.panel.innerHTML.includes('精氣神')&&els.panel.innerHTML.includes('血量')&&!els.panel.innerHTML.includes('氣血'));
+// UI: 生命 label, char page card
+go({tab:'char'});assert(els.panel.innerHTML.includes('精氣神')&&els.panel.innerHTML.includes('生命')&&!els.panel.innerHTML.includes('氣血'));
 console.log('en ok');

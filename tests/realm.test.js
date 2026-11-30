@@ -20,7 +20,7 @@ assert(S().realm===1&&S().layer===1&&S().qi===0,'success');
 S().layer=10;S().qi=1e9;const q0=S().qi;Math.random=()=>0.99;S().xp.meditate=0;
 // meditate lv25 exact req -> 60%
 for(let x=0;d.lv('meditate')<30;x+=100)S().xp.meditate=x;
-const hpBefore=d.maxHp();d.breakthrough();Math.random=R;
+S().xp.vit=1e9;S().hp=d.maxHp();const hpBefore=d.maxHp();d.breakthrough();Math.random=R;
 assert(S().realm===1&&S().layer===10&&S().qi===q0-12000&&S().hp<=Math.floor(hpBefore*0.3)+1,'fail');
 assert(S().log[0].m.includes('突破失敗'));
 // chance formula and cap
