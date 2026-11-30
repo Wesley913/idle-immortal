@@ -8,9 +8,14 @@ S.inv={h0:5,zj:1,l0:2,w0:1};go({tab:'bag'});
 assert(els.panel.innerHTML.includes('data-a="info" data-i="h0"'),'bag card clickable');
 const info=id=>{go({a:'info',i:id});return els.modal.innerHTML;};
 let h=info('h0');assert(h.includes('分類</b>　靈草')&&h.includes('煉製「')&&h.includes('築基丹」需 ×6')&&h.includes('後山野林')&&h.includes('靈田收成'),'herb '+h);
-h=info('zj');assert(h.includes('靈丹')&&h.includes('煉氣期、築基期、金丹期突破')&&h.includes('煉製 Lv 15'),'elixir '+h);
-h=info('pj');assert(h.includes('元嬰期、化神期、煉虛期突破'),'pj');
+h=info('zj');assert(h.includes('靈丹')&&h.includes('煉氣期 及更高境界突破')&&!h.includes('築基期')&&h.includes('煉製 Lv 15'),'elixir '+h);
+h=info('pj');assert(h.includes('適用</b>　更高境界突破')&&!h.includes('元嬰'),'pj hidden');S.realm=5;h=info('pj');assert(h.includes('元嬰期、化神期、煉虛期突破'),'pj reached');S.realm=0;
 h=info('l0');assert(h.includes('煉製法寶')&&h.includes('護身玉佩」需 ×3'),'loot '+h);
 h=info('w0');assert(h.includes('攻擊 +')&&h.includes('煉製 Lv 1'),'weapon '+h);
 go({a:'closeModal'});assert(els.modal.innerHTML==='');
+// settings: patch notes collapsed until asked
+go({tab:'set'});assert(els.panel.innerHTML.includes('展開更新紀錄')&&!els.panel.innerHTML.includes('渡厄丹'),'notes collapsed');
+go({a:'notes'});assert(els.panel.innerHTML.includes('渡厄丹')&&els.panel.innerHTML.includes('收起'),'notes open');go({a:'notes'});
+// breakthrough card names only this realm's pill
+S.layer=10;go({tab:'meditate'});assert(els.panel.innerHTML.includes('服用築基丹再 +20%')&&!els.panel.innerHTML.includes('渡厄丹')&&!els.panel.innerHTML.includes('破境丹'),'card pills');
 console.log('item ok');

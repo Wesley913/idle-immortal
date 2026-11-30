@@ -127,8 +127,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.43';
+const VERSION='0.01.44';
 const PATCH_NOTES=[
+ ['0.01.44','2026-11-30',['設定頁的更新紀錄預設收起，按「展開更新紀錄」才顯示','突破卡只寫目前境界能用的丹藥；道具說明的「適用」只列已到達的境界，其餘寫「更高境界」']],
  ['0.01.43','2026-11-30',['角色頁不再預先透露未開放的內容：功底只列已領悟的修行手段；戰鬥屬性、裝備、技能清單隨功能開放才出現']],
  ['0.01.42','2026-11-30',['功能改為逐步開放：開局只有修行；修行 Lv 3 開放採集、Lv 5 開放洞府、Lv 8 開放煉製；築基期開放歷練、金丹期開放靈田','開放時跳出提示並記在日誌；離線期間開放的會列在閉關歸來視窗','舊存檔：已經達到條件或用過的功能直接開放']],
  ['0.01.41','2026-11-30',['精氣神改依消耗順序顯示為「氣、精、神」：行動列三條進度條、角色頁「氣精神」卡與相關文字']],
@@ -289,7 +290,7 @@ const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
   up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
-const sub={};
+const sub={};let notesOpen=false;
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
 const lv=s=>levelOf(S.xp[s]);
@@ -682,7 +683,7 @@ function realmCard(){
   return over+'<div class="card wide"><h3><span>境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+'</span><span class="tag num">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
     +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　修行需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'
     +(S.realm>=1?(()=>{const t=tribPreview();return '<p class="num">天劫：'+t.n+' 道天雷，每道約 '+Math.round(tribHit())+' 生命、'+fmt(tribQi())+' 靈氣'+(tribRes()?'（法寶減免 '+Math.round(tribRes()*100)+'%）':'')+'；突破後剩餘靈氣可護體 '+t.sh+' 道（生命傷害減半）。預計損失生命約 '+t.hp+'，目前 '+Math.floor(S.hp)+'，'+(S.hp>t.hp?'預計扛得過':'<span class="short">可能扛不過</span>')+'</p>';})():'')
-    +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；壓境每層 +5%；服用丹藥再 +20%（煉氣～金丹用築基丹，元嬰～煉虛用破境丹，合體、大乘用渡厄丹）。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹）：每道雷扣生命與靈氣，靈氣夠時生命傷害減半，護甲與法寶可減輕；扛過才擲成功率，扛不過修為跌落三層。失敗：靈氣照扣，生命降至 30%，層數保留。任何突破失敗都會讓氣精神歸零（疲憊、恍神、神識受損）。</p>'
+    +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；壓境每層 +5%'+(bpItem(S.realm)?'；服用'+ITEMS[bpItem(S.realm)].n+'再 +20%':'')+'。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹）：每道雷扣生命與靈氣，靈氣夠時生命傷害減半，護甲與法寶可減輕；扛過才擲成功率，扛不過修為跌落三層。失敗：靈氣照扣，生命降至 30%，層數保留。任何突破失敗都會讓氣精神歸零（疲憊、恍神、神識受損）。</p>'
     +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="break" '+(ok?'':'disabled')+'>嘗試突破</button>'
     +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+((S.inv[bpItem(S.realm)]||0)>0?'':'disabled')+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div></div>';
 }
@@ -772,7 +773,8 @@ function itemInfo(id){
   ZONES.forEach(z=>{if(z.drop.some(d=>d[0]===id))src.push('歷練「'+z.n+'」掉落');});
   if(it.k==='herb')src.push('靈田收成');
   const stat=(it.atk?'攻擊 +'+it.atk:'')+(it.def?'防禦 +'+it.def:'')+(it.heal?'回復生命 '+it.heal:'')+(it.at?'全屬性 +'+it.at+'，天劫傷害 −'+it.tr+'%':'')+(it.fe?it.fe+'，持續歷練 10 分鐘':'');
-  const realms=it.k==='elixir'?REALMS.slice(0,TOP).filter((_,r)=>bpItem(r)===id).join('、'):'';
+  const rs=it.k==='elixir'?REALMS.slice(0,TOP).map((n,r)=>[n,r]).filter(([,r])=>bpItem(r)===id):[],seen=rs.filter(([,r])=>r<=S.realm);
+  const realms=rs.length?(seen.length?seen.map(x=>x[0]).join('、')+(seen.length<rs.length?' 及更高境界':''):'更高境界'):'';
   const li=[['分類',KIND_NAME[it.k]],['用途',USE[it.k]+(stat?'：'+stat:'')],realms&&['適用',realms+'突破'],
     uses.length&&['可製作',uses.join('、')],src.length&&['取得',src.join('、')],['售價',it.p+' 靈石　持有 '+fmt(S.inv[id]||0)]].filter(Boolean);
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>'+it.n+'</h3><ul>'+li.map(x=>'<li><b>'+x[0]+'</b>　'+x[1]+'</li>').join('')+'</ul><button class="btn pri" data-a="closeModal">關閉</button></div>';
@@ -841,7 +843,9 @@ function setPanel(){
   return '<div class="head"><h2>'+ic('set')+'設定</h2></div><div class="grid">'
     +'<div class="card wide"><h3><span>匯出存檔</span></h3><p>進度存在本機瀏覽器。換裝置時複製下方文字，在另一邊匯入。</p><textarea id="exp" readonly>'+exportText+'</textarea><div class="push row" style="justify-content:flex-start"><button class="btn" data-a="export">產生存檔文字</button><button class="btn" data-a="copy">複製</button></div></div>'
     +'<div class="card wide"><h3><span>匯入存檔</span></h3><textarea id="imp" placeholder="貼上存檔文字"></textarea><div class="push"><button class="btn" data-a="import">匯入並覆蓋目前進度</button></div></div>'
-    +'<div class="card wide"><h3><span>更新紀錄</span><span class="tag">v'+VERSION+'</span></h3>'+PATCH_NOTES.map(v=>'<p><b>v'+v[0]+'</b>　'+v[1]+'</p><ul style="margin:0;padding-left:18px;font-size:13px">'+v[2].map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('')+'</div>'
+    // collapsed by default: the notes describe every later system
+    +'<div class="card wide"><h3><span>更新紀錄</span><span class="tag">v'+VERSION+'</span></h3>'
+    +'<p style="font-size:12.5px">內容包含後期系統，可能破梗。</p><div class="push"><button class="btn" data-a="notes" aria-expanded="'+notesOpen+'">'+(notesOpen?'收起':'展開更新紀錄')+'</button></div>'+(notesOpen?PATCH_NOTES.map(v=>'<p><b>v'+v[0]+'</b>　'+v[1]+'</p><ul style="margin:0;padding-left:18px;font-size:13px">'+v[2].map(x=>'<li>'+x+'</li>').join('')+'</ul>').join(''):'')+'</div>'
     +'<div class="card wide"><h3><span>圖示來源</span></h3><p>圖示取自 game-icons.net（作者 Lorc、Delapouite），採 CC BY 3.0 授權。</p></div>'
     +'<div class="card wide"><h3><span>重新開始</span></h3><p>清除所有進度，無法復原。</p><div class="push"><button class="btn stop" data-a="reset">'+(confirmReset?'再按一次確認清除':'重置遊戲')+'</button></div></div></div>';
 }
@@ -959,6 +963,7 @@ document.addEventListener('click',function(e){
     case 'info':itemInfo(d.i);return;
     case 'sub':sub[d.sk]=d.g;break;
     case 'fm':useFm(d.i);break;
+    case 'notes':notesOpen=!notesOpen;break;
     case 'closeModal':$('modal').innerHTML='';break;
     case 'export':exportText=encode();break;
     case 'copy':{
