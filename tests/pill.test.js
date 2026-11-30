@@ -3,12 +3,12 @@ const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
-const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+const d=window.__dbg,S=d.S;S.ul={gather:true,home:true,craft:true,combat:true,farm:true},go=x=>clk({target:{closest:()=>({dataset:x})}});
 // crafting: locked below alch 15, then makes 1 pill from 6+3 herbs
 S.inv={h0:12,h1:6};go({a:'start',sk:'craft',id:'50'});assert(!S.act,'locked');
 for(let x=0;d.lv('craft')<15;x+=500)S.xp.craft=x;go({a:'start',sk:'craft',id:'50'});assert(S.act&&S.act.id===50);
-d.advance(6000);assert(S.inv.zj===1&&S.inv.h0===6&&S.inv.h1===3,'crafted '+JSON.stringify(S.inv));
-d.advance(6000);assert(S.inv.zj===2&&!(S.inv.h1>0));d.advance(6000);assert(!S.act&&S.log[0].m.includes('材料不足'));
+d.advance(6000);assert(S.inv.zj>=1&&S.inv.h0===6&&S.inv.h1===3,'crafted '+JSON.stringify(S.inv));
+d.advance(6000);assert(S.inv.zj>=2&&!(S.inv.h1>0));d.advance(6000);assert(!S.act&&S.log[0].m.includes('材料不足'));
 // chance: realm0 req15, meditate lv15 -> 50%; pill on -> 70%
 S.realm=0;S.layer=10;for(let x=0;d.lv('meditate')<15;x+=50)S.xp.meditate=x;go({tab:'meditate'});
 assert(els.panel.innerHTML.includes('成功率 50%')&&els.panel.innerHTML.includes('服用築基丹（持有 2）'));

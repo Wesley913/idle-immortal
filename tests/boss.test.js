@@ -3,7 +3,7 @@ const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
-const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+const d=window.__dbg,S=d.S;S.ul={gather:true,home:true,craft:true,combat:true,farm:true},go=x=>clk({target:{closest:()=>({dataset:x})}});
 const strong=()=>{S.realm=6;S.layer=10;S.xp.sword=1e9;S.xp.vit=1e9;S.hp=d.maxHp();S.en={j:100,q:100,s:100};};
 // chance grows with kills, shown on the zone card
 strong();go({tab:'combat'});assert(els.panel.innerHTML.includes('首領：狼王')&&els.panel.innerHTML.includes('出現率 0.0%'));

@@ -5,7 +5,7 @@ global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=
 // old save without farm, came back after 2 h
 const store={wendao_dongfu_v1:JSON.stringify({xp:{meditate:0},t:Date.now()})};
 global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
-const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+const d=window.__dbg,S=d.S;S.ul={gather:true,home:true,craft:true,combat:true,farm:true},go=x=>clk({target:{closest:()=>({dataset:x})}});
 assert(S.farm.n===2&&S.farm.p.length===0,'old save gets farm');
 // plant needs 3 herbs and gather level
 S.inv={h0:5};go({a:'plant',i:'0'});assert(S.farm.p.length===1&&S.inv.h0===2,'planted');

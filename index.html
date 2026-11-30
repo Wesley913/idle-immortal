@@ -127,8 +127,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.41';
+const VERSION='0.01.42';
 const PATCH_NOTES=[
+ ['0.01.42','2026-11-30',['功能改為逐步開放：開局只有修行；修行 Lv 3 開放採集、Lv 5 開放洞府、Lv 8 開放煉製；築基期開放歷練、金丹期開放靈田','開放時跳出提示並記在日誌；離線期間開放的會列在閉關歸來視窗','舊存檔：已經達到條件或用過的功能直接開放']],
  ['0.01.41','2026-11-30',['精氣神改依消耗順序顯示為「氣、精、神」：行動列三條進度條、角色頁「氣精神」卡與相關文字']],
  ['0.01.40','2026-11-30',['新增「功底」：每個修行手段各自累積，修行 9 次為一周天；49 周天小成、72 周天大成、81 周天圓滿，分別給予 40%／70%／100% 的永久加成','九個手段的功底加成：吐納引氣 氣力回復 +50%、液化淬體 生命上限 +15%、固化靈力 靈氣上限 +15%、凝練元神 修行回復神識機率 +100%、感悟天地 技能經驗 +15%、靈肉合一 天劫傷害 −15%、凝聚法相 戰鬥傷害 +15%、虛空悟道 突破成功率 +10、融合規則 全屬性 +10%','修行頁改為最高手段排最上面，未解鎖的只顯示下一個；角色頁新增「功底」一覽']],
  ['0.01.39','2026-11-30',['突破失敗（天劫扛不過或成功率沒過）時，精氣神全部歸零，同時陷入疲憊、恍神、神識受損']],
@@ -286,7 +287,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -427,7 +428,7 @@ function step(dt){
   // 精: the clock runs per non-修行 skill; switching resets it, 修行 clears it
   const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
   if(!fk)S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-2*dt/60000);}
-  autoLayer();
+  autoLayer();checkUnlocks();
   for(const k in S.bs)if(S.bs[k].cd>0)S.bs[k].cd=Math.max(0,S.bs[k].cd-dt);
   if(!S.act)return;
   if(S.fm&&S.act.t==='combat'&&(S.fm.left-=dt)<=0){L(ITEMS[S.fm.i].n+'效力已盡');S.fm=null;}
@@ -564,6 +565,9 @@ function normalize(o){
     if(r.act&&r.act.t==='skill'&&(r.act.sk==='alch'||r.act.sk==='forge'))r.act={t:'skill',sk:'craft',id:r.act.sk==='forge'?200+r.act.id:r.act.id,prog:r.act.prog||0};
     r.log.unshift({m:'煉丹與煉器已合併為「煉製」，等級取較高者',c:'up'});
   }
+  // 0.01.42: saves from before feature unlocking keep every feature they already reached or used
+  if(!o.ul){r.ul={};const used={gather:r.xp.gather>0,craft:r.xp.craft>0,combat:r.xp.sword>0,farm:(r.farm.p||[]).length>0||r.farm.n>2,home:Object.values(r.up).some(v=>v>0)};
+    const was=S;S=r;for(const u of UNLOCK)if(used[u[0]]||u[3]())r.ul[u[0]]=true;S=was;}
   // v2 (0.01.32): 修行 went from 7 steps to 9; old 天人合一 (id 6, Lv 95) is now 融合規則 (id 8), ids 0–5 keep their slot
   if((o.v||1)<2){
     const m=r.mx.meditate;if(m&&m[6]!==undefined){m[8]=(m[8]||0)+m[6];delete m[6];}
@@ -823,7 +827,7 @@ function farmHtml(){
   return h;
 }
 function homePanel(){
-  return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+farmHtml()+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
+  return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
     const l=S.up[u.k],c=upCost(u),max=l>=10;
     return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / 10</span></h3><p>'+u.d+'</p><div class="bar"><i data-k="u'+u.k+'" style="width:'+l*10+'%"></i></div>'
       +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||S.stones<c?'disabled':'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button></div></div>';
@@ -837,9 +841,22 @@ function setPanel(){
     +'<div class="card wide"><h3><span>圖示來源</span></h3><p>圖示取自 game-icons.net（作者 Lorc、Delapouite），採 CC BY 3.0 授權。</p></div>'
     +'<div class="card wide"><h3><span>重新開始</span></h3><p>清除所有進度，無法復原。</p><div class="push"><button class="btn stop" data-a="reset">'+(confirmReset?'再按一次確認清除':'重置遊戲')+'</button></div></div></div>';
 }
+// features open one by one; once open they stay open (S.ul)
+const UNLOCK=[['gather','採集','採集靈草與礦材，是煉製的材料來源',()=>lv('meditate')>=3],
+  ['home','洞府','升級洞府設施，例如聚靈陣提高修行靈氣',()=>lv('meditate')>=5],
+  ['craft','煉製','煉製丹藥、武器、法寶與陣圖',()=>lv('meditate')>=8],
+  ['combat','歷練','前往歷練區域擊敗妖獸，取得戰利品與靈石',()=>S.realm>=1],
+  ['farm','靈田','在洞府播種靈草，隨現實時間成熟',()=>S.realm>=2]];
+const isOpen=k=>!UNLOCK.some(u=>u[0]===k)||!!S.ul[k];
+function checkUnlocks(silent){
+  const got=UNLOCK.filter(u=>!S.ul[u[0]]&&u[3]());if(!got.length)return;
+  for(const u of got){S.ul[u[0]]=true;L('新功能開放：'+u[1],'up');if(T)(T.ul||(T.ul=[])).push(u[1]);}
+  dirty=true;if(silent||T)return;
+  $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>新功能開放</h3><ul>'+got.map(u=>'<li><b>'+u[1]+'</b>　'+u[2]+'</li>').join('')+'</ul><button class="btn pri" data-a="closeModal">知道了</button></div>';
+}
 const TABS=[['meditate','修行'],['gather','採集'],['craft','煉製'],['combat','歷練'],['char','角色'],['bag','儲物戒'],['home','洞府'],['set','設定']];
 function renderTabs(){
-  $('tabs').innerHTML=TABS.map(t=>'<button class="tab '+(tab===t[0]?'on':'')+'" role="tab" data-tab="'+t[0]+'">'+ic(t[0])+t[1]+(SK[t[0]]?'<em class="num">'+lv(t[0])+'</em>':t[0]==='home'&&farmReadyN()?'<em class="num" style="color:var(--accent)">●'+farmReadyN()+'</em>':'')+'</button>').join('');
+  $('tabs').innerHTML=TABS.filter(t=>isOpen(t[0])).map(t=>'<button class="tab '+(tab===t[0]?'on':'')+'" role="tab" data-tab="'+t[0]+'">'+ic(t[0])+t[1]+(SK[t[0]]?'<em class="num">'+lv(t[0])+'</em>':t[0]==='home'&&farmReadyN()?'<em class="num" style="color:var(--accent)">●'+farmReadyN()+'</em>':'')+'</button>').join('');
 }
 function renderPanel(){
   let h='';
@@ -876,7 +893,7 @@ function renderTop(){
 function renderLog(){
   $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map(e=>'<li class="'+e.c+'">'+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
 }
-function render(){updCond();
+function render(){updCond();if(!isOpen(tab))tab="meditate";
   renderTop();renderActive();renderTabs();
   if(tab!=='set'||forceP)renderPanel();
   renderLog();
@@ -901,6 +918,7 @@ function showOffline(t,ms){
   for(const k in t.xp)li.push(NAME[k]+' 經驗 +'+fmt(t.xp[k])+(t.lvup[k]?'（升至 Lv '+t.lvup[k]+'）':''));
   if(t.stones)li.push('靈石 +'+fmt(t.stones));
   if(t.qi)li.push('靈氣 +'+fmt(t.qi));
+  if(t.ul)li.push('新功能開放：'+t.ul.join('、'));
   if(t.layers)li.push('修為提升 '+t.layers+' 層，達到'+realmName());
   if(t.kills)li.push('擊敗妖獸 '+t.kills+' 隻');
   for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
