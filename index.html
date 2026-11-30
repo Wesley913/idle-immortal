@@ -9,13 +9,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* 主題：山水（預設）、童話、地城；以 html[data-theme] 切換，所有顏色只從這些變數取 */
-  --page:#1f2c28; --surface:#283a35; --card:#31463f; --track:#3b524a; --ink:#eeeadb; --ink2:#b2bcb1; --accent:#9fd0b6; --act:#33617f; --act-a:#285069; --act-b:#5a8fab; --good:#9ccfae; --warn:#f59c80; --warn-a:#b04a33; --gold:#d1a65c; --gold-a:#93703a; --gold-b:#dfbb7a; --tint0:rgba(238,234,219,.06); --tint:rgba(238,234,219,.08); --tint2:rgba(238,234,219,.14); --warn-tint:rgba(236,125,94,.16); --tag-bg:rgba(159,208,182,.16); --tag-ink:#dcebe2; --seal-bg:rgba(205,86,60,.30); --seal-ink:#f5d3c4; --up-ink:#e8cd96; --overlay:rgba(10,16,14,.75); --on-act:#f4f1e6; --mtn:1; color-scheme:dark;
+  /* 主題：山水（預設，宣紙青綠）、童話、地城；以 html[data-theme] 切換，所有顏色只從這些變數取 */
+  --page:#e3eae2; --surface:#edf2ea; --card:#f5f8f1; --track:#d0dbd0; --ink:#22332d; --ink2:#4c5f57; --accent:#2c7558; --act:#2f5f7e; --act-a:#234b66; --act-b:#5a8fab; --good:#27704e; --warn:#9f3923; --warn-a:#d9775c; --gold:#b08530; --gold-a:#8c6720; --gold-b:#d4ac5c; --tint0:rgba(34,51,45,.05); --tint:rgba(34,51,45,.07); --tint2:rgba(34,51,45,.12); --warn-tint:rgba(173,65,41,.12); --tag-bg:rgba(44,117,88,.13); --tag-ink:#1f4c3b; --seal-bg:#b23a2a; --seal-ink:#fbf1e6; --up-ink:#74530f; --overlay:rgba(30,45,40,.45); --on-act:#f4f7f2; --mtn:1; color-scheme:light;
   --font-b:Inter,'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,-apple-system,sans-serif;
   --font-d:'Noto Serif TC','Songti TC','PMingLiU',serif;
 }
-html[data-theme=fairy]{--page:#ebe3f1; --surface:#f5effa; --card:#fbf7fd; --track:#ddd2e8; --ink:#3a2f52; --ink2:#655a7f; --accent:#a8467e; --act:#6f52bd; --act-a:#5a3fa3; --act-b:#9a84dc; --good:#24744f; --warn:#bb4129; --warn-a:#e0846f; --gold:#c08a2a; --gold-a:#a8741c; --gold-b:#e0b45a; --tint0:rgba(58,47,82,.05); --tint:rgba(58,47,82,.07); --tint2:rgba(58,47,82,.12); --warn-tint:rgba(196,71,47,.12); --tag-bg:rgba(111,82,189,.13); --tag-ink:#45348a; --seal-bg:rgba(214,90,140,.18); --seal-ink:#8f2955; --up-ink:#83590f; --overlay:rgba(60,48,80,.45); --on-act:#fdfbff; --mtn:0; color-scheme:light;}
-html[data-theme=dnd]{--page:#d8c6a0; --surface:#e5d6b3; --card:#eee2c3; --track:#c7b086; --ink:#2b1f15; --ink2:#53402e; --accent:#8e2020; --act:#7c1d1d; --act-a:#5e1414; --act-b:#a53a2a; --good:#2a6233; --warn:#99361c; --warn-a:#7a2814; --gold:#a8781c; --gold-a:#85600f; --gold-b:#c9993a; --tint0:rgba(43,31,21,.06); --tint:rgba(43,31,21,.08); --tint2:rgba(43,31,21,.14); --warn-tint:rgba(163,58,31,.14); --tag-bg:rgba(43,31,21,.10); --tag-ink:#3b2b1d; --seal-bg:#7c1d1d; --seal-ink:#f5ead0; --up-ink:#6e4a0c; --overlay:rgba(40,28,18,.55); --on-act:#f6ecd4; --mtn:0; color-scheme:light;}
+html[data-theme=fairy]{--page:#ebe3f1; --surface:#f5effa; --card:#fbf7fd; --track:#ddd2e8; --ink:#3a2f52; --ink2:#655a7f; --accent:#a8467e; --act:#6f52bd; --act-a:#5a3fa3; --act-b:#9a84dc; --good:#24744f; --warn:#a3341d; --warn-a:#e0846f; --gold:#c08a2a; --gold-a:#a8741c; --gold-b:#e0b45a; --tint0:rgba(58,47,82,.05); --tint:rgba(58,47,82,.07); --tint2:rgba(58,47,82,.12); --warn-tint:rgba(196,71,47,.12); --tag-bg:rgba(111,82,189,.13); --tag-ink:#45348a; --seal-bg:rgba(214,90,140,.18); --seal-ink:#8f2955; --up-ink:#83590f; --overlay:rgba(60,48,80,.45); --on-act:#fdfbff; --mtn:0; color-scheme:light;}
+html[data-theme=dnd]{--page:#d8c6a0; --surface:#e5d6b3; --card:#eee2c3; --track:#c7b086; --ink:#2b1f15; --ink2:#53402e; --accent:#8e2020; --act:#7c1d1d; --act-a:#5e1414; --act-b:#a53a2a; --good:#2a6233; --warn:#862c14; --warn-a:#7a2814; --gold:#a8781c; --gold-a:#85600f; --gold-b:#c9993a; --tint0:rgba(43,31,21,.06); --tint:rgba(43,31,21,.08); --tint2:rgba(43,31,21,.14); --warn-tint:rgba(163,58,31,.14); --tag-bg:rgba(43,31,21,.10); --tag-ink:#3b2b1d; --seal-bg:#7c1d1d; --seal-ink:#f5ead0; --up-ink:#6e4a0c; --overlay:rgba(40,28,18,.55); --on-act:#f6ecd4; --mtn:0; color-scheme:light;}
 .brand h1,.head h2,.card h3,.dlg h3{font-family:var(--font-d);font-weight:600}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--page);}
@@ -112,8 +112,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.12';
+const VERSION='0.01.13';
 const PATCH_NOTES=[
+ ['0.01.13','2026-11-30',['山水主題改為明亮版：宣紙青綠底、墨綠文字、石青按鈕、朱砂實心境界印','三個主題的「停止」等警示文字加深，提高可讀性']],
  ['0.01.12','2026-11-30',['新增主題切換：點標題上方的「主題」按鈕，依序切換山水、童話、地城三種配色，並記住選擇','山水主題底色調亮','境界擴充為九大境界：煉氣、築基、金丹、元嬰、化神、煉虛、合體、大乘、渡劫，每個境界仍分十層']],
  ['0.01.11','2026-11-30',['每個境界分為一層到十層：消耗靈氣「修煉」升層，越高層越貴，每層給予該境界加成的十分之一','十層後可「嘗試突破」：成功率 60%，打坐每高出需求 1 級 +2%（最高 95%）；失敗靈氣照扣、氣血降至 30%，層數保留','化神期也可修煉至十層','舊存檔的境界從該境界一層開始']],
  ['0.01.10','2026-11-30',['遊戲中文名定為「數值修仙傳」','遠山剪影調淡']],
