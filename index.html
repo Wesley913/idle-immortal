@@ -114,8 +114,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.16';
+const VERSION='0.01.17';
 const PATCH_NOTES=[
+ ['0.01.17','2026-11-30',['境界節奏調整：前期境界費用提高、大乘與渡劫大幅降低，各境界耗時改為約前一境界的 1.7～2 倍','突破需求打坐等級提高；成功率改為 50%，打坐每高出需求 1 級 +1%（最高 90%）','聚靈陣改為每級靈氣 +15%','新增「一鍵修煉」：靈氣足夠時一次升滿能升的層數']],
  ['0.01.16','2026-11-30',['目前行動列新增點陣小畫面：角色會依打坐、採集（靈草／礦材）、煉丹、煉器、歷練與閒置做出不同動作，顏色跟隨主題']],
  ['0.01.15','2026-11-30',['採藥與採礦合併為「採集」：一個技能、分靈草與礦材兩區','舊存檔：採集經驗取原本兩者較高者；各行動精通全部保留；洞府「藥園」「礦脈」合併為「靈脈」，取較高等級並退還另一邊花費的靈石']],
  ['0.01.14','2026-11-30',['後期內容補齊：靈草、礦材、丹藥、兵器、護甲、戰利品各新增三階（Lv 75／85／95）','新增三個歷練區域：九幽冥河（化神期）、雷澤（煉虛期）、天外戰場（合體期）','打坐新增「元神出竅」（Lv 80）與「天人合一」（Lv 95）']],
@@ -201,9 +202,10 @@ ZONES.forEach((z,i)=>{z.drop=[['h'+i,.5,1,3],['o'+i,.4,1,3],['l'+i,.3,1,1]];});
 const REALMS=['煉氣期','築基期','金丹期','元嬰期','化神期','煉虛期','合體期','大乘期','渡劫期'], TOP=REALMS.length-1;
 // BCOST[r]: total qi for layers 1→10 of realm r (layer L→L+1 costs L/45 of it); a breakthrough attempt costs 30% more
 // ×10 per realm up to 化神, then ×5 so late realms stay within reach
-const BCOST=[500,6000,6e4,6e5,6e6,3e7,1.5e8,7.5e8,3.75e9], BREQ=[10,25,40,60,70,80,90,99], CN='一二三四五六七八九十';
+// costs tuned so each realm takes roughly 1.7–2× the previous one (≈15 min → ≈35 h)
+const BCOST=[5000,40000,1.5e5,1e6,9e6,4.5e7,1.6e8,2.4e8,6e8], BREQ=[15,30,45,60,72,82,90,95], CN='一二三四五六七八九十';
 const UPG=[
- {k:'qi',n:'聚靈陣',d:'打坐靈氣 +10% / 級',base:150},
+ {k:'qi',n:'聚靈陣',d:'打坐靈氣 +15% / 級',base:150},
  {k:'gather',n:'靈脈',d:'採集耗時 −5% / 級',base:120},
  {k:'craft',n:'丹房與鍛爐',d:'煉丹、煉器耗時 −5% / 級',base:200},
  {k:'dojo',n:'演武場',d:'歷練傷害 +5% / 級',base:300}];
@@ -223,7 +225,7 @@ const lv=s=>levelOf(S.xp[s]);
 // realm progress: each layer adds a tenth of a realm's bonus
 const rp=()=>S.realm+(S.layer-1)/10;
 const layerCost=()=>Math.round(BCOST[S.realm]*S.layer/45), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
-const breakChance=()=>Math.min(95,60+2*(lv('meditate')-BREQ[S.realm]));
+const breakChance=()=>Math.min(90,50+(lv('meditate')-BREQ[S.realm]));
 const xpMult=()=>1+0.25*rp();
 const maxHp=()=>Math.floor((20+lv('vit')*4)*(1+0.2*rp()));
 const maxHit=()=>(3+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*(1+0.1*rp())*(1+0.05*S.up.dojo);
@@ -266,7 +268,7 @@ function complete(sk,a){
   if(a.inp)for(const k in a.inp)S.inv[k]-=a.inp[k];
   const m0=mLv(sk,a.id),dbl=Math.random()<m0*0.005?2:1;
   if(a.out)addItem(a.out,dbl);
-  if(a.qi)addQi(Math.round(a.qi*(1+0.1*S.up.qi))*dbl);
+  if(a.qi)addQi(Math.round(a.qi*(1+0.15*S.up.qi))*dbl);
   const mx=S.mx[sk]||(S.mx[sk]={});mx[a.id]=(mx[a.id]||0)+addXp(sk,a.xp);
   const m1=mLv(sk,a.id);if(m1>m0&&m1%10===0)L(a.n+' 精通升至 Lv '+m1,'up');
   dirty=true;return null;
@@ -328,6 +330,11 @@ function fight(zi){
   S.act={t:'combat',z:zi,prog:0};S.cm=null;
 }
 function stop(){S.act=null;S.cm=null;dirty=true;}
+// spend qi on as many layers as affordable, with one log line
+function layerMax(){
+  let n=0;while(S.layer<10&&S.qi>=layerCost()){S.qi-=layerCost();S.layer++;n++;}
+  if(n)L('一口氣修煉 '+n+' 層，達到'+realmName(),'up');
+}
 function layerUp(){
   if(S.layer>=10||S.qi<layerCost())return;
   S.qi-=layerCost();S.layer++;
@@ -449,7 +456,7 @@ function actCard(sk,a){
   const run=S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===a.id;
   const bits=[];
   if(a.out)bits.push('產出 '+ITEMS[a.out].n);
-  if(a.qi)bits.push('靈氣 +'+Math.round(a.qi*(1+0.1*S.up.qi)));
+  if(a.qi)bits.push('靈氣 +'+Math.round(a.qi*(1+0.15*S.up.qi)));
   const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+((S.inv[k]||0)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+(S.inv[k]||0)+'）</span>').join('　')+'</p>':'';
   const meta=(interval(sk,a)/1000).toFixed(1)+' 秒　經驗 '+Math.round(a.xp*XP_SCALE*xpMult());
   let extra='';
@@ -471,12 +478,12 @@ function realmCard(){
     return '<div class="card wide"><h3><span>修煉：'+realmName()+' → '+CN[S.layer]+'層</span><span class="tag num">'+S.layer+' / 10</span></h3>'+qiBar(c)
       +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'</p>'
       +'<p>每層：所有技能經驗 +2.5%，氣血 +2%，傷害 +1%。修到十層後可嘗試突破。</p>'
-      +'<div class="push"><button class="btn pri" data-a="layer" '+(S.qi>=c?'':'disabled')+'>修煉</button></div></div>';
+      +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="layer" '+(S.qi>=c?'':'disabled')+'>修煉</button><button class="btn" data-a="layerMax" '+(S.qi>=c?'':'disabled')+'>一鍵修煉</button></div></div>';
   }
   const c=breakCost(),req=BREQ[S.realm],ok=S.qi>=c&&lv('meditate')>=req,ch=breakChance();
   return '<div class="card wide"><h3><span>境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+'</span><span class="tag num">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
     +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　打坐需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'
-    +'<p>成功率 60%，打坐每高出需求 1 級 +2%（最高 95%）。成功：踏入下一境界一層，回復全部氣血。失敗：靈氣照扣，氣血降至 30%，層數保留。</p>'
+    +'<p>成功率 50%，打坐每高出需求 1 級 +1%（最高 90%）。成功：踏入下一境界一層，回復全部氣血。失敗：靈氣照扣，氣血降至 30%，層數保留。</p>'
     +'<div class="push"><button class="btn pri" data-a="break" '+(ok?'':'disabled')+'>嘗試突破</button></div></div>';
 }
 function skillPanel(sk){
@@ -640,6 +647,7 @@ document.addEventListener('click',function(e){
     case 'stop':stop();break;
     case 'break':breakthrough();break;
     case 'layer':layerUp();break;
+    case 'layerMax':layerMax();break;
     case 'sell':sell(d.i,d.n);break;
     case 'equip':equip(d.i);break;
     case 'unequip':unequip(d.s);break;
@@ -694,7 +702,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},advance,start,fight,mLv,breakthrough,layerUp,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},advance,start,fight,mLv,breakthrough,layerUp,layerMax,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
