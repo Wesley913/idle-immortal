@@ -39,5 +39,5 @@ const l0=S.layer;d.advance(30e3);assert(S.qi>0||S.layer>l0,'qi again '+JSON.stri
 // normal state shows 正常
 S.en={j:100,q:100,s:100};go({tab:'char'});assert(els.active.innerHTML.includes('正常'));
 // UI: 生命 label, char page card
-go({tab:'char'});assert(els.panel.innerHTML.includes('精氣神')&&els.panel.innerHTML.includes('生命')&&!els.panel.innerHTML.includes('氣血'));
+go({tab:'char'});assert(els.panel.innerHTML.includes('氣精神')&&els.panel.innerHTML.includes('生命')&&!els.panel.innerHTML.includes('氣血'));
 console.log('en ok');

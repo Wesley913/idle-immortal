@@ -35,7 +35,7 @@ S.qi=d.breakCost()+1e9;go({tab:'meditate'});const shield=+els.panel.innerHTML.ma
 assert(Math.abs(shield*2-noShield)<=2,'half '+shield+' vs '+noShield);
 S.eq.t='t8';go({tab:'meditate'});const res=+els.panel.innerHTML.match(/預計損失生命約 (\d+)/)[1];assert(els.panel.innerHTML.includes('法寶減免 40%')&&res<shield,'treasure '+res);
 console.log('trib qi ok');
-// any failed breakthrough empties 精氣神 and starts all three 狀態
+// any failed breakthrough empties 氣精神 and starts all three 狀態
 ready(2);S.en={j:100,q:100,s:100};S.hp=5;Math.random=()=>0;d.breakthrough();Math.random=R;
 assert(S.en.j===0&&S.en.q===0&&S.en.s===0&&S.cond.q&&S.cond.j&&S.cond.s,'trib fail drains '+JSON.stringify(S.en));
 ready(2);S.en={j:100,q:100,s:100};S.xp.vit=1e9;S.hp=d.maxHp();Math.random=()=>0.99;d.breakthrough();Math.random=R;

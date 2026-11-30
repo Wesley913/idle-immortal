@@ -127,8 +127,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.40';
+const VERSION='0.01.41';
 const PATCH_NOTES=[
+ ['0.01.41','2026-11-30',['精氣神改依消耗順序顯示為「氣、精、神」：行動列三條進度條、角色頁「氣精神」卡與相關文字']],
  ['0.01.40','2026-11-30',['新增「功底」：每個修行手段各自累積，修行 9 次為一周天；49 周天小成、72 周天大成、81 周天圓滿，分別給予 40%／70%／100% 的永久加成','九個手段的功底加成：吐納引氣 氣力回復 +50%、液化淬體 生命上限 +15%、固化靈力 靈氣上限 +15%、凝練元神 修行回復神識機率 +100%、感悟天地 技能經驗 +15%、靈肉合一 天劫傷害 −15%、凝聚法相 戰鬥傷害 +15%、虛空悟道 突破成功率 +10、融合規則 全屬性 +10%','修行頁改為最高手段排最上面，未解鎖的只顯示下一個；角色頁新增「功底」一覽']],
  ['0.01.39','2026-11-30',['突破失敗（天劫扛不過或成功率沒過）時，精氣神全部歸零，同時陷入疲憊、恍神、神識受損']],
  ['0.01.38','2026-11-30',['新增狀態欄（行動列與角色頁）：氣力耗盡「疲憊」（行動變慢 1/3）、精神耗盡「恍神」（每次行動都分心）、神識耗盡「神識受損」（修行無法獲得靈氣）','狀態在數值歸零時發生，回復到 20 才解除；進入與解除都會記在日誌']],
@@ -310,8 +311,8 @@ const atkIv=()=>Math.round(ROUND*100/(100+attr())*(tired('combat')?TIRED:1)), do
 const luckDrop=()=>1+attr()*0.004, luckStone=()=>1+attr()*0.002, luckDbl=()=>attr()*0.0004;
 // mastery: per-action level from repeats; −0.2% time and +0.5% double-output chance per level
 const mLv=(sk,id)=>levelOf((S.mx[sk]||{})[id]||0);
-// 精氣神: max 100 each, spent per completed action; when any needed one is empty the action runs 1/3 slower (never stops)
-const EN=[['j','精'],['q','氣'],['s','神']], EN_MAX=100, TIRED=1.5;
+// 氣精神 (shown in spending order): max 100 each; see EN_COST below
+const EN=[['q','氣'],['j','精'],['s','神']], EN_MAX=100, TIRED=1.5;
 // 氣 (氣力): action points, spent by everything except 修行; at 0 you are 疲憊 (slower).
 // 精 (精神): drops after FOCUS_MS on the same non-修行 skill; low 精 makes 分心 likely (half xp, no double, half drops).
 // 神 (神識): spent by 煉製 and 天劫, no natural regen, only 修行 restores it by chance; scales qi gain and cap.
@@ -479,8 +480,8 @@ const tribHit=()=>TRIB[S.realm]*100/(100+defense())*(1-tribRes())*(1+gdV(5)/100)
 // expected 生命 loss if attempted now (qi left after paying the breakthrough)
 function tribPreview(){const n=tribN(),qc=tribQi(),left=Math.max(0,S.qi-breakCost()),sh=Math.min(n,Math.floor(left/qc));
   return {n,sh,hp:Math.round(tribHit()*(sh/2+n-sh))};}
-// any failed breakthrough (天劫 or the roll) empties 精氣神, so all three 狀態 start
-function drainAll(){S.en={j:0,q:0,s:0};updCond();L('精氣神耗盡','bad');}
+// any failed breakthrough (天劫 or the roll) empties 氣精神, so all three 狀態 start
+function drainAll(){S.en={j:0,q:0,s:0};updCond();L('氣精神耗盡','bad');}
 function tribulation(){
   const n=tribN(),qc=tribQi(),q0=S.qi;let i=0;
   for(;i<n;i++){const d=Math.round(tribHit()*(0.8+Math.random()*0.4));
@@ -676,7 +677,7 @@ function realmCard(){
   return over+'<div class="card wide"><h3><span>境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+'</span><span class="tag num">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
     +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　修行需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'
     +(S.realm>=1?(()=>{const t=tribPreview();return '<p class="num">天劫：'+t.n+' 道天雷，每道約 '+Math.round(tribHit())+' 生命、'+fmt(tribQi())+' 靈氣'+(tribRes()?'（法寶減免 '+Math.round(tribRes()*100)+'%）':'')+'；突破後剩餘靈氣可護體 '+t.sh+' 道（生命傷害減半）。預計損失生命約 '+t.hp+'，目前 '+Math.floor(S.hp)+'，'+(S.hp>t.hp?'預計扛得過':'<span class="short">可能扛不過</span>')+'</p>';})():'')
-    +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；壓境每層 +5%；服用丹藥再 +20%（煉氣～金丹用築基丹，元嬰～煉虛用破境丹，合體、大乘用渡厄丹）。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹）：每道雷扣生命與靈氣，靈氣夠時生命傷害減半，護甲與法寶可減輕；扛過才擲成功率，扛不過修為跌落三層。失敗：靈氣照扣，生命降至 30%，層數保留。任何突破失敗都會讓精氣神歸零（疲憊、恍神、神識受損）。</p>'
+    +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；壓境每層 +5%；服用丹藥再 +20%（煉氣～金丹用築基丹，元嬰～煉虛用破境丹，合體、大乘用渡厄丹）。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹）：每道雷扣生命與靈氣，靈氣夠時生命傷害減半，護甲與法寶可減輕；扛過才擲成功率，扛不過修為跌落三層。失敗：靈氣照扣，生命降至 30%，層數保留。任何突破失敗都會讓氣精神歸零（疲憊、恍神、神識受損）。</p>'
     +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="break" '+(ok?'':'disabled')+'>嘗試突破</button>'
     +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+((S.inv[bpItem(S.realm)]||0)>0?'':'disabled')+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div></div>';
 }
@@ -782,7 +783,7 @@ function charPanel(){
   h+='<div class="card wide"><h3><span>功底</span><span class="tag num">圓滿 '+GD.filter((_,i)=>gdF(i)===1).length+' / 9</span></h3>'
     +SK.meditate.acts.map(a=>{const t=gdSt(a.id);return '<div class="row"><p>'+a.n+'</p><p class="num" style="color:var(--ink)">'+Math.min(gdZ(a.id),81)+' / 81 周天　'+(t?t[1]:'未入門')+'　'+GD[a.id][0]+' '+(gdV(a.id)>0?'+':'')+Math.round(gdV(a.id)*10)/10+GD[a.id][2]+'</p></div>';}).join('')
     +'<p style="font-size:12.5px">每修行 9 次為一周天。49 周天小成（效果 40%）、72 周天大成（70%）、81 周天圓滿（100%）。低階手段練滿，根基更深厚。</p></div>';
-  h+='<div class="card"><h3><span>精氣神</span></h3>'+EN.map(([e,n])=>'<div class="row"><p>'+n+'</p><p class="num" style="color:var(--ink)">'+Math.floor(S.en[e])+' / '+EN_MAX+'</p></div><div class="bar en-'+e+'"><i style="width:'+S.en[e]/EN_MAX*100+'%"></i></div>').join('')
+  h+='<div class="card"><h3><span>氣精神</span></h3>'+EN.map(([e,n])=>'<div class="row"><p>'+n+'</p><p class="num" style="color:var(--ink)">'+Math.floor(S.en[e])+' / '+EN_MAX+'</p></div><div class="bar en-'+e+'"><i style="width:'+S.en[e]/EN_MAX*100+'%"></i></div>').join('')
     +stLine()+'<p style="font-size:12.5px">耗盡時進入狀態，回到 '+COND_END+' 才解除：氣力耗盡「疲憊」、精神耗盡「恍神」、神識耗盡「神識受損」。</p>'
     +'<p style="font-size:12.5px">氣（氣力）：修行以外的行動都會消耗，用完「疲憊」速度變慢 1/3；修行與自然回復（每分鐘 2，閒置 5）。</p>'
     +'<p style="font-size:12.5px">精（精神）：同一件事連續做超過 10 分鐘開始下降；低於 60 時可能「分心」（目前 '+Math.round(distractP()*100)+'%）：經驗減半、不會雙倍、歷練掉落減半。修行與閒置回復。</p>'
