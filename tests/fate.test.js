@@ -7,7 +7,7 @@ const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 S.ul={gather:true,home:true,craft:true,combat:true,farm:true,market:true};
 // kills earn 因果
 S.realm=1;S.layer=1;S.xp.sword=1e9;S.xp.vit=1e9;S.hp=d.maxHp();S.bs[0]={k:0,cd:1e12};S.yg=0;
-go({a:'fight',z:'0'});d.advance(60000);assert(S.yg>0,'yg '+S.yg);
+go({a:'fight',z:'0'});d.encounter('elite');d.advance(60000);assert(S.yg>0,'yg '+S.yg);
 // 仙緣 opens at 50 因果
 go({a:'stop'});S.yg=60;d.advance(500);assert(S.ul.fate,'unlocked');go({a:'closeModal'});
 go({tab:'fate'});assert(els.panel.innerHTML.includes('求緣一次'));
