@@ -127,8 +127,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.45';
+const VERSION='0.01.46';
 const PATCH_NOTES=[
+ ['0.01.46','2026-11-30',['突破演出：天劫的天雷一道道落下，生命與靈氣條即時下降，可按「略過」；最後顯示結果','突破成功列出生命上限、全屬性、靈氣上限的前後對比；失敗顯示跌落層數或成功率結果與氣精神耗盡','灰階主題與減少動態設定下直接顯示結果']],
  ['0.01.45','2026-11-30',['採集、煉製與歷練頁只顯示已解鎖的項目和下一個目標，其餘收成一行「還有 N 個未解鎖」，不再提前透露後期物品與區域']],
  ['0.01.44','2026-11-30',['設定頁的更新紀錄預設收起，按「展開更新紀錄」才顯示','突破卡只寫目前境界能用的丹藥；道具說明的「適用」只列已到達的境界，其餘寫「更高境界」']],
  ['0.01.43','2026-11-30',['角色頁不再預先透露未開放的內容：功底只列已領悟的修行手段；戰鬥屬性、裝備、技能清單隨功能開放才出現']],
@@ -491,21 +492,47 @@ function tribulation(){
   for(;i<n;i++){const d=Math.round(tribHit()*(0.8+Math.random()*0.4));
     S.en.s=Math.max(0,S.en.s-2);
     if(S.qi>=qc){S.qi-=qc;S.hp-=Math.round(d/2);}else{S.qi=0;S.hp-=d;}
+    if(bk)bk.strikes.push({hp:Math.max(0,S.hp),qi:S.qi});
     if(S.hp<=0)break;}
   const lost='，靈氣 −'+fmt(q0-S.qi);
   if(i<n){const drop=Math.min(3,S.layer-1);S.layer-=drop;S.hp=Math.max(1,Math.floor(maxHp()*0.1));
     L('天劫降臨，承受 '+i+' / '+n+' 道天雷後不支倒地'+lost+'，修為跌落 '+drop+' 層','bad');drainAll();return false;}
   L('扛過 '+n+' 道天雷，天劫已過'+lost,'up');return true;
 }
+// bk: record of the last breakthrough, replayed by showBreak(); the outcome is already decided when it plays
+let bk=null,bkTimer=0;
+const snap=()=>({realm:S.realm,layer:S.layer,mh:maxHp(),attr:attr(),qm:qiMax(),hp:Math.floor(S.hp),qi:S.qi});
 function breakthrough(){
   if(S.realm>=TOP||S.layer<10)return;
   if(S.qi<breakCost()||lv('meditate')<BREQ[S.realm])return;
   const ch=breakChance();S.qi-=breakCost();
   if(pillOn()){const k=bpItem(S.realm);S.inv[k]--;if(S.inv[k]<=0)delete S.inv[k];}
-  if(S.realm>=1&&!tribulation())return;
+  bk={before:snap(),n:S.realm>=1?tribN():0,strikes:[],ch,res:''};
+  if(S.realm>=1&&!tribulation()){bk.res='trib';bk.after=snap();return;}
   if(Math.random()*100<ch){
-    S.realm++;S.layer=1;S.hp=maxHp();L('突破成功，踏入'+REALMS[S.realm]+'！','up');}
-  else{S.hp=Math.max(1,Math.floor(maxHp()*0.3));L('突破失敗，靈氣潰散，身受重傷','bad');drainAll();}
+    S.realm++;S.layer=1;S.hp=maxHp();L('突破成功，踏入'+REALMS[S.realm]+'！','up');bk.res='ok';}
+  else{S.hp=Math.max(1,Math.floor(maxHp()*0.3));L('突破失敗，靈氣潰散，身受重傷','bad');drainAll();bk.res='roll';}
+  bk.after=snap();
+}
+// replay: one strike every 600 ms, then the result; gray theme / reduced motion / tests jump to the end
+function showBreak(){
+  if(!bk)return;const b=bk,B=b.before,A=b.after,n=b.n;clearTimeout(bkTimer);
+  const still=window.__TEST||theme==='gray'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const bars=(k)=>{const st=k>0?b.strikes[k-1]:{hp:B.hp,qi:B.qi};
+    return '<p class="num">生命 '+st.hp+' / '+B.mh+'</p><div class="bar hp"><i style="width:'+Math.max(0,st.hp/B.mh*100)+'%"></i></div>'
+      +'<p class="num">靈氣 '+fmt(st.qi)+'</p><div class="bar qi"><i style="width:'+Math.min(100,B.qi?st.qi/B.qi*100:0)+'%"></i></div>';};
+  const row=(k,v)=>'<li>'+k+'　<b class="num">'+v+'</b></li>';
+  const end=()=>{let h;
+    if(b.res==='ok')h='<h3>突破成功！踏入'+REALMS[A.realm]+'</h3><ul>'+row('生命上限',B.mh+' → '+A.mh)+row('全屬性',B.attr+' → '+A.attr)+row('靈氣上限',fmt(B.qm)+' → '+fmt(A.qm))+'</ul>';
+    else if(b.res==='trib')h='<h3>天劫未過，不支倒地</h3><ul>'+row('承受天雷',b.strikes.length+' / '+n+' 道')+row('修為',REALMS[B.realm]+' '+layerName(B.layer)+' → '+layerName(A.layer))+row('氣精神','耗盡（疲憊、恍神、神識受損）')+'</ul>';
+    else h='<h3>突破失敗</h3><ul>'+(n?row('天劫','已扛過 '+n+' 道'):'')+row('成功率',b.ch+'%，未能突破')+row('生命','降至 '+A.hp)+row('氣精神','耗盡（疲憊、恍神、神識受損）')+'</ul>';
+    $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true">'+h+'<button class="btn pri" data-a="closeModal">'+(b.res==='ok'?'好':'知道了')+'</button></div>';};
+  const frame=k=>{
+    $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>天劫降臨</h3><p class="num" aria-live="polite">第 '+k+' / '+n+' 道天雷</p>'+bars(k)+'<div class="push"><button class="btn" data-a="bkSkip">略過</button></div></div>';
+    if(k<b.strikes.length)bkTimer=setTimeout(()=>frame(k+1),600);else bkTimer=setTimeout(end,800);};
+  showBreak.end=end;
+  if(still||!n){end();return;}
+  frame(0);
 }
 function sell(id,n){
   const have=S.inv[id]||0;const c=n==='all'?have:Math.min(have,+n);if(c<=0)return;
@@ -951,7 +978,8 @@ document.addEventListener('click',function(e){
     case 'start':start(d.sk,+d.id);break;
     case 'fight':fight(+d.z);break;
     case 'stop':stop();break;
-    case 'break':breakthrough();break;
+    case 'break':breakthrough();showBreak();break;
+    case 'bkSkip':clearTimeout(bkTimer);showBreak.end&&showBreak.end();return;
     case 'layer':layerUp();break;
     case 'bp':S.bp=!S.bp;break;
     case 'sell':sell(d.i,d.n);break;
@@ -969,7 +997,7 @@ document.addEventListener('click',function(e){
     case 'sub':sub[d.sk]=d.g;break;
     case 'fm':useFm(d.i);break;
     case 'notes':notesOpen=!notesOpen;break;
-    case 'closeModal':$('modal').innerHTML='';break;
+    case 'closeModal':clearTimeout(bkTimer);$('modal').innerHTML='';break;
     case 'export':exportText=encode();break;
     case 'copy':{
       exportText=encode();forceP=true;renderPanel();

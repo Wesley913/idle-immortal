@@ -43,3 +43,12 @@ assert(S.realm===2&&S.en.s===0&&S.cond.s,'roll fail drains');
 ready(2);S.en={j:100,q:100,s:100};S.xp.vit=1e9;S.hp=d.maxHp();Math.random=()=>0;d.breakthrough();Math.random=R;
 assert(S.realm===3&&S.en.q===100,'success keeps 氣');
 console.log('fail drain ok');
+// breakthrough dialog: success lists before → after, failure shows the fall
+ready(2);S.en={j:100,q:100,s:100};S.xp.vit=1e9;S.hp=d.maxHp();S.bp=false;Math.random=()=>0;go({a:'break'});Math.random=R;
+assert(S.realm===3&&els.modal.innerHTML.includes('突破成功！踏入元嬰期')&&els.modal.innerHTML.includes('生命上限')&&els.modal.innerHTML.includes(' → '),'ok dialog');
+go({a:'closeModal'});assert(els.modal.innerHTML==='');
+ready(3);S.xp.vit=0;S.hp=5;Math.random=()=>0;go({a:'break'});Math.random=R;
+assert(els.modal.innerHTML.includes('天劫未過')&&els.modal.innerHTML.includes('十層 → 七層'),'trib dialog '+els.modal.innerHTML);
+ready(3);S.xp.vit=1e9;S.hp=d.maxHp();Math.random=()=>0.99;go({a:'break'});Math.random=R;
+assert(els.modal.innerHTML.includes('突破失敗')&&els.modal.innerHTML.includes('已扛過 7 道'),'roll dialog');
+console.log('dialog ok');
