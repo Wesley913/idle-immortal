@@ -97,6 +97,10 @@ textarea{width:100%;min-height:90px;background:var(--surface2);color:var(--text)
 <script>
 (function(){
 'use strict';
+const VERSION='0.2.0';
+const PATCH_NOTES=[
+ ['0.2.0','2026-11-30',['新增「精通」：每個行動各自累積精通等級（1–99），每級耗時 −0.2%、雙倍產出機率 +0.5%','修正：舊存檔缺少技能欄位時，該技能經驗會變成無效數值']],
+ ['0.1.0','2026-11-30',['首個版本：打坐、採藥、採礦、煉丹、煉器、歷練、境界突破、洞府、離線收益、存檔匯出入']]];
 const XP_SCALE=3, MAX_OFFLINE=8*3600e3, ROUND=2000, KEY='wendao_dongfu_v1';
 
 /* ---------- level table (Melvor-style curve) ---------- */
@@ -406,6 +410,7 @@ function setPanel(){
   return '<div class="head"><h2>設定</h2></div><div class="grid">'
     +'<div class="card wide"><h3><span>匯出存檔</span></h3><p>進度存在本機瀏覽器。換裝置時複製下方文字，在另一邊匯入。</p><textarea id="exp" readonly>'+exportText+'</textarea><div class="push row" style="justify-content:flex-start"><button class="btn" data-a="export">產生存檔文字</button><button class="btn" data-a="copy">複製</button></div></div>'
     +'<div class="card wide"><h3><span>匯入存檔</span></h3><textarea id="imp" placeholder="貼上存檔文字"></textarea><div class="push"><button class="btn" data-a="import">匯入並覆蓋目前進度</button></div></div>'
+    +'<div class="card wide"><h3><span>更新紀錄</span><span class="tag">v'+VERSION+'</span></h3>'+PATCH_NOTES.map(v=>'<p><b>v'+v[0]+'</b>　'+v[1]+'</p><ul style="margin:0;padding-left:18px;font-size:13px">'+v[2].map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('')+'</div>'
     +'<div class="card wide"><h3><span>重新開始</span></h3><p>清除所有進度，無法復原。</p><div class="push"><button class="btn stop" data-a="reset">'+(confirmReset?'再按一次確認清除':'重置遊戲')+'</button></div></div></div>';
 }
 const TABS=[['meditate','打坐'],['herb','採藥'],['mine','採礦'],['alch','煉丹'],['forge','煉器'],['combat','歷練'],['bag','背包'],['home','洞府'],['set','設定']];
@@ -428,7 +433,7 @@ function renderActive(){
     :'<div class="grow"><div class="lbl" style="color:var(--muted)">靜坐中，尚未選擇行動</div></div>';
 }
 function renderTop(){
-  $('top').innerHTML='<div class="brand"><h1>Idle Immortal</h1><span class="realm">'+realmName()+'</span></div>'
+  $('top').innerHTML='<div class="brand"><h1>Idle Immortal</h1><span class="realm">'+realmName()+'</span> <small>v'+VERSION+'</small></div>'
     +'<div class="wallet"><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b></div></div>';
 }
 function renderLog(){
