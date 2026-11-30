@@ -40,6 +40,7 @@ small{color:var(--ink2)}
 
 .active{margin:10px 0 14px;background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center}
 .active canvas{width:96px;height:72px;flex:none;image-rendering:pixelated;background:var(--track);border-radius:8px}
+.enl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;font-size:12px;white-space:nowrap}
 .active .grow{flex:1;min-width:0}
 .active .lbl{font-size:15px;margin-bottom:8px}
 .bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
@@ -114,8 +115,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.21';
+const VERSION='0.01.22';
 const PATCH_NOTES=[
+ ['0.01.22','2026-11-30',['行動列的精氣神改為三欄對齊，手機上不再斷行']],
  ['0.01.21','2026-11-30',['「氣血」改名為「血量」','新增精、氣、神（各 100）：採集耗精，煉器耗精與神，煉丹耗氣與神，歷練每擊敗一隻耗精與氣；打坐不耗，反而回復','精氣神每分鐘自然回復 2（閒置時 5）；用完不會停止行動，但會「疲憊」、速度變慢 1/3']],
  ['0.01.20','2026-11-30',['新增六項基本屬性：根骨、靈力、身法、神識、悟性、福緣；開局各 10，每升一層全屬性 +2，每次突破 +10，取代原本境界的百分比加成','戰鬥改由屬性推算：身法加快出手並可閃避、神識提高暴擊率（1.5 倍傷害）；你和妖獸各自計時出手','福緣：提高歷練掉落機率、靈石與雙倍產出機率','歷練各區域妖獸重新調整，維持解鎖時的難度；角色頁新增「基本屬性」']],
  ['0.01.19','2026-11-30',['新增「築基丹」：煉丹 Lv 15 解鎖，用靈草 ×6、凝露草 ×3 煉製','突破時可開啟「服用築基丹」：每次嘗試消耗 1 顆，成功率 +20%（最高 100%），任何境界突破皆可使用']],
@@ -665,7 +667,8 @@ function renderPanel(){
   P.querySelectorAll('.bar>i[data-k]').forEach(i=>{const o=old[i.dataset.k],w=i.style.width;
     if(o<parseFloat(w)){i.style.transition='none';i.style.width=o+'%';void i.offsetWidth;i.style.transition='';i.style.width=w;}});
 }
-const enLine=()=>'<small class="num" id="enl" style="display:block;margin-top:6px">'+EN.map(([e,n])=>n+' '+Math.floor(S.en[e])).join('　')+'</small>';
+const enHtml=()=>EN.map(([e,n])=>'<span>'+n+' '+Math.floor(S.en[e])+'</span>').join('');
+const enLine=()=>'<small class="num enl" id="enl">'+enHtml()+'</small>';
 function renderActive(){
   const lbl=actLabel();
   $('active').innerHTML='<canvas id="pet" width="32" height="24" aria-hidden="true"></canvas>'+(lbl
@@ -688,7 +691,7 @@ function render(){
 }
 function live(){
   const s=$('stones'),q=$('qi'),b=$('abar'),en=$('enl');
-  if(en)en.textContent=EN.map(([e,n])=>n+' '+Math.floor(S.en[e])).join('　');
+  if(en)en.innerHTML=enHtml();
   if(s)s.textContent=fmt(S.stones);
   if(q)q.textContent=fmt(S.qi);
   if(b)b.style.width=actPct()+'%';
