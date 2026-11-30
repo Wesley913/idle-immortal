@@ -24,6 +24,6 @@ node tests/farm.test.js    # 單跑一支
 ## 平衡工具（`tests/tools/`）
 
 ```
-node tests/tools/sim.js <聚靈陣等級> <最多小時>        # 只打坐，模擬每個境界花多久
+node tests/tools/sim.js <聚靈陣等級> <最多小時>        # 只修行，模擬每個境界花多久
 node tests/tools/deaths.js index.html <區域> <境界> <層>  # 某區剛解鎖時一小時陣亡幾次
 ```
