@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Idle Immortal</title>
+<title>數值修仙傳 Idle Immortal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
 .brand h1,.head h2,.card h3,.dlg h3{font-family:var(--font-d);font-weight:600}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--page);}
-body::before{content:'';position:fixed;left:0;right:0;bottom:0;height:34vh;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath fill='%2338668a' fill-opacity='.16' d='M0 300V165C70 140 130 80 215 105S360 45 445 90S590 150 675 98S815 30 905 80S1060 145 1200 100V300Z'/%3E%3Cpath fill='%235f9f84' fill-opacity='.14' d='M0 300V225C95 195 175 160 280 190S455 245 560 200S720 140 825 185S1000 250 1200 200V300Z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+body::before{content:'';position:fixed;left:0;right:0;bottom:0;height:34vh;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath fill='%2338668a' fill-opacity='.07' d='M0 300V165C70 140 130 80 215 105S360 45 445 90S590 150 675 98S815 30 905 80S1060 145 1200 100V300Z'/%3E%3Cpath fill='%235f9f84' fill-opacity='.06' d='M0 300V225C95 195 175 160 280 190S455 245 560 200S720 140 825 185S1000 250 1200 200V300Z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
 #app{position:relative}
 html,body{color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.6;font-weight:380;-webkit-text-size-adjust:100%}
 b,strong{font-weight:560}
@@ -112,8 +112,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.09';
+const VERSION='0.01.10';
 const PATCH_NOTES=[
+ ['0.01.10','2026-11-30',['遊戲中文名定為「數值修仙傳」','遠山剪影調淡']],
  ['0.01.09','2026-11-30',['配色轉向青綠山水：底色改為黛青，文字與標記色偏冷綠','頁面底部加上兩層淡淡的遠山剪影（石青、石綠）']],
  ['0.01.08','2026-11-30',['改用水墨山水配色（仍為深色）：墨色底、宣紙色文字；石青為行動色、石綠標記成長、赭金代表靈氣、朱砂代表危險，境界改為朱砂印章樣式','標題改用明體（襯線字）']],
  ['0.01.07','2026-11-30',['版本號移到標題上方，以小字顯示']],
@@ -497,7 +498,7 @@ function renderActive(){
     :'<div class="grow"><div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div></div>';
 }
 function renderTop(){
-  $('top').innerHTML='<div class="brand"><small class="ver">v'+VERSION+'</small><h1>Idle Immortal</h1><span class="realm">'+realmName()+'</span></div>'
+  $('top').innerHTML='<div class="brand"><small class="ver">v'+VERSION+'　Idle Immortal</small><h1>數值修仙傳</h1><span class="realm">'+realmName()+'</span></div>'
     +'<div class="wallet"><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b></div></div>';
 }
 function renderLog(){

@@ -1,4 +1,4 @@
-# Idle Immortal
+# 數值修仙傳 Idle Immortal
 
 修仙題材的放置遊戲，借鏡 Melvor Idle。單一 HTML 檔，免安裝，直接在瀏覽器遊玩。
 
