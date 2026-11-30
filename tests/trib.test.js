@@ -24,3 +24,14 @@ S.layer=4;assert(d.qiMax()>cap3,'cap grows with layer');
 for(let r=0;r<8;r++){S.realm=r;for(let l=1;l<=10;l++){S.layer=l;assert(d.qiMax()>=(l<10?d.layerCost():d.breakCost()),'cap covers cost r'+r+' l'+l);}}
 go({tab:'char'});assert(els.panel.innerHTML.includes('靈氣')&&els.panel.innerHTML.includes('生命'));
 console.log('qi cap ok');
+// each strike costs 生命 and 靈氣; with qi to spare 生命 damage is halved; 法寶 reduces both
+// rich: qi left after breakthrough shields every strike
+{ready(3);S.xp.vit=1e9;S.eq.t=null;S.hp=d.maxHp();const n=7,qc=Math.round(1e6*0.02);S.qi=d.breakCost()+qc*n;const h0=S.hp;
+ Math.random=()=>0.5;d.breakthrough();Math.random=R;
+ assert(S.log.some(e=>e.m.includes('扛過 7 道天雷')&&e.m.includes('靈氣 −'+(qc*n>=1e4?(qc*n/1e4).toFixed(1)+'萬':qc*n))),'qi drained '+S.log[1].m);}
+// 靈氣護體 halves 生命 loss (preview); 法寶 cuts it further
+ready(3);S.xp.vit=0;S.eq.t=null;S.qi=d.breakCost();go({tab:'meditate'});const noShield=+els.panel.innerHTML.match(/預計損失生命約 (\d+)/)[1];
+S.qi=d.breakCost()+1e9;go({tab:'meditate'});const shield=+els.panel.innerHTML.match(/預計損失生命約 (\d+)/)[1];
+assert(Math.abs(shield*2-noShield)<=2,'half '+shield+' vs '+noShield);
+S.eq.t='t8';go({tab:'meditate'});const res=+els.panel.innerHTML.match(/預計損失生命約 (\d+)/)[1];assert(els.panel.innerHTML.includes('法寶減免 40%')&&res<shield,'treasure '+res);
+console.log('trib qi ok');
