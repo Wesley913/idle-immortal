@@ -16,6 +16,12 @@
 }
 html[data-theme=fairy]{--page:#ebe3f1; --surface:#f5effa; --card:#fbf7fd; --track:#ddd2e8; --ink:#3a2f52; --ink2:#655a7f; --accent:#a8467e; --act:#6f52bd; --act-a:#5a3fa3; --act-b:#9a84dc; --good:#24744f; --warn:#a3341d; --warn-a:#e0846f; --gold:#c08a2a; --gold-a:#a8741c; --gold-b:#e0b45a; --tint0:rgba(58,47,82,.05); --tint:rgba(58,47,82,.07); --tint2:rgba(58,47,82,.12); --warn-tint:rgba(196,71,47,.12); --tag-bg:rgba(111,82,189,.13); --tag-ink:#45348a; --seal-bg:rgba(214,90,140,.18); --seal-ink:#8f2955; --up-ink:#83590f; --overlay:rgba(60,48,80,.45); --on-act:#fdfbff; --mtn:0; --en-j:#c4457a; --en-q:#5a3fa3; --en-s:#93661a; color-scheme:light;}
 html[data-theme=dnd]{--page:#d8c6a0; --surface:#e5d6b3; --card:#eee2c3; --track:#c7b086; --ink:#2b1f15; --ink2:#53402e; --accent:#8e2020; --act:#7c1d1d; --act-a:#5e1414; --act-b:#a53a2a; --good:#2a6233; --warn:#862c14; --warn-a:#7a2814; --gold:#a8781c; --gold-a:#85600f; --gold-b:#c9993a; --tint0:rgba(43,31,21,.06); --tint:rgba(43,31,21,.08); --tint2:rgba(43,31,21,.14); --warn-tint:rgba(163,58,31,.14); --tag-bg:rgba(43,31,21,.10); --tag-ink:#3b2b1d; --seal-bg:#7c1d1d; --seal-ink:#f5ead0; --up-ink:#6e4a0c; --overlay:rgba(40,28,18,.55); --on-act:#f6ecd4; --mtn:0; --en-j:#8e2a20; --en-q:#24566a; --en-s:#6b4a10; color-scheme:light;}
+/* 灰階: for color-blind players and e-ink readers — meaning never relies on hue, no motion */
+html[data-theme=gray]{--page:#ffffff; --surface:#f5f5f5; --card:#ebebeb; --track:#ffffff; --ink:#000000; --ink2:#333333; --accent:#000000; --act:#000000; --act-a:#000000; --act-b:#000000; --good:#000000; --warn:#000000; --warn-a:#000000; --gold:#666666; --gold-a:#666666; --gold-b:#666666; --tint0:rgba(0,0,0,.05); --tint:rgba(0,0,0,.07); --tint2:rgba(0,0,0,.14); --warn-tint:rgba(0,0,0,.1); --tag-bg:rgba(0,0,0,.08); --tag-ink:#000000; --seal-bg:#000000; --seal-ink:#ffffff; --up-ink:#000000; --overlay:rgba(0,0,0,.5); --on-act:#ffffff; --mtn:0; --en-j:#000000; --en-q:#555555; --en-s:#888888; color-scheme:light;}
+html[data-theme=gray] .bar{box-shadow:inset 0 0 0 1px #000}
+html[data-theme=gray] .bar>i,html[data-theme=gray] .card,html[data-theme=gray] .btn{transition:none}
+html[data-theme=gray] .short{font-weight:700;text-decoration:underline}
+html[data-theme=gray] .btn.stop,html[data-theme=gray] .btn:disabled{box-shadow:inset 0 0 0 1px #000}
 .brand h1,.head h2,.card h3,.dlg h3{font-family:var(--font-d);font-weight:600}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--page);}
@@ -119,8 +125,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.23';
+const VERSION='0.01.24';
 const PATCH_NOTES=[
+ ['0.01.24','2026-11-30',['新增「灰階」主題：只用黑白灰，給色盲玩家與黑白電子書使用；警示改用粗體底線，進度條加黑框，關閉動畫與小畫面動態以減少電子紙刷新']],
  ['0.01.23','2026-11-30',['精氣神改用三色進度條（精紅、氣藍、神金，每個主題各自配色），行動列中上下排列，與角色頁一致']],
  ['0.01.22','2026-11-30',['行動列的精氣神改為三欄對齊，手機上不再斷行']],
  ['0.01.21','2026-11-30',['「氣血」改名為「血量」','新增精、氣、神（各 100）：採集耗精，煉器耗精與神，煉丹耗氣與神，歷練每擊敗一隻耗精與氣；打坐不耗，反而回復','精氣神每分鐘自然回復 2（閒置時 5）；用完不會停止行動，但會「疲憊」、速度變慢 1/3']],
@@ -227,7 +234,7 @@ const UPG=[
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
 // theme is a device preference, kept outside the save so reset/import don't touch it
-const THEMES=[['shan','山水'],['fairy','童話'],['dnd','地城']], TKEY='ii_theme';
+const THEMES=[['shan','山水'],['fairy','童話'],['dnd','地城'],['gray','灰階']], TKEY='ii_theme';
 let theme=(()=>{try{return localStorage.getItem(TKEY)}catch(e){}})();if(!THEMES.some(t=>t[0]===theme))theme='shan';
 const applyTheme=()=>{document.documentElement&&(document.documentElement.dataset.theme=theme);};applyTheme();
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
@@ -496,7 +503,7 @@ function drawPet(){
     case 'combat':{const d=f?2:0;spr('stand',4+d,9);if(f)line(11+d,17,19,17,'+');else line(11,17,14,12,'+');spr('mon',f?21:20,14);if(f){px(19,12,'*');px(18,17,'*');}break;}
   }
 }
-function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';const n=Date.now();if(n-petLast>=250){petLast=n;petT++;drawPet();}requestAnimationFrame(frame);}
+function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';const n=Date.now();if(n-petLast>=250){petLast=n;if(theme!=='gray')petT++;drawPet();}requestAnimationFrame(frame);}
 function xpBar(sk){
   const l=lv(sk),cur=S.xp[sk]-lvXp[l],need=l>=99?1:lvXp[l+1]-lvXp[l];
   const pct=l>=99?100:Math.min(100,cur/need*100);
