@@ -6,82 +6,85 @@
 <title>Idle Immortal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* layout: sticky status bar, current-action strip, scrolling tab row, card grid, log footer */
-  --bg:#0c1118; --surface:#131a23; --surface2:#1a2330; --line:#243040;
-  --text:#e7edf3; --muted:#8b99a9; --gold:#d8b05f; --jade:#3fae8c; --red:#d95c5c;
-  --font-d:'Noto Serif TC','Songti TC','PMingLiU',serif;
-  --font-b:'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;
+  /* Mercury 夜色（同 INVEST 報告樣式指南 v1.10）：三階填色、不加外框；靛藍是唯一行動色，金只代表靈氣，橘代表危險 */
+  --page:#171721; --surface:#1e1e2a; --card:#26263a; --track:#2e2e42;
+  --ink:#ededf3; --ink2:#a9a9b8; --accent:#9cb4e8; --act:#5266eb;
+  --good:#4fd18b; --warn:#ff9d5c; --gold:#c6923c;
+  --font-b:Inter,'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,-apple-system,sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:15px;line-height:1.5}
-#app{max-width:980px;margin:0 auto;padding:0 16px 40px}
+html,body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.6;font-weight:380;-webkit-text-size-adjust:100%}
+b,strong{font-weight:560}
+#app{max-width:980px;margin:0 auto;padding:0 16px 48px}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,.tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-small{color:var(--muted)}
+button:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+small{color:var(--ink2)}
 .num{font-variant-numeric:tabular-nums}
 
-.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 10px;border-bottom:1px solid var(--line)}
-.brand h1{font-family:var(--font-d);font-weight:900;font-size:22px;margin:0;letter-spacing:.12em}
-.realm{color:var(--gold);font-size:13px;letter-spacing:.08em}
+.top{position:sticky;top:0;z-index:5;background:var(--page);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 12px}
+.brand h1{font-weight:480;font-size:21px;margin:0;letter-spacing:.3px}
+.realm{display:inline-block;margin-top:4px;font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;background:rgba(198,146,60,.2);color:#ead3a6}
 .wallet{display:flex;gap:18px;text-align:right}
 .wallet small{display:block;font-size:12px}
-.wallet b{font-size:18px;font-variant-numeric:tabular-nums}
+.wallet b{font-size:20px;font-weight:420;font-variant-numeric:tabular-nums}
 
-.active{margin:14px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:14px;align-items:center}
+.active{margin:10px 0 14px;background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center}
 .active .grow{flex:1;min-width:0}
-.active .lbl{font-size:14px;margin-bottom:6px}
-.bar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
-.bar>i{display:block;height:100%;width:0;background:var(--jade)}
-.bar.hp>i{background:var(--red)}
+.active .lbl{font-size:15px;margin-bottom:8px}
+.bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--act);border-radius:99px}
+.bar.hp>i{background:var(--warn)}
 .bar.qi>i{background:var(--gold)}
-.btn{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:7px 14px;min-height:38px}
-.btn:hover{border-color:var(--muted)}
-.btn.gold{background:var(--gold);color:#1b1405;border-color:var(--gold);font-weight:700}
-.btn.stop{border-color:var(--red);color:var(--red)}
+.btn{background:rgba(156,180,232,.14);border:0;border-radius:10px;padding:8px 16px;min-height:44px;color:var(--ink)}
+.btn:hover{background:rgba(156,180,232,.22)}
+.btn.pri{background:var(--act);color:#fff;font-weight:500}
+.btn.stop{background:rgba(255,157,92,.16);color:var(--warn)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
-.tab{flex:0 0 auto;background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--muted);white-space:nowrap}
-.tab.on{background:var(--surface2);color:var(--gold);border-color:var(--gold)}
-.tab em{font-style:normal;font-size:12px;margin-left:6px;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.tab{flex:0 0 auto;background:rgba(156,180,232,.1);border:0;border-radius:999px;padding:8px 16px;min-height:40px;color:var(--ink2);white-space:nowrap}
+.tab.on{background:var(--act);color:#fff}
+.tab em{font-style:normal;font-size:12px;margin-left:6px;opacity:.75}
 
-.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:6px 0 8px}
-.head h2{font-family:var(--font-d);font-size:20px;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.card.run{border-color:var(--jade)}
-.card.lock{opacity:.55}
-.card h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px}
-.card p{margin:0;font-size:13px;color:var(--muted)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 0 6px}
+.head h2{font-size:18px;font-weight:480;letter-spacing:.3px;margin:0}
+.grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+@media(min-width:768px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card.run{background:var(--card)}
+.card.lock{opacity:.5}
+.card h3{margin:0;font-size:16px;font-weight:480;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card p{margin:0;font-size:13.5px;color:var(--ink2)}
 .card .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.card .push{margin-top:auto;padding-top:6px}
-.short{color:var(--red)}
-.tag{font-size:12px;color:var(--gold)}
+.card .push{margin-top:auto;padding-top:8px}
+.short{color:var(--warn)}
+.tag{font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;background:rgba(156,180,232,.18);color:#dfe6f7;white-space:nowrap}
+.tag.hi{background:var(--act);color:#fff}
 .wide{grid-column:1/-1}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-.stats div{background:var(--surface2);border-radius:8px;padding:8px 10px}
-.stats small{display:block;font-size:12px}
-.stats b{font-variant-numeric:tabular-nums}
+.stats div{background:var(--surface);border-radius:12px;padding:10px 12px}
+.stats small{display:block;font-size:12.5px}
+.stats b{font-size:16px;font-weight:520;font-variant-numeric:tabular-nums}
 .fight{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:520px){.fight{grid-template-columns:1fr}}
 
-.log{margin-top:18px}
-.log h4{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:500}
-.log ul{list-style:none;margin:0;padding:0;max-height:180px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
-.log li{padding:6px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+.log{margin-top:20px}
+.log h4{margin:0 0 6px;font-size:13px;color:var(--ink2);font-weight:480}
+.log ul{list-style:none;margin:0;padding:4px 16px;max-height:200px;overflow:auto;background:var(--surface);border-radius:16px}
+.log li{padding:8px 0;font-size:13.5px;border-bottom:1px solid var(--track)}
 .log li:last-child{border-bottom:0}
-.log li.up{color:var(--gold)} .log li.bad{color:var(--red)} .log li.good{color:var(--jade)}
-textarea{width:100%;min-height:90px;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:ui-monospace,monospace;font-size:12px}
+.log li.up{color:#ead3a6} .log li.bad{color:var(--warn)} .log li.good{color:var(--good)}
+textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);border:0;border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:12px}
 #modal:empty{display:none}
-#modal{position:fixed;inset:0;background:rgba(5,8,12,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
-.dlg{background:var(--surface);border:1px solid var(--gold);border-radius:12px;max-width:420px;width:100%;padding:18px;max-height:85%;overflow:auto}
-.dlg h3{font-family:var(--font-d);margin:0 0 8px;color:var(--gold)}
-.dlg ul{margin:8px 0 14px;padding-left:18px}
-@media(prefers-reduced-motion:no-preference){.card{transition:border-color .2s}}
+#modal{position:fixed;inset:0;background:rgba(10,10,16,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dlg{background:var(--card);border-radius:16px;max-width:420px;width:100%;padding:20px;max-height:85%;overflow:auto}
+.dlg h3{font-weight:480;font-size:18px;margin:0 0 6px}
+.dlg ul{margin:8px 0 16px;padding-left:18px}
+@media(prefers-reduced-motion:no-preference){.card,.btn{transition:background .2s}}
 </style>
 </head>
 <body>
@@ -97,8 +100,9 @@ textarea{width:100%;min-height:90px;background:var(--surface2);color:var(--text)
 <script>
 (function(){
 'use strict';
-const VERSION='0.2.0';
+const VERSION='0.3.0';
 const PATCH_NOTES=[
+ ['0.3.0','2026-11-30',['介面改用夜色配色：區塊靠填色深淺區分、不加外框；靛藍按鈕是唯一行動色，金色只代表靈氣，橘色代表危險（取代紅色）','進行中的行動與歷練改以靛藍「進行中」標籤標示','手機單欄、平板以上兩欄；按鈕與分頁可點範圍加大']],
  ['0.2.0','2026-11-30',['新增「精通」：每個行動各自累積精通等級（1–99），每級耗時 −0.2%、雙倍產出機率 +0.5%','修正：舊存檔缺少技能欄位時，該技能經驗會變成無效數值']],
  ['0.1.0','2026-11-30',['首個版本：打坐、採藥、採礦、煉丹、煉器、歷練、境界突破、洞府、離線收益、存檔匯出入']]];
 const XP_SCALE=3, MAX_OFFLINE=8*3600e3, ROUND=2000, KEY='wendao_dongfu_v1';
@@ -335,8 +339,8 @@ function actCard(sk,a){
   if(a.out&&ITEMS[a.out].def)extra=' · 防禦 +'+ITEMS[a.out].def;
   if(a.out&&ITEMS[a.out].heal)extra=' · 回復 '+ITEMS[a.out].heal;
   const ml=mLv(sk,a.id),mxp=(S.mx[sk]||{})[a.id]||0,mp=ml>=99?100:(mxp-lvXp[ml])/(lvXp[ml+1]-lvXp[ml])*100;
-  const mast=locked?'':'<p class="num">精通 Lv '+ml+'　耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p><div class="bar qi"><i style="width:'+mp+'%"></i></div>';
-  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+a.n+'</span><span class="tag">Lv '+a.lv+'</span></h3>'
+  const mast=locked?'':'<div class="row"><p class="num">精通 Lv '+ml+'</p><p class="num">耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i style="width:'+mp+'%"></i></div>';
+  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+a.n+'</span>'+(run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
     +'<p>'+(bits.join('　')||'')+extra+'</p>'+inp+'<p class="num">'+meta+'</p>'+mast
     +'<div class="push">'+(locked?'<small>需要 '+SK[sk].n+' Lv '+a.lv+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>';
@@ -349,7 +353,7 @@ function realmCard(){
     +'<div class="bar qi"><i style="width:'+Math.min(100,S.qi/cost*100)+'%"></i></div>'
     +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(cost)+'　打坐需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'
     +'<p>突破後：所有技能經驗 +25%，氣血 +20%，傷害 +10%，並回復全部氣血。</p>'
-    +'<div class="push"><button class="btn gold" data-a="break" '+(ok?'':'disabled')+'>突破</button></div></div>';
+    +'<div class="push"><button class="btn pri" data-a="break" '+(ok?'':'disabled')+'>突破</button></div></div>';
 }
 function skillPanel(sk){
   let h=skillHead(sk)+'<div class="grid">';
@@ -376,7 +380,7 @@ function combatPanel(){
     const locked=lv('sword')<z.lv||S.realm<z.rl;
     const run=S.act&&S.act.t==='combat'&&S.act.z===i;
     const drops=z.drop.map(d=>ITEMS[d[0]].n).join('、');
-    return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span><span class="tag">'+z.m+'</span></h3>'
+    return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
       +'<p class="num">氣血 '+z.hp+'　攻擊 '+z.atk+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
       +'<p>靈石 '+z.st[0]+'–'+z.st[1]+'　掉落：'+drops+'</p>'
       +'<div class="push">'+(locked?'<small>需要 劍道 Lv '+z.lv+(z.rl?'、'+REALMS[z.rl]:'')+'</small>'
@@ -391,8 +395,8 @@ function bagPanel(){
   h+='<div class="grid">'+ids.map(id=>{
     const it=ITEMS[id],n=S.inv[id];
     let btns='<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button> <button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售</button>';
-    if(it.k==='wpn'||it.k==='arm')btns='<button class="btn gold" data-a="equip" data-i="'+id+'">裝備</button> '+btns;
-    if(it.k==='pill')btns='<button class="btn '+(S.pill===id?'gold':'')+'" data-a="pill" data-i="'+id+'">'+(S.pill===id?'自動服用中':'設為自動服用')+'</button> '+btns;
+    if(it.k==='wpn'||it.k==='arm')btns='<button class="btn pri" data-a="equip" data-i="'+id+'">裝備</button> '+btns;
+    if(it.k==='pill')btns='<button class="btn '+(S.pill===id?'pri':'')+'" data-a="pill" data-i="'+id+'">'+(S.pill===id?'自動服用中':'設為自動服用')+'</button> '+btns;
     return '<div class="card"><h3><span>'+it.n+'</span><span class="num">×'+fmt(n)+'</span></h3><p>'+KIND_NAME[it.k]+'　單價 '+it.p+(it.atk?'　攻擊 +'+it.atk:'')+(it.def?'　防禦 +'+it.def:'')+(it.heal?'　回復 '+it.heal:'')+'</p><div class="push row" style="justify-content:flex-start;flex-wrap:wrap">'+btns+'</div></div>';
   }).join('')+'</div>';
   const eqs=[['w','兵器'],['a','護甲']].filter(e=>S.eq[e[0]]);
@@ -403,7 +407,7 @@ function homePanel(){
   return '<div class="head"><h2>洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div><div class="grid">'+UPG.map(u=>{
     const l=S.up[u.k],c=upCost(u),max=l>=10;
     return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / 10</span></h3><p>'+u.d+'</p><div class="bar"><i style="width:'+l*10+'%"></i></div>'
-      +'<div class="push"><button class="btn gold" data-a="up" data-k="'+u.k+'" '+(max||S.stones<c?'disabled':'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button></div></div>';
+      +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||S.stones<c?'disabled':'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button></div></div>';
   }).join('')+'</div>';
 }
 function setPanel(){
@@ -430,7 +434,7 @@ function renderActive(){
   const lbl=actLabel();
   $('active').innerHTML=lbl
     ?'<div class="grow"><div class="lbl">'+lbl+'</div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div></div><button class="btn stop" data-a="stop">停止</button>'
-    :'<div class="grow"><div class="lbl" style="color:var(--muted)">靜坐中，尚未選擇行動</div></div>';
+    :'<div class="grow"><div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div></div>';
 }
 function renderTop(){
   $('top').innerHTML='<div class="brand"><h1>Idle Immortal</h1><span class="realm">'+realmName()+'</span> <small>v'+VERSION+'</small></div>'
@@ -467,7 +471,7 @@ function showOffline(t,ms){
   for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
   if(t.died)li.push('途中不敵妖獸，已重傷撤退');
   if(!li.length)return;
-  $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>閉關歸來</h3><small>離開 '+(hh?hh+' 小時 ':'')+mm+' 分鐘（最多結算 8 小時）</small><ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul><button class="btn gold" data-a="closeModal">收下</button></div>';
+  $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>閉關歸來</h3><small>離開 '+(hh?hh+' 小時 ':'')+mm+' 分鐘（最多結算 8 小時）</small><ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul><button class="btn pri" data-a="closeModal">收下</button></div>';
 }
 
 /* ---------- events ---------- */
