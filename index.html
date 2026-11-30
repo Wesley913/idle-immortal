@@ -114,8 +114,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.19';
+const VERSION='0.01.20';
 const PATCH_NOTES=[
+ ['0.01.20','2026-11-30',['新增六項基本屬性：根骨、靈力、身法、神識、悟性、福緣；開局各 10，每升一層全屬性 +2，每次突破 +10，取代原本境界的百分比加成','戰鬥改由屬性推算：身法加快出手並可閃避、神識提高暴擊率（1.5 倍傷害）；你和妖獸各自計時出手','福緣：提高歷練掉落機率、靈石與雙倍產出機率','歷練各區域妖獸重新調整，維持解鎖時的難度；角色頁新增「基本屬性」']],
  ['0.01.19','2026-11-30',['新增「築基丹」：煉丹 Lv 15 解鎖，用靈草 ×6、凝露草 ×3 煉製','突破時可開啟「服用築基丹」：每次嘗試消耗 1 顆，成功率 +20%（最高 100%），任何境界突破皆可使用']],
  ['0.01.18','2026-11-30',['新增「靈田」（洞府頁）：用 3 株靈草播種，依現實時間生長（10 分鐘～4 小時），成熟收成 10～14 株並獲得採集經驗','靈田離線也會生長，不受 8 小時離線上限限制；起始 2 塊，可用靈石開墾至 6 塊','有靈田可收成時，「洞府」分頁會顯示數量，閉關歸來視窗也會提醒']],
  ['0.01.17','2026-11-30',['境界節奏調整：前期境界費用提高、大乘與渡劫大幅降低，各境界耗時改為約前一境界的 1.7～2 倍','突破需求打坐等級提高；成功率改為 50%，打坐每高出需求 1 級 +1%（最高 90%）','聚靈陣改為每級靈氣 +15%','新增「一鍵修煉」：靈氣足夠時一次升滿能升的層數']],
@@ -193,15 +194,15 @@ SK.alch.acts.push({id:50,n:'築基丹',lv:15,iv:6000,xp:60,inp:{h0:6,h1:3},out:'
 const UPKEY={gather:'gather',alch:'craft',forge:'craft'};
 
 const ZONES=[
- {n:'後山野林',m:'野狼',hp:12,atk:2,xp:8,st:[3,8],lv:1,rl:0},
- {n:'幽暗山谷',m:'山魈',hp:40,atk:5,xp:20,st:[10,22],lv:8,rl:0},
- {n:'妖獸森林',m:'妖虎',hp:80,atk:10,xp:45,st:[25,50],lv:20,rl:0},
- {n:'赤炎洞',m:'火蜥',hp:150,atk:17,xp:90,st:[60,110],lv:32,rl:1},
- {n:'玄冰淵',m:'冰蛟',hp:260,atk:26,xp:170,st:[120,220],lv:45,rl:2},
- {n:'魔域邊境',m:'魔將',hp:420,atk:38,xp:320,st:[250,450],lv:60,rl:3},
- {n:'九幽冥河',m:'鬼將',hp:700,atk:65,xp:550,st:[450,800],lv:75,rl:4},
- {n:'雷澤',m:'雷鵬',hp:1100,atk:85,xp:900,st:[800,1400],lv:85,rl:5},
- {n:'天外戰場',m:'天魔',hp:1700,atk:120,xp:1500,st:[1400,2400],lv:95,rl:6}];
+ {n:'後山野林',m:'野狼',hp:25,atk:3,xp:8,st:[3,8],lv:1,rl:0},
+ {n:'幽暗山谷',m:'山魈',hp:70,atk:6,xp:20,st:[10,22],lv:8,rl:0},
+ {n:'妖獸森林',m:'妖虎',hp:115,atk:9,xp:45,st:[25,50],lv:20,rl:0},
+ {n:'赤炎洞',m:'火蜥',hp:330,atk:21,xp:90,st:[60,110],lv:32,rl:1},
+ {n:'玄冰淵',m:'冰蛟',hp:715,atk:34,xp:170,st:[120,220],lv:45,rl:2},
+ {n:'魔域邊境',m:'魔將',hp:1310,atk:50,xp:320,st:[250,450],lv:60,rl:3},
+ {n:'九幽冥河',m:'鬼將',hp:2370,atk:64,xp:550,st:[450,800],lv:75,rl:4},
+ {n:'雷澤',m:'雷鵬',hp:4005,atk:75,xp:900,st:[800,1400],lv:85,rl:5},
+ {n:'天外戰場',m:'天魔',hp:6500,atk:85,xp:1500,st:[1400,2400],lv:95,rl:6}];
 ZONES.forEach((z,i)=>{z.drop=[['h'+i,.5,1,3],['o'+i,.4,1,3],['l'+i,.3,1,1]];});
 
 const REALMS=['煉氣期','築基期','金丹期','元嬰期','化神期','煉虛期','合體期','大乘期','渡劫期'], TOP=REALMS.length-1;
@@ -228,15 +229,18 @@ function fresh(){return{v:1,t:Date.now(),stones:0,qi:0,realm:0,
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
 const lv=s=>levelOf(S.xp[s]);
-// realm progress: each layer adds a tenth of a realm's bonus
-const rp=()=>S.realm+(S.layer-1)/10;
 const layerCost=()=>Math.round(BCOST[S.realm]*S.layer/45), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
 const pillOn=()=>S.bp&&(S.inv.zj||0)>0;
 const breakChance=()=>Math.min(100,Math.min(90,50+(lv('meditate')-BREQ[S.realm]))+(pillOn()?20:0));
-const xpMult=()=>1+0.25*rp();
-const maxHp=()=>Math.floor((20+lv('vit')*4)*(1+0.2*rp()));
-const maxHit=()=>(3+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*(1+0.1*rp())*(1+0.05*S.up.dojo);
-const defense=()=>lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0);
+// six base attributes, all grown by cultivation: start 10, +2 per layer, +10 per breakthrough
+const ATTR=[['gen','根骨','氣血、防禦'],['ling','靈力','攻擊'],['shen','身法','出手速度、閃避'],['sen','神識','暴擊率'],['wu','悟性','技能經驗'],['fu','福緣','掉落、靈石、雙倍產出']];
+const attr=()=>10+2*(S.realm*9+S.layer-1)+10*S.realm;
+const xpMult=()=>1+attr()*0.005;
+const maxHp=()=>Math.floor(20+attr()*4+lv('vit')*4);
+const maxHit=()=>(3+attr()*0.6+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*(1+0.05*S.up.dojo);
+const defense=()=>attr()*0.3+lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0);
+const atkIv=()=>Math.round(ROUND*100/(100+attr())), dodge=()=>Math.min(0.3,attr()*0.001), crit=()=>Math.min(0.5,0.05+attr()*0.002);
+const luckDrop=()=>1+attr()*0.004, luckStone=()=>1+attr()*0.002, luckDbl=()=>attr()*0.0004;
 // mastery: per-action level from repeats; −0.2% time and +0.5% double-output chance per level
 const mLv=(sk,id)=>levelOf((S.mx[sk]||{})[id]||0);
 const interval=(sk,a)=>Math.max(500,a.iv*(1-0.05*(S.up[UPKEY[sk]]||0))*(1-0.002*(mLv(sk,a.id)-1)));
@@ -277,7 +281,7 @@ function complete(sk,a){
   if(!hasInputs(a))return '材料不足';
   if(!outRoom(a))return '儲物戒已滿';
   if(a.inp)for(const k in a.inp)S.inv[k]-=a.inp[k];
-  const m0=mLv(sk,a.id),dbl=Math.random()<m0*0.005?2:1;
+  const m0=mLv(sk,a.id),dbl=Math.random()<m0*0.005+luckDbl()?2:1;
   if(a.out)addItem(a.out,dbl);
   if(a.qi)addQi(Math.round(a.qi*(1+0.15*S.up.qi))*dbl);
   const mx=S.mx[sk]||(S.mx[sk]={});mx[a.id]=(mx[a.id]||0)+addXp(sk,a.xp);
@@ -285,18 +289,24 @@ function complete(sk,a){
   dirty=true;return null;
 }
 function kill(z){
-  const st=rnd(z.st[0],z.st[1]);addStones(st);
+  const st=Math.round(rnd(z.st[0],z.st[1])*luckStone());addStones(st);
   addXp('sword',z.xp);addXp('vit',z.xp);addQi(Math.max(1,Math.round(z.xp*0.2)));
   if(T)T.kills++;
   const got=[],lost=[];
-  for(const d of z.drop){if(Math.random()<d[1]){const n=rnd(d[2],d[3]);if(hasRoom(d[0])){addItem(d[0],n);got.push(ITEMS[d[0]].n+'×'+n);}else lost.push(ITEMS[d[0]].n);}}
+  for(const d of z.drop){if(Math.random()<d[1]*luckDrop()){const n=rnd(d[2],d[3]);if(hasRoom(d[0])){addItem(d[0],n);got.push(ITEMS[d[0]].n+'×'+n);}else lost.push(ITEMS[d[0]].n);}}
   L('擊敗'+z.m+'，靈石 +'+st+(got.length?'，'+got.join('、'):'')+(lost.length?'（儲物戒已滿，未收取：'+lost.join('、')+'）':''),'good');
+}
+// player and monster swing on separate timers so 身法 speeds up only the player
+function hit(){
+  const z=ZONES[S.act.z];
+  if(!S.cm)S.cm={hp:z.hp};
+  S.cm.hp-=Math.max(1,Math.ceil(Math.random()*maxHit()*(Math.random()<crit()?1.5:1)));
+  if(S.cm.hp<=0){kill(z);S.cm=null;}
+  dirty=true;
 }
 function round(){
   const z=ZONES[S.act.z];
-  if(!S.cm)S.cm={hp:z.hp};
-  S.cm.hp-=Math.max(1,Math.ceil(Math.random()*maxHit()));
-  if(S.cm.hp<=0){kill(z);S.cm=null;dirty=true;return;}
+  if(Math.random()<dodge())return;
   S.hp-=Math.floor(Math.random()*(z.atk+1)*100/(100+defense()));
   if(S.hp>0&&S.hp<maxHp()*0.5&&S.pill&&(S.inv[S.pill]||0)>0){
     S.inv[S.pill]--;S.hp=Math.min(maxHp(),S.hp+ITEMS[S.pill].heal);
@@ -322,7 +332,9 @@ function step(dt){
       if(err){L(err+'，已停止','bad');if(T)T.stop=err;S.act=null;dirty=true;break;}
     }
   }else{
-    while(S.act&&S.act.t==='combat'&&S.act.prog>=ROUND){S.act.prog-=ROUND;round();}
+    S.act.mp=(S.act.mp||0)+dt;
+    while(S.act&&S.act.t==='combat'&&S.act.prog>=atkIv()){S.act.prog-=atkIv();hit();}
+    while(S.act&&S.act.t==='combat'&&S.act.mp>=ROUND){S.act.mp-=ROUND;round();}
   }
 }
 function advance(ms){while(ms>0){const d=Math.min(ms,500);step(d);ms-=d;}}
@@ -423,7 +435,7 @@ function actLabel(){
 }
 function actPct(){
   if(!S.act)return 0;
-  const iv=S.act.t==='combat'?ROUND:interval(S.act.sk,getAct(S.act.sk,S.act.id));
+  const iv=S.act.t==='combat'?atkIv():interval(S.act.sk,getAct(S.act.sk,S.act.id));
   return Math.min(100,(S.act.prog+Date.now()-last)/iv*100);
 }
 /* ---------- pet screen: 32×24 one-bit LCD scene that follows the current action ---------- */
@@ -502,7 +514,7 @@ function realmCard(){
     const c=layerCost();
     return '<div class="card wide"><h3><span>修煉：'+realmName()+' → '+CN[S.layer]+'層</span><span class="tag num">'+S.layer+' / 10</span></h3>'+qiBar(c)
       +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'</p>'
-      +'<p>每層：所有技能經驗 +2.5%，氣血 +2%，傷害 +1%。修到十層後可嘗試突破。</p>'
+      +'<p>每層：全屬性 +2；突破成功：全屬性 +10。修到十層後可嘗試突破。</p>'
       +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="layer" '+(S.qi>=c?'':'disabled')+'>修煉</button><button class="btn" data-a="layerMax" '+(S.qi>=c?'':'disabled')+'>一鍵修煉</button></div></div>';
   }
   const c=breakCost(),req=BREQ[S.realm],ok=S.qi>=c&&lv('meditate')>=req,ch=breakChance();
@@ -567,14 +579,22 @@ function bagPanel(){
   return h;
 }
 function charPanel(){
-  const hp=Math.max(0,S.hp),mh=maxHp(),r=rp(),w=S.eq.w?ITEMS[S.eq.w]:null,ar=S.eq.a?ITEMS[S.eq.a]:null;
+  const hp=Math.max(0,S.hp),mh=maxHp(),w=S.eq.w?ITEMS[S.eq.w]:null,ar=S.eq.a?ITEMS[S.eq.a]:null;
   const row=(k,v,sub)=>'<div class="row"><p>'+k+'</p><p class="num" style="color:var(--ink)">'+v+'</p></div>'+(sub?'<p style="font-size:12.5px">'+sub+'</p>':'');
   let h='<div class="head"><h2>'+ic('char')+'角色</h2><span class="realm">'+realmName()+'</span></div><div class="grid">';
+  const A=attr(),pct=v=>(v*100).toFixed(1)+'%';
+  h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界 +'+(A-10)+'</span></h3>'
+    +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+A+'</b></div>').join('')+'</div>'
+    +'<p style="font-size:12.5px">開局各 10 點；每升一層全屬性 +2，每次突破全屬性 +10。</p></div>';
   h+='<div class="card"><h3><span>戰鬥屬性</span></h3>'
-    +row('氣血',Math.floor(hp)+' / '+mh,'（20 + 體魄 Lv '+lv('vit')+' × 4）× 境界 +'+Math.round(20*r)+'%')
-    +row('最大傷害',maxHit().toFixed(1),'（3 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 境界 +'+Math.round(10*r)+'% × 演武場 +'+5*S.up.dojo+'%')
-    +row('防禦',defense().toFixed(1),'體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0))
-    +row('技能經驗加成','+'+Math.round(25*r)+'%','來自境界與層數')+'</div>';
+    +row('氣血',Math.floor(hp)+' / '+mh,'20 + 根骨 '+A+' × 4 + 體魄 Lv '+lv('vit')+' × 4')
+    +row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+A+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 演武場 +'+5*S.up.dojo+'%')
+    +row('防禦',defense().toFixed(1),'根骨 '+A+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0))
+    +row('出手間隔',(atkIv()/1000).toFixed(2)+' 秒','2 秒 × 100 ÷（100 + 身法 '+A+'）')
+    +row('閃避率',pct(dodge()),'身法 × 0.1%（最高 30%）')
+    +row('暴擊率',pct(crit()),'5% + 神識 × 0.2%（最高 50%），暴擊 1.5 倍傷害')
+    +row('技能經驗加成','+'+pct(xpMult()-1),'悟性 × 0.5%')
+    +row('福緣加成','掉落 ×'+luckDrop().toFixed(2),'靈石 ×'+luckStone().toFixed(2)+'，雙倍產出 +'+pct(luckDbl()))+'</div>';
   h+='<div class="card"><h3><span>裝備</span></h3>'
     +row('兵器',w?w.n+'　攻擊 +'+w.atk:'無')+row('護甲',ar?ar.n+'　防禦 +'+ar.def:'無')
     +row('自動服用',S.pill?ITEMS[S.pill].n+'（'+(S.inv[S.pill]||0)+'）':'未設定')
