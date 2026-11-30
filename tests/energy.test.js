@@ -6,22 +6,30 @@ const store={wendao_dongfu_v1:JSON.stringify({xp:{meditate:0},t:Date.now()})};//
 global.localStorage={getItem:k=>store[k]||null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 assert(S.en.j===100&&S.en.q===100&&S.en.s===100,'old save starts full');
-// gathering spends 精 only
+// 氣: everything but 修行 spends it; at 0 → 疲憊 (slower, keeps running)
 S.ring=6;go({a:'start',sk:'gather',id:'0'});d.advance(30e3);
-assert(S.en.j<100&&S.en.q===100&&S.en.s===100,'gather uses 精 '+JSON.stringify(S.en));
-// drain 精 -> tired: interval ×1.5, label shows 疲憊, action keeps running
-S.en.j=0;const a=d.SK.gather.acts[0];go({tab:'gather'});assert(els.active.innerHTML.includes('疲憊'),'tired tag');
-const n0=S.inv.h0||0;d.advance(45e3);const slow=(S.inv.h0||0)-n0;S.en.j=100;const n1=S.inv.h0;d.advance(45e3);const fast=S.inv.h0-n1;
+assert(S.en.q<100&&S.en.j===100&&S.en.s===100,'gather uses 氣 '+JSON.stringify(S.en));
+S.en.q=0;go({tab:'gather'});assert(els.active.innerHTML.includes('疲憊'),'tired tag');
+const n0=S.inv.h0||0;d.advance(45e3);const slow=(S.inv.h0||0)-n0;S.en.q=100;const n1=S.inv.h0;d.advance(45e3);const fast=S.inv.h0-n1;
 assert(S.act&&slow>0&&fast>slow,'slower when tired: '+slow+' vs '+fast);
-// meditation restores, idle regen 5/min
-go({a:'stop'});S.en={j:10,q:10,s:10};d.advance(60e3);assert(Math.abs(S.en.j-15)<0.01,'idle +5/min '+S.en.j);
-go({a:'start',sk:'meditate',id:'0'});const j0=S.en.j;d.advance(60e3);assert(S.en.j-j0>8,'meditate restores '+(S.en.j-j0));
-// capped at 100
-S.en={j:99.9,q:99.9,s:99.9};d.advance(600e3);assert(S.en.j===100&&S.en.s===100,'cap');
-// alchemy spends 氣+神, forge 精+神, combat kill 精+氣
-S.en={j:100,q:100,s:100};S.inv={h0:99};S.xp.craft=0;go({a:'start',sk:'craft',id:'0'});d.advance(30e3);assert(S.en.q<100&&S.en.s<100&&S.en.j===100,'alch '+JSON.stringify(S.en));
-S.en={j:100,q:100,s:100};S.inv={o0:99};go({a:'start',sk:'craft',id:'200'});d.advance(30e3);assert(S.en.j<100&&S.en.s<100&&S.en.q===100,'forge');
-S.en={j:100,q:100,s:100};S.hp=d.maxHp();go({a:'fight',z:'0'});d.advance(60e3);assert(S.en.j<100&&S.en.q<100&&S.en.s===100,'combat '+JSON.stringify(S.en));
+// 煉製 spends 氣 + a little 神; combat 氣 only
+S.en={j:100,q:100,s:100};S.inv={h0:99};S.xp.craft=0;go({a:'start',sk:'craft',id:'0'});d.advance(30e3);assert(S.en.q<100&&S.en.s<100&&S.en.s>99&&S.en.j===100,'craft '+JSON.stringify(S.en));
+S.en={j:100,q:100,s:100};S.xp.sword=1e9;S.xp.vit=1e9;S.hp=d.maxHp();go({a:'fight',z:'0'});d.advance(60e3);assert(S.en.q<100&&S.en.j===100&&S.en.s===100,'combat '+JSON.stringify(S.en));
+// 精: same skill > 10 min drains it; switching resets the clock; 修行 restores
+S.en={j:100,q:100,s:100};S.hp=d.maxHp();d.advance(9*60e3);assert(S.en.j===100,'no drain under 10 min');
+S.hp=1e9;d.advance(5*60e3);assert(S.en.j<100,'drains after 10 min '+S.en.j);
+const j1=S.en.j;S.inv={h0:999};S.ring=6;go({a:'start',sk:'gather',id:'0'});d.advance(5*60e3);assert(Math.abs(S.en.j-j1)<0.01,'switch resets clock');
+// low 精 → 分心: half xp on average, shown on the action bar
+S.en.j=60;assert(d.distractP()===0);S.en.j=30;assert(Math.abs(d.distractP()-0.5)<1e-9);S.en.j=0;assert(d.distractP()===1);
+go({tab:'gather'});assert(els.active.innerHTML.includes('分心 100%'),'tag');
+S.en.q=100;const R=Math.random;Math.random=()=>0.99;const x0=S.xp.gather;d.advance(3000);const xd=S.xp.gather-x0;
+S.en.j=100;S.fx=null;const x1=S.xp.gather;d.advance(3000);const xn=S.xp.gather-x1;Math.random=R;assert(xd>0&&Math.abs(xd*2-xn)<=1,'half xp '+xd+' vs '+xn);
+// 修行 restores 氣 and 精, 神 only by chance; no natural 神 regen
+S.en={j:10,q:10,s:10};go({a:'stop'});d.advance(60e3);assert(S.en.s===10&&S.en.q>10&&S.en.j>10,'idle: no 神 '+JSON.stringify(S.en));
+go({a:'start',sk:'meditate',id:'0'});const before={...S.en};Math.random=()=>0.1;d.advance(60e3);Math.random=R;
+assert(S.en.j-before.j>15&&S.en.s>before.s,'meditate restores '+JSON.stringify(S.en));
+// 神 scales qi cap and gain
+S.en.s=100;const c100=d.qiMax();S.en.s=0;const c0=d.qiMax();assert(Math.abs(c100/c0-1.5)<0.01,'cap ×1.2 vs ×0.8');
 // UI: 生命 label, char page card
 go({tab:'char'});assert(els.panel.innerHTML.includes('精氣神')&&els.panel.innerHTML.includes('生命')&&!els.panel.innerHTML.includes('氣血'));
 console.log('en ok');

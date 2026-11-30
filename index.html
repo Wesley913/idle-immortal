@@ -126,8 +126,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.36';
+const VERSION='0.01.37';
 const PATCH_NOTES=[
+ ['0.01.37','2026-11-30',['精氣神重新定義。氣（氣力）：修行以外的行動都會消耗，是基本行動點數，用完會疲憊變慢','精（精神）：同一件事連續做超過 10 分鐘開始下降；低於 60 時可能「分心」，越低越容易，分心時經驗減半、不會雙倍、歷練掉落與靈石減半；修行與閒置回復','神（神識）：煉製與天劫會消耗，沒有自然回復，只有修行有機率慢慢回復；神越高，靈氣獲得與上限越高（×0.8～×1.2）']],
  ['0.01.36','2026-11-30',['天劫每道雷同時扣生命與靈氣：突破後剩下的靈氣足夠時「靈氣護體」，生命傷害減半；靈氣用完後全額扣生命','壓境與存多的靈氣因此能多擋幾道雷；護甲的防禦照樣減傷','法寶新增「天劫減免」（5%～40%，依階級），同時減少天雷扣的生命與靈氣','突破卡會預估護體道數與生命損失']],
  ['0.01.35','2026-11-30',['一到十層改為自動升層：靈氣足夠就升，移除「修煉」「一鍵修煉」按鈕；離線升層會顯示在閉關歸來視窗','新增「壓境修煉」：十層後可再手動修到十二層，每層靈氣是第九升十層的兩倍；每層突破成功率 +5%、靈氣上限提高，但不加屬性']],
  ['0.01.34','2026-11-30',['天劫改為必定發生：築基期起每次嘗試突破都會先降天劫，扛過才擲成功率','「血量」改名為「生命」','靈氣新增上限：隨境界與層數提高，足夠支付目前的修煉與突破；滿了之後修行、歷練得到的靈氣不再增加，修行卡會標示「靈氣已滿」','頂部靈氣下方顯示上限，角色頁顯示「靈氣 目前 / 上限」']],
@@ -280,7 +281,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},fx:null,farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -303,12 +304,18 @@ const luckDrop=()=>1+attr()*0.004, luckStone=()=>1+attr()*0.002, luckDbl=()=>att
 const mLv=(sk,id)=>levelOf((S.mx[sk]||{})[id]||0);
 // 精氣神: max 100 each, spent per completed action; when any needed one is empty the action runs 1/3 slower (never stops)
 const EN=[['j','精'],['q','氣'],['s','神']], EN_MAX=100, TIRED=1.5;
-const EN_COST={gather:{j:.25},forge:{j:.25,s:.25},alch:{q:.25,s:.25},combat:{j:.5,q:.5}};
+// 氣 (氣力): action points, spent by everything except 修行; at 0 you are 疲憊 (slower).
+// 精 (精神): drops after FOCUS_MS on the same non-修行 skill; low 精 makes 分心 likely (half xp, no double, half drops).
+// 神 (神識): spent by 煉製 and 天劫, no natural regen, only 修行 restores it by chance; scales qi gain and cap.
+const EN_COST={gather:{q:.25},forge:{q:.25,s:.05},alch:{q:.25,s:.05},combat:{q:.5}};
+const FOCUS_MS=10*60000, SHEN_P=0.2;
 // energy is charged per action kind: 煉製 pills cost like old 煉丹, gear like old 煉器
 const ek=(sk,a)=>sk==='craft'?(a.id>=200?'forge':'alch'):sk;
-const tired=k=>{const c=EN_COST[k];if(!c)return false;for(const e in c)if(S.en[e]<c[e])return true;return false;};
+const tired=k=>{const c=EN_COST[k];return !!c&&!!c.q&&S.en.q<c.q;};
+const distractP=()=>S.en.j>=60?0:(60-S.en.j)/60, distracted=()=>Math.random()<distractP();
+const shenMul=()=>0.8+0.4*S.en.s/EN_MAX;
 const spend=k=>{const c=EN_COST[k];if(c)for(const e in c)S.en[e]=Math.max(0,S.en[e]-c[e]);};
-const restore=n=>{for(const [e] of EN)S.en[e]=Math.min(EN_MAX,S.en[e]+n);};
+const gain=(e,n)=>{S.en[e]=Math.min(EN_MAX,S.en[e]+n);};
 const interval=(sk,a)=>Math.max(500,a.iv*(1-0.05*(S.up[UPKEY[sk]]||0))*(1-0.002*(mLv(sk,a.id)-1))*(tired(ek(sk,a))?TIRED:1));
 const getAct=(sk,id)=>SK[sk].acts.find(a=>a.id===id);
 // storage ring: limited item types (unlimited stack), +4 slots per upgrade
@@ -331,9 +338,9 @@ function L(m,c){if(T)return;S.log.unshift({m,c:c||''});if(S.log.length>40)S.log.
 function addItem(id,n){S.inv[id]=(S.inv[id]||0)+n;if(T)T.items[id]=(T.items[id]||0)+n;}
 function addStones(n){S.stones+=n;if(T)T.stones+=n;}
 // 靈氣上限 grows with realm and layer: always enough for this layer's cost and, at layer 10, the breakthrough
-const qiMax=()=>Math.round(BCOST[S.realm]*(0.1+0.03*S.layer));
+const qiMax=()=>Math.round(BCOST[S.realm]*(0.1+0.03*S.layer)*shenMul());
 // over the cap the gain is lost (old saves above the cap keep what they have)
-function addQi(n){const g=Math.max(0,Math.min(n,qiMax()-S.qi));S.qi+=g;if(T)T.qi+=g;}
+function addQi(n){n=Math.round(n*shenMul());const g=Math.max(0,Math.min(n,qiMax()-S.qi));S.qi+=g;if(T)T.qi+=g;}
 function addXp(sk,base){
   const n=Math.max(1,Math.round(base*XP_SCALE*xpMult()));
   const before=lv(sk);S.xp[sk]+=n;
@@ -350,17 +357,18 @@ function complete(sk,a){
   if(!hasInputs(a))return '材料不足';
   if(!outRoom(a))return '儲物戒已滿';
   if(a.inp)for(const k in a.inp)S.inv[k]-=a.inp[k];
-  const m0=mLv(sk,a.id),dbl=Math.random()<m0*0.005+luckDbl()?2:1;
+  const dis=sk!=='meditate'&&distracted();
+  const m0=mLv(sk,a.id),dbl=!dis&&Math.random()<m0*0.005+luckDbl()?2:1;
   if(a.out)addItem(a.out,dbl);
   if(a.qi)addQi(Math.round(a.qi*(1+0.15*S.up.qi))*dbl);
-  spend(ek(sk,a));if(sk==='meditate')restore(0.5);
-  const mx=S.mx[sk]||(S.mx[sk]={});mx[a.id]=(mx[a.id]||0)+addXp(sk,a.xp);
+  spend(ek(sk,a));if(sk==='meditate'){gain('q',0.5);gain('j',1);if(Math.random()<SHEN_P)gain('s',0.5);}
+  const mx=S.mx[sk]||(S.mx[sk]={});mx[a.id]=(mx[a.id]||0)+addXp(sk,dis?a.xp/2:a.xp);
   const m1=mLv(sk,a.id);if(m1>m0&&m1%10===0)L(a.n+' 精通升至 Lv '+m1,'up');
   dirty=true;return null;
 }
 function kill(z){
-  const fb=fmOn('f2')?1.5:1,st=Math.round(rnd(z.st[0],z.st[1])*luckStone()*fb);addStones(st);
-  addXp('sword',z.xp);addXp('vit',z.xp);addQi(Math.max(1,Math.round(z.xp*0.2)));
+  const dis=distracted(),fb=(fmOn('f2')?1.5:1)*(dis?0.5:1),st=Math.round(rnd(z.st[0],z.st[1])*luckStone()*fb);addStones(st);
+  const zx=dis?z.xp/2:z.xp;addXp('sword',zx);addXp('vit',zx);addQi(Math.max(1,Math.round(z.xp*0.2)));
   if(T)T.kills++;
   spend('combat');
   const got=[],lost=[];
@@ -400,7 +408,10 @@ function round(){
 function step(dt){
   const rate=(S.act&&S.act.t==='combat')?0.004:0.02;
   S.hp=Math.min(maxHp(),S.hp+maxHp()*rate*dt/1000);
-  restore((S.act?2:5)*dt/60000);
+  gain('q',(S.act?2:5)*dt/60000);if(!S.act)gain('j',2*dt/60000);
+  // 精: the clock runs per non-修行 skill; switching resets it, 修行 clears it
+  const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
+  if(!fk)S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-2*dt/60000);}
   autoLayer();
   for(const k in S.bs)if(S.bs[k].cd>0)S.bs[k].cd=Math.max(0,S.bs[k].cd-dt);
   if(!S.act)return;
@@ -457,6 +468,7 @@ function tribPreview(){const n=tribN(),qc=tribQi(),left=Math.max(0,S.qi-breakCos
 function tribulation(){
   const n=tribN(),qc=tribQi(),q0=S.qi;let i=0;
   for(;i<n;i++){const d=Math.round(tribHit()*(0.8+Math.random()*0.4));
+    S.en.s=Math.max(0,S.en.s-2);
     if(S.qi>=qc){S.qi-=qc;S.hp-=Math.round(d/2);}else{S.qi=0;S.hp-=d;}
     if(S.hp<=0)break;}
   const lost='，靈氣 −'+fmt(q0-S.qi);
@@ -614,7 +626,7 @@ function actCard(sk,a){
   const run=S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===a.id;
   const bits=[];
   if(a.out)bits.push('產出 '+ITEMS[a.out].n);
-  if(a.qi)bits.push('靈氣 +'+Math.round(a.qi*(1+0.15*S.up.qi))+(S.qi>=qiMax()?'（靈氣已滿）':''));
+  if(a.qi)bits.push('靈氣 +'+Math.round(a.qi*(1+0.15*S.up.qi)*shenMul())+(S.qi>=qiMax()?'（靈氣已滿）':''));
   const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+((S.inv[k]||0)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+(S.inv[k]||0)+'）</span>').join('　')+'</p>':'';
   const meta=(interval(sk,a)/1000).toFixed(1)+' 秒　經驗 '+Math.round(a.xp*XP_SCALE*xpMult());
   let extra='';
@@ -744,7 +756,9 @@ function charPanel(){
     +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+A+'</b></div>').join('')+'</div>'
     +'<p style="font-size:12.5px">開局各 10 點；每升一層全屬性 +2，每次突破全屬性 +10。</p></div>';
   h+='<div class="card"><h3><span>精氣神</span></h3>'+EN.map(([e,n])=>'<div class="row"><p>'+n+'</p><p class="num" style="color:var(--ink)">'+Math.floor(S.en[e])+' / '+EN_MAX+'</p></div><div class="bar en-'+e+'"><i style="width:'+S.en[e]/EN_MAX*100+'%"></i></div>').join('')
-    +'<p style="font-size:12.5px">採集耗精；煉製丹藥耗氣、神，其他煉製耗精、神；歷練每擊敗一隻耗精、氣。修行回復精氣神。每分鐘自然回復 2（閒置 5）。用完時該行動速度變慢 1/3。</p></div>';
+    +'<p style="font-size:12.5px">氣（氣力）：修行以外的行動都會消耗，用完「疲憊」速度變慢 1/3；修行與自然回復（每分鐘 2，閒置 5）。</p>'
+    +'<p style="font-size:12.5px">精（精神）：同一件事連續做超過 10 分鐘開始下降；低於 60 時可能「分心」（目前 '+Math.round(distractP()*100)+'%）：經驗減半、不會雙倍、歷練掉落減半。修行與閒置回復。</p>'
+    +'<p style="font-size:12.5px">神（神識）：煉製與天劫會消耗，只有修行有機率慢慢回復。靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
   h+='<div class="card"><h3><span>戰鬥屬性</span></h3>'
     +row('靈氣',fmt(S.qi)+' / '+fmt(qiMax()),'上限隨境界與層數提高；滿了之後修行、歷練得到的靈氣不再增加')
     +row('生命',Math.floor(hp)+' / '+mh,'20 + 根骨 '+A+' × 4 + 體魄 Lv '+lv('vit')+' × 4')
@@ -817,7 +831,7 @@ const enLine=()=>'<div class="enl">'+EN.map(([e,n])=>'<div class="en"><small>'+n
 function renderActive(){
   const lbl=actLabel();
   $('active').innerHTML='<canvas id="pet" width="32" height="24" aria-hidden="true"></canvas>'+(lbl
-    ?'<div class="grow"><div class="lbl">'+lbl+(tired(S.act.t==='combat'?'combat':ek(S.act.sk,getAct(S.act.sk,S.act.id)))?' <span class="tag" style="background:var(--warn-tint);color:var(--warn)">疲憊 −33%</span>':'')+'</div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'+enLine()+'</div><button class="btn stop" data-a="stop">停止</button>'
+    ?'<div class="grow"><div class="lbl">'+lbl+(tired(S.act.t==='combat'?'combat':ek(S.act.sk,getAct(S.act.sk,S.act.id)))?' <span class="tag" style="background:var(--warn-tint);color:var(--warn)">疲憊 −33%</span>':'')+(distractP()>0&&!(S.act.t==='skill'&&S.act.sk==='meditate')?' <span class="tag" style="background:var(--warn-tint);color:var(--warn)">分心 '+Math.round(distractP()*100)+'%</span>':'')+'</div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'+enLine()+'</div><button class="btn stop" data-a="stop">停止</button>'
     :'<div class="grow"><div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div>'+enLine()+'</div>');
   drawPet();
 }
@@ -938,7 +952,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
