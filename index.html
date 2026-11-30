@@ -88,6 +88,7 @@ small{color:var(--ink2)}
 .tag{font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--tag-bg);color:var(--tag-ink);white-space:nowrap}
 .tag.hi{background:var(--act);color:var(--on-act)}
 .wide{grid-column:1/-1}
+.q1{color:var(--act);font-weight:600}.q2{color:var(--gold-a);font-weight:700}
 .stl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.stl small{color:var(--ink2);margin-right:2px}
 .grp{margin:8px 0 -2px;font-family:var(--font-d);font-size:15px;font-weight:600;color:var(--ink2)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
@@ -127,8 +128,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.47';
+const VERSION='0.01.48';
 const PATCH_NOTES=[
+ ['0.01.48','2026-11-30',['新增煉製品質：兵器、護甲、法寶與回復丹藥有機率煉出「上品」（效果 ×1.3）或「極品」（效果 ×1.6），名稱以顏色標示並記在日誌','品質機率隨該配方精通提高：上品 5%～約 20%、極品 1%～約 6%；分心時只會煉出普通品','上品、極品各自佔一格儲物戒，售價較高']],
  ['0.01.47','2026-11-30',['突破演出播放時，頂部境界與頁面等到結果出現才更新，不會提前看到結果']],
  ['0.01.46','2026-11-30',['突破演出：天劫的天雷一道道落下，生命與靈氣條即時下降，可按「略過」；最後顯示結果','突破成功列出生命上限、全屬性、靈氣上限的前後對比；失敗顯示跌落層數或成功率結果與氣精神耗盡','灰階主題與減少動態設定下直接顯示結果']],
  ['0.01.45','2026-11-30',['採集、煉製與歷練頁只顯示已解鎖的項目和下一個目標，其餘收成一行「還有 N 個未解鎖」，不再提前透露後期物品與區域']],
@@ -248,6 +250,13 @@ const FM_MS=10*60000;
 const FMS=[{n:'殺伐陣圖',e:'傷害 +30%',lv:10,inp:{l1:2,o1:4}},{n:'金剛陣圖',e:'受到傷害 −30%',lv:25,inp:{l2:2,o2:4}},{n:'聚寶陣圖',e:'掉落與靈石 +50%',lv:40,inp:{l3:2,h3:4}}];
 const fms=FMS.map((f,i)=>{ITEMS['f'+i]={n:f.n,k:'fm',p:LP[i+1]*4,fe:f.e};return {id:400+i,n:f.n,lv:f.lv,iv:6000,xp:Math.round(FX[i+1]*1.5),inp:f.inp,out:'f'+i,grp:'陣圖'};});
 SK.craft.acts=pills.concat(gear,trs,fms);
+// 煉製品質: weapons, armor, 法寶 and healing pills can come out 上品 (×1.3) or 極品 (×1.6); stored as separate items "<id>q1"/"<id>q2"
+const QN=['','上品','極品'], QM=[1,1.3,1.6], hasQ=id=>/^[watp]\d$/.test(id);
+for(const id of Object.keys(ITEMS))if(hasQ(id))for(let q=1;q<3;q++){const b=ITEMS[id],x={...b,n:QN[q]+b.n,p:b.p*(q===1?2:4),q,base:id};
+  for(const k of ['atk','def','at','heal'])if(b[k])x[k]=Math.round(b[k]*QM[q]);if(b.tr)x.tr=Math.min(60,Math.round(b.tr*QM[q]));ITEMS[id+'q'+q]=x;}
+// chance grows with the recipe's mastery: 上品 5%→~20%, 極品 1%→~6% at mastery 99
+const qChance=(sk,a)=>{const m=mLv(sk,a.id);return [0.05+m*0.0015,0.01+m*0.0005];};
+const iname=id=>{const it=ITEMS[id];return it.q?'<span class="q'+it.q+'">'+it.n+'</span>':it.n;};
 // which pill helps a breakthrough out of realm r: 煉氣–金丹 築基丹, 元嬰–煉虛 破境丹, later none yet
 const bpItem=r=>r<3?'zj':r<6?'pj':r<8?'dj':null;
 const UPKEY={gather:'gather',craft:'craft'};
@@ -378,7 +387,10 @@ function complete(sk,a){
   if(a.inp)for(const k in a.inp)S.inv[k]-=a.inp[k];
   const dis=sk!=='meditate'&&distracted();
   const m0=mLv(sk,a.id),dbl=!dis&&Math.random()<m0*0.005+luckDbl()?2:1;
-  if(a.out)addItem(a.out,dbl);
+  let out=a.out;
+  if(out&&hasQ(out)&&!dis){const [c1,c2]=qChance(sk,a),r=Math.random(),q=r<c2?2:r<c2+c1?1:0;
+    if(q&&hasRoom(out+'q'+q)){out=out+'q'+q;L('煉出'+QN[q]+'：'+ITEMS[out].n+(dbl>1?' ×2':'')+'！',q===2?'up':'good');}}
+  if(out)addItem(out,dbl);
   if(a.qi&&!S.cond.s)addQi(Math.round(a.qi*(1+0.15*S.up.qi))*dbl);
   spend(ek(sk,a));updCond();if(sk==='meditate'){gain('q',0.5*(1+gdV(0)/100));gain('j',1);if(Math.random()<SHEN_P*(1+gdV(3)/100))gain('s',0.5);
     const g=S.gd||(S.gd={}),z0=gdZ(a.id);g[a.id]=(g[a.id]||0)+1;const t=gdSt(a.id);if(gdZ(a.id)>z0&&t&&gdZ(a.id)===t[0])L(a.n+' 功底'+t[1]+'：'+GD[a.id][0]+' '+(GD[a.id][1]>0?'+':'')+gdV(a.id)+GD[a.id][2],'up');}
@@ -690,10 +702,11 @@ function actCard(sk,a){
   if(a.out&&ITEMS[a.out].at)extra=' · 全屬性 +'+ITEMS[a.out].at+' · 天劫減免 '+ITEMS[a.out].tr+'%';
   if(a.out&&ITEMS[a.out].fe)extra=' · '+ITEMS[a.out].fe;
   const ml=mLv(sk,a.id),mxp=(S.mx[sk]||{})[a.id]||0,mp=ml>=99?100:(mxp-lvXp[ml])/(lvXp[ml+1]-lvXp[ml])*100;
+  const ql=a.out&&hasQ(a.out)&&!locked?(()=>{const [c1,c2]=qChance(sk,a);return '<p class="num">品質機率：<span class="q1">上品</span> '+(c1*100).toFixed(1)+'%　<span class="q2">極品</span> '+(c2*100).toFixed(1)+'%</p>';})():'';
   const gdl=sk==='meditate'&&!locked?(()=>{const z=gdZ(a.id),t=gdSt(a.id),nx=GD_ST.slice().reverse().find(x=>z<x[0]);return '<p class="num">功底 '+Math.min(z,81)+' / 81 周天'+(t?'　'+t[1]:'')+'　'+GD[a.id][0]+' '+(GD[a.id][1]>0?'+':'')+GD[a.id][1]+GD[a.id][2]+'（目前 '+(GD[a.id][1]>0&&gdV(a.id)?'+':'')+Math.round(gdV(a.id)*10)/10+GD[a.id][2]+(nx?'，'+nx[0]+' 周天'+nx[1]:'')+'）</p>';})():'';
   const mast=locked?'':'<div class="row"><p class="num">精通 Lv '+ml+'</p><p class="num">耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i data-k="m'+sk+a.id+'" style="width:'+mp+'%"></i></div>';
   return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+a.n+'</span>'+(run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
-    +'<p>'+(bits.join('　')||'')+extra+'</p>'+inp+'<p class="num">'+meta+'</p>'+gdl+mast
+    +'<p>'+(bits.join('　')||'')+extra+'</p>'+inp+'<p class="num">'+meta+'</p>'+ql+gdl+mast
     +'<div class="push">'+(locked?'<small>需要 '+SK[sk].n+' Lv '+a.lv+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>';
 }
@@ -791,10 +804,10 @@ function bagPanel(){
     if(it.k==='fm')btns='<button class="btn pri" data-a="fm" data-i="'+id+'">布陣</button> '+btns;
     if(it.k==='wpn'||it.k==='arm'||it.k==='trs')btns='<button class="btn pri" data-a="equip" data-i="'+id+'">裝備</button> '+btns;
     if(it.k==='pill')btns='<button class="btn '+(S.pill===id?'pri':'')+'" data-a="pill" data-i="'+id+'">'+(S.pill===id?'自動服用中':'設為自動服用')+'</button> '+btns;
-    return '<div class="card item" data-a="info" data-i="'+id+'"><h3><button class="nm" data-a="info" data-i="'+id+'">'+it.n+'</button><span class="num">×'+fmt(n)+'</span></h3><p>'+KIND_NAME[it.k]+'　單價 '+it.p+(it.atk?'　攻擊 +'+it.atk:'')+(it.def?'　防禦 +'+it.def:'')+(it.heal?'　回復 '+it.heal:'')+(it.at?'　全屬性 +'+it.at+'　天劫減免 '+it.tr+'%':'')+(it.fe?'　'+it.fe:'')+'</p><div class="push row" style="justify-content:flex-start;flex-wrap:wrap">'+btns+'</div></div>';
+    return '<div class="card item" data-a="info" data-i="'+id+'"><h3><button class="nm" data-a="info" data-i="'+id+'">'+iname(id)+'</button><span class="num">×'+fmt(n)+'</span></h3><p>'+KIND_NAME[it.k]+'　單價 '+it.p+(it.atk?'　攻擊 +'+it.atk:'')+(it.def?'　防禦 +'+it.def:'')+(it.heal?'　回復 '+it.heal:'')+(it.at?'　全屬性 +'+it.at+'　天劫減免 '+it.tr+'%':'')+(it.fe?'　'+it.fe:'')+'</p><div class="push row" style="justify-content:flex-start;flex-wrap:wrap">'+btns+'</div></div>';
   }).join('')+'</div>';
   const eqs=[['w','兵器'],['a','護甲'],['t','法寶']].filter(e=>S.eq[e[0]]);
-  if(eqs.length)h+='<div class="grid">'+eqs.map(e=>'<div class="card"><h3><span>已裝備：'+ITEMS[S.eq[e[0]]].n+'</span><span class="tag">'+e[1]+'</span></h3><div class="push"><button class="btn" data-a="unequip" data-s="'+e[0]+'">卸下</button></div></div>').join('')+'</div>';
+  if(eqs.length)h+='<div class="grid">'+eqs.map(e=>'<div class="card"><h3><span>已裝備：'+iname(S.eq[e[0]])+'</span><span class="tag">'+e[1]+'</span></h3><div class="push"><button class="btn" data-a="unequip" data-s="'+e[0]+'">卸下</button></div></div>').join('')+'</div>';
   return h;
 }
 // item dialog: category, what it does, what uses it and where it comes from — all derived from SK/ZONES so new recipes show up automatically
@@ -807,6 +820,7 @@ function itemInfo(id){
     if(a.inp&&a.inp[id])uses.push(NAME[k]+'「'+a.n+'」需 ×'+a.inp[id]);}
   ZONES.forEach(z=>{if(z.drop.some(d=>d[0]===id))src.push('歷練「'+z.n+'」掉落');});
   if(it.k==='herb')src.push('靈田收成');
+  if(it.q)src.push('煉製「'+ITEMS[it.base].n+'」時有機率煉出'+QN[it.q]+'（效果 ×'+QM[it.q]+'）');
   const stat=(it.atk?'攻擊 +'+it.atk:'')+(it.def?'防禦 +'+it.def:'')+(it.heal?'回復生命 '+it.heal:'')+(it.at?'全屬性 +'+it.at+'，天劫傷害 −'+it.tr+'%':'')+(it.fe?it.fe+'，持續歷練 10 分鐘':'');
   const rs=it.k==='elixir'?REALMS.slice(0,TOP).map((n,r)=>[n,r]).filter(([,r])=>bpItem(r)===id):[],seen=rs.filter(([,r])=>r<=S.realm);
   const realms=rs.length?(seen.length?seen.map(x=>x[0]).join('、')+(seen.length<rs.length?' 及更高境界':''):'更高境界'):'';
@@ -844,7 +858,7 @@ function charPanel(){
     +row('技能經驗加成','+'+pct(xpMult()-1),'悟性 × 0.5%')
     +row('福緣加成','掉落 ×'+luckDrop().toFixed(2),'靈石 ×'+luckStone().toFixed(2)+'，雙倍產出 +'+pct(luckDbl()))+'</div>';
   if(gear)h+='<div class="card"><h3><span>裝備</span></h3>'
-    +row('兵器',w?w.n+'　攻擊 +'+w.atk:'無')+row('護甲',ar?ar.n+'　防禦 +'+ar.def:'無')+row('法寶',tr?tr.n+'　全屬性 +'+tr.at+'　天劫減免 '+tr.tr+'%':'無')
+    +row('兵器',w?iname(S.eq.w)+'　攻擊 +'+w.atk:'無')+row('護甲',ar?iname(S.eq.a)+'　防禦 +'+ar.def:'無')+row('法寶',tr?iname(S.eq.t)+'　全屬性 +'+tr.at+'　天劫減免 '+tr.tr+'%':'無')
     +row('自動服用',S.pill?ITEMS[S.pill].n+'（'+(S.inv[S.pill]||0)+'）':'未設定')
     +'<p style="font-size:12.5px">在儲物戒中裝備兵器、護甲、法寶，或設定自動服用的丹藥。</p></div>';
   h+='<div class="card wide"><h3><span>技能</span></h3>'+Object.keys(NAME).filter(sk=>sk==='meditate'||isOpen(sk==='sword'||sk==='vit'?'combat':sk)).map(sk=>'<div class="row" style="margin-top:8px"><p style="color:var(--ink)">'+NAME[sk]+'</p><p class="num">Lv '+lv(sk)+' / 99</p></div>'+xpBar(sk)).join('')+'</div></div>';
