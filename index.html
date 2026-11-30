@@ -127,8 +127,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.44';
+const VERSION='0.01.45';
 const PATCH_NOTES=[
+ ['0.01.45','2026-11-30',['採集、煉製與歷練頁只顯示已解鎖的項目和下一個目標，其餘收成一行「還有 N 個未解鎖」，不再提前透露後期物品與區域']],
  ['0.01.44','2026-11-30',['設定頁的更新紀錄預設收起，按「展開更新紀錄」才顯示','突破卡只寫目前境界能用的丹藥；道具說明的「適用」只列已到達的境界，其餘寫「更高境界」']],
  ['0.01.43','2026-11-30',['角色頁不再預先透露未開放的內容：功底只列已領悟的修行手段；戰鬥屬性、裝備、技能清單隨功能開放才出現']],
  ['0.01.42','2026-11-30',['功能改為逐步開放：開局只有修行；修行 Lv 3 開放採集、Lv 5 開放洞府、Lv 8 開放煉製；築基期開放歷練、金丹期開放靈田','開放時跳出提示並記在日誌；離線期間開放的會列在閉關歸來視窗','舊存檔：已經達到條件或用過的功能直接開放']],
@@ -705,9 +706,12 @@ function skillPanel(sk){
     h+=acts.map(a=>actCard(sk,a)).join('')+(locked.length>1?'<p class="wide" style="color:var(--ink2);font-size:13px">還有 '+(locked.length-1)+' 個修行手段未解鎖</p>':'')+'</div>';
     return h;
   }
-  h+=acts.map(a=>actCard(sk,a)).join('')+'</div>';
+  // unlocked recipes plus only the next locked one, so later items are not spoiled
+  const open=acts.filter(a=>a.lv<=lv(sk)),locked=acts.filter(a=>a.lv>lv(sk));
+  h+=open.concat(locked.slice(0,1)).map(a=>actCard(sk,a)).join('')+moreLine(locked.length-1,'項目')+'</div>';
   return h;
 }
+const moreLine=(n,w)=>n>0?'<p class="wide" style="color:var(--ink2);font-size:13px">還有 '+n+' 個'+w+'未解鎖</p>':'';
 function combatPanel(){
   const hp=Math.max(0,S.hp),mh=maxHp();
   let h='<div class="head"><h2>'+ic('combat')+'歷練</h2><span class="num">劍道 Lv '+lv('sword')+'　體魄 Lv '+lv('vit')+'</span></div>';
@@ -728,8 +732,9 @@ function combatPanel(){
     h+='<div class="card'+(z.isBoss?' run':'')+'" style="margin-top:12px"><div class="fight"><div><small>你</small><div class="bar hp"><i id="phb" style="width:'+Math.max(0,hp/mh*100)+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
       +'<div><small>'+(z.isBoss?'首領　':'')+z.m+'</small><div class="bar hp"><i id="mhb" style="width:'+Math.max(0,m/z.hp*100)+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(m))+' / '+z.hp+'</small></div></div></div>';
   }
+  const zLock=z=>lv('sword')<z.lv||S.realm<z.rl,firstLocked=ZONES.findIndex(zLock),zHidden=ZONES.filter((z,i)=>zLock(z)&&i!==firstLocked).length;
   h+='<div class="grid">'+ZONES.map((z,i)=>{
-    const locked=lv('sword')<z.lv||S.realm<z.rl;
+    const locked=zLock(z);if(locked&&i!==firstLocked)return '';
     const run=S.act&&S.act.t==='combat'&&S.act.z===i;
     const drops=z.drop.map(d=>ITEMS[d[0]].n).join('、');
     return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
@@ -738,7 +743,7 @@ function combatPanel(){
       +(locked?'':'<p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'，掉落'+ITEMS['b'+i].n+'）　'+(bsOf(i).cd>0?'休養中，約 '+fmtLeft(bsOf(i).cd)+'後再出現':'出現率 '+(bossChance(i)*100).toFixed(1)+'%')+'</p>')
       +'<div class="push">'+(locked?'<small>需要 劍道 Lv '+z.lv+(z.rl?'、'+REALMS[z.rl]:'')+'</small>'
         :'<button class="btn '+(run?'stop':'')+'" data-a="fight" data-z="'+i+'">'+(run?'撤退':'出戰')+'</button>')+'</div></div>';
-  }).join('')+'</div>';
+  }).join('')+moreLine(zHidden,'歷練區域')+'</div>';
   return h;
 }
 function bagPanel(){

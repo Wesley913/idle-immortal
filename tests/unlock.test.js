@@ -23,4 +23,9 @@ S.realm=1;d.advance(500);assert(S.ul.combat&&!S.ul.farm);S.realm=2;d.advance(500
 S.realm=0;S.xp.meditate=0;d.advance(500);go({tab:'meditate'});assert(tabs().includes('data-tab="combat"'),'sticky');
 // offline: unlocks listed in the return report, no popup
 const t=d.newT();d.setT(t);S.ul={};S.xp.meditate=1e6;d.advance(500);d.setT(null);assert(t.ul&&t.ul.includes('採集'),'offline list');
+// lists show unlocked items + the next locked one only
+S.xp={meditate:0,gather:0,craft:0,sword:0,vit:0};S.act=null;S.ul={gather:true,home:true,craft:true,combat:true,farm:true};
+go({tab:'gather'});let h=els.panel.innerHTML;assert(h.includes('>靈草<')||h.includes('靈草</span>'),'herb');assert(h.includes('凝露草')&&!h.includes('赤陽花')&&!h.includes('混沌青蓮')&&h.includes('還有 7 個項目未解鎖'),'gather list');
+go({tab:'craft'});h=els.panel.innerHTML;assert(h.includes('回春丹')&&h.includes('凝露丹')&&!h.includes('渡厄丹')&&!h.includes('築基丹'),'craft list');
+go({tab:'combat'});h=els.panel.innerHTML;assert(h.includes('後山野林')&&h.includes('幽暗山谷')&&!h.includes('天外戰場')&&!h.includes('天魔')&&h.includes('還有 7 個歷練區域未解鎖'),'zones');
 console.log('unlock ok');
