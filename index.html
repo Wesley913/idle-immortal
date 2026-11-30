@@ -9,18 +9,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* 青綠山水（深色）：黛青三階填色、不加外框；宣紙色文字；石青是唯一行動色，石綠標記成長，赭金只代表靈氣，朱砂代表危險與境界印 */
-  --page:#111a18; --surface:#172320; --card:#1e2c28; --track:#283833;
-  --ink:#e9e6d6; --ink2:#a0aba1; --accent:#8fc4a8; --act:#38668a;
-  --good:#8cc0a2; --warn:#df6e50; --gold:#c49a52;
+  /* 主題：山水（預設）、童話、地城；以 html[data-theme] 切換，所有顏色只從這些變數取 */
+  --page:#1f2c28; --surface:#283a35; --card:#31463f; --track:#3b524a; --ink:#eeeadb; --ink2:#b2bcb1; --accent:#9fd0b6; --act:#33617f; --act-a:#285069; --act-b:#5a8fab; --good:#9ccfae; --warn:#f59c80; --warn-a:#b04a33; --gold:#d1a65c; --gold-a:#93703a; --gold-b:#dfbb7a; --tint0:rgba(238,234,219,.06); --tint:rgba(238,234,219,.08); --tint2:rgba(238,234,219,.14); --warn-tint:rgba(236,125,94,.16); --tag-bg:rgba(159,208,182,.16); --tag-ink:#dcebe2; --seal-bg:rgba(205,86,60,.30); --seal-ink:#f5d3c4; --up-ink:#e8cd96; --overlay:rgba(10,16,14,.75); --on-act:#f4f1e6; --mtn:1; color-scheme:dark;
   --font-b:Inter,'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,-apple-system,sans-serif;
-  color-scheme:dark;
   --font-d:'Noto Serif TC','Songti TC','PMingLiU',serif;
 }
+html[data-theme=fairy]{--page:#ebe3f1; --surface:#f5effa; --card:#fbf7fd; --track:#ddd2e8; --ink:#3a2f52; --ink2:#655a7f; --accent:#a8467e; --act:#6f52bd; --act-a:#5a3fa3; --act-b:#9a84dc; --good:#24744f; --warn:#bb4129; --warn-a:#e0846f; --gold:#c08a2a; --gold-a:#a8741c; --gold-b:#e0b45a; --tint0:rgba(58,47,82,.05); --tint:rgba(58,47,82,.07); --tint2:rgba(58,47,82,.12); --warn-tint:rgba(196,71,47,.12); --tag-bg:rgba(111,82,189,.13); --tag-ink:#45348a; --seal-bg:rgba(214,90,140,.18); --seal-ink:#8f2955; --up-ink:#83590f; --overlay:rgba(60,48,80,.45); --on-act:#fdfbff; --mtn:0; color-scheme:light;}
+html[data-theme=dnd]{--page:#d8c6a0; --surface:#e5d6b3; --card:#eee2c3; --track:#c7b086; --ink:#2b1f15; --ink2:#53402e; --accent:#8e2020; --act:#7c1d1d; --act-a:#5e1414; --act-b:#a53a2a; --good:#2a6233; --warn:#99361c; --warn-a:#7a2814; --gold:#a8781c; --gold-a:#85600f; --gold-b:#c9993a; --tint0:rgba(43,31,21,.06); --tint:rgba(43,31,21,.08); --tint2:rgba(43,31,21,.14); --warn-tint:rgba(163,58,31,.14); --tag-bg:rgba(43,31,21,.10); --tag-ink:#3b2b1d; --seal-bg:#7c1d1d; --seal-ink:#f5ead0; --up-ink:#6e4a0c; --overlay:rgba(40,28,18,.55); --on-act:#f6ecd4; --mtn:0; color-scheme:light;}
 .brand h1,.head h2,.card h3,.dlg h3{font-family:var(--font-d);font-weight:600}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--page);}
-body::before{content:'';position:fixed;left:0;right:0;bottom:0;height:34vh;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath fill='%2338668a' fill-opacity='.07' d='M0 300V165C70 140 130 80 215 105S360 45 445 90S590 150 675 98S815 30 905 80S1060 145 1200 100V300Z'/%3E%3Cpath fill='%235f9f84' fill-opacity='.06' d='M0 300V225C95 195 175 160 280 190S455 245 560 200S720 140 825 185S1000 250 1200 200V300Z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+body::before{content:'';position:fixed;left:0;right:0;bottom:0;height:34vh;pointer-events:none;opacity:var(--mtn);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath fill='%2338668a' fill-opacity='.07' d='M0 300V165C70 140 130 80 215 105S360 45 445 90S590 150 675 98S815 30 905 80S1060 145 1200 100V300Z'/%3E%3Cpath fill='%235f9f84' fill-opacity='.06' d='M0 300V225C95 195 175 160 280 190S455 245 560 200S720 140 825 185S1000 250 1200 200V300Z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
 #app{position:relative}
 html,body{color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.6;font-weight:380;-webkit-text-size-adjust:100%}
 b,strong{font-weight:560}
@@ -31,9 +30,10 @@ small{color:var(--ink2)}
 .num{font-variant-numeric:tabular-nums}
 
 .top{position:sticky;top:0;z-index:5;background:var(--page);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 12px}
+.theme{font:inherit;font-size:11px;background:var(--tint);color:var(--ink2);border:0;border-radius:999px;padding:1px 8px;margin-left:6px;min-height:22px}
 .ver{display:block;font-size:11px;line-height:1.2;letter-spacing:.3px;margin-bottom:2px}
 .brand h1{font-weight:480;font-size:21px;margin:0;letter-spacing:.3px}
-.realm{display:inline-block;margin-top:4px;font-size:12px;font-weight:500;padding:1px 8px;border-radius:3px;background:rgba(200,82,58,.24);color:#f0c9b8;letter-spacing:.15em}
+.realm{display:inline-block;margin-top:4px;font-size:12px;font-weight:500;padding:1px 8px;border-radius:3px;background:var(--seal-bg);color:var(--seal-ink);letter-spacing:.15em}
 .wallet{display:flex;gap:18px;text-align:right}
 .wallet small{display:block;font-size:12px}
 .wallet b{font-size:20px;font-weight:420;font-variant-numeric:tabular-nums}
@@ -42,20 +42,20 @@ small{color:var(--ink2)}
 .active .grow{flex:1;min-width:0}
 .active .lbl{font-size:15px;margin-bottom:8px}
 .bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
-.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2c5470,var(--act) 55%,#5f93ae);transition:width .45s cubic-bezier(.25,.8,.3,1)}
-.bar.hp>i{background:linear-gradient(90deg,#a9452f,var(--warn))}
-.bar.qi>i{background:linear-gradient(90deg,#8d6a33,var(--gold) 55%,#d6b070)}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--act-a),var(--act) 55%,var(--act-b));transition:width .45s cubic-bezier(.25,.8,.3,1)}
+.bar.hp>i{background:linear-gradient(90deg,var(--warn-a),var(--warn))}
+.bar.qi>i{background:linear-gradient(90deg,var(--gold-a),var(--gold) 55%,var(--gold-b))}
 #abar{transition:none}
 @media(prefers-reduced-motion:reduce){.bar>i{transition:none}}
-.btn{background:rgba(235,228,211,.08);border:0;border-radius:10px;padding:8px 16px;min-height:44px;color:var(--ink)}
-.btn:hover{background:rgba(235,228,211,.14)}
-.btn.pri{background:var(--act);color:var(--ink);font-weight:500}
-.btn.stop{background:rgba(223,110,80,.16);color:var(--warn)}
+.btn{background:var(--tint);border:0;border-radius:10px;padding:8px 16px;min-height:44px;color:var(--ink)}
+.btn:hover{background:var(--tint2)}
+.btn.pri{background:var(--act);color:var(--on-act);font-weight:500}
+.btn.stop{background:var(--warn-tint);color:var(--warn)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
-.tab{flex:0 0 auto;background:rgba(235,228,211,.06);border:0;border-radius:999px;padding:8px 16px;min-height:40px;color:var(--ink2);white-space:nowrap}
-.tab.on{background:var(--act);color:var(--ink)}
+.tab{flex:0 0 auto;background:var(--tint0);border:0;border-radius:999px;padding:8px 16px;min-height:40px;color:var(--ink2);white-space:nowrap}
+.tab.on{background:var(--act);color:var(--on-act)}
 .ic{width:18px;height:18px;fill:currentColor;vertical-align:-3px;margin-right:6px;flex:none}
 .head h2 .ic{width:20px;height:20px;color:var(--accent)}
 .tab em{font-style:normal;font-size:12px;margin-left:6px;opacity:.75}
@@ -72,8 +72,8 @@ small{color:var(--ink2)}
 .card .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .card .push{margin-top:auto;padding-top:8px}
 .short{color:var(--warn)}
-.tag{font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;background:rgba(156,194,176,.16);color:#d5e6dc;white-space:nowrap}
-.tag.hi{background:var(--act);color:var(--ink)}
+.tag{font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--tag-bg);color:var(--tag-ink);white-space:nowrap}
+.tag.hi{background:var(--act);color:var(--on-act)}
 .wide{grid-column:1/-1}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .stats div{background:var(--surface);border-radius:12px;padding:10px 12px}
@@ -87,10 +87,10 @@ small{color:var(--ink2)}
 .log ul{list-style:none;margin:0;padding:4px 16px;max-height:200px;overflow:auto;background:var(--surface);border-radius:16px}
 .log li{padding:8px 0;font-size:13.5px;border-bottom:1px solid var(--track)}
 .log li:last-child{border-bottom:0}
-.log li.up{color:#e2c690} .log li.bad{color:var(--warn)} .log li.good{color:var(--good)}
+.log li.up{color:var(--up-ink)} .log li.bad{color:var(--warn)} .log li.good{color:var(--good)}
 textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);border:0;border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:12px}
 #modal:empty{display:none}
-#modal{position:fixed;inset:0;background:rgba(8,14,12,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+#modal{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .dlg{background:var(--card);border-radius:16px;max-width:420px;width:100%;padding:20px;max-height:85%;overflow:auto}
 .dlg h3{font-weight:480;font-size:18px;margin:0 0 6px}
 .dlg ul{margin:8px 0 16px;padding-left:18px}
@@ -112,8 +112,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.11';
+const VERSION='0.01.12';
 const PATCH_NOTES=[
+ ['0.01.12','2026-11-30',['新增主題切換：點標題上方的「主題」按鈕，依序切換山水、童話、地城三種配色，並記住選擇','山水主題底色調亮','境界擴充為九大境界：煉氣、築基、金丹、元嬰、化神、煉虛、合體、大乘、渡劫，每個境界仍分十層']],
  ['0.01.11','2026-11-30',['每個境界分為一層到十層：消耗靈氣「修煉」升層，越高層越貴，每層給予該境界加成的十分之一','十層後可「嘗試突破」：成功率 60%，打坐每高出需求 1 級 +2%（最高 95%）；失敗靈氣照扣、氣血降至 30%，層數保留','化神期也可修煉至十層','舊存檔的境界從該境界一層開始']],
  ['0.01.10','2026-11-30',['遊戲中文名定為「數值修仙傳」','遠山剪影調淡']],
  ['0.01.09','2026-11-30',['配色轉向青綠山水：底色改為黛青，文字與標記色偏冷綠','頁面底部加上兩層淡淡的遠山剪影（石青、石綠）']],
@@ -183,9 +184,10 @@ const ZONES=[
  {n:'魔域邊境',m:'魔將',hp:420,atk:38,xp:320,st:[250,450],lv:60,rl:3}];
 ZONES.forEach((z,i)=>{z.drop=[['h'+i,.5,1,3],['o'+i,.4,1,3],['l'+i,.3,1,1]];});
 
-const REALMS=['煉氣期','築基期','金丹期','元嬰期','化神期'];
+const REALMS=['煉氣期','築基期','金丹期','元嬰期','化神期','煉虛期','合體期','大乘期','渡劫期'], TOP=REALMS.length-1;
 // BCOST[r]: total qi for layers 1→10 of realm r (layer L→L+1 costs L/45 of it); a breakthrough attempt costs 30% more
-const BCOST=[500,6000,60000,600000,6000000], BREQ=[10,25,40,60], CN='一二三四五六七八九十';
+// ×10 per realm up to 化神, then ×5 so late realms stay within reach
+const BCOST=[500,6000,6e4,6e5,6e6,3e7,1.5e8,7.5e8,3.75e9], BREQ=[10,25,40,60,70,80,90,99], CN='一二三四五六七八九十';
 const UPG=[
  {k:'qi',n:'聚靈陣',d:'打坐靈氣 +10% / 級',base:150},
  {k:'herb',n:'藥園',d:'採藥耗時 −5% / 級',base:120},
@@ -195,6 +197,10 @@ const UPG=[
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
+// theme is a device preference, kept outside the save so reset/import don't touch it
+const THEMES=[['shan','山水'],['fairy','童話'],['dnd','地城']], TKEY='ii_theme';
+let theme=(()=>{try{return localStorage.getItem(TKEY)}catch(e){}})();if(!THEMES.some(t=>t[0]===theme))theme='shan';
+const applyTheme=()=>{document.documentElement&&(document.documentElement.dataset.theme=theme);};applyTheme();
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:1,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,herb:0,mine:0,alch:0,forge:0,sword:0,vit:0},inv:{},eq:{w:null,a:null},pill:null,
@@ -315,7 +321,7 @@ function layerUp(){
   L('修為精進，達到'+realmName(),'up');
 }
 function breakthrough(){
-  if(S.realm>=4||S.layer<10)return;
+  if(S.realm>=TOP||S.layer<10)return;
   if(S.qi<breakCost()||lv('meditate')<BREQ[S.realm])return;
   S.qi-=breakCost();
   if(Math.random()*100<breakChance()){S.realm++;S.layer=1;S.hp=maxHp();L('突破成功，踏入'+REALMS[S.realm]+'！','up');}
@@ -391,7 +397,7 @@ function actCard(sk,a){
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>';
 }
 function realmCard(){
-  if(S.realm>=4&&S.layer>=10)return '<div class="card wide"><h3><span>'+realmName()+'</span></h3><p>已臻此界巔峰，後續境界尚未開啟。</p></div>';
+  if(S.realm>=TOP&&S.layer>=10)return '<div class="card wide"><h3><span>'+realmName()+'</span></h3><p>渡劫圓滿，飛升仙界尚未開啟。</p></div>';
   const qiBar=c=>'<div class="bar qi"><i data-k="q" style="width:'+Math.min(100,S.qi/c*100)+'%"></i></div>';
   if(S.layer<10){
     const c=layerCost();
@@ -516,7 +522,7 @@ function renderActive(){
     :'<div class="grow"><div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div></div>';
 }
 function renderTop(){
-  $('top').innerHTML='<div class="brand"><small class="ver">v'+VERSION+'　Idle Immortal</small><h1>數值修仙傳</h1><span class="realm">'+realmName()+'</span></div>'
+  $('top').innerHTML='<div class="brand"><small class="ver">v'+VERSION+'　Idle Immortal<button class="theme" data-a="theme" aria-label="切換主題">主題：'+THEMES.find(t=>t[0]===theme)[1]+'</button></small><h1>數值修仙傳</h1><span class="realm">'+realmName()+'</span></div>'
     +'<div class="wallet"><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b></div></div>';
 }
 function renderLog(){
@@ -570,6 +576,7 @@ document.addEventListener('click',function(e){
     case 'unequip':unequip(d.s);break;
     case 'pill':S.pill=S.pill===d.i?null:d.i;break;
     case 'up':buyUp(d.k);break;
+    case 'theme':{const i=THEMES.findIndex(t=>t[0]===theme);theme=THEMES[(i+1)%THEMES.length][0];applyTheme();try{localStorage.setItem(TKEY,theme);}catch(e){}break;}
     case 'ring':buyRing();break;
     case 'closeModal':$('modal').innerHTML='';break;
     case 'export':exportText=encode();break;
