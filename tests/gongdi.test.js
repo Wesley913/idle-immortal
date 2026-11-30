@@ -16,6 +16,6 @@ S.gd[0]=81*9-1;S.en={j:100,q:100,s:100};d.advance(3100);assert(S.log.some(e=>e.m
 for(let x=0;d.lv('meditate')<30;x+=500)S.xp.meditate=x;go({tab:'meditate'});const h=els.panel.innerHTML;
 const iNext=h.indexOf('凝練元神'),iBest=h.indexOf('固化靈力'),iLow=h.indexOf('吐納引氣');
 assert(iNext>0&&iNext<iBest&&iBest<iLow&&!h.includes('感悟天地')&&h.includes('還有 5 個修行手段未解鎖'),'order');
-// char page lists all nine
-go({tab:'char'});assert(els.panel.innerHTML.includes('功底')&&els.panel.innerHTML.includes('融合規則')&&els.panel.innerHTML.includes('圓滿 2 / 9'));
+// char page lists only the steps already reached
+go({tab:'char'});{const c=els.panel.innerHTML;assert(c.includes('固化靈力')&&!c.includes('凝練元神')&&!c.includes('融合規則')&&c.includes('還有 6 個修行手段尚未領悟')&&c.includes('圓滿 2 / 3'),'char 功底 only known');}
 console.log('功底 ok');

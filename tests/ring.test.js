@@ -24,6 +24,7 @@ fill(12);S().eq.w='w0';go({a:'unequip',s:'w'});assert(S().eq.w==='w0'&&S().log[0
 S().stones=100;go({a:'ring'});assert(S().ring===1&&S().stones===0);go({tab:'bag'});assert(els.panel.innerHTML.includes('/ 16 格'));
 S().stones=1e9;for(let i=0;i<10;i++)go({a:'ring'});assert(S().ring===6);go({tab:'bag'});assert(els.panel.innerHTML.includes('36 格')&&els.panel.innerHTML.includes('已達上限'));
 // 8 char panel
-go({tab:'char'});const h=els.panel.innerHTML;['修行','採集','煉製','劍道','體魄','戰鬥屬性','裝備'].forEach(k=>assert(h.includes(k),k));
+d.S.ul={};go({tab:'char'});{const h0=els.panel.innerHTML;['採集','煉製','劍道','戰鬥屬性','裝備'].forEach(k=>assert(!h0.includes(k),'hidden '+k));}
+d.S.ul={gather:true,home:true,craft:true,combat:true,farm:true};go({tab:'char'});const h=els.panel.innerHTML;['修行','採集','煉製','劍道','體魄','戰鬥屬性','裝備'].forEach(k=>assert(h.includes(k),k));
 assert(els.tabs.innerHTML.includes('#i-char')&&els.tabs.innerHTML.includes('儲物戒'));
 console.log('ring/char ok');
