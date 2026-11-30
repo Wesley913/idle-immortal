@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.53';
+const VERSION='0.01.54';
 const PATCH_NOTES=[
+  ['0.01.54','2026-11-30',['角色頁新增「功法」區塊，列出已得到的功法、重數與加成；生命、最大傷害、防禦、福緣的算式也會標出功法加成']],
   ['0.01.53','2026-11-30',['歷練新增「因果」：每擊敗一隻妖獸 +1，首領 +25','新增「仙緣」分頁（第一次累積 50 因果時開放）：消耗因果求取機緣，可能頓悟（靈氣與修行經驗）、得到靈石、奇遇道具、前輩指點（技能經驗），或獲得功法；十連 450 因果','新增「功法」：長春功、聚氣訣、草木經、丹火訣、破軍劍訣、金剛體、引雷訣、天機訣，各給永久加成；重複得到參悟更深一重，最高五重']],
   ['0.01.52','2026-11-30',['採集新增伴生物品：採靈草有機率得到靈露、採礦有機率得到靈晶（依階級分下品、中品、上品），採礦另有機率挖到散落的靈石；機率隨精通與福緣提高，分心時不會伴生','煉製新增「靈物」分類：用靈草 ×10、靈露 ×3、靈晶 ×3 煉製天材地寶，不必全靠坊市購買']],
   ['0.01.51','2026-11-30',['境界突破改為也要消耗資源：該境界的靈草 ×20、礦材 ×10，築基起加戰利品 ×5，金丹起加首領材料 ×1，以及新的「天材地寶」×1；不論成敗都會消耗','新增「坊市」（修行 Lv 10 開放）：常備目前境界的天材地寶；另有 4 種貨物每小時輪替（材料、首領材料、消耗品），可花靈石立即換貨','新增消耗品回氣丹、清心香、養神丹，服用後立即回復氣、精、神，只在坊市販售','修行新增「靈石輔助」：燃燒靈石讓修行靈氣加倍','首領有機率掉落天材地寶']],
@@ -911,6 +912,7 @@ function charPanel(){
   const row=(k,v,sub)=>'<div class="row"><p>'+k+'</p><p class="num" style="color:var(--ink)">'+v+'</p></div>'+(sub?'<p style="font-size:12.5px">'+sub+'</p>':'');
   let h='<div class="head"><h2>'+ic('char')+'角色</h2><span class="realm">'+realmName()+'</span></div><div class="grid">';
   const A=attr(),pct=v=>(v*100).toFixed(1)+'%';
+  const gfS=k=>gfV(k)?'　× '+GF.find(g=>g[0]===k)[1]+' '+(gfV(k)>0?'+':'')+gfV(k)+'%':'',gf=S.gf||{},own=GF.filter(g=>gf[g[0]]);
   h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界 +'+(attrBase()-10)+(tr?'　法寶 +'+tr.at:'')+'</span></h3>'
     +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+A+'</b></div>').join('')+'</div>'
     +'<p style="font-size:12.5px">開局各 10 點；每升一層全屬性 +2，每次突破全屬性 +10。</p></div>';
@@ -920,6 +922,9 @@ function charPanel(){
   h+='<div class="card wide"><h3><span>功底</span><span class="tag num">圓滿 '+known.filter(a=>gdF(a.id)===1).length+' / '+known.length+'</span></h3>'
     +known.map(a=>{const t=gdSt(a.id);return '<div class="row"><p>'+a.n+'</p><p class="num" style="color:var(--ink)">'+Math.min(gdZ(a.id),81)+' / 81 周天　'+(t?t[1]:'未入門')+'　'+GD[a.id][0]+' '+(gdV(a.id)>0?'+':'')+Math.round(gdV(a.id)*10)/10+GD[a.id][2]+'</p></div>';}).join('')+(hidden?'<p style="font-size:12.5px;color:var(--ink2)">還有 '+hidden+' 個修行手段尚未領悟</p>':'')
     +'<p style="font-size:12.5px">每修行 9 次為一周天。49 周天小成（效果 40%）、72 周天大成（70%）、81 周天圓滿（100%）。低階手段練滿，根基更深厚。</p></div>';
+  if(own.length)h+='<div class="card wide"><h3><span>功法</span><span class="tag num">'+own.length+' / '+GF.length+'</span></h3>'
+    +own.map(g=>'<div class="row"><p>'+g[1]+'</p><p class="num" style="color:var(--ink)">第 '+gf[g[0]]+' / '+GF_MAX+' 重　'+g[2]+' '+(g[3]>0?'+':'')+gfV(g[0])+'%</p></div>').join('')
+    +'<p style="font-size:12.5px">功法從仙緣中得到，重複得到參悟更深一重。</p></div>';
   h+='<div class="card"><h3><span>氣精神</span></h3>'+EN.map(([e,n])=>'<div class="row"><p>'+n+'</p><p class="num" style="color:var(--ink)">'+Math.floor(S.en[e])+' / '+EN_MAX+'</p></div><div class="bar en-'+e+'"><i style="width:'+S.en[e]/EN_MAX*100+'%"></i></div>').join('')
     +stLine()+'<p style="font-size:12.5px">耗盡時進入狀態，回到 '+COND_END+' 才解除：氣力耗盡「疲憊」、精神耗盡「恍神」、神識耗盡「神識受損」。</p>'
     +'<p style="font-size:12.5px">氣（氣力）：修行以外的行動都會消耗，用完「疲憊」速度變慢 1/3；修行與自然回復（每分鐘 2，閒置 5）。</p>'
@@ -927,14 +932,14 @@ function charPanel(){
     +'<p style="font-size:12.5px">神（神識）：'+(isOpen('craft')||S.realm>=1?[isOpen('craft')&&'煉製',S.realm>=1&&'天劫'].filter(Boolean).join('與')+'會消耗，':'')+'只有修行有機率慢慢回復。靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
   h+='<div class="card"><h3><span>'+(cbt?'戰鬥屬性':'修為')+'</span></h3>'
     +row('靈氣',fmt(S.qi)+' / '+fmt(qiMax()),'上限隨境界與層數提高；滿了之後得到的靈氣不再增加')
-    +row('生命',Math.floor(hp)+' / '+mh,'20 + 根骨 '+A+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':''))
-    +(cbt?row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+A+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 演武場 +'+5*S.up.dojo+'%')
-    +row('防禦',defense().toFixed(1),'根骨 '+A+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0))
+    +row('生命',Math.floor(hp)+' / '+mh,'20 + 根骨 '+A+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+gfS('hp'))
+    +(cbt?row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+A+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 演武場 +'+5*S.up.dojo+'%'+gfS('atk'))
+    +row('防禦',defense().toFixed(1),'根骨 '+A+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0)+gfS('def'))
     +row('出手間隔',(atkIv()/1000).toFixed(2)+' 秒','2 秒 × 100 ÷（100 + 身法 '+A+'）')
     +row('閃避率',pct(dodge()),'身法 × 0.1%（最高 30%）')
     +row('暴擊率',pct(crit()),'5% + 神識 × 0.2%（最高 50%），暴擊 1.5 倍傷害'):'')
     +row('技能經驗加成','+'+pct(xpMult()-1),'悟性 × 0.5%')
-    +row('福緣加成','掉落 ×'+luckDrop().toFixed(2),'靈石 ×'+luckStone().toFixed(2)+'，雙倍產出 +'+pct(luckDbl()))+'</div>';
+    +row('福緣加成','掉落 ×'+luckDrop().toFixed(2),'靈石 ×'+luckStone().toFixed(2)+'，雙倍產出 +'+pct(luckDbl())+(gfV('luck')?'；掉落含天機訣 +'+gfV('luck')+'%':''))+'</div>';
   if(gear)h+='<div class="card"><h3><span>裝備</span></h3>'
     +row('兵器',w?iname(S.eq.w)+'　攻擊 +'+w.atk:'無')+row('護甲',ar?iname(S.eq.a)+'　防禦 +'+ar.def:'無')+row('法寶',tr?iname(S.eq.t)+'　全屬性 +'+tr.at+'　天劫減免 '+tr.tr+'%':'無')
     +row('自動服用',S.pill?ITEMS[S.pill].n+'（'+(S.inv[S.pill]||0)+'）':'未設定')

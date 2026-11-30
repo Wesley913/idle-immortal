@@ -26,3 +26,8 @@ S.gf={hp:5,qi:5,gather:5,craft:5,atk:5,def:5,trib:5,luck:5};seq(0.97);const s2=S
 S.yg=450;go({a:'draw',n:'10'});assert(S.yg===0&&S.log.slice(0,30).filter(e=>e.m.startsWith('仙緣・')).length>=10);
 go({tab:'fate'});assert(els.panel.innerHTML.includes('此番機緣')&&els.panel.innerHTML.includes('第 5 / 5 重'));
 console.log('fate ok');
+// 角色頁 lists 功法 and their part in the formulas
+S.gf={hp:2,atk:1};go({tab:'char'});const ch=els.panel.innerHTML;
+assert(ch.includes('長春功')&&ch.includes('第 2 / 5 重')&&ch.includes('× 長春功 +8%')&&ch.includes('× 破軍劍訣 +5%'),'char gf');
+S.gf={};go({tab:'char'});assert(!els.panel.innerHTML.includes('長春功'),'hidden when none');
+console.log('char gf ok');
