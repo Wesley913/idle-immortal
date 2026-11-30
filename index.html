@@ -36,9 +36,11 @@ small{color:var(--ink2)}
 .active .grow{flex:1;min-width:0}
 .active .lbl{font-size:15px;margin-bottom:8px}
 .bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
-.bar>i{display:block;height:100%;width:0;background:var(--act);border-radius:99px}
-.bar.hp>i{background:var(--warn)}
-.bar.qi>i{background:var(--gold)}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#3f50c4,var(--act) 55%,#7d8cf2);transition:width .45s cubic-bezier(.25,.8,.3,1)}
+.bar.hp>i{background:linear-gradient(90deg,#d9773f,var(--warn))}
+.bar.qi>i{background:linear-gradient(90deg,#9a6f2a,var(--gold) 55%,#cf9a45)}
+#abar{transition:none}
+@media(prefers-reduced-motion:reduce){.bar>i{transition:none}}
 .btn{background:rgba(156,180,232,.14);border:0;border-radius:10px;padding:8px 16px;min-height:44px;color:var(--ink)}
 .btn:hover{background:rgba(156,180,232,.22)}
 .btn.pri{background:var(--act);color:#fff;font-weight:500}
@@ -100,8 +102,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.03';
+const VERSION='0.01.04';
 const PATCH_NOTES=[
+ ['0.01.04','2026-11-30',['進度條改為漸層填色','目前行動的進度條改為每一格畫面更新，移動更順','經驗、精通、靈氣與洞府進度條增加時會平滑成長，升級歸零時直接重來']],
  ['0.01.03','2026-11-30',['介面改用夜色配色：區塊靠填色深淺區分、不加外框；靛藍按鈕是唯一行動色，金色只代表靈氣，橘色代表危險（取代紅色）','進行中的行動與歷練改以靛藍「進行中」標籤標示','手機單欄、平板以上兩欄；按鈕與分頁可點範圍加大']],
  ['0.01.02','2026-11-30',['新增「精通」：每個行動各自累積精通等級（1–99），每級耗時 −0.2%、雙倍產出機率 +0.5%','修正：舊存檔缺少技能欄位時，該技能經驗會變成無效數值']],
  ['0.01.01','2026-11-30',['首個版本：打坐、採藥、採礦、煉丹、煉器、歷練、境界突破、洞府、離線收益、存檔匯出入']]];
@@ -316,12 +319,13 @@ function actLabel(){
 function actPct(){
   if(!S.act)return 0;
   const iv=S.act.t==='combat'?ROUND:interval(S.act.sk,getAct(S.act.sk,S.act.id));
-  return Math.min(100,S.act.prog/iv*100);
+  return Math.min(100,(S.act.prog+Date.now()-last)/iv*100);
 }
+function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';requestAnimationFrame(frame);}
 function xpBar(sk){
   const l=lv(sk),cur=S.xp[sk]-lvXp[l],need=l>=99?1:lvXp[l+1]-lvXp[l];
   const pct=l>=99?100:Math.min(100,cur/need*100);
-  return '<div class="bar" style="margin-top:6px"><i style="width:'+pct+'%"></i></div><small class="num">'+(l>=99?'已滿級':fmt(cur)+' / '+fmt(need)+' 經驗')+'</small>';
+  return '<div class="bar" style="margin-top:6px"><i data-k="x'+sk+'" style="width:'+pct+'%"></i></div><small class="num">'+(l>=99?'已滿級':fmt(cur)+' / '+fmt(need)+' 經驗')+'</small>';
 }
 function skillHead(sk){
   return '<div class="head"><h2>'+SK[sk].n+'</h2><span class="num">Lv '+lv(sk)+' / 99</span></div>'+xpBar(sk);
@@ -339,7 +343,7 @@ function actCard(sk,a){
   if(a.out&&ITEMS[a.out].def)extra=' · 防禦 +'+ITEMS[a.out].def;
   if(a.out&&ITEMS[a.out].heal)extra=' · 回復 '+ITEMS[a.out].heal;
   const ml=mLv(sk,a.id),mxp=(S.mx[sk]||{})[a.id]||0,mp=ml>=99?100:(mxp-lvXp[ml])/(lvXp[ml+1]-lvXp[ml])*100;
-  const mast=locked?'':'<div class="row"><p class="num">精通 Lv '+ml+'</p><p class="num">耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i style="width:'+mp+'%"></i></div>';
+  const mast=locked?'':'<div class="row"><p class="num">精通 Lv '+ml+'</p><p class="num">耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i data-k="m'+sk+a.id+'" style="width:'+mp+'%"></i></div>';
   return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+a.n+'</span>'+(run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
     +'<p>'+(bits.join('　')||'')+extra+'</p>'+inp+'<p class="num">'+meta+'</p>'+mast
     +'<div class="push">'+(locked?'<small>需要 '+SK[sk].n+' Lv '+a.lv+'</small>'
@@ -350,7 +354,7 @@ function realmCard(){
   const cost=BCOST[S.realm],req=BREQ[S.realm];
   const ok=S.qi>=cost&&lv('meditate')>=req;
   return '<div class="card wide"><h3><span>境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+'</span></h3>'
-    +'<div class="bar qi"><i style="width:'+Math.min(100,S.qi/cost*100)+'%"></i></div>'
+    +'<div class="bar qi"><i data-k="q" style="width:'+Math.min(100,S.qi/cost*100)+'%"></i></div>'
     +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(cost)+'　打坐需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'
     +'<p>突破後：所有技能經驗 +25%，氣血 +20%，傷害 +10%，並回復全部氣血。</p>'
     +'<div class="push"><button class="btn pri" data-a="break" '+(ok?'':'disabled')+'>突破</button></div></div>';
@@ -406,7 +410,7 @@ function bagPanel(){
 function homePanel(){
   return '<div class="head"><h2>洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div><div class="grid">'+UPG.map(u=>{
     const l=S.up[u.k],c=upCost(u),max=l>=10;
-    return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / 10</span></h3><p>'+u.d+'</p><div class="bar"><i style="width:'+l*10+'%"></i></div>'
+    return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / 10</span></h3><p>'+u.d+'</p><div class="bar"><i data-k="u'+u.k+'" style="width:'+l*10+'%"></i></div>'
       +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||S.stones<c?'disabled':'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button></div></div>';
   }).join('')+'</div>';
 }
@@ -428,7 +432,12 @@ function renderPanel(){
   else if(tab==='bag')h=bagPanel();
   else if(tab==='home')h=homePanel();
   else h=setPanel();
-  $('panel').innerHTML=h;
+  // keep each keyed bar's previous width so growth animates instead of jumping; drops (level-up) snap
+  const P=$('panel'),old={};
+  P.querySelectorAll('.bar>i[data-k]').forEach(i=>{old[i.dataset.k]=parseFloat(i.style.width);});
+  P.innerHTML=h;
+  P.querySelectorAll('.bar>i[data-k]').forEach(i=>{const o=old[i.dataset.k],w=i.style.width;
+    if(o<parseFloat(w)){i.style.transition='none';i.style.width=o+'%';void i.offsetWidth;i.style.transition='';i.style.width=w;}});
 }
 function renderActive(){
   const lbl=actLabel();
@@ -530,6 +539,7 @@ function boot(data){
     S.t=now;
     if(dirty)render();else live();
   },200);
+  if(window.requestAnimationFrame)requestAnimationFrame(frame);
   setInterval(save,5000);
   document.addEventListener('visibilitychange',function(){if(document.hidden)save();});
   window.addEventListener('pagehide',save);
