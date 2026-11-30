@@ -12,7 +12,7 @@ fill(12);go({a:'start',sk:'gather',id:'0'});assert(!S().act,'start blocked');ass
 // 2 existing type still ok
 S().inv.o0=1;S().xp.gather=0;go({a:'start',sk:'gather',id:'100'});assert(S().act,'existing type ok');d.advance(3000);assert(S().inv.o0>=2);go({a:'stop'});
 // 3 crafting that uses up the last input frees the slot
-fill(11);S().inv.h0=2;go({a:'start',sk:'alch',id:'0'});assert(S().act,'craft allowed');d.advance(3000);assert(S().inv.p0===1&&!(S().inv.h0>0),'pill made');
+fill(11);S().inv.h0=2;go({a:'start',sk:'craft',id:'0'});assert(S().act,'craft allowed');d.advance(3000);assert(S().inv.p0===1&&!(S().inv.h0>0),'pill made');
 // 4 mid-action fill stops with message
 fill(12);S().act={t:'skill',sk:'gather',id:0,prog:0};d.advance(3000);assert(!S().act&&S().log[0].m.startsWith('儲物戒已滿，已停止'));
 // 5 combat drops lost when full
@@ -24,6 +24,6 @@ fill(12);S().eq.w='w0';go({a:'unequip',s:'w'});assert(S().eq.w==='w0'&&S().log[0
 S().stones=100;go({a:'ring'});assert(S().ring===1&&S().stones===0);go({tab:'bag'});assert(els.panel.innerHTML.includes('/ 16 格'));
 S().stones=1e9;for(let i=0;i<10;i++)go({a:'ring'});assert(S().ring===6);go({tab:'bag'});assert(els.panel.innerHTML.includes('36 格')&&els.panel.innerHTML.includes('已達上限'));
 // 8 char panel
-go({tab:'char'});const h=els.panel.innerHTML;['打坐','採集','煉丹','煉器','劍道','體魄','戰鬥屬性','裝備'].forEach(k=>assert(h.includes(k),k));
+go({tab:'char'});const h=els.panel.innerHTML;['打坐','採集','煉製','劍道','體魄','戰鬥屬性','裝備'].forEach(k=>assert(h.includes(k),k));
 assert(els.tabs.innerHTML.includes('#i-char')&&els.tabs.innerHTML.includes('儲物戒'));
 console.log('ring/char ok');

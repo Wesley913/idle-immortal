@@ -1,0 +1,17 @@
+const fs=require('fs'),assert=require('assert');
+const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const els={};global.window={__TEST:1,addEventListener(){}};let clk;
+global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
+// old save: alch 5000 xp, forge 9000 xp, mastery on both, forging armor id 6 in progress
+const old={xp:{meditate:0,gather:0,alch:5000,forge:9000,sword:0,vit:0},mx:{alch:{0:100,50:7},forge:{3:40,15:8}},up:{qi:0,gather:0,craft:2,dojo:0},stones:10,act:{t:'skill',sk:'forge',id:6,prog:500},t:Date.now()};
+const store={wendao_dongfu_v1:JSON.stringify(old)};global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
+const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+assert(S.xp.craft===9000&&!('alch' in S.xp)&&!('forge' in S.xp),'xp max');
+assert(S.mx.craft[0]===100&&S.mx.craft[50]===7&&S.mx.craft[203]===40&&S.mx.craft[215]===8&&!S.mx.alch&&!S.mx.forge,'mastery '+JSON.stringify(S.mx));
+assert(S.act.sk==='craft'&&S.act.id===206&&d.SK.craft.acts.find(a=>a.id===206).out==='a0','act moved to armor');
+assert(S.log[0].m.includes('合併為「煉製」')&&S.up.craft===2);
+// one tab, two groups, no id collisions
+assert(els.tabs.innerHTML.includes('data-tab="craft"')&&!els.tabs.innerHTML.includes('煉丹')&&!els.tabs.innerHTML.includes('煉器'));
+go({tab:'craft'});const h=els.panel.innerHTML;assert(h.indexOf('grp">丹藥')>0&&h.indexOf('grp">丹藥')<h.indexOf('grp">法器'),'groups');
+const ids=d.SK.craft.acts.map(a=>a.id);assert(new Set(ids).size===ids.length&&ids.length===9+2+18,'unique ids');
+console.log('craft ok');

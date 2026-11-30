@@ -5,8 +5,8 @@ global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 // crafting: locked below alch 15, then makes 1 pill from 6+3 herbs
-S.inv={h0:12,h1:6};go({a:'start',sk:'alch',id:'50'});assert(!S.act,'locked');
-for(let x=0;d.lv('alch')<15;x+=500)S.xp.alch=x;go({a:'start',sk:'alch',id:'50'});assert(S.act&&S.act.id===50);
+S.inv={h0:12,h1:6};go({a:'start',sk:'craft',id:'50'});assert(!S.act,'locked');
+for(let x=0;d.lv('craft')<15;x+=500)S.xp.craft=x;go({a:'start',sk:'craft',id:'50'});assert(S.act&&S.act.id===50);
 d.advance(6000);assert(S.inv.zj===1&&S.inv.h0===6&&S.inv.h1===3,'crafted '+JSON.stringify(S.inv));
 d.advance(6000);assert(S.inv.zj===2&&!(S.inv.h1>0));d.advance(6000);assert(!S.act&&S.log[0].m.includes('材料不足'));
 // chance: realm0 req15, meditate lv15 -> 50%; pill on -> 70%
@@ -38,6 +38,6 @@ S.inv={zj:3};S.realm=4;const hh=bcard();assert(hh.includes('服用破境丹（�
 // late realms: no pill button, nothing consumed
 S.inv={zj:3,pj:3};for(const r of [6,7]){S.realm=r;S.layer=10;assert(bcard().includes('此境界暫無突破丹藥'),'no pill r'+r);const R=Math.random;Math.random=()=>0.99;d.breakthrough();Math.random=R;assert(S.inv.zj===3&&S.inv.pj===3,'nothing consumed r'+r);}
 // 破境丹 recipe: alch Lv 45, 雪蓮×6 + 千年靈芝×3
-S.inv={h3:6,h4:3};S.xp.alch=0;go({a:'start',sk:'alch',id:'51'});assert(!S.act||S.act.id!==51,'locked below 45');
-for(let x=0;d.lv('alch')<45;x+=2000)S.xp.alch=x;S.en={j:100,q:100,s:100};go({a:'start',sk:'alch',id:'51'});d.advance(8000);assert(S.inv.pj>=1&&!(S.inv.h3>0),'pj crafted '+JSON.stringify(S.inv));
+S.inv={h3:6,h4:3};S.xp.craft=0;go({a:'start',sk:'craft',id:'51'});assert(!S.act||S.act.id!==51,'locked below 45');
+for(let x=0;d.lv('craft')<45;x+=2000)S.xp.craft=x;S.en={j:100,q:100,s:100};go({a:'start',sk:'craft',id:'51'});d.advance(8000);assert(S.inv.pj>=1&&!(S.inv.h3>0),'pj crafted '+JSON.stringify(S.inv));
 console.log('pill tiers ok');

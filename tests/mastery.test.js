@@ -11,7 +11,7 @@ const d=window.__dbg;
 d.start('gather',0);for(let m=0;m<60;m++){d.S.en={j:100,q:100,s:100};d.advance(60e3);}
 const S=d.S;console.log(S.xp,{mx:S.mx.gather[0],ml:d.mLv('gather',0),herbs:S.inv.h0,lv:d.lv('gather')});
 assert(d.mLv('gather',0)>1);assert(S.inv.h0>1200);assert(d.lv('gather')>1);
-d.S.inv.h0=0;d.start('alch',0);// no inputs -> no crash
+d.S.inv.h0=0;d.start('craft',0);// no inputs -> no crash
 // old save without mx loads
 store.wendao_dongfu_v1=JSON.stringify({xp:{herb:5000},t:Date.now()});
 console.log('ok');
