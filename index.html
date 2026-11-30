@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.54';
+const VERSION='0.01.55';
 const PATCH_NOTES=[
+  ['0.01.55','2026-11-30',['功法改為需要「運轉」才生效：可同時運轉的數量為境界 +1（煉氣期 1 部，大乘期起 8 部全開），未運轉的不生效','在仙緣頁或角色頁點按鈕切換運轉；新得到的功法有空位時自動運轉','舊存檔：已有的功法依原順序運轉，超出格數的暫停']],
   ['0.01.54','2026-11-30',['角色頁新增「功法」區塊，列出已得到的功法、重數與加成；生命、最大傷害、防禦、福緣的算式也會標出功法加成']],
   ['0.01.53','2026-11-30',['歷練新增「因果」：每擊敗一隻妖獸 +1，首領 +25','新增「仙緣」分頁（第一次累積 50 因果時開放）：消耗因果求取機緣，可能頓悟（靈氣與修行經驗）、得到靈石、奇遇道具、前輩指點（技能經驗），或獲得功法；十連 450 因果','新增「功法」：長春功、聚氣訣、草木經、丹火訣、破軍劍訣、金剛體、引雷訣、天機訣，各給永久加成；重複得到參悟更深一重，最高五重']],
   ['0.01.52','2026-11-30',['採集新增伴生物品：採靈草有機率得到靈露、採礦有機率得到靈晶（依階級分下品、中品、上品），採礦另有機率挖到散落的靈石；機率隨精通與福緣提高，分心時不會伴生','煉製新增「靈物」分類：用靈草 ×10、靈露 ×3、靈晶 ×3 煉製天材地寶，不必全靠坊市購買']],
@@ -325,7 +326,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};let notesOpen=false;
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -347,7 +348,14 @@ const xpMult=()=>(1+attr()*0.005)*(1+gdV(4)/100);
 // 功法: permanent passives found through 仙緣; each draw of one it already has raises it a level (max GF_MAX)
 const GF=[['hp','長春功','生命上限',4],['qi','聚氣訣','修行靈氣',5],['gather','草木經','採集耗時',-3],['craft','丹火訣','煉製耗時',-3],
   ['atk','破軍劍訣','戰鬥傷害',5],['def','金剛體','防禦',5],['trib','引雷訣','天劫傷害',-4],['luck','天機訣','掉落機率',5]], GF_MAX=5;
-const gfV=k=>{const g=GF.find(x=>x[0]===k);return g[3]*((S.gf||{})[k]||0);};
+// only 功法 in 運轉 count; slots = realm + 1, listed order decides which ones beyond the slots fall idle
+const gfSlots=()=>Math.min(GF.length,S.realm+1), gfAct=()=>(S.gfOn||[]).filter(k=>(S.gf||{})[k]).slice(0,gfSlots());
+const gfV=k=>{if(!gfAct().includes(k))return 0;const g=GF.find(x=>x[0]===k);return g[3]*S.gf[k];};
+function gfToggle(k){const on=S.gfOn||(S.gfOn=[]),i=on.indexOf(k);if(i>=0){on.splice(i,1);return;}if(!(S.gf||{})[k]||gfAct().length>=gfSlots())return;on.push(k);}
+// shared by 仙緣 and 角色: owned 功法 with a 運轉/停止 button each
+function gfList(){const gf=S.gf||{},own=GF.filter(g=>gf[g[0]]),act=gfAct(),full=act.length>=gfSlots();
+  return own.map(g=>{const on=act.includes(g[0]);return '<div class="row"><p>'+g[1]+'　<span class="num">第 '+gf[g[0]]+' / '+GF_MAX+' 重</span></p><p class="num" style="color:var(--ink)">'+g[2]+' '+(g[3]>0?'+':'')+g[3]*gf[g[0]]+'%'+(on?'':'（未運轉）')+'　<button class="btn'+(on?' pri':'')+'" data-a="gf" data-k="'+g[0]+'" aria-pressed="'+on+'" '+(!on&&full?'disabled':'')+'>'+(on?'運轉中':'運轉')+'</button></p></div>';}).join('')
+    +'<p style="font-size:12.5px">可同時運轉 '+gfSlots()+' 部功法（境界越高越多），目前 '+act.length+' / '+gfSlots()+'；未運轉的不生效，點按鈕切換。</p>';}
 const maxHp=()=>Math.floor((20+attr()*4+lv('vit')*4)*(1+gdV(1)/100)*(1+gfV('hp')/100));
 const maxHit=()=>(3+attr()*0.6+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*(1+0.05*S.up.dojo)*(fmOn('f0')?1.3:1)*(1+gdV(6)/100)*(1+gfV('atk')/100);
 const defense=()=>(attr()*0.3+lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0))*(1+gfV('def')/100);
@@ -443,7 +451,7 @@ function fateEvent(){
   if(e==='指點'){const ks=['gather','craft','sword','vit'].filter(k=>k==='gather'||k==='craft'?isOpen(k):isOpen('combat')),k=ks[rnd(0,ks.length-1)];addXp(k,ZONES[r].xp*30);return '前輩指點：'+NAME[k]+'經驗大增';}
   if(e==='功法'){const g=GF[rnd(0,GF.length-1)],gf=S.gf||(S.gf={}),l=gf[g[0]]||0;
     if(l>=GF_MAX){const n=Math.round(TC_P[t]*0.5);addStones(n);return '又得一卷「'+g[1]+'」，已參透圓滿，轉售得靈石 '+fmt(n);}
-    gf[g[0]]=l+1;return (l?'再得「'+g[1]+'」殘卷，參悟至第 '+(l+1)+' 重':'獲得功法「'+g[1]+'」')+'：'+g[2]+' '+(g[3]>0?'+':'')+g[3]*(l+1)+'%';}
+    gf[g[0]]=l+1;if(!l&&gfAct().length<gfSlots())(S.gfOn||(S.gfOn=[])).push(g[0]);return (l?'再得「'+g[1]+'」殘卷，參悟至第 '+(l+1)+' 重':'獲得功法「'+g[1]+'」')+'：'+g[2]+' '+(g[3]>0?'+':'')+g[3]*(l+1)+'%';}
   const pool=[];for(let i=0;i<=r;i++)pool.push(['h'+i,3,8],['o'+i,3,8],['l'+i,2,5]);
   for(let i=0;i<=Math.floor(r/3);i++)pool.push(['ld'+i,1,3],['lj'+i,1,3]);
   pool.push(['yq',1,2],['qx',1,2],['ys',1,1]);if(ITEMS['c'+r])pool.push(['c'+r,1,1]);
@@ -690,6 +698,7 @@ function normalize(o){
     if(r.act&&r.act.t==='skill'&&r.act.sk==='meditate'&&r.act.id===6)r.act.id=8;
     r.v=2;
   }
+  if(!o.gfOn)r.gfOn=Object.keys(r.gf||{});
   return r;
 }
 function encode(){return btoa(unescape(encodeURIComponent(JSON.stringify(S))));}
@@ -922,9 +931,8 @@ function charPanel(){
   h+='<div class="card wide"><h3><span>功底</span><span class="tag num">圓滿 '+known.filter(a=>gdF(a.id)===1).length+' / '+known.length+'</span></h3>'
     +known.map(a=>{const t=gdSt(a.id);return '<div class="row"><p>'+a.n+'</p><p class="num" style="color:var(--ink)">'+Math.min(gdZ(a.id),81)+' / 81 周天　'+(t?t[1]:'未入門')+'　'+GD[a.id][0]+' '+(gdV(a.id)>0?'+':'')+Math.round(gdV(a.id)*10)/10+GD[a.id][2]+'</p></div>';}).join('')+(hidden?'<p style="font-size:12.5px;color:var(--ink2)">還有 '+hidden+' 個修行手段尚未領悟</p>':'')
     +'<p style="font-size:12.5px">每修行 9 次為一周天。49 周天小成（效果 40%）、72 周天大成（70%）、81 周天圓滿（100%）。低階手段練滿，根基更深厚。</p></div>';
-  if(own.length)h+='<div class="card wide"><h3><span>功法</span><span class="tag num">'+own.length+' / '+GF.length+'</span></h3>'
-    +own.map(g=>'<div class="row"><p>'+g[1]+'</p><p class="num" style="color:var(--ink)">第 '+gf[g[0]]+' / '+GF_MAX+' 重　'+g[2]+' '+(g[3]>0?'+':'')+gfV(g[0])+'%</p></div>').join('')
-    +'<p style="font-size:12.5px">功法從仙緣中得到，重複得到參悟更深一重。</p></div>';
+  if(own.length)h+='<div class="card wide"><h3><span>功法</span><span class="tag num">運轉 '+gfAct().length+' / '+gfSlots()+'</span></h3>'
+    +gfList()+'<p style="font-size:12.5px">功法從仙緣中得到，重複得到參悟更深一重。</p></div>';
   h+='<div class="card"><h3><span>氣精神</span></h3>'+EN.map(([e,n])=>'<div class="row"><p>'+n+'</p><p class="num" style="color:var(--ink)">'+Math.floor(S.en[e])+' / '+EN_MAX+'</p></div><div class="bar en-'+e+'"><i style="width:'+S.en[e]/EN_MAX*100+'%"></i></div>').join('')
     +stLine()+'<p style="font-size:12.5px">耗盡時進入狀態，回到 '+COND_END+' 才解除：氣力耗盡「疲憊」、精神耗盡「恍神」、神識耗盡「神識受損」。</p>'
     +'<p style="font-size:12.5px">氣（氣力）：修行以外的行動都會消耗，用完「疲憊」速度變慢 1/3；修行與自然回復（每分鐘 2，閒置 5）。</p>'
@@ -978,7 +986,7 @@ function fatePanel(){
     +'<div class="card wide"><h3><span>求取仙緣</span></h3><p>歷練每擊敗一隻妖獸得因果 1、首領 '+YG_BOSS+'。消耗因果求一段機緣：頓悟修為、靈石、奇遇道具、前輩指點，或得到功法。</p>'
     +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="draw" data-n="1" '+(y<DRAW?'disabled':'')+'>求緣一次　'+DRAW+' 因果</button><button class="btn" data-a="draw" data-n="10" '+(y<DRAW10?'disabled':'')+'>十連　'+DRAW10+' 因果</button></div></div>';
   if(drawn.length)h+='<div class="card wide"><h3><span>此番機緣</span></h3><ul style="margin:0;padding-left:18px">'+drawn.map(m=>'<li>'+m+'</li>').join('')+'</ul></div>';
-  h+='<div class="card wide"><h3><span>功法</span><span class="tag num">'+own.length+' / '+GF.length+'</span></h3>'+(own.length?own.map(g=>'<p class="num"><b>'+g[1]+'</b>　第 '+gf[g[0]]+' / '+GF_MAX+' 重　'+g[2]+' '+(g[3]>0?'+':'')+gfV(g[0])+'%</p>').join(''):'<p>尚未得到功法。功法只能從仙緣中得到，重複得到會參悟更深一重。</p>')+'</div></div>';
+  h+='<div class="card wide"><h3><span>功法</span><span class="tag num">運轉 '+gfAct().length+' / '+gfSlots()+'</span></h3>'+(own.length?gfList():'<p>尚未得到功法。功法只能從仙緣中得到，重複得到會參悟更深一重。</p>')+'</div></div>';
   return h;
 }
 function homePanel(){
@@ -1105,6 +1113,7 @@ document.addEventListener('click',function(e){
     case 'bp':S.bp=!S.bp;break;
     case 'ss':S.ss=!S.ss;break;
     case 'draw':draw(+d.n);break;
+    case 'gf':gfToggle(d.k);break;
     case 'buy':buyMk(+d.i);break;
     case 'buytc':buyTc();break;
     case 'mkref':mkRefresh();break;
@@ -1173,7 +1182,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,gfV,GF,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
