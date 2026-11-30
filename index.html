@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idle Immortal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: sticky status bar, current-action strip, scrolling tab row, card grid, log footer */
+  --bg:#0c1118; --surface:#131a23; --surface2:#1a2330; --line:#243040;
+  --text:#e7edf3; --muted:#8b99a9; --gold:#d8b05f; --jade:#3fae8c; --red:#d95c5c;
+  --font-d:'Noto Serif TC','Songti TC','PMingLiU',serif;
+  --font-b:'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:15px;line-height:1.5}
+#app{max-width:980px;margin:0 auto;padding:0 16px 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+small{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.brand h1{font-family:var(--font-d);font-weight:900;font-size:22px;margin:0;letter-spacing:.12em}
+.realm{color:var(--gold);font-size:13px;letter-spacing:.08em}
+.wallet{display:flex;gap:18px;text-align:right}
+.wallet small{display:block;font-size:12px}
+.wallet b{font-size:18px;font-variant-numeric:tabular-nums}
+
+.active{margin:14px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:14px;align-items:center}
+.active .grow{flex:1;min-width:0}
+.active .lbl{font-size:14px;margin-bottom:6px}
+.bar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--jade)}
+.bar.hp>i{background:var(--red)}
+.bar.qi>i{background:var(--gold)}
+.btn{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:7px 14px;min-height:38px}
+.btn:hover{border-color:var(--muted)}
+.btn.gold{background:var(--gold);color:#1b1405;border-color:var(--gold);font-weight:700}
+.btn.stop{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+.tab{flex:0 0 auto;background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--muted);white-space:nowrap}
+.tab.on{background:var(--surface2);color:var(--gold);border-color:var(--gold)}
+.tab em{font-style:normal;font-size:12px;margin-left:6px;color:var(--muted)}
+
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:6px 0 8px}
+.head h2{font-family:var(--font-d);font-size:20px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card.run{border-color:var(--jade)}
+.card.lock{opacity:.55}
+.card h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.card p{margin:0;font-size:13px;color:var(--muted)}
+.card .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card .push{margin-top:auto;padding-top:6px}
+.short{color:var(--red)}
+.tag{font-size:12px;color:var(--gold)}
+.wide{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stats div{background:var(--surface2);border-radius:8px;padding:8px 10px}
+.stats small{display:block;font-size:12px}
+.stats b{font-variant-numeric:tabular-nums}
+.fight{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.fight{grid-template-columns:1fr}}
+
+.log{margin-top:18px}
+.log h4{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:500}
+.log ul{list-style:none;margin:0;padding:0;max-height:180px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.log li{padding:6px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+.log li:last-child{border-bottom:0}
+.log li.up{color:var(--gold)} .log li.bad{color:var(--red)} .log li.good{color:var(--jade)}
+textarea{width:100%;min-height:90px;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:ui-monospace,monospace;font-size:12px}
+#modal:empty{display:none}
+#modal{position:fixed;inset:0;background:rgba(5,8,12,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dlg{background:var(--surface);border:1px solid var(--gold);border-radius:12px;max-width:420px;width:100%;padding:18px;max-height:85%;overflow:auto}
+.dlg h3{font-family:var(--font-d);margin:0 0 8px;color:var(--gold)}
+.dlg ul{margin:8px 0 14px;padding-left:18px}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top" id="top"></header>
+  <section class="active" id="active"></section>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <main id="panel"></main>
+  <section class="log" id="log"></section>
+</div>
+<div id="modal"></div>
+
+<script>
+(function(){
+'use strict';
+const XP_SCALE=3, MAX_OFFLINE=8*3600e3, ROUND=2000, KEY='wendao_dongfu_v1';
+
+/* ---------- level table (Melvor-style curve) ---------- */
+const lvXp=[0,0];
+{let acc=0;for(let l=1;l<99;l++){acc+=Math.floor(l+300*Math.pow(2,l/7))/4;lvXp[l+1]=Math.floor(acc);}}
+function levelOf(xp){for(let l=99;l>1;l--)if(xp>=lvXp[l])return l;return 1;}
+
+/* ---------- data ---------- */
+const HERB=['靈草','凝露草','赤陽花','雪蓮','千年靈芝','九轉仙草'];
+const ORE=['凡鐵礦','青銅礦','寒鐵礦','赤銅礦','星隕鐵','玄金礦'];
+const PILL=['回春丹','凝露丹','赤陽丹','雪蓮丹','靈芝丹','九轉丹'];
+const WPN=['凡鐵劍','青銅劍','寒鐵劍','赤銅劍','星隕劍','玄金劍'];
+const ARM=['凡鐵甲','青銅甲','寒鐵甲','赤銅甲','星隕甲','玄金甲'];
+const LOOT=['狼牙','山魈毛','虎骨','火蜥鱗','冰蛟角','魔核'];
+const LV=[1,8,18,30,45,65];
+const HP_=[2,5,12,30,80,220], OP=[3,7,15,35,90,240], PP=[8,20,50,120,320,900], LP=[6,15,40,100,260,700];
+const HEAL=[25,60,120,220,380,650], ATK=[3,6,10,15,22,32], DEF=[2,5,9,14,20,30];
+const GX=[8,16,30,55,100,180], GI=[3000,3000,3500,3500,4000,4500];
+const AX=[12,26,50,90,170,320], FX=[20,40,80,150,300,600];
+const ITEMS={};
+for(let i=0;i<6;i++){
+  ITEMS['h'+i]={n:HERB[i],k:'herb',p:HP_[i]};
+  ITEMS['o'+i]={n:ORE[i],k:'ore',p:OP[i]};
+  ITEMS['p'+i]={n:PILL[i],k:'pill',p:PP[i],heal:HEAL[i]};
+  ITEMS['w'+i]={n:WPN[i],k:'wpn',p:Math.round(OP[i]*9),atk:ATK[i]};
+  ITEMS['a'+i]={n:ARM[i],k:'arm',p:Math.round(OP[i]*15),def:DEF[i]};
+  ITEMS['l'+i]={n:LOOT[i],k:'loot',p:LP[i]};
+}
+const KIND_NAME={herb:'靈草',ore:'礦材',pill:'丹藥',wpn:'兵器',arm:'護甲',loot:'戰利品'};
+const NAME={meditate:'打坐',herb:'採藥',mine:'採礦',alch:'煉丹',forge:'煉器',sword:'劍道',vit:'體魄'};
+
+const SK={meditate:{n:'打坐',acts:[
+  {id:0,n:'吐納',lv:1,iv:3000,xp:6,qi:8},
+  {id:1,n:'凝神',lv:10,iv:3000,xp:14,qi:30},
+  {id:2,n:'聚靈',lv:25,iv:3500,xp:30,qi:120},
+  {id:3,n:'周天運轉',lv:45,iv:4000,xp:70,qi:450},
+  {id:4,n:'悟道',lv:65,iv:5000,xp:150,qi:1500}]},
+  herb:{n:'採藥',acts:[]},mine:{n:'採礦',acts:[]},alch:{n:'煉丹',acts:[]},forge:{n:'煉器',acts:[]}};
+for(let i=0;i<6;i++){
+  SK.herb.acts.push({id:i,n:HERB[i],lv:LV[i],iv:GI[i],xp:GX[i],out:'h'+i});
+  SK.mine.acts.push({id:i,n:ORE[i],lv:LV[i],iv:GI[i],xp:GX[i],out:'o'+i});
+  SK.alch.acts.push({id:i,n:PILL[i],lv:LV[i],iv:3000,xp:AX[i],inp:{['h'+i]:2},out:'p'+i});
+  SK.forge.acts.push({id:i,n:WPN[i],lv:LV[i],iv:4000,xp:FX[i],inp:{['o'+i]:6},out:'w'+i});
+}
+for(let i=0;i<6;i++){
+  SK.forge.acts.push({id:6+i,n:ARM[i],lv:LV[i],iv:4000,xp:Math.round(FX[i]*1.3),inp:{['o'+i]:10},out:'a'+i});
+}
+const UPKEY={herb:'herb',mine:'mine',alch:'craft',forge:'craft'};
+
+const ZONES=[
+ {n:'後山野林',m:'野狼',hp:12,atk:2,xp:8,st:[3,8],lv:1,rl:0},
+ {n:'幽暗山谷',m:'山魈',hp:40,atk:5,xp:20,st:[10,22],lv:8,rl:0},
+ {n:'妖獸森林',m:'妖虎',hp:80,atk:10,xp:45,st:[25,50],lv:20,rl:0},
+ {n:'赤炎洞',m:'火蜥',hp:150,atk:17,xp:90,st:[60,110],lv:32,rl:1},
+ {n:'玄冰淵',m:'冰蛟',hp:260,atk:26,xp:170,st:[120,220],lv:45,rl:2},
+ {n:'魔域邊境',m:'魔將',hp:420,atk:38,xp:320,st:[250,450],lv:60,rl:3}];
+ZONES.forEach((z,i)=>{z.drop=[['h'+i,.5,1,3],['o'+i,.4,1,3],['l'+i,.3,1,1]];});
+
+const REALMS=['煉氣期','築基期','金丹期','元嬰期','化神期'];
+const BCOST=[500,6000,60000,600000], BREQ=[10,25,40,60];
+const UPG=[
+ {k:'qi',n:'聚靈陣',d:'打坐靈氣 +10% / 級',base:150},
+ {k:'herb',n:'藥園',d:'採藥耗時 −5% / 級',base:120},
+ {k:'mine',n:'礦脈',d:'採礦耗時 −5% / 級',base:120},
+ {k:'craft',n:'丹房與鍛爐',d:'煉丹、煉器耗時 −5% / 級',base:200},
+ {k:'dojo',n:'演武場',d:'歷練傷害 +5% / 級',base:300}];
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+function fresh(){return{v:1,t:Date.now(),stones:0,qi:0,realm:0,
+  xp:{meditate:0,herb:0,mine:0,alch:0,forge:0,sword:0,vit:0},inv:{},eq:{w:null,a:null},pill:null,
+  up:{qi:0,herb:0,mine:0,craft:0,dojo:0},hp:0,act:null,cm:null,log:[]};}
+let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
+const lv=s=>levelOf(S.xp[s]);
+const xpMult=()=>1+0.25*S.realm;
+const maxHp=()=>Math.floor((20+lv('vit')*4)*(1+0.2*S.realm));
+const maxHit=()=>(3+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*(1+0.1*S.realm)*(1+0.05*S.up.dojo);
+const defense=()=>lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0);
+const interval=(sk,a)=>Math.max(500,a.iv*(1-0.05*(S.up[UPKEY[sk]]||0)));
+const getAct=(sk,id)=>SK[sk].acts.find(a=>a.id===id);
+
+function fmt(n){n=Math.floor(n);
+  if(n>=1e8)return(n/1e8).toFixed(2)+'億';
+  if(n>=1e4)return(n/1e4).toFixed(n>=1e6?0:1)+'萬';
+  return n.toLocaleString('en-US');}
+function newT(){return{xp:{},items:{},stones:0,qi:0,kills:0,lvup:{},died:false};}
+function L(m,c){if(T)return;S.log.unshift({m,c:c||''});if(S.log.length>40)S.log.length=40;dirty=true;}
+function addItem(id,n){S.inv[id]=(S.inv[id]||0)+n;if(T)T.items[id]=(T.items[id]||0)+n;}
+function addStones(n){S.stones+=n;if(T)T.stones+=n;}
+function addQi(n){S.qi+=n;if(T)T.qi+=n;}
+function addXp(sk,base){
+  const n=Math.max(1,Math.round(base*XP_SCALE*xpMult()));
+  const before=lv(sk);S.xp[sk]+=n;
+  if(T)T.xp[sk]=(T.xp[sk]||0)+n;
+  const after=lv(sk);
+  if(after>before){L(NAME[sk]+' 升至 Lv '+after,'up');if(T)T.lvup[sk]=after;}
+}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+/* ---------- engine ---------- */
+function hasInputs(a){if(!a.inp)return true;for(const k in a.inp)if((S.inv[k]||0)<a.inp[k])return false;return true;}
+function complete(sk,a){
+  if(!hasInputs(a))return false;
+  if(a.inp)for(const k in a.inp)S.inv[k]-=a.inp[k];
+  if(a.out)addItem(a.out,1);
+  if(a.qi)addQi(Math.round(a.qi*(1+0.1*S.up.qi)));
+  addXp(sk,a.xp);
+  dirty=true;return true;
+}
+function kill(z){
+  const st=rnd(z.st[0],z.st[1]);addStones(st);
+  addXp('sword',z.xp);addXp('vit',z.xp);addQi(Math.max(1,Math.round(z.xp*0.2)));
+  if(T)T.kills++;
+  const got=[];
+  for(const d of z.drop){if(Math.random()<d[1]){const n=rnd(d[2],d[3]);addItem(d[0],n);got.push(ITEMS[d[0]].n+'×'+n);}}
+  L('擊敗'+z.m+'，靈石 +'+st+(got.length?'，'+got.join('、'):''),'good');
+}
+function round(){
+  const z=ZONES[S.act.z];
+  if(!S.cm)S.cm={hp:z.hp};
+  S.cm.hp-=Math.max(1,Math.ceil(Math.random()*maxHit()));
+  if(S.cm.hp<=0){kill(z);S.cm=null;dirty=true;return;}
+  S.hp-=Math.floor(Math.random()*(z.atk+1)*100/(100+defense()));
+  if(S.hp>0&&S.hp<maxHp()*0.5&&S.pill&&(S.inv[S.pill]||0)>0){
+    S.inv[S.pill]--;S.hp=Math.min(maxHp(),S.hp+ITEMS[S.pill].heal);
+    L('服下'+ITEMS[S.pill].n+'，氣血回復');
+  }
+  if(S.hp<=0){
+    S.hp=Math.max(1,Math.floor(maxHp()*0.3));S.act=null;S.cm=null;
+    if(T)T.died=true;
+    L('不敵'+z.m+'，重傷撤退','bad');
+  }
+  dirty=true;
+}
+function step(dt){
+  const rate=(S.act&&S.act.t==='combat')?0.004:0.02;
+  S.hp=Math.min(maxHp(),S.hp+maxHp()*rate*dt/1000);
+  if(!S.act)return;
+  S.act.prog+=dt;
+  if(S.act.t==='skill'){
+    const a=getAct(S.act.sk,S.act.id);
+    while(S.act&&S.act.prog>=interval(S.act.sk,a)){
+      S.act.prog-=interval(S.act.sk,a);
+      if(!complete(S.act.sk,a)){L('材料不足，已停止','bad');S.act=null;dirty=true;break;}
+    }
+  }else{
+    while(S.act&&S.act.t==='combat'&&S.act.prog>=ROUND){S.act.prog-=ROUND;round();}
+  }
+}
+function advance(ms){while(ms>0){const d=Math.min(ms,500);step(d);ms-=d;}}
+
+/* ---------- actions ---------- */
+function start(sk,id){
+  const a=getAct(sk,id);if(!a||a.lv>lv(sk))return;
+  if(S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===id){stop();return;}
+  if(!hasInputs(a)){L('材料不足','bad');return;}
+  S.act={t:'skill',sk,id,prog:0};S.cm=null;
+}
+function fight(zi){
+  const z=ZONES[zi];if(lv('sword')<z.lv||S.realm<z.rl)return;
+  if(S.act&&S.act.t==='combat'&&S.act.z===zi){stop();return;}
+  S.act={t:'combat',z:zi,prog:0};S.cm=null;
+}
+function stop(){S.act=null;S.cm=null;dirty=true;}
+function breakthrough(){
+  if(S.realm>=4)return;
+  if(S.qi<BCOST[S.realm]||lv('meditate')<BREQ[S.realm])return;
+  S.qi-=BCOST[S.realm];S.realm++;S.hp=maxHp();
+  L('突破成功，踏入'+REALMS[S.realm]+'！','up');
+}
+function sell(id,n){
+  const have=S.inv[id]||0;const c=n==='all'?have:Math.min(have,+n);if(c<=0)return;
+  S.inv[id]-=c;S.stones+=c*ITEMS[id].p;
+  if(S.inv[id]<=0){delete S.inv[id];if(S.pill===id)S.pill=null;}
+  L('售出'+ITEMS[id].n+'×'+c+'，靈石 +'+c*ITEMS[id].p);
+}
+function equip(id){
+  if((S.inv[id]||0)<1)return;const slot=ITEMS[id].k==='wpn'?'w':'a';
+  const old=S.eq[slot];S.inv[id]--;if(S.inv[id]<=0)delete S.inv[id];
+  if(old)S.inv[old]=(S.inv[old]||0)+1;S.eq[slot]=id;
+}
+function unequip(slot){const o=S.eq[slot];if(!o)return;S.inv[o]=(S.inv[o]||0)+1;S.eq[slot]=null;}
+const upCost=u=>Math.round(u.base*Math.pow(1.7,S.up[u.k]));
+function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=10)return;const c=upCost(u);if(S.stones<c)return;S.stones-=c;S.up[k]++;L(u.n+' 升至 '+S.up[k]+' 級','up');}
+
+/* ---------- save / load ---------- */
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function normalize(o){
+  const f=fresh();const r=Object.assign(f,o);
+  r.xp=Object.assign(f.xp,o.xp||{});r.up=Object.assign(fresh().up,o.up||{});
+  r.eq=Object.assign({w:null,a:null},o.eq||{});r.inv=o.inv||{};r.log=o.log||[];
+  return r;
+}
+function encode(){return btoa(unescape(encodeURIComponent(JSON.stringify(S))));}
+function decode(s){return JSON.parse(decodeURIComponent(escape(atob(s.trim()))));}
+
+/* ---------- rendering ---------- */
+function realmName(){return REALMS[S.realm];}
+function actLabel(){
+  if(!S.act)return null;
+  if(S.act.t==='combat')return '歷練　'+ZONES[S.act.z].n;
+  return SK[S.act.sk].n+'　'+getAct(S.act.sk,S.act.id).n;
+}
+function actPct(){
+  if(!S.act)return 0;
+  const iv=S.act.t==='combat'?ROUND:interval(S.act.sk,getAct(S.act.sk,S.act.id));
+  return Math.min(100,S.act.prog/iv*100);
+}
+function xpBar(sk){
+  const l=lv(sk),cur=S.xp[sk]-lvXp[l],need=l>=99?1:lvXp[l+1]-lvXp[l];
+  const pct=l>=99?100:Math.min(100,cur/need*100);
+  return '<div class="bar" style="margin-top:6px"><i style="width:'+pct+'%"></i></div><small class="num">'+(l>=99?'已滿級':fmt(cur)+' / '+fmt(need)+' 經驗')+'</small>';
+}
+function skillHead(sk){
+  return '<div class="head"><h2>'+SK[sk].n+'</h2><span class="num">Lv '+lv(sk)+' / 99</span></div>'+xpBar(sk);
+}
+function actCard(sk,a){
+  const locked=a.lv>lv(sk);
+  const run=S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===a.id;
+  const bits=[];
+  if(a.out)bits.push('產出 '+ITEMS[a.out].n);
+  if(a.qi)bits.push('靈氣 +'+Math.round(a.qi*(1+0.1*S.up.qi)));
+  const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+((S.inv[k]||0)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+(S.inv[k]||0)+'）</span>').join('　')+'</p>':'';
+  const meta=(interval(sk,a)/1000).toFixed(1)+' 秒　經驗 '+Math.round(a.xp*XP_SCALE*xpMult());
+  let extra='';
+  if(a.out&&ITEMS[a.out].atk)extra=' · 攻擊 +'+ITEMS[a.out].atk;
+  if(a.out&&ITEMS[a.out].def)extra=' · 防禦 +'+ITEMS[a.out].def;
+  if(a.out&&ITEMS[a.out].heal)extra=' · 回復 '+ITEMS[a.out].heal;
+  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+a.n+'</span><span class="tag">Lv '+a.lv+'</span></h3>'
+    +'<p>'+(bits.join('　')||'')+extra+'</p>'+inp+'<p class="num">'+meta+'</p>'
+    +'<div class="push">'+(locked?'<small>需要 '+SK[sk].n+' Lv '+a.lv+'</small>'
+      :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>';
+}
+function realmCard(){
+  if(S.realm>=4)return '<div class="card wide"><h3><span>'+realmName()+'</span></h3><p>已臻此界巔峰，後續境界尚未開啟。</p></div>';
+  const cost=BCOST[S.realm],req=BREQ[S.realm];
+  const ok=S.qi>=cost&&lv('meditate')>=req;
+  return '<div class="card wide"><h3><span>境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+'</span></h3>'
+    +'<div class="bar qi"><i style="width:'+Math.min(100,S.qi/cost*100)+'%"></i></div>'
+    +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(cost)+'　打坐需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'
+    +'<p>突破後：所有技能經驗 +25%，氣血 +20%，傷害 +10%，並回復全部氣血。</p>'
+    +'<div class="push"><button class="btn gold" data-a="break" '+(ok?'':'disabled')+'>突破</button></div></div>';
+}
+function skillPanel(sk){
+  let h=skillHead(sk)+'<div class="grid">';
+  if(sk==='meditate')h+=realmCard();
+  h+=SK[sk].acts.map(a=>actCard(sk,a)).join('')+'</div>';
+  return h;
+}
+function combatPanel(){
+  const hp=Math.max(0,S.hp),mh=maxHp();
+  let h='<div class="head"><h2>歷練</h2><span class="num">劍道 Lv '+lv('sword')+'　體魄 Lv '+lv('vit')+'</span></div>';
+  h+='<div class="stats">'
+    +'<div><small>氣血</small><b class="num">'+Math.floor(hp)+' / '+mh+'</b></div>'
+    +'<div><small>最大傷害</small><b class="num">'+maxHit().toFixed(1)+'</b></div>'
+    +'<div><small>防禦</small><b class="num">'+defense().toFixed(1)+'</b></div>'
+    +'<div><small>兵器</small><b>'+(S.eq.w?ITEMS[S.eq.w].n:'無')+'</b></div>'
+    +'<div><small>護甲</small><b>'+(S.eq.a?ITEMS[S.eq.a].n:'無')+'</b></div>'
+    +'<div><small>自動服用</small><b>'+(S.pill?ITEMS[S.pill].n+'（'+(S.inv[S.pill]||0)+'）':'未設定')+'</b></div></div>';
+  if(S.act&&S.act.t==='combat'){
+    const z=ZONES[S.act.z];const m=S.cm?S.cm.hp:z.hp;
+    h+='<div class="card" style="margin-top:12px"><div class="fight"><div><small>你</small><div class="bar hp"><i id="phb" style="width:'+Math.max(0,hp/mh*100)+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
+      +'<div><small>'+z.m+'</small><div class="bar hp"><i id="mhb" style="width:'+Math.max(0,m/z.hp*100)+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(m))+' / '+z.hp+'</small></div></div></div>';
+  }
+  h+='<div class="grid">'+ZONES.map((z,i)=>{
+    const locked=lv('sword')<z.lv||S.realm<z.rl;
+    const run=S.act&&S.act.t==='combat'&&S.act.z===i;
+    const drops=z.drop.map(d=>ITEMS[d[0]].n).join('、');
+    return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span><span class="tag">'+z.m+'</span></h3>'
+      +'<p class="num">氣血 '+z.hp+'　攻擊 '+z.atk+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
+      +'<p>靈石 '+z.st[0]+'–'+z.st[1]+'　掉落：'+drops+'</p>'
+      +'<div class="push">'+(locked?'<small>需要 劍道 Lv '+z.lv+(z.rl?'、'+REALMS[z.rl]:'')+'</small>'
+        :'<button class="btn '+(run?'stop':'')+'" data-a="fight" data-z="'+i+'">'+(run?'撤退':'出戰')+'</button>')+'</div></div>';
+  }).join('')+'</div>';
+  return h;
+}
+function bagPanel(){
+  const ids=Object.keys(ITEMS).filter(id=>(S.inv[id]||0)>0);
+  let h='<div class="head"><h2>背包</h2><span class="num">共 '+ids.length+' 種</span></div>';
+  if(!ids.length)return h+'<div class="card"><p>空空如也。去採藥、採礦或歷練吧。</p></div>';
+  h+='<div class="grid">'+ids.map(id=>{
+    const it=ITEMS[id],n=S.inv[id];
+    let btns='<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button> <button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售</button>';
+    if(it.k==='wpn'||it.k==='arm')btns='<button class="btn gold" data-a="equip" data-i="'+id+'">裝備</button> '+btns;
+    if(it.k==='pill')btns='<button class="btn '+(S.pill===id?'gold':'')+'" data-a="pill" data-i="'+id+'">'+(S.pill===id?'自動服用中':'設為自動服用')+'</button> '+btns;
+    return '<div class="card"><h3><span>'+it.n+'</span><span class="num">×'+fmt(n)+'</span></h3><p>'+KIND_NAME[it.k]+'　單價 '+it.p+(it.atk?'　攻擊 +'+it.atk:'')+(it.def?'　防禦 +'+it.def:'')+(it.heal?'　回復 '+it.heal:'')+'</p><div class="push row" style="justify-content:flex-start;flex-wrap:wrap">'+btns+'</div></div>';
+  }).join('')+'</div>';
+  const eqs=[['w','兵器'],['a','護甲']].filter(e=>S.eq[e[0]]);
+  if(eqs.length)h+='<div class="grid">'+eqs.map(e=>'<div class="card"><h3><span>已裝備：'+ITEMS[S.eq[e[0]]].n+'</span><span class="tag">'+e[1]+'</span></h3><div class="push"><button class="btn" data-a="unequip" data-s="'+e[0]+'">卸下</button></div></div>').join('')+'</div>';
+  return h;
+}
+function homePanel(){
+  return '<div class="head"><h2>洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div><div class="grid">'+UPG.map(u=>{
+    const l=S.up[u.k],c=upCost(u),max=l>=10;
+    return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / 10</span></h3><p>'+u.d+'</p><div class="bar"><i style="width:'+l*10+'%"></i></div>'
+      +'<div class="push"><button class="btn gold" data-a="up" data-k="'+u.k+'" '+(max||S.stones<c?'disabled':'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button></div></div>';
+  }).join('')+'</div>';
+}
+function setPanel(){
+  return '<div class="head"><h2>設定</h2></div><div class="grid">'
+    +'<div class="card wide"><h3><span>匯出存檔</span></h3><p>進度存在本機瀏覽器。換裝置時複製下方文字，在另一邊匯入。</p><textarea id="exp" readonly>'+exportText+'</textarea><div class="push row" style="justify-content:flex-start"><button class="btn" data-a="export">產生存檔文字</button><button class="btn" data-a="copy">複製</button></div></div>'
+    +'<div class="card wide"><h3><span>匯入存檔</span></h3><textarea id="imp" placeholder="貼上存檔文字"></textarea><div class="push"><button class="btn" data-a="import">匯入並覆蓋目前進度</button></div></div>'
+    +'<div class="card wide"><h3><span>重新開始</span></h3><p>清除所有進度，無法復原。</p><div class="push"><button class="btn stop" data-a="reset">'+(confirmReset?'再按一次確認清除':'重置遊戲')+'</button></div></div></div>';
+}
+const TABS=[['meditate','打坐'],['herb','採藥'],['mine','採礦'],['alch','煉丹'],['forge','煉器'],['combat','歷練'],['bag','背包'],['home','洞府'],['set','設定']];
+function renderTabs(){
+  $('tabs').innerHTML=TABS.map(t=>'<button class="tab '+(tab===t[0]?'on':'')+'" role="tab" data-tab="'+t[0]+'">'+t[1]+(SK[t[0]]?'<em class="num">'+lv(t[0])+'</em>':'')+'</button>').join('');
+}
+function renderPanel(){
+  let h='';
+  if(SK[tab])h=skillPanel(tab);
+  else if(tab==='combat')h=combatPanel();
+  else if(tab==='bag')h=bagPanel();
+  else if(tab==='home')h=homePanel();
+  else h=setPanel();
+  $('panel').innerHTML=h;
+}
+function renderActive(){
+  const lbl=actLabel();
+  $('active').innerHTML=lbl
+    ?'<div class="grow"><div class="lbl">'+lbl+'</div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div></div><button class="btn stop" data-a="stop">停止</button>'
+    :'<div class="grow"><div class="lbl" style="color:var(--muted)">靜坐中，尚未選擇行動</div></div>';
+}
+function renderTop(){
+  $('top').innerHTML='<div class="brand"><h1>Idle Immortal</h1><span class="realm">'+realmName()+'</span></div>'
+    +'<div class="wallet"><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b></div></div>';
+}
+function renderLog(){
+  $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map(e=>'<li class="'+e.c+'">'+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
+}
+function render(){
+  renderTop();renderActive();renderTabs();
+  if(tab!=='set'||forceP)renderPanel();
+  renderLog();
+  dirty=false;forceP=false;live();
+}
+function live(){
+  const s=$('stones'),q=$('qi'),b=$('abar');
+  if(s)s.textContent=fmt(S.stones);
+  if(q)q.textContent=fmt(S.qi);
+  if(b)b.style.width=actPct()+'%';
+  const mh=maxHp(),hp=Math.max(0,S.hp);
+  const p=$('phb');if(p){p.style.width=(hp/mh*100)+'%';$('phv').textContent=Math.floor(hp)+' / '+mh;}
+  if(S.act&&S.act.t==='combat'){
+    const z=ZONES[S.act.z],m=S.cm?S.cm.hp:z.hp,mb=$('mhb');
+    if(mb){mb.style.width=Math.max(0,m/z.hp*100)+'%';$('mhv').textContent=Math.max(0,Math.ceil(m))+' / '+z.hp;}
+  }
+}
+function showOffline(t,ms){
+  const mins=Math.floor(ms/60000),hh=Math.floor(mins/60),mm=mins%60;
+  const li=[];
+  for(const k in t.xp)li.push(NAME[k]+' 經驗 +'+fmt(t.xp[k])+(t.lvup[k]?'（升至 Lv '+t.lvup[k]+'）':''));
+  if(t.stones)li.push('靈石 +'+fmt(t.stones));
+  if(t.qi)li.push('靈氣 +'+fmt(t.qi));
+  if(t.kills)li.push('擊敗妖獸 '+t.kills+' 隻');
+  for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
+  if(t.died)li.push('途中不敵妖獸，已重傷撤退');
+  if(!li.length)return;
+  $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>閉關歸來</h3><small>離開 '+(hh?hh+' 小時 ':'')+mm+' 分鐘（最多結算 8 小時）</small><ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul><button class="btn gold" data-a="closeModal">收下</button></div>';
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  const el=e.target.closest('[data-a],[data-tab]');if(!el)return;
+  if(el.dataset.tab){tab=el.dataset.tab;confirmReset=false;forceP=true;render();return;}
+  const d=el.dataset;
+  switch(d.a){
+    case 'start':start(d.sk,+d.id);break;
+    case 'fight':fight(+d.z);break;
+    case 'stop':stop();break;
+    case 'break':breakthrough();break;
+    case 'sell':sell(d.i,d.n);break;
+    case 'equip':equip(d.i);break;
+    case 'unequip':unequip(d.s);break;
+    case 'pill':S.pill=S.pill===d.i?null:d.i;break;
+    case 'up':buyUp(d.k);break;
+    case 'closeModal':$('modal').innerHTML='';break;
+    case 'export':exportText=encode();break;
+    case 'copy':{
+      exportText=encode();forceP=true;renderPanel();
+      const ta=$('exp');
+      try{navigator.clipboard.writeText(exportText).then(()=>L('已複製存檔文字','good'),()=>{ta.select();});}catch(err){if(ta)ta.select();}
+      break;}
+    case 'import':{
+      try{const o=decode($('imp').value);if(!o||typeof o!=='object'||!o.xp)throw 0;S=normalize(o);S.hp=Math.min(S.hp||maxHp(),maxHp());save();L('匯入成功','good');}
+      catch(err){L('存檔文字無法辨識，請確認完整貼上','bad');}
+      break;}
+    case 'reset':
+      if(!confirmReset){confirmReset=true;}
+      else{S=fresh();S.hp=maxHp();exportText='';confirmReset=false;save();L('重新踏上仙途','up');}
+      break;
+  }
+  forceP=true;render();
+},false);
+
+/* ---------- boot ---------- */
+function boot(data){
+  let o=null;
+  if(data&&data.xp)o=data;
+  else{try{const raw=localStorage.getItem(KEY);if(raw)o=JSON.parse(raw);}catch(e){}}
+  S=o?normalize(o):fresh();
+  if(!o)S.hp=maxHp();
+  const el=Date.now()-(S.t||Date.now());
+  if(el>0){
+    if(el>60000){T=newT();advance(Math.min(el,MAX_OFFLINE));const t=T;T=null;S.t=Date.now();render();showOffline(t,el);}
+    else advance(el);
+  }
+  last=Date.now();
+  if(!o)L('你踏入洞府，從打坐吐納開始修行。');
+  render();
+  setInterval(function(){
+    const now=Date.now();let dt=now-last;last=now;if(dt<0)dt=0;
+    if(dt>60000){T=newT();advance(Math.min(dt,MAX_OFFLINE));const t=T;T=null;showOffline(t,dt);}
+    else advance(dt);
+    S.t=now;
+    if(dirty)render();else live();
+  },200);
+  setInterval(save,5000);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)save();});
+  window.addEventListener('pagehide',save);
+}
+try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},advance,start,fight,breakthrough,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
+else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
+})();
+</script>
+</body>
+</html>
