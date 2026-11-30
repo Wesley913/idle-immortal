@@ -39,6 +39,7 @@ small{color:var(--ink2)}
 .wallet b{font-size:20px;font-weight:420;font-variant-numeric:tabular-nums}
 
 .active{margin:10px 0 14px;background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center}
+.active canvas{width:96px;height:72px;flex:none;image-rendering:pixelated;background:var(--track);border-radius:8px}
 .active .grow{flex:1;min-width:0}
 .active .lbl{font-size:15px;margin-bottom:8px}
 .bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
@@ -113,8 +114,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.15';
+const VERSION='0.01.16';
 const PATCH_NOTES=[
+ ['0.01.16','2026-11-30',['目前行動列新增點陣小畫面：角色會依打坐、採集（靈草／礦材）、煉丹、煉器、歷練與閒置做出不同動作，顏色跟隨主題']],
  ['0.01.15','2026-11-30',['採藥與採礦合併為「採集」：一個技能、分靈草與礦材兩區','舊存檔：採集經驗取原本兩者較高者；各行動精通全部保留；洞府「藥園」「礦脈」合併為「靈脈」，取較高等級並退還另一邊花費的靈石']],
  ['0.01.14','2026-11-30',['後期內容補齊：靈草、礦材、丹藥、兵器、護甲、戰利品各新增三階（Lv 75／85／95）','新增三個歷練區域：九幽冥河（化神期）、雷澤（煉虛期）、天外戰場（合體期）','打坐新增「元神出竅」（Lv 80）與「天人合一」（Lv 95）']],
  ['0.01.13','2026-11-30',['山水主題改為明亮版：宣紙青綠底、墨綠文字、石青按鈕、朱砂實心境界印','三個主題的「停止」等警示文字加深，提高可讀性']],
@@ -392,7 +394,48 @@ function actPct(){
   const iv=S.act.t==='combat'?ROUND:interval(S.act.sk,getAct(S.act.sk,S.act.id));
   return Math.min(100,(S.act.prog+Date.now()-last)/iv*100);
 }
-function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';requestAnimationFrame(frame);}
+/* ---------- pet screen: 32×24 one-bit LCD scene that follows the current action ---------- */
+const SP={
+ sitA:['....##....','...####...','..######..','..######..','...####...','....##....','..######..','.##.##.##.','#...##...#','##########','.########.'],
+ sitB:['..........','....##....','...####...','..######..','..######..','...####...','..######..','.##.##.##.','#...##...#','##########','.########.'],
+ stand:['...##...','..####..','.######.','.#+##+#.','..####..','...##...','..####..','.######.','#.####.#','..####..','..#..#..','.##..##.'],
+ bendA:['.....##..','....####.','...######','...#+##+#','....####.','..#####..','.######..','#.####.#.','..####...','.##..##..'],
+ bendB:['.........','.....##..','....####.','...######','...#+##+#','..######.','.######..','#.####...','..####.#.','.##..##..'],
+ plantA:['+.+','.+.','+#+','.#.'],plantB:['.+.','+.+','.#+','.#.'],
+ rock:['..###..','.#####.','##.####','#######','#######'],
+ pot:['#........#','##########','#++++++++#','.########.','.########.','..######..','..#....#..'],
+ anvil:['#########','.#######.','...###...','..#####..','.#######.'],
+ mon:['..#....#..','..##..##..','.########.','##+####+##','##########','.########.','.#.#..#.#.'],
+ z:['####','..#.','.#..','####'],z2:['##.','.#.','.##']};
+let petT=0,petLast=0;
+function petScene(){
+  if(!S.act)return 'idle';
+  if(S.act.t==='combat')return 'combat';
+  return S.act.sk==='gather'?(S.act.id>=100?'mine':'herb'):S.act.sk;
+}
+function drawPet(){
+  const c=$('pet');if(!c||!c.getContext)return;
+  const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),col={'#':cs.getPropertyValue('--ink'),'+':cs.getPropertyValue('--accent'),'*':cs.getPropertyValue('--gold')};
+  x.clearRect(0,0,32,24);
+  const px=(a,b,k)=>{x.fillStyle=col[k||'#'];x.fillRect(a,b,1,1);};
+  const spr=(n,a,b,k)=>SP[n].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')px(a+i,b+j,k||r[i]);});
+  const line=(x0,y0,x1,y1,k)=>{const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(;;){px(x0,y0,k);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx;}if(e2<=dx){e+=dx;y0+=sy;}}};
+  const t=petT,f=t%2,ph=actPct()/100;
+  for(let i=1;i<32;i+=3)px(i,21,'+');
+  switch(petScene()){
+    case 'idle':spr('sitB',11,10);spr(t%8<4?'z':'z2',21,7-(t%4),'+');break;
+    case 'meditate':spr(t%4<2?'sitA':'sitB',11,10);[[8,0],[23,3],[6,6],[25,8]].forEach(([a,o])=>px(a,20-((t+o)%10),'+'));break;
+    case 'herb':spr(f?'bendB':'bendA',8,11);spr(f?'plantB':'plantA',19,17);spr(f?'plantA':'plantB',23,17);spr(f?'plantB':'plantA',27,17);if(ph>0.8)px(18,9-(t%3),'+');break;
+    case 'mine':spr('stand',6,9);spr('rock',20,16);
+      if(f){line(13,17,18,15);line(19,12,19,17);px(18,13,'+');px(22,12,'+');px(24,14,'+');}else{line(13,17,15,9);line(12,9,17,10);}break;
+    case 'alch':spr('stand',4,9);spr('pot',16,14);for(let i=0;i<3;i++)px(19+Math.floor(Math.random()*4),20,'*');
+      [[18,0],[21,2],[23,4]].forEach(([a,o])=>px(a,12-((t+o)%6),'+'));if(ph>0.85){x.fillStyle=col['*'];x.fillRect(20,5,2,2);}break;
+    case 'forge':spr('stand',5,9);spr('anvil',16,16);
+      if(f){line(12,17,16,15);line(16,13,18,13);line(16,14,18,14);px(20,13,'*');px(15,11,'*');px(21,15,'*');}else{line(12,17,13,10);line(11,9,15,9);line(11,8,15,8);}break;
+    case 'combat':{const d=f?2:0;spr('stand',4+d,9);if(f)line(11+d,17,19,17,'+');else line(11,17,14,12,'+');spr('mon',f?21:20,14);if(f){px(19,12,'*');px(18,17,'*');}break;}
+  }
+}
+function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';const n=Date.now();if(n-petLast>=250){petLast=n;petT++;drawPet();}requestAnimationFrame(frame);}
 function xpBar(sk){
   const l=lv(sk),cur=S.xp[sk]-lvXp[l],need=l>=99?1:lvXp[l+1]-lvXp[l];
   const pct=l>=99?100:Math.min(100,cur/need*100);
@@ -542,9 +585,10 @@ function renderPanel(){
 }
 function renderActive(){
   const lbl=actLabel();
-  $('active').innerHTML=lbl
+  $('active').innerHTML='<canvas id="pet" width="32" height="24" aria-hidden="true"></canvas>'+(lbl
     ?'<div class="grow"><div class="lbl">'+lbl+'</div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div></div><button class="btn stop" data-a="stop">停止</button>'
-    :'<div class="grow"><div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div></div>';
+    :'<div class="grow"><div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div></div>');
+  drawPet();
 }
 function renderTop(){
   $('top').innerHTML='<div class="brand"><small class="ver">v'+VERSION+'　Idle Immortal<button class="theme" data-a="theme" aria-label="切換主題">主題：'+THEMES.find(t=>t[0]===theme)[1]+'</button></small><h1>數值修仙傳</h1><span class="realm">'+realmName()+'</span></div>'
