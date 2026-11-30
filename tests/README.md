@@ -20,6 +20,7 @@ node tests/farm.test.js    # 單跑一支
 | energy | 精氣神消耗、疲憊、回復 |
 | item | 儲物戒點擊道具顯示分類、用途、取得方式 |
 | craft | 煉丹＋煉器合併為煉製的存檔轉換、分組 |
+| treasure | 法寶裝備加屬性、陣圖效果與計時 |
 
 ## 平衡工具（`tests/tools/`）
 

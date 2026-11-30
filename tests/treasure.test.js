@@ -1,0 +1,26 @@
+const fs=require('fs'),assert=require('assert');
+const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const els={};global.window={__TEST:1,addEventListener(){}};let clk;
+global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
+global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+// four craft groups
+go({tab:'craft'});const h=els.panel.innerHTML;['丹藥','武器','法寶','陣圖'].forEach(g=>assert(h.includes('data-g="'+g+'"'),g));
+// 法寶: craft from loot + ore, equip raises every attribute
+S.inv={l0:3,o0:4};S.en={j:100,q:100,s:100};go({a:'start',sk:'craft',id:'300'});d.advance(5000);assert(S.inv.t0>=1&&!(S.inv.l0>0),'crafted '+JSON.stringify(S.inv));
+go({tab:'char'});const base=+els.panel.innerHTML.match(/根骨・[^<]*<\/small><b class="num">(\d+)/)[1];const hp0=d.maxHp();
+go({a:'equip',i:'t0'});assert(S.eq.t==='t0','equipped');
+go({tab:'char'});const after=+els.panel.innerHTML.match(/根骨・[^<]*<\/small><b class="num">(\d+)/)[1];
+assert(after===base+3&&d.maxHp()===hp0+12,'attr +3 '+base+'→'+after);assert(els.panel.innerHTML.includes('法寶 +3'));
+go({a:'unequip',s:'t'});assert(!S.eq.t&&S.inv.t0>=1);
+// 陣圖: 殺伐 +30% damage, ticks only in combat, one at a time
+S.inv.f0=1;S.inv.f1=1;S.stones=0;
+go({tab:'combat'});assert(els.panel.innerHTML.includes('布殺伐陣圖'));
+const hit0=+els.panel.innerHTML.match(/最大傷害<\/small><b class="num">([\d.]+)/)[1];
+go({a:'fm',i:'f0'});assert(S.fm.i==='f0'&&!S.inv.f0);go({tab:'combat'});
+const hit1=+els.panel.innerHTML.match(/最大傷害<\/small><b class="num">([\d.]+)/)[1];assert(Math.abs(hit1-hit0*1.3)<0.11,hit0+'→'+hit1);
+d.advance(60000);assert(S.fm.left===600000,'idle does not tick');
+go({a:'fight',z:'0'});d.advance(60000);assert(S.fm&&S.fm.left<=540000+500,'combat ticks '+S.fm.left);
+go({a:'fm',i:'f1'});assert(S.fm.i==='f1'&&S.fm.left===600000,'replaced');
+S.hp=1e9;d.advance(11*60000);assert(!S.fm&&S.log.some(e=>e.m.includes('效力已盡')),'expires');
+console.log('treasure ok');

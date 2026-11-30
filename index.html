@@ -126,8 +126,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.29';
+const VERSION='0.01.30';
 const PATCH_NOTES=[
+ ['0.01.30','2026-11-30',['煉製分為四類：丹藥、武器（兵器與護甲）、法寶、陣圖','新增「法寶」裝備欄：用戰利品 ×3＋礦材 ×4 煉製，裝備後全部基本屬性提高（+3～+66）','新增「陣圖」：殺伐（傷害 +30%）、金剛（受到傷害 −30%）、聚寶（掉落與靈石 +50%）；在歷練頁或儲物戒布陣，歷練 10 分鐘內有效，同時只能布一張']],
  ['0.01.29','2026-11-30',['採集與煉製頁上方新增分類切換（靈草／礦材、丹藥／法器），一次只顯示一類，不用再往下捲；預設顯示正在進行的那一類']],
  ['0.01.28','2026-11-30',['「打坐」改名為「修行」']],
  ['0.01.27','2026-11-30',['煉丹與煉器合併為「煉製」：一個技能，分丹藥與法器兩區；精氣神消耗不變（丹藥耗氣、神，法器耗精、神）','舊存檔：煉製經驗取原本兩者較高者，各配方精通全部保留，進行中的行動自動轉換']],
@@ -185,7 +186,7 @@ for(let i=0;i<NT;i++){
   ITEMS['a'+i]={n:ARM[i],k:'arm',p:Math.round(OP[i]*15),def:DEF[i]};
   ITEMS['l'+i]={n:LOOT[i],k:'loot',p:LP[i]};
 }
-const KIND_NAME={herb:'靈草',ore:'礦材',pill:'丹藥',elixir:'靈丹',wpn:'兵器',arm:'護甲',loot:'戰利品'};
+const KIND_NAME={herb:'靈草',ore:'礦材',pill:'丹藥',elixir:'靈丹',wpn:'兵器',arm:'護甲',trs:'法寶',fm:'陣圖',loot:'戰利品'};
 const NAME={meditate:'修行',gather:'採集',craft:'煉製',sword:'劍道',vit:'體魄'};
 
 const SK={meditate:{n:'修行',acts:[
@@ -204,10 +205,10 @@ const pills=[],gear=[];
 for(let i=0;i<NT;i++){
   SK.gather.acts.push({id:i,n:HERB[i],lv:LV[i],iv:GI[i],xp:GX[i],out:'h'+i,grp:'靈草'});
   pills.push({id:i,n:PILL[i],lv:LV[i],iv:3000,xp:AX[i],inp:{['h'+i]:2},out:'p'+i,grp:'丹藥'});
-  gear.push({id:wId(i),n:WPN[i],lv:LV[i],iv:4000,xp:FX[i],inp:{['o'+i]:6},out:'w'+i,grp:'法器'});
+  gear.push({id:wId(i),n:WPN[i],lv:LV[i],iv:4000,xp:FX[i],inp:{['o'+i]:6},out:'w'+i,grp:'武器'});
 }
 for(let i=0;i<NT;i++){
-  gear.push({id:aId(i),n:ARM[i],lv:LV[i],iv:4000,xp:Math.round(FX[i]*1.3),inp:{['o'+i]:10},out:'a'+i,grp:'法器'});
+  gear.push({id:aId(i),n:ARM[i],lv:LV[i],iv:4000,xp:Math.round(FX[i]*1.3),inp:{['o'+i]:10},out:'a'+i,grp:'武器'});
 }
 // gather ore ids start at 100 so they never collide with herb ids (mastery, current action are saved by id)
 for(let i=0;i<NT;i++)SK.gather.acts.push({id:100+i,n:ORE[i],lv:LV[i],iv:GI[i],xp:GX[i],out:'o'+i,grp:'礦材'});
@@ -216,7 +217,16 @@ ITEMS.zj={n:'築基丹',k:'elixir',p:150};
 pills.push({id:50,n:'築基丹',lv:15,iv:6000,xp:60,inp:{h0:6,h1:3},out:'zj',grp:'丹藥'});
 ITEMS.pj={n:'破境丹',k:'elixir',p:1500};
 pills.push({id:51,n:'破境丹',lv:45,iv:8000,xp:240,inp:{h3:6,h4:3},out:'pj',grp:'丹藥'});
-SK.craft.acts=pills.concat(gear);
+// 法寶: third equipment slot, adds to all six attributes; made from loot + ore (ids 300+)
+const TRS=['護身玉佩','青銅鈴','寒玉珠','赤焰葫蘆','星辰鏡','玄金印','幽冥幡','紫雷鐘','混沌珠'], TAT=[3,6,10,15,22,30,40,52,66];
+const trs=[];
+for(let i=0;i<NT;i++){ITEMS['t'+i]={n:TRS[i],k:'trs',p:LP[i]*5,at:TAT[i]};
+  trs.push({id:300+i,n:TRS[i],lv:LV[i],iv:5000,xp:Math.round(FX[i]*1.5),inp:{['l'+i]:3,['o'+i]:4},out:'t'+i,grp:'法寶'});}
+// 陣圖: combat consumables, one active at a time, burn down only while fighting (ids 400+)
+const FM_MS=10*60000;
+const FMS=[{n:'殺伐陣圖',e:'傷害 +30%',lv:10,inp:{l1:2,o1:4}},{n:'金剛陣圖',e:'受到傷害 −30%',lv:25,inp:{l2:2,o2:4}},{n:'聚寶陣圖',e:'掉落與靈石 +50%',lv:40,inp:{l3:2,h3:4}}];
+const fms=FMS.map((f,i)=>{ITEMS['f'+i]={n:f.n,k:'fm',p:LP[i+1]*4,fe:f.e};return {id:400+i,n:f.n,lv:f.lv,iv:6000,xp:Math.round(FX[i+1]*1.5),inp:f.inp,out:'f'+i,grp:'陣圖'};});
+SK.craft.acts=pills.concat(gear,trs,fms);
 // which pill helps a breakthrough out of realm r: 煉氣–金丹 築基丹, 元嬰–煉虛 破境丹, later none yet
 const bpItem=r=>r<3?'zj':r<6?'pj':null;
 const UPKEY={gather:'gather',craft:'craft'};
@@ -252,7 +262,7 @@ let theme=(()=>{try{return localStorage.getItem(TKEY)}catch(e){}})();if(!THEMES.
 const applyTheme=()=>{document.documentElement&&(document.documentElement.dataset.theme=theme);};applyTheme();
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:1,t:Date.now(),stones:0,qi:0,realm:0,
-  xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null},pill:null,
+  xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
   up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};
 let lastFarm=0,lastReady=0;
@@ -263,10 +273,11 @@ const pillOn=()=>{const k=bpItem(S.realm);return S.bp&&!!k&&(S.inv[k]||0)>0;};
 const breakChance=()=>Math.min(100,Math.min(90,50+(lv('meditate')-BREQ[S.realm]))+(pillOn()?20:0));
 // six base attributes, all grown by cultivation: start 10, +2 per layer, +10 per breakthrough
 const ATTR=[['gen','根骨','血量、防禦'],['ling','靈力','攻擊'],['shen','身法','出手速度、閃避'],['sen','神識','暴擊率'],['wu','悟性','技能經驗'],['fu','福緣','掉落、靈石、雙倍產出']];
-const attr=()=>10+2*(S.realm*9+S.layer-1)+10*S.realm;
+const attrBase=()=>10+2*(S.realm*9+S.layer-1)+10*S.realm, attr=()=>attrBase()+(S.eq.t?ITEMS[S.eq.t].at:0);
+const fmOn=k=>!!S.fm&&S.fm.i===k;
 const xpMult=()=>1+attr()*0.005;
 const maxHp=()=>Math.floor(20+attr()*4+lv('vit')*4);
-const maxHit=()=>(3+attr()*0.6+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*(1+0.05*S.up.dojo);
+const maxHit=()=>(3+attr()*0.6+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*(1+0.05*S.up.dojo)*(fmOn('f0')?1.3:1);
 const defense=()=>attr()*0.3+lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0);
 const atkIv=()=>Math.round(ROUND*100/(100+attr())*(tired('combat')?TIRED:1)), dodge=()=>Math.min(0.3,attr()*0.001), crit=()=>Math.min(0.5,0.05+attr()*0.002);
 const luckDrop=()=>1+attr()*0.004, luckStone=()=>1+attr()*0.002, luckDbl=()=>attr()*0.0004;
@@ -327,12 +338,12 @@ function complete(sk,a){
   dirty=true;return null;
 }
 function kill(z){
-  const st=Math.round(rnd(z.st[0],z.st[1])*luckStone());addStones(st);
+  const fb=fmOn('f2')?1.5:1,st=Math.round(rnd(z.st[0],z.st[1])*luckStone()*fb);addStones(st);
   addXp('sword',z.xp);addXp('vit',z.xp);addQi(Math.max(1,Math.round(z.xp*0.2)));
   if(T)T.kills++;
   spend('combat');
   const got=[],lost=[];
-  for(const d of z.drop){if(Math.random()<d[1]*luckDrop()){const n=rnd(d[2],d[3]);if(hasRoom(d[0])){addItem(d[0],n);got.push(ITEMS[d[0]].n+'×'+n);}else lost.push(ITEMS[d[0]].n);}}
+  for(const d of z.drop){if(Math.random()<d[1]*luckDrop()*fb){const n=rnd(d[2],d[3]);if(hasRoom(d[0])){addItem(d[0],n);got.push(ITEMS[d[0]].n+'×'+n);}else lost.push(ITEMS[d[0]].n);}}
   L('擊敗'+z.m+'，靈石 +'+st+(got.length?'，'+got.join('、'):'')+(lost.length?'（儲物戒已滿，未收取：'+lost.join('、')+'）':''),'good');
 }
 // player and monster swing on separate timers so 身法 speeds up only the player
@@ -346,7 +357,7 @@ function hit(){
 function round(){
   const z=ZONES[S.act.z];
   if(Math.random()<dodge())return;
-  S.hp-=Math.floor(Math.random()*(z.atk+1)*100/(100+defense()));
+  S.hp-=Math.floor(Math.random()*(z.atk+1)*100/(100+defense())*(fmOn('f1')?0.7:1));
   if(S.hp>0&&S.hp<maxHp()*0.5&&S.pill&&(S.inv[S.pill]||0)>0){
     S.inv[S.pill]--;S.hp=Math.min(maxHp(),S.hp+ITEMS[S.pill].heal);
     L('服下'+ITEMS[S.pill].n+'，血量回復');
@@ -363,6 +374,7 @@ function step(dt){
   S.hp=Math.min(maxHp(),S.hp+maxHp()*rate*dt/1000);
   restore((S.act?2:5)*dt/60000);
   if(!S.act)return;
+  if(S.fm&&S.act.t==='combat'&&(S.fm.left-=dt)<=0){L(ITEMS[S.fm.i].n+'效力已盡');S.fm=null;}
   S.act.prog+=dt;
   if(S.act.t==='skill'){
     const a=getAct(S.act.sk,S.act.id);
@@ -418,12 +430,13 @@ function sell(id,n){
   L('售出'+ITEMS[id].n+'×'+c+'，靈石 +'+c*ITEMS[id].p);
 }
 function equip(id){
-  if((S.inv[id]||0)<1)return;const slot=ITEMS[id].k==='wpn'?'w':'a';
+  if((S.inv[id]||0)<1)return;const slot={wpn:'w',arm:'a',trs:'t'}[ITEMS[id].k];
   const old=S.eq[slot];
   if(old&&!(S.inv[old]>0)&&S.inv[id]>1&&ringUsed()>=ringCap()){L('儲物戒已滿，無法換下'+ITEMS[old].n,'bad');return;}
   S.inv[id]--;if(S.inv[id]<=0)delete S.inv[id];
   if(old)S.inv[old]=(S.inv[old]||0)+1;S.eq[slot]=id;
 }
+function useFm(id){if((S.inv[id]||0)<1)return;S.inv[id]--;if(S.inv[id]<=0)delete S.inv[id];S.fm={i:id,left:FM_MS};L('布下'+ITEMS[id].n+'：'+ITEMS[id].fe+'，歷練 10 分鐘','good');}
 function unequip(slot){const o=S.eq[slot];if(!o)return;if(!hasRoom(o)){L('儲物戒已滿，無法卸下','bad');return;}S.inv[o]=(S.inv[o]||0)+1;S.eq[slot]=null;}
 const upCost=u=>Math.round(u.base*Math.pow(1.7,S.up[u.k]));
 function plant(i){
@@ -447,7 +460,7 @@ function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}
 function normalize(o){
   const f=fresh();const r=Object.assign(f,o);
   r.xp=Object.assign(fresh().xp,o.xp||{});r.up=Object.assign(fresh().up,o.up||{});
-  r.eq=Object.assign({w:null,a:null},o.eq||{});r.farm=Object.assign({n:2,p:[]},o.farm||{});r.en=Object.assign({j:100,q:100,s:100},o.en||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];
+  r.eq=Object.assign({w:null,a:null,t:null},o.eq||{});r.farm=Object.assign({n:2,p:[]},o.farm||{});r.en=Object.assign({j:100,q:100,s:100},o.en||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];
   // 0.01.15: 採藥＋採礦 merged into 採集 — keep the higher xp/upgrade, keep all mastery, refund the lower upgrade
   if(r.xp.herb!==undefined||r.xp.mine!==undefined){
     r.xp.gather=Math.max(r.xp.gather,r.xp.herb||0,r.xp.mine||0);delete r.xp.herb;delete r.xp.mine;
@@ -550,6 +563,8 @@ function actCard(sk,a){
   if(a.out&&ITEMS[a.out].atk)extra=' · 攻擊 +'+ITEMS[a.out].atk;
   if(a.out&&ITEMS[a.out].def)extra=' · 防禦 +'+ITEMS[a.out].def;
   if(a.out&&ITEMS[a.out].heal)extra=' · 回復 '+ITEMS[a.out].heal;
+  if(a.out&&ITEMS[a.out].at)extra=' · 全屬性 +'+ITEMS[a.out].at;
+  if(a.out&&ITEMS[a.out].fe)extra=' · '+ITEMS[a.out].fe;
   const ml=mLv(sk,a.id),mxp=(S.mx[sk]||{})[a.id]||0,mp=ml>=99?100:(mxp-lvXp[ml])/(lvXp[ml+1]-lvXp[ml])*100;
   const mast=locked?'':'<div class="row"><p class="num">精通 Lv '+ml+'</p><p class="num">耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i data-k="m'+sk+a.id+'" style="width:'+mp+'%"></i></div>';
   return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+a.n+'</span>'+(run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
@@ -597,7 +612,12 @@ function combatPanel(){
     +'<div><small>防禦</small><b class="num">'+defense().toFixed(1)+'</b></div>'
     +'<div><small>兵器</small><b>'+(S.eq.w?ITEMS[S.eq.w].n:'無')+'</b></div>'
     +'<div><small>護甲</small><b>'+(S.eq.a?ITEMS[S.eq.a].n:'無')+'</b></div>'
+    +'<div><small>法寶</small><b>'+(S.eq.t?ITEMS[S.eq.t].n:'無')+'</b></div>'
     +'<div><small>自動服用</small><b>'+(S.pill?ITEMS[S.pill].n+'（'+(S.inv[S.pill]||0)+'）':'未設定')+'</b></div></div>';
+  const own=Object.keys(ITEMS).filter(k=>ITEMS[k].k==='fm'&&S.inv[k]>0);
+  h+='<div class="card wide"><h3><span>陣圖</span>'+(S.fm?'<span class="tag hi">'+ITEMS[S.fm.i].n+'　剩 '+fmtLeft(S.fm.left)+'</span>':'')+'</h3>'
+    +'<p>'+(S.fm?ITEMS[S.fm.i].fe+'，只在歷練時消耗時間。':'布陣後歷練 10 分鐘內有增益，同時只能布一張，新布的會取代舊的。')+'</p>'
+    +(own.length?'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+own.map(k=>'<button class="btn" data-a="fm" data-i="'+k+'">布'+ITEMS[k].n+'（'+S.inv[k]+'）</button>').join('')+'</div>':'<small>在煉製「陣圖」中製作</small>')+'</div>';
   if(S.act&&S.act.t==='combat'){
     const z=ZONES[S.act.z];const m=S.cm?S.cm.hp:z.hp;
     h+='<div class="card" style="margin-top:12px"><div class="fight"><div><small>你</small><div class="bar hp"><i id="phb" style="width:'+Math.max(0,hp/mh*100)+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
@@ -627,17 +647,18 @@ function bagPanel(){
   h+='<div class="grid">'+ids.map(id=>{
     const it=ITEMS[id],n=S.inv[id];
     let btns='<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button> <button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售</button>';
-    if(it.k==='wpn'||it.k==='arm')btns='<button class="btn pri" data-a="equip" data-i="'+id+'">裝備</button> '+btns;
+    if(it.k==='fm')btns='<button class="btn pri" data-a="fm" data-i="'+id+'">布陣</button> '+btns;
+    if(it.k==='wpn'||it.k==='arm'||it.k==='trs')btns='<button class="btn pri" data-a="equip" data-i="'+id+'">裝備</button> '+btns;
     if(it.k==='pill')btns='<button class="btn '+(S.pill===id?'pri':'')+'" data-a="pill" data-i="'+id+'">'+(S.pill===id?'自動服用中':'設為自動服用')+'</button> '+btns;
-    return '<div class="card item" data-a="info" data-i="'+id+'"><h3><button class="nm" data-a="info" data-i="'+id+'">'+it.n+'</button><span class="num">×'+fmt(n)+'</span></h3><p>'+KIND_NAME[it.k]+'　單價 '+it.p+(it.atk?'　攻擊 +'+it.atk:'')+(it.def?'　防禦 +'+it.def:'')+(it.heal?'　回復 '+it.heal:'')+'</p><div class="push row" style="justify-content:flex-start;flex-wrap:wrap">'+btns+'</div></div>';
+    return '<div class="card item" data-a="info" data-i="'+id+'"><h3><button class="nm" data-a="info" data-i="'+id+'">'+it.n+'</button><span class="num">×'+fmt(n)+'</span></h3><p>'+KIND_NAME[it.k]+'　單價 '+it.p+(it.atk?'　攻擊 +'+it.atk:'')+(it.def?'　防禦 +'+it.def:'')+(it.heal?'　回復 '+it.heal:'')+(it.at?'　全屬性 +'+it.at:'')+(it.fe?'　'+it.fe:'')+'</p><div class="push row" style="justify-content:flex-start;flex-wrap:wrap">'+btns+'</div></div>';
   }).join('')+'</div>';
-  const eqs=[['w','兵器'],['a','護甲']].filter(e=>S.eq[e[0]]);
+  const eqs=[['w','兵器'],['a','護甲'],['t','法寶']].filter(e=>S.eq[e[0]]);
   if(eqs.length)h+='<div class="grid">'+eqs.map(e=>'<div class="card"><h3><span>已裝備：'+ITEMS[S.eq[e[0]]].n+'</span><span class="tag">'+e[1]+'</span></h3><div class="push"><button class="btn" data-a="unequip" data-s="'+e[0]+'">卸下</button></div></div>').join('')+'</div>';
   return h;
 }
 // item dialog: category, what it does, what uses it and where it comes from — all derived from SK/ZONES so new recipes show up automatically
-const USE={herb:'煉製丹藥的材料，也可播種於靈田（每次 '+SEED+' 株）',ore:'煉製法器的材料',pill:'歷練中血量偏低時自動服用（需在儲物戒設定）',
-  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',loot:'妖獸戰利品，只能出售換靈石'};
+const USE={herb:'煉製丹藥的材料，也可播種於靈田（每次 '+SEED+' 株）',ore:'煉製武器、法寶、陣圖的材料',pill:'歷練中血量偏低時自動服用（需在儲物戒設定）',
+  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',trs:'裝備後提高全部基本屬性',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料'};
 function itemInfo(id){
   const it=ITEMS[id],src=[],uses=[];
   for(const k in SK)for(const a of SK[k].acts){
@@ -645,22 +666,22 @@ function itemInfo(id){
     if(a.inp&&a.inp[id])uses.push(NAME[k]+'「'+a.n+'」需 ×'+a.inp[id]);}
   ZONES.forEach(z=>{if(z.drop.some(d=>d[0]===id))src.push('歷練「'+z.n+'」掉落');});
   if(it.k==='herb')src.push('靈田收成');
-  const stat=(it.atk?'攻擊 +'+it.atk:'')+(it.def?'防禦 +'+it.def:'')+(it.heal?'回復血量 '+it.heal:'');
+  const stat=(it.atk?'攻擊 +'+it.atk:'')+(it.def?'防禦 +'+it.def:'')+(it.heal?'回復血量 '+it.heal:'')+(it.at?'全屬性 +'+it.at:'')+(it.fe?it.fe+'，持續歷練 10 分鐘':'');
   const realms=it.k==='elixir'?REALMS.slice(0,TOP).filter((_,r)=>bpItem(r)===id).join('、'):'';
   const li=[['分類',KIND_NAME[it.k]],['用途',USE[it.k]+(stat?'：'+stat:'')],realms&&['適用',realms+'突破'],
     uses.length&&['可製作',uses.join('、')],src.length&&['取得',src.join('、')],['售價',it.p+' 靈石　持有 '+fmt(S.inv[id]||0)]].filter(Boolean);
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>'+it.n+'</h3><ul>'+li.map(x=>'<li><b>'+x[0]+'</b>　'+x[1]+'</li>').join('')+'</ul><button class="btn pri" data-a="closeModal">關閉</button></div>';
 }
 function charPanel(){
-  const hp=Math.max(0,S.hp),mh=maxHp(),w=S.eq.w?ITEMS[S.eq.w]:null,ar=S.eq.a?ITEMS[S.eq.a]:null;
+  const hp=Math.max(0,S.hp),mh=maxHp(),w=S.eq.w?ITEMS[S.eq.w]:null,ar=S.eq.a?ITEMS[S.eq.a]:null,tr=S.eq.t?ITEMS[S.eq.t]:null;
   const row=(k,v,sub)=>'<div class="row"><p>'+k+'</p><p class="num" style="color:var(--ink)">'+v+'</p></div>'+(sub?'<p style="font-size:12.5px">'+sub+'</p>':'');
   let h='<div class="head"><h2>'+ic('char')+'角色</h2><span class="realm">'+realmName()+'</span></div><div class="grid">';
   const A=attr(),pct=v=>(v*100).toFixed(1)+'%';
-  h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界 +'+(A-10)+'</span></h3>'
+  h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界 +'+(attrBase()-10)+(tr?'　法寶 +'+tr.at:'')+'</span></h3>'
     +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+A+'</b></div>').join('')+'</div>'
     +'<p style="font-size:12.5px">開局各 10 點；每升一層全屬性 +2，每次突破全屬性 +10。</p></div>';
   h+='<div class="card"><h3><span>精氣神</span></h3>'+EN.map(([e,n])=>'<div class="row"><p>'+n+'</p><p class="num" style="color:var(--ink)">'+Math.floor(S.en[e])+' / '+EN_MAX+'</p></div><div class="bar en-'+e+'"><i style="width:'+S.en[e]/EN_MAX*100+'%"></i></div>').join('')
-    +'<p style="font-size:12.5px">採集耗精；煉製法器耗精、神，煉製丹藥耗氣、神；歷練每擊敗一隻耗精、氣。修行回復精氣神。每分鐘自然回復 2（閒置 5）。用完時該行動速度變慢 1/3。</p></div>';
+    +'<p style="font-size:12.5px">採集耗精；煉製丹藥耗氣、神，其他煉製耗精、神；歷練每擊敗一隻耗精、氣。修行回復精氣神。每分鐘自然回復 2（閒置 5）。用完時該行動速度變慢 1/3。</p></div>';
   h+='<div class="card"><h3><span>戰鬥屬性</span></h3>'
     +row('血量',Math.floor(hp)+' / '+mh,'20 + 根骨 '+A+' × 4 + 體魄 Lv '+lv('vit')+' × 4')
     +row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+A+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 演武場 +'+5*S.up.dojo+'%')
@@ -671,9 +692,9 @@ function charPanel(){
     +row('技能經驗加成','+'+pct(xpMult()-1),'悟性 × 0.5%')
     +row('福緣加成','掉落 ×'+luckDrop().toFixed(2),'靈石 ×'+luckStone().toFixed(2)+'，雙倍產出 +'+pct(luckDbl()))+'</div>';
   h+='<div class="card"><h3><span>裝備</span></h3>'
-    +row('兵器',w?w.n+'　攻擊 +'+w.atk:'無')+row('護甲',ar?ar.n+'　防禦 +'+ar.def:'無')
+    +row('兵器',w?w.n+'　攻擊 +'+w.atk:'無')+row('護甲',ar?ar.n+'　防禦 +'+ar.def:'無')+row('法寶',tr?tr.n+'　全屬性 +'+tr.at:'無')
     +row('自動服用',S.pill?ITEMS[S.pill].n+'（'+(S.inv[S.pill]||0)+'）':'未設定')
-    +'<p style="font-size:12.5px">在儲物戒中裝備兵器、護甲，或設定自動服用的丹藥。</p></div>';
+    +'<p style="font-size:12.5px">在儲物戒中裝備兵器、護甲、法寶，或設定自動服用的丹藥。</p></div>';
   h+='<div class="card wide"><h3><span>技能</span></h3>'+Object.keys(NAME).map(sk=>'<div class="row" style="margin-top:8px"><p style="color:var(--ink)">'+NAME[sk]+'</p><p class="num">Lv '+lv(sk)+' / 99</p></div>'+xpBar(sk)).join('')+'</div></div>';
   return h;
 }
@@ -803,6 +824,7 @@ document.addEventListener('click',function(e){
     case 'plot':buyPlot();break;
     case 'info':itemInfo(d.i);return;
     case 'sub':sub[d.sk]=d.g;break;
+    case 'fm':useFm(d.i);break;
     case 'closeModal':$('modal').innerHTML='';break;
     case 'export':exportText=encode();break;
     case 'copy':{

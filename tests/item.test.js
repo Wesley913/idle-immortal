@@ -10,7 +10,7 @@ const info=id=>{go({a:'info',i:id});return els.modal.innerHTML;};
 let h=info('h0');assert(h.includes('分類</b>　靈草')&&h.includes('煉製「')&&h.includes('築基丹」需 ×6')&&h.includes('後山野林')&&h.includes('靈田收成'),'herb '+h);
 h=info('zj');assert(h.includes('靈丹')&&h.includes('煉氣期、築基期、金丹期突破')&&h.includes('煉製 Lv 15'),'elixir '+h);
 h=info('pj');assert(h.includes('元嬰期、化神期、煉虛期突破'),'pj');
-h=info('l0');assert(h.includes('只能出售')&&!h.includes('可製作'),'loot');
+h=info('l0');assert(h.includes('煉製法寶')&&h.includes('護身玉佩」需 ×3'),'loot '+h);
 h=info('w0');assert(h.includes('攻擊 +')&&h.includes('煉製 Lv 1'),'weapon '+h);
 go({a:'closeModal'});assert(els.modal.innerHTML==='');
 console.log('item ok');
