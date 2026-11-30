@@ -1,0 +1,28 @@
+const fs=require('fs'),assert=require('assert');
+const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const els={};global.window={__TEST:1,addEventListener(){}};let clk;
+global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
+global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+S.ul={gather:true,home:true,craft:true,combat:true,farm:true,market:true};
+// kills earn 因果
+S.realm=1;S.layer=1;S.xp.sword=1e9;S.xp.vit=1e9;S.hp=d.maxHp();S.bs[0]={k:0,cd:1e12};S.yg=0;
+go({a:'fight',z:'0'});d.advance(60000);assert(S.yg>0,'yg '+S.yg);
+// 仙緣 opens at 50 因果
+go({a:'stop'});S.yg=60;d.advance(500);assert(S.ul.fate,'unlocked');go({a:'closeModal'});
+go({tab:'fate'});assert(els.panel.innerHTML.includes('求緣一次'));
+// one draw costs 50 and records an event
+go({a:'stop'});go({a:'draw',n:'1'});assert(S.yg===10&&S.log[0].m.startsWith('仙緣・'),'draw '+S.log[0].m);
+go({a:'draw',n:'1'});assert(S.yg===10,'not enough');
+// each event kind: rolls 0→頓悟, .3→靈石, .97→功法
+const R=Math.random,seq=v=>{Math.random=()=>v;};
+seq(0);const q0=S.qi;let m=d.fateEvent();assert(m.startsWith('頓悟'),m);
+seq(0.3);const st=S.stones;m=d.fateEvent();assert(m.includes('靈石')&&S.stones>st,m);
+seq(0.97);S.gf={};m=d.fateEvent();assert(m.includes('功法')&&Object.values(S.gf)[0]===1,m);
+// 功法 effect: 長春功 raises max hp, max 5 重 then converts to stones
+Math.random=R;S.gf={};const h0=d.maxHp();S.gf.hp=5;assert(d.maxHp()>h0&&d.gfV('hp')===20,'hp');
+S.gf={hp:5,qi:5,gather:5,craft:5,atk:5,def:5,trib:5,luck:5};seq(0.97);const s2=S.stones;m=d.fateEvent();Math.random=R;assert(m.includes('圓滿')&&S.stones>s2,m);
+// 十連
+S.yg=450;go({a:'draw',n:'10'});assert(S.yg===0&&S.log.slice(0,30).filter(e=>e.m.startsWith('仙緣・')).length>=10);
+go({tab:'fate'});assert(els.panel.innerHTML.includes('此番機緣')&&els.panel.innerHTML.includes('第 5 / 5 重'));
+console.log('fate ok');
