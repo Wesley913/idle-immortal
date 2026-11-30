@@ -126,8 +126,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.31';
+const VERSION='0.01.32';
 const PATCH_NOTES=[
+ ['0.01.32','2026-11-30',['修行改為九個步驟，對應九大境界：吐納引氣、液化淬體、固化靈力、凝練元神、感悟天地、靈肉合一、凝聚法相、虛空悟道、融合規則；解鎖等級為各境界起點（Lv 1／15／30／45／60／72／82／90／95）','舊存檔：前六個步驟的精通沿用到同位置的新步驟，天人合一的精通移到融合規則']],
  ['0.01.31','2026-11-30',['新增區域首領：每個歷練區擊敗一般妖獸會提高首領出現率（每隻 +0.5%，最高 25%）；首領血量 8 倍、攻擊 1.6 倍，掉落首領材料，首次擊敗另有靈石獎勵','首領被擊敗後休養 30 分鐘（離線也計時），期間不會出現，出現率從 0 重新累積','新增「渡厄丹」：煉製 Lv 90，用紫雷竹 ×6、鬼王旗 ×1 煉製，合體、大乘突破時成功率 +20%']],
  ['0.01.30','2026-11-30',['煉製分為四類：丹藥、武器（兵器與護甲）、法寶、陣圖','新增「法寶」裝備欄：用戰利品 ×3＋礦材 ×4 煉製，裝備後全部基本屬性提高（+3～+66）','新增「陣圖」：殺伐（傷害 +30%）、金剛（受到傷害 −30%）、聚寶（掉落與靈石 +50%）；在歷練頁或儲物戒布陣，歷練 10 分鐘內有效，同時只能布一張']],
  ['0.01.29','2026-11-30',['採集與煉製頁上方新增分類切換（靈草／礦材、丹藥／法器），一次只顯示一類，不用再往下捲；預設顯示正在進行的那一類']],
@@ -191,13 +192,16 @@ const KIND_NAME={herb:'靈草',ore:'礦材',pill:'丹藥',elixir:'靈丹',wpn:'�
 const NAME={meditate:'修行',gather:'採集',craft:'煉製',sword:'劍道',vit:'體魄'};
 
 const SK={meditate:{n:'修行',acts:[
-  {id:0,n:'吐納',lv:1,iv:3000,xp:6,qi:8},
-  {id:1,n:'凝神',lv:10,iv:3000,xp:14,qi:30},
-  {id:2,n:'聚靈',lv:25,iv:3500,xp:30,qi:120},
-  {id:3,n:'周天運轉',lv:45,iv:4000,xp:70,qi:450},
-  {id:4,n:'悟道',lv:65,iv:5000,xp:150,qi:1500},
-  {id:5,n:'元神出竅',lv:80,iv:5500,xp:280,qi:5000},
-  {id:6,n:'天人合一',lv:95,iv:6000,xp:500,qi:16000}]},
+  // one step per realm, unlocked at the 修行 level where that realm starts (old 7 steps migrated in normalize)
+  {id:0,n:'吐納引氣',lv:1,iv:3000,xp:6,qi:8},
+  {id:1,n:'液化淬體',lv:15,iv:3000,xp:18,qi:45},
+  {id:2,n:'固化靈力',lv:30,iv:3500,xp:40,qi:180},
+  {id:3,n:'凝練元神',lv:45,iv:4000,xp:70,qi:450},
+  {id:4,n:'感悟天地',lv:60,iv:4500,xp:120,qi:1100},
+  {id:5,n:'靈肉合一',lv:72,iv:5000,xp:200,qi:2600},
+  {id:6,n:'凝聚法相',lv:82,iv:5500,xp:300,qi:5500},
+  {id:7,n:'虛空悟道',lv:90,iv:6000,xp:420,qi:10000},
+  {id:8,n:'融合規則',lv:95,iv:6000,xp:500,qi:16000}]},
   gather:{n:'採集',acts:[]},craft:{n:'煉製',acts:[]}};
 // 煉製 = old 煉丹 (ids 0–8, 50+) + old 煉器 (ids 200+, old forge id +200); ids are saved (mastery, current action)
 // old forge ids: tiers 0–5 weapon i / armor 6+i, later tiers 12+ so nothing collides
@@ -270,7 +274,7 @@ const THEMES=[['shan','山水'],['fairy','童話'],['dnd','地城'],['gray','灰
 let theme=(()=>{try{return localStorage.getItem(TKEY)}catch(e){}})();if(!THEMES.some(t=>t[0]===theme))theme='shan';
 const applyTheme=()=>{document.documentElement&&(document.documentElement.dataset.theme=theme);};applyTheme();
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
-function fresh(){return{v:1,t:Date.now(),stones:0,qi:0,realm:0,
+function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
   up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};
@@ -500,6 +504,12 @@ function normalize(o){
     delete r.mx.alch;delete r.mx.forge;
     if(r.act&&r.act.t==='skill'&&(r.act.sk==='alch'||r.act.sk==='forge'))r.act={t:'skill',sk:'craft',id:r.act.sk==='forge'?200+r.act.id:r.act.id,prog:r.act.prog||0};
     r.log.unshift({m:'煉丹與煉器已合併為「煉製」，等級取較高者',c:'up'});
+  }
+  // v2 (0.01.32): 修行 went from 7 steps to 9; old 天人合一 (id 6, Lv 95) is now 融合規則 (id 8), ids 0–5 keep their slot
+  if((o.v||1)<2){
+    const m=r.mx.meditate;if(m&&m[6]!==undefined){m[8]=(m[8]||0)+m[6];delete m[6];}
+    if(r.act&&r.act.t==='skill'&&r.act.sk==='meditate'&&r.act.id===6)r.act.id=8;
+    r.v=2;
   }
   return r;
 }
@@ -875,7 +885,7 @@ function boot(data){
     else advance(el);
   }
   last=Date.now();
-  if(!o)L('你踏入洞府，從吐納開始修行。');
+  if(!o)L('你踏入洞府，從吐納引氣開始修行。');
   render();
   setInterval(function(){
     const now=Date.now();let dt=now-last;last=now;if(dt<0)dt=0;

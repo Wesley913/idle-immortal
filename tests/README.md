@@ -22,6 +22,7 @@ node tests/farm.test.js    # 單跑一支
 | craft | 煉丹＋煉器合併為煉製的存檔轉換、分組 |
 | treasure | 法寶裝備加屬性、陣圖效果與計時 |
 | boss | 首領出現率、休養時間、首殺獎勵、渡厄丹 |
+| steps | 修行九步驟與舊存檔精通轉換 |
 
 ## 平衡工具（`tests/tools/`）
 

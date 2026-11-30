@@ -38,3 +38,6 @@ S().realm=0;S().layer=1;S().qi=200;d.layerMax();assert(S().layer>1&&S().layer<10
 S().layer=1;S().qi=1e9;d.layerMax();assert(S().layer===10,'full');const q=S().qi;d.layerMax();assert(S().qi===q,'no-op at 10');
 go({tab:'meditate'});S().layer=3;S().qi=1e9;go({tab:'meditate'});assert(els.panel.innerHTML.includes('一鍵修煉'));go({a:'layerMax'});assert(S().layer===10);
 console.log('layerMax ok');
+// 0.01.32: nine 修行 steps, one per realm, unlocked at each realm's starting level
+{const a=d.SK.meditate.acts;assert(a.length===9&&a.map(x=>x.lv).join()==='1,15,30,45,60,72,82,90,95'&&a[8].n==='融合規則','nine steps');}
+console.log('steps ok');
