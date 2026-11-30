@@ -127,8 +127,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.39';
+const VERSION='0.01.40';
 const PATCH_NOTES=[
+ ['0.01.40','2026-11-30',['新增「功底」：每個修行手段各自累積，修行 9 次為一周天；49 周天小成、72 周天大成、81 周天圓滿，分別給予 40%／70%／100% 的永久加成','九個手段的功底加成：吐納引氣 氣力回復 +50%、液化淬體 生命上限 +15%、固化靈力 靈氣上限 +15%、凝練元神 修行回復神識機率 +100%、感悟天地 技能經驗 +15%、靈肉合一 天劫傷害 −15%、凝聚法相 戰鬥傷害 +15%、虛空悟道 突破成功率 +10、融合規則 全屬性 +10%','修行頁改為最高手段排最上面，未解鎖的只顯示下一個；角色頁新增「功底」一覽']],
  ['0.01.39','2026-11-30',['突破失敗（天劫扛不過或成功率沒過）時，精氣神全部歸零，同時陷入疲憊、恍神、神識受損']],
  ['0.01.38','2026-11-30',['新增狀態欄（行動列與角色頁）：氣力耗盡「疲憊」（行動變慢 1/3）、精神耗盡「恍神」（每次行動都分心）、神識耗盡「神識受損」（修行無法獲得靈氣）','狀態在數值歸零時發生，回復到 20 才解除；進入與解除都會記在日誌']],
  ['0.01.37','2026-11-30',['精氣神重新定義。氣（氣力）：修行以外的行動都會消耗，是基本行動點數，用完會疲憊變慢','精（精神）：同一件事連續做超過 10 分鐘開始下降；低於 60 時可能「分心」，越低越容易，分心時經驗減半、不會雙倍、歷練掉落與靈石減半；修行與閒置回復','神（神識）：煉製與天劫會消耗，沒有自然回復，只有修行有機率慢慢回復；神越高，靈氣獲得與上限越高（×0.8～×1.2）']],
@@ -284,7 +285,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -292,14 +293,18 @@ const lv=s=>levelOf(S.xp[s]);
 // layers 1→10 rise on their own when qi suffices; 11–12 (壓境) are optional, each costs double the 9→10 step
 const LMAX=12, layerCost=()=>Math.round(BCOST[S.realm]*(S.layer<10?S.layer/45:0.4)), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
 const pillOn=()=>{const k=bpItem(S.realm);return S.bp&&!!k&&(S.inv[k]||0)>0;};
-const breakChance=()=>Math.min(100,Math.min(90,50+(lv('meditate')-BREQ[S.realm]))+(pillOn()?20:0)+5*Math.max(0,S.layer-10));
+const breakChance=()=>Math.min(100,Math.min(90,50+(lv('meditate')-BREQ[S.realm]))+(pillOn()?20:0)+5*Math.max(0,S.layer-10)+gdV(7));
 // six base attributes, all grown by cultivation: start 10, +2 per layer, +10 per breakthrough
 const ATTR=[['gen','根骨','生命、防禦'],['ling','靈力','攻擊'],['shen','身法','出手速度、閃避'],['sen','神識','暴擊率'],['wu','悟性','技能經驗'],['fu','福緣','掉落、靈石、雙倍產出']];
-const attrBase=()=>10+2*(S.realm*9+Math.min(S.layer,10)-1)+10*S.realm, attr=()=>attrBase()+(S.eq.t?ITEMS[S.eq.t].at:0);
+// 功底: each 修行 step counts completions; 9 = one 周天. 49 周天 小成 (40%), 72 大成 (70%), 81 圓滿 (100%) of its bonus
+const GD=[['氣力回復',50,'%'],['生命上限',15,'%'],['靈氣上限',15,'%'],['修行回復神識機率',100,'%'],['技能經驗',15,'%'],['天劫傷害',-15,'%'],['戰鬥傷害',15,'%'],['突破成功率',10,'%'],['全屬性',10,'%']];
+const GD_ST=[[81,'圓滿',1],[72,'大成',0.7],[49,'小成',0.4]], gdZ=i=>Math.floor(((S.gd||{})[i]||0)/9);
+const gdSt=i=>GD_ST.find(x=>gdZ(i)>=x[0]), gdF=i=>{const t=gdSt(i);return t?t[2]:0;}, gdV=i=>GD[i][1]*gdF(i);
+const attrBase=()=>10+2*(S.realm*9+Math.min(S.layer,10)-1)+10*S.realm, attr=()=>Math.round((attrBase()+(S.eq.t?ITEMS[S.eq.t].at:0))*(1+gdV(8)/100));
 const fmOn=k=>!!S.fm&&S.fm.i===k;
-const xpMult=()=>1+attr()*0.005;
-const maxHp=()=>Math.floor(20+attr()*4+lv('vit')*4);
-const maxHit=()=>(3+attr()*0.6+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*(1+0.05*S.up.dojo)*(fmOn('f0')?1.3:1);
+const xpMult=()=>(1+attr()*0.005)*(1+gdV(4)/100);
+const maxHp=()=>Math.floor((20+attr()*4+lv('vit')*4)*(1+gdV(1)/100));
+const maxHit=()=>(3+attr()*0.6+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*(1+0.05*S.up.dojo)*(fmOn('f0')?1.3:1)*(1+gdV(6)/100);
 const defense=()=>attr()*0.3+lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0);
 const atkIv=()=>Math.round(ROUND*100/(100+attr())*(tired('combat')?TIRED:1)), dodge=()=>Math.min(0.3,attr()*0.001), crit=()=>Math.min(0.5,0.05+attr()*0.002);
 const luckDrop=()=>1+attr()*0.004, luckStone=()=>1+attr()*0.002, luckDbl=()=>attr()*0.0004;
@@ -345,7 +350,7 @@ function L(m,c){if(T)return;S.log.unshift({m,c:c||''});if(S.log.length>40)S.log.
 function addItem(id,n){S.inv[id]=(S.inv[id]||0)+n;if(T)T.items[id]=(T.items[id]||0)+n;}
 function addStones(n){S.stones+=n;if(T)T.stones+=n;}
 // 靈氣上限 grows with realm and layer: always enough for this layer's cost and, at layer 10, the breakthrough
-const qiMax=()=>Math.round(BCOST[S.realm]*(0.1+0.03*S.layer)*shenMul());
+const qiMax=()=>Math.round(BCOST[S.realm]*(0.1+0.03*S.layer)*shenMul()*(1+gdV(2)/100));
 // over the cap the gain is lost (old saves above the cap keep what they have)
 function addQi(n){n=Math.round(n*shenMul());const g=Math.max(0,Math.min(n,qiMax()-S.qi));S.qi+=g;if(T)T.qi+=g;}
 function addXp(sk,base){
@@ -368,7 +373,8 @@ function complete(sk,a){
   const m0=mLv(sk,a.id),dbl=!dis&&Math.random()<m0*0.005+luckDbl()?2:1;
   if(a.out)addItem(a.out,dbl);
   if(a.qi&&!S.cond.s)addQi(Math.round(a.qi*(1+0.15*S.up.qi))*dbl);
-  spend(ek(sk,a));updCond();if(sk==='meditate'){gain('q',0.5);gain('j',1);if(Math.random()<SHEN_P)gain('s',0.5);}
+  spend(ek(sk,a));updCond();if(sk==='meditate'){gain('q',0.5*(1+gdV(0)/100));gain('j',1);if(Math.random()<SHEN_P*(1+gdV(3)/100))gain('s',0.5);
+    const g=S.gd||(S.gd={}),z0=gdZ(a.id);g[a.id]=(g[a.id]||0)+1;const t=gdSt(a.id);if(gdZ(a.id)>z0&&t&&gdZ(a.id)===t[0])L(a.n+' 功底'+t[1]+'：'+GD[a.id][0]+' '+(GD[a.id][1]>0?'+':'')+gdV(a.id)+GD[a.id][2],'up');}
   const mx=S.mx[sk]||(S.mx[sk]={});mx[a.id]=(mx[a.id]||0)+addXp(sk,dis?a.xp/2:a.xp);
   const m1=mLv(sk,a.id);if(m1>m0&&m1%10===0)L(a.n+' 精通升至 Lv '+m1,'up');
   dirty=true;return null;
@@ -416,7 +422,7 @@ function step(dt){
   const rate=(S.act&&S.act.t==='combat')?0.004:0.02;
   S.hp=Math.min(maxHp(),S.hp+maxHp()*rate*dt/1000);
   updCond();
-  gain('q',(S.act?2:5)*dt/60000);if(!S.act)gain('j',2*dt/60000);
+  gain('q',(S.act?2:5)*dt/60000*(1+gdV(0)/100));if(!S.act)gain('j',2*dt/60000);
   // 精: the clock runs per non-修行 skill; switching resets it, 修行 clears it
   const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
   if(!fk)S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-2*dt/60000);}
@@ -469,7 +475,7 @@ function layerUp(){
 // otherwise it lands in full. Defense (armor) and the 法寶's 天劫減免 cut both. 生命 0 = fall 3 layers.
 const TRIB=[0,120,120,130,140,150,160,170], TRIB_QI=0.02;
 const tribN=()=>3+2*(S.realm-1), tribRes=()=>S.eq.t?ITEMS[S.eq.t].tr/100:0;
-const tribHit=()=>TRIB[S.realm]*100/(100+defense())*(1-tribRes()), tribQi=()=>Math.round(BCOST[S.realm]*TRIB_QI*(1-tribRes()));
+const tribHit=()=>TRIB[S.realm]*100/(100+defense())*(1-tribRes())*(1+gdV(5)/100), tribQi=()=>Math.round(BCOST[S.realm]*TRIB_QI*(1-tribRes())*(1+gdV(5)/100));
 // expected 生命 loss if attempted now (qi left after paying the breakthrough)
 function tribPreview(){const n=tribN(),qc=tribQi(),left=Math.max(0,S.qi-breakCost()),sh=Math.min(n,Math.floor(left/qc));
   return {n,sh,hp:Math.round(tribHit()*(sh/2+n-sh))};}
@@ -646,9 +652,10 @@ function actCard(sk,a){
   if(a.out&&ITEMS[a.out].at)extra=' · 全屬性 +'+ITEMS[a.out].at+' · 天劫減免 '+ITEMS[a.out].tr+'%';
   if(a.out&&ITEMS[a.out].fe)extra=' · '+ITEMS[a.out].fe;
   const ml=mLv(sk,a.id),mxp=(S.mx[sk]||{})[a.id]||0,mp=ml>=99?100:(mxp-lvXp[ml])/(lvXp[ml+1]-lvXp[ml])*100;
+  const gdl=sk==='meditate'&&!locked?(()=>{const z=gdZ(a.id),t=gdSt(a.id),nx=GD_ST.slice().reverse().find(x=>z<x[0]);return '<p class="num">功底 '+Math.min(z,81)+' / 81 周天'+(t?'　'+t[1]:'')+'　'+GD[a.id][0]+' '+(GD[a.id][1]>0?'+':'')+GD[a.id][1]+GD[a.id][2]+'（目前 '+(GD[a.id][1]>0&&gdV(a.id)?'+':'')+Math.round(gdV(a.id)*10)/10+GD[a.id][2]+(nx?'，'+nx[0]+' 周天'+nx[1]:'')+'）</p>';})():'';
   const mast=locked?'':'<div class="row"><p class="num">精通 Lv '+ml+'</p><p class="num">耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i data-k="m'+sk+a.id+'" style="width:'+mp+'%"></i></div>';
   return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+a.n+'</span>'+(run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
-    +'<p>'+(bits.join('　')||'')+extra+'</p>'+inp+'<p class="num">'+meta+'</p>'+mast
+    +'<p>'+(bits.join('　')||'')+extra+'</p>'+inp+'<p class="num">'+meta+'</p>'+gdl+mast
     +'<div class="push">'+(locked?'<small>需要 '+SK[sk].n+' Lv '+a.lv+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>';
 }
@@ -683,6 +690,13 @@ function skillPanel(sk){
     const runA=S.act&&S.act.sk===sk?getAct(sk,S.act.id):null,g=sub[sk]||(runA&&runA.grp)||gs[0];
     h+='<div class="wide row" style="display:flex;gap:8px">'+gs.map(x=>'<button class="btn'+(x===g?' pri':'')+'" data-a="sub" data-sk="'+sk+'" data-g="'+x+'" aria-pressed="'+(x===g)+'">'+x+'</button>').join('')+'</div>';
     acts=acts.filter(a=>a.grp===g);
+  }
+  if(sk==='meditate'){
+    // best step first; only the next locked step is shown as the goal
+    const open=acts.filter(a=>a.lv<=lv(sk)).reverse(),locked=acts.filter(a=>a.lv>lv(sk));
+    acts=(locked.length?[locked[0]]:[]).concat(open);
+    h+=acts.map(a=>actCard(sk,a)).join('')+(locked.length>1?'<p class="wide" style="color:var(--ink2);font-size:13px">還有 '+(locked.length-1)+' 個修行手段未解鎖</p>':'')+'</div>';
+    return h;
   }
   h+=acts.map(a=>actCard(sk,a)).join('')+'</div>';
   return h;
@@ -765,6 +779,9 @@ function charPanel(){
   h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界 +'+(attrBase()-10)+(tr?'　法寶 +'+tr.at:'')+'</span></h3>'
     +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+A+'</b></div>').join('')+'</div>'
     +'<p style="font-size:12.5px">開局各 10 點；每升一層全屬性 +2，每次突破全屬性 +10。</p></div>';
+  h+='<div class="card wide"><h3><span>功底</span><span class="tag num">圓滿 '+GD.filter((_,i)=>gdF(i)===1).length+' / 9</span></h3>'
+    +SK.meditate.acts.map(a=>{const t=gdSt(a.id);return '<div class="row"><p>'+a.n+'</p><p class="num" style="color:var(--ink)">'+Math.min(gdZ(a.id),81)+' / 81 周天　'+(t?t[1]:'未入門')+'　'+GD[a.id][0]+' '+(gdV(a.id)>0?'+':'')+Math.round(gdV(a.id)*10)/10+GD[a.id][2]+'</p></div>';}).join('')
+    +'<p style="font-size:12.5px">每修行 9 次為一周天。49 周天小成（效果 40%）、72 周天大成（70%）、81 周天圓滿（100%）。低階手段練滿，根基更深厚。</p></div>';
   h+='<div class="card"><h3><span>精氣神</span></h3>'+EN.map(([e,n])=>'<div class="row"><p>'+n+'</p><p class="num" style="color:var(--ink)">'+Math.floor(S.en[e])+' / '+EN_MAX+'</p></div><div class="bar en-'+e+'"><i style="width:'+S.en[e]/EN_MAX*100+'%"></i></div>').join('')
     +stLine()+'<p style="font-size:12.5px">耗盡時進入狀態，回到 '+COND_END+' 才解除：氣力耗盡「疲憊」、精神耗盡「恍神」、神識耗盡「神識受損」。</p>'
     +'<p style="font-size:12.5px">氣（氣力）：修行以外的行動都會消耗，用完「疲憊」速度變慢 1/3；修行與自然回復（每分鐘 2，閒置 5）。</p>'
