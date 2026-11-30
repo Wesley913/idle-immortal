@@ -12,15 +12,15 @@ S().layer=3;S().qi=0;d.advance(500);assert(S().layer===3,'no qi no layer');
 // layerUp only works from 10 (壓境), never below
 S().layer=5;S().qi=1e9;d.layerUp();assert(S().layer===5,'no manual below 10');
 // breakthrough gating: needs layer 10 and meditate lv
-S().layer=9;S().qi=1e9;d.breakthrough();assert(S().realm===0,'need layer 10');
-S().layer=10;S().xp.meditate=0;d.breakthrough();assert(S().realm===0,'need meditate lv');
+S().layer=9;S().qi=1e9;(d.mats(),d.breakthrough());assert(S().realm===0,'need layer 10');
+S().layer=10;S().xp.meditate=0;(d.mats(),d.breakthrough());assert(S().realm===0,'need meditate lv');
 // success (roll 0) and failure (roll .99)
-const R=Math.random;S().xp.meditate=1e6;S().qi=1500;Math.random=()=>0;d.breakthrough();
+const R=Math.random;S().xp.meditate=1e6;S().qi=1500;Math.random=()=>0;(d.mats(),d.breakthrough());
 assert(S().realm===1&&S().layer===1&&S().qi===0,'success');
 S().layer=10;S().qi=1e9;const q0=S().qi;Math.random=()=>0.99;S().xp.meditate=0;
 // meditate lv25 exact req -> 60%
 for(let x=0;d.lv('meditate')<30;x+=100)S().xp.meditate=x;
-S().xp.vit=1e9;S().hp=d.maxHp();const hpBefore=d.maxHp();d.breakthrough();Math.random=R;
+S().xp.vit=1e9;S().hp=d.maxHp();const hpBefore=d.maxHp();(d.mats(),d.breakthrough());Math.random=R;
 assert(S().realm===1&&S().layer===10&&S().qi<=q0-12000&&S().hp<=Math.floor(hpBefore*0.3)+1,'fail');
 assert(S().log.slice(0,6).some(e=>e.m.includes('突破失敗')));
 // chance formula and cap
@@ -43,7 +43,7 @@ S().qi=1e9;go({a:'layer'});assert(S().layer===12&&d.breakChance()===ch10+10,'12'
 go({tab:'meditate'});h=els.panel.innerHTML;assert(!h.includes('壓境修煉：'),'no 壓境 card');assert(els.top.innerHTML.includes('金丹期 十二層'),'name '+els.top.innerHTML.match(/金丹期[^<]*/));
 assert(d.qiMax()>=d.breakCost());
 // breakthrough from 12 lands on layer 1 of next realm, attributes do not drop
-S().xp.vit=1e9;S().hp=d.maxHp();const hpPeak=d.maxHp();const R2=Math.random;Math.random=()=>0;d.breakthrough();Math.random=R2;
+S().xp.vit=1e9;S().hp=d.maxHp();const hpPeak=d.maxHp();const R2=Math.random;Math.random=()=>0;(d.mats(),d.breakthrough());Math.random=R2;
 assert(S().realm===3&&S().layer===1&&d.maxHp()>hpPeak,'breakthrough from 12');
 console.log('壓境 ok');
 // 0.01.32: nine 修行 steps, one per realm, unlocked at each realm's starting level

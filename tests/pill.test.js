@@ -14,9 +14,9 @@ S.realm=0;S.layer=10;for(let x=0;d.lv('meditate')<15;x+=50)S.xp.meditate=x;go({t
 assert(els.panel.innerHTML.includes('成功率 50%')&&els.panel.innerHTML.includes('服用築基丹（持有 2）'));
 go({a:'bp'});go({tab:'meditate'});assert(S.bp&&els.panel.innerHTML.includes('成功率 70%'),'pill +20');
 // fail consumes a pill (roll .99)
-const R=Math.random;S.qi=1e9;Math.random=()=>0.99;d.breakthrough();assert(S.realm===0&&S.inv.zj===1,'fail consumes');
+const R=Math.random;S.qi=1e9;Math.random=()=>0.99;(d.mats(),d.breakthrough());assert(S.realm===0&&S.inv.zj===1,'fail consumes');
 // success with a roll that only passes thanks to the pill (0.65 < 0.70) consumes the last pill
-Math.random=()=>0.65;d.breakthrough();Math.random=R;assert(S.realm===1&&!('zj' in S.inv),'success with pill');
+Math.random=()=>0.65;(d.mats(),d.breakthrough());Math.random=R;assert(S.realm===1&&!('zj' in S.inv),'success with pill');
 // pill toggle on but none owned -> no bonus
 S.layer=10;for(let x=0;d.lv('meditate')<30;x+=50)S.xp.meditate=x;go({tab:'meditate'});assert(els.panel.innerHTML.includes('成功率 50%'),'no pill no bonus');
 // cap 100
@@ -30,13 +30,13 @@ S.bp=true;S.layer=10;S.xp.meditate=1e9;S.qi=1e12;
 S.inv={zj:5,pj:5};
 for(const [r,k,name] of [[0,'zj','築基丹'],[2,'zj','築基丹'],[3,'pj','破境丹'],[5,'pj','破境丹']]){
   S.realm=r;S.layer=10;S.xp.vit=1e9;S.hp=d.maxHp();const h=bcard();assert(h.includes('服用'+name),'realm '+r+' shows '+name);
-  const before=S.inv[k],other=S.inv[k==='zj'?'pj':'zj'];const R=Math.random;Math.random=()=>0.99;d.breakthrough();Math.random=R;
+  const before=S.inv[k],other=S.inv[k==='zj'?'pj':'zj'];const R=Math.random;Math.random=()=>0.99;(d.mats(),d.breakthrough());Math.random=R;
   assert(S.inv[k]===before-1&&S.inv[k==='zj'?'pj':'zj']===other,'realm '+r+' consumes '+name);}
 // 破境丹 does nothing in early realms, 築基丹 nothing in mid realms
 S.inv={pj:3};S.realm=1;S.layer=10;assert(bcard().includes('服用築基丹（持有 0）'),'early needs 築基丹');
 S.inv={zj:3};S.realm=4;S.layer=10;const hh=bcard();assert(hh.includes('服用破境丹（持有 0）'),'mid needs 破境丹');
 // late realms: no pill button, nothing consumed
-S.inv={zj:3,pj:3,dj:2};for(const r of [6,7]){S.realm=r;S.layer=10;assert(bcard().includes('服用渡厄丹'),'dj r'+r);const R=Math.random;Math.random=()=>0.99;d.breakthrough();Math.random=R;assert(S.inv.zj===3&&S.inv.pj===3,'only dj used r'+r);}
+S.inv={zj:3,pj:3,dj:2};for(const r of [6,7]){S.realm=r;S.layer=10;assert(bcard().includes('服用渡厄丹'),'dj r'+r);const R=Math.random;Math.random=()=>0.99;(d.mats(),d.breakthrough());Math.random=R;assert(S.inv.zj===3&&S.inv.pj===3,'only dj used r'+r);}
 assert(!('dj' in S.inv),'two dj consumed');
 // 破境丹 recipe: alch Lv 45, 雪蓮×6 + 千年靈芝×3
 S.inv={h3:6,h4:3};S.xp.craft=0;go({a:'start',sk:'craft',id:'51'});assert(!S.act||S.act.id!==51,'locked below 45');

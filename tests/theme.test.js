@@ -13,7 +13,7 @@ go({a:'reset'});go({a:'reset'});assert(store.ii_theme==='dnd'&&root.dataset.them
 const css=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');['fairy','dnd','gray'].forEach(t=>assert(css.includes('html[data-theme='+t+']')));
 // realms 化神 -> 煉虛 -> ... 渡劫
 S().realm=4;S().layer=10;S().qi=1e12;S().xp.meditate=1e9;const R=Math.random;Math.random=()=>0;
-for(let r=4;r<8;r++){S().layer=10;S().xp.vit=1e9;S().hp=d.maxHp();d.breakthrough();assert(S().realm===r+1,'to '+(r+1));}
-S().layer=10;S().hp=d.maxHp();d.breakthrough();assert(S().realm===8,'no beyond 渡劫');Math.random=R;
+for(let r=4;r<8;r++){S().layer=10;S().xp.vit=1e9;S().hp=d.maxHp();(d.mats(),d.breakthrough());assert(S().realm===r+1,'to '+(r+1));}
+S().layer=10;S().hp=d.maxHp();(d.mats(),d.breakthrough());assert(S().realm===8,'no beyond 渡劫');Math.random=R;
 go({tab:'char'});assert(els.top.innerHTML.includes('渡劫期'));
 console.log('theme/realm9 ok');
