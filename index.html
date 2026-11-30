@@ -168,14 +168,16 @@ const UPG=[
 const $=id=>document.getElementById(id);
 function fresh(){return{v:1,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,herb:0,mine:0,alch:0,forge:0,sword:0,vit:0},inv:{},eq:{w:null,a:null},pill:null,
-  up:{qi:0,herb:0,mine:0,craft:0,dojo:0},hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,herb:0,mine:0,craft:0,dojo:0},mx:{},hp:0,act:null,cm:null,log:[]};}
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
 const lv=s=>levelOf(S.xp[s]);
 const xpMult=()=>1+0.25*S.realm;
 const maxHp=()=>Math.floor((20+lv('vit')*4)*(1+0.2*S.realm));
 const maxHit=()=>(3+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*(1+0.1*S.realm)*(1+0.05*S.up.dojo);
 const defense=()=>lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0);
-const interval=(sk,a)=>Math.max(500,a.iv*(1-0.05*(S.up[UPKEY[sk]]||0)));
+// mastery: per-action level from repeats; −0.2% time and +0.5% double-output chance per level
+const mLv=(sk,id)=>levelOf((S.mx[sk]||{})[id]||0);
+const interval=(sk,a)=>Math.max(500,a.iv*(1-0.05*(S.up[UPKEY[sk]]||0))*(1-0.002*(mLv(sk,a.id)-1)));
 const getAct=(sk,id)=>SK[sk].acts.find(a=>a.id===id);
 
 function fmt(n){n=Math.floor(n);
@@ -193,6 +195,7 @@ function addXp(sk,base){
   if(T)T.xp[sk]=(T.xp[sk]||0)+n;
   const after=lv(sk);
   if(after>before){L(NAME[sk]+' 升至 Lv '+after,'up');if(T)T.lvup[sk]=after;}
+  return n;
 }
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
@@ -201,9 +204,11 @@ function hasInputs(a){if(!a.inp)return true;for(const k in a.inp)if((S.inv[k]||0
 function complete(sk,a){
   if(!hasInputs(a))return false;
   if(a.inp)for(const k in a.inp)S.inv[k]-=a.inp[k];
-  if(a.out)addItem(a.out,1);
-  if(a.qi)addQi(Math.round(a.qi*(1+0.1*S.up.qi)));
-  addXp(sk,a.xp);
+  const m0=mLv(sk,a.id),dbl=Math.random()<m0*0.005?2:1;
+  if(a.out)addItem(a.out,dbl);
+  if(a.qi)addQi(Math.round(a.qi*(1+0.1*S.up.qi))*dbl);
+  const mx=S.mx[sk]||(S.mx[sk]={});mx[a.id]=(mx[a.id]||0)+addXp(sk,a.xp);
+  const m1=mLv(sk,a.id);if(m1>m0&&m1%10===0)L(a.n+' 精通升至 Lv '+m1,'up');
   dirty=true;return true;
 }
 function kill(z){
@@ -286,8 +291,8 @@ function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=10)return;const c
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function normalize(o){
   const f=fresh();const r=Object.assign(f,o);
-  r.xp=Object.assign(f.xp,o.xp||{});r.up=Object.assign(fresh().up,o.up||{});
-  r.eq=Object.assign({w:null,a:null},o.eq||{});r.inv=o.inv||{};r.log=o.log||[];
+  r.xp=Object.assign(fresh().xp,o.xp||{});r.up=Object.assign(fresh().up,o.up||{});
+  r.eq=Object.assign({w:null,a:null},o.eq||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];
   return r;
 }
 function encode(){return btoa(unescape(encodeURIComponent(JSON.stringify(S))));}
@@ -325,8 +330,10 @@ function actCard(sk,a){
   if(a.out&&ITEMS[a.out].atk)extra=' · 攻擊 +'+ITEMS[a.out].atk;
   if(a.out&&ITEMS[a.out].def)extra=' · 防禦 +'+ITEMS[a.out].def;
   if(a.out&&ITEMS[a.out].heal)extra=' · 回復 '+ITEMS[a.out].heal;
+  const ml=mLv(sk,a.id),mxp=(S.mx[sk]||{})[a.id]||0,mp=ml>=99?100:(mxp-lvXp[ml])/(lvXp[ml+1]-lvXp[ml])*100;
+  const mast=locked?'':'<p class="num">精通 Lv '+ml+'　耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p><div class="bar qi"><i style="width:'+mp+'%"></i></div>';
   return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+a.n+'</span><span class="tag">Lv '+a.lv+'</span></h3>'
-    +'<p>'+(bits.join('　')||'')+extra+'</p>'+inp+'<p class="num">'+meta+'</p>'
+    +'<p>'+(bits.join('　')||'')+extra+'</p>'+inp+'<p class="num">'+meta+'</p>'+mast
     +'<div class="push">'+(locked?'<small>需要 '+SK[sk].n+' Lv '+a.lv+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>';
 }
@@ -519,7 +526,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},advance,start,fight,breakthrough,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},advance,start,fight,mLv,breakthrough,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
