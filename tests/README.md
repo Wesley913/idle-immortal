@@ -18,6 +18,7 @@ node tests/farm.test.js    # 單跑一支
 | pill | 築基丹、破境丹的煉製與各境界適用規則 |
 | attr | 六項基本屬性、新手區打得贏 |
 | energy | 精氣神消耗、疲憊、回復 |
+| item | 儲物戒點擊道具顯示分類、用途、取得方式 |
 
 ## 平衡工具（`tests/tools/`）
 

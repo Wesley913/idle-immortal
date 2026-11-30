@@ -1,0 +1,16 @@
+const fs=require('fs'),assert=require('assert');
+const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const els={};global.window={__TEST:1,addEventListener(){}};let clk;
+global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
+global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+S.inv={h0:5,zj:1,l0:2,w0:1};go({tab:'bag'});
+assert(els.panel.innerHTML.includes('data-a="info" data-i="h0"'),'bag card clickable');
+const info=id=>{go({a:'info',i:id});return els.modal.innerHTML;};
+let h=info('h0');assert(h.includes('分類</b>　靈草')&&h.includes('煉丹「')&&h.includes('築基丹」需 ×6')&&h.includes('後山野林')&&h.includes('靈田收成'),'herb '+h);
+h=info('zj');assert(h.includes('靈丹')&&h.includes('煉氣期、築基期、金丹期突破')&&h.includes('煉丹 Lv 15'),'elixir '+h);
+h=info('pj');assert(h.includes('元嬰期、化神期、煉虛期突破'),'pj');
+h=info('l0');assert(h.includes('只能出售')&&!h.includes('可製作'),'loot');
+h=info('w0');assert(h.includes('攻擊 +')&&h.includes('煉器 Lv 1'),'weapon '+h);
+go({a:'closeModal'});assert(els.modal.innerHTML==='');
+console.log('item ok');

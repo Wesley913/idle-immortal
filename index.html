@@ -79,6 +79,7 @@ small{color:var(--ink2)}
 .card{background:var(--surface);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .card.run{background:var(--card)}
 .card.lock{opacity:.5}
+.card.item{cursor:pointer}.card.item .nm{all:unset;cursor:pointer}.card.item .nm:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .card h3{margin:0;font-size:16px;font-weight:480;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .card p{margin:0;font-size:13.5px;color:var(--ink2)}
 .card .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -125,8 +126,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.25';
+const VERSION='0.01.26';
 const PATCH_NOTES=[
+ ['0.01.26','2026-11-30',['儲物戒中點擊道具，可查看分類、用途、可製作的東西與取得方式']],
  ['0.01.25','2026-11-30',['突破丹藥依境界區分：煉氣、築基、金丹突破用築基丹；元嬰、化神、煉虛突破用破境丹；合體、大乘暫無丹藥','新增「破境丹」：煉丹 Lv 45 解鎖，用雪蓮 ×6、千年靈芝 ×3 煉製，成功率 +20%']],
  ['0.01.24','2026-11-30',['新增「灰階」主題：只用黑白灰，給色盲玩家與黑白電子書使用；警示改用粗體底線，進度條加黑框，關閉動畫與小畫面動態以減少電子紙刷新']],
  ['0.01.23','2026-11-30',['精氣神改用三色進度條（精紅、氣藍、神金，每個主題各自配色），行動列中上下排列，與角色頁一致']],
@@ -601,11 +603,27 @@ function bagPanel(){
     let btns='<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button> <button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售</button>';
     if(it.k==='wpn'||it.k==='arm')btns='<button class="btn pri" data-a="equip" data-i="'+id+'">裝備</button> '+btns;
     if(it.k==='pill')btns='<button class="btn '+(S.pill===id?'pri':'')+'" data-a="pill" data-i="'+id+'">'+(S.pill===id?'自動服用中':'設為自動服用')+'</button> '+btns;
-    return '<div class="card"><h3><span>'+it.n+'</span><span class="num">×'+fmt(n)+'</span></h3><p>'+KIND_NAME[it.k]+'　單價 '+it.p+(it.atk?'　攻擊 +'+it.atk:'')+(it.def?'　防禦 +'+it.def:'')+(it.heal?'　回復 '+it.heal:'')+'</p><div class="push row" style="justify-content:flex-start;flex-wrap:wrap">'+btns+'</div></div>';
+    return '<div class="card item" data-a="info" data-i="'+id+'"><h3><button class="nm" data-a="info" data-i="'+id+'">'+it.n+'</button><span class="num">×'+fmt(n)+'</span></h3><p>'+KIND_NAME[it.k]+'　單價 '+it.p+(it.atk?'　攻擊 +'+it.atk:'')+(it.def?'　防禦 +'+it.def:'')+(it.heal?'　回復 '+it.heal:'')+'</p><div class="push row" style="justify-content:flex-start;flex-wrap:wrap">'+btns+'</div></div>';
   }).join('')+'</div>';
   const eqs=[['w','兵器'],['a','護甲']].filter(e=>S.eq[e[0]]);
   if(eqs.length)h+='<div class="grid">'+eqs.map(e=>'<div class="card"><h3><span>已裝備：'+ITEMS[S.eq[e[0]]].n+'</span><span class="tag">'+e[1]+'</span></h3><div class="push"><button class="btn" data-a="unequip" data-s="'+e[0]+'">卸下</button></div></div>').join('')+'</div>';
   return h;
+}
+// item dialog: category, what it does, what uses it and where it comes from — all derived from SK/ZONES so new recipes show up automatically
+const USE={herb:'煉丹材料，也可播種於靈田（每次 '+SEED+' 株）',ore:'煉器材料',pill:'歷練中血量偏低時自動服用（需在儲物戒設定）',
+  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',loot:'妖獸戰利品，只能出售換靈石'};
+function itemInfo(id){
+  const it=ITEMS[id],src=[],uses=[];
+  for(const k in SK)for(const a of SK[k].acts){
+    if(a.out===id)src.push(NAME[k]+' Lv '+a.lv+'「'+a.n+'」');
+    if(a.inp&&a.inp[id])uses.push(NAME[k]+'「'+a.n+'」需 ×'+a.inp[id]);}
+  ZONES.forEach(z=>{if(z.drop.some(d=>d[0]===id))src.push('歷練「'+z.n+'」掉落');});
+  if(it.k==='herb')src.push('靈田收成');
+  const stat=(it.atk?'攻擊 +'+it.atk:'')+(it.def?'防禦 +'+it.def:'')+(it.heal?'回復血量 '+it.heal:'');
+  const realms=it.k==='elixir'?REALMS.slice(0,TOP).filter((_,r)=>bpItem(r)===id).join('、'):'';
+  const li=[['分類',KIND_NAME[it.k]],['用途',USE[it.k]+(stat?'：'+stat:'')],realms&&['適用',realms+'突破'],
+    uses.length&&['可製作',uses.join('、')],src.length&&['取得',src.join('、')],['售價',it.p+' 靈石　持有 '+fmt(S.inv[id]||0)]].filter(Boolean);
+  $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>'+it.n+'</h3><ul>'+li.map(x=>'<li><b>'+x[0]+'</b>　'+x[1]+'</li>').join('')+'</ul><button class="btn pri" data-a="closeModal">關閉</button></div>';
 }
 function charPanel(){
   const hp=Math.max(0,S.hp),mh=maxHp(),w=S.eq.w?ITEMS[S.eq.w]:null,ar=S.eq.a?ITEMS[S.eq.a]:null;
@@ -757,6 +775,7 @@ document.addEventListener('click',function(e){
     case 'harvest':harvest(+d.k);break;
     case 'harvestAll':harvestAll();break;
     case 'plot':buyPlot();break;
+    case 'info':itemInfo(d.i);return;
     case 'closeModal':$('modal').innerHTML='';break;
     case 'export':exportText=encode();break;
     case 'copy':{
