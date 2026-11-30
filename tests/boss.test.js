@@ -18,6 +18,7 @@ assert(S.bs[0].f===1&&S.bs[0].cd>0,'cooldown set');
 // no boss while resting, even with roll 0
 const n0=S.log.filter(e=>e.m.includes('現身')).length;Math.random=()=>0;d.advance(5*60000);Math.random=R;
 assert(S.log.filter(e=>e.m.includes('現身')).length===n0,'no boss during cooldown');
+assert(S.bs[0].k===0,'no chance build-up while resting '+S.bs[0].k);
 go({tab:'combat'});assert(els.panel.innerHTML.includes('休養中'));
 // cooldown runs out (also when idle)
 go({a:'stop'});d.advance(30*60000);assert(S.bs[0].cd===0,'cooldown over');
