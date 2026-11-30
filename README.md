@@ -12,6 +12,10 @@
 
 https://wesley913.github.io/idle-immortal/
 
+## 素材
+
+圖示取自 [game-icons.net](https://game-icons.net)（作者 Lorc、Delapouite），採 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 授權。
+
 ## 回饋
 
 請在本 repo 開 Issue，或使用遊戲內的回報連結。
