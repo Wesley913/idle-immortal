@@ -13,10 +13,10 @@ Math.random=()=>0;d.breakthrough();Math.random=R;assert(S.realm===2&&S.log[1].m.
 // low hp: falls, loses 3 layers, stays in realm, hp 10%
 ready(2);S.xp.vit=0;S.hp=5;go({tab:'meditate'});assert(els.panel.innerHTML.includes('可能扛不過')&&els.panel.innerHTML.includes('5 道天雷'));
 Math.random=()=>0;d.breakthrough();Math.random=R;
-assert(S.realm===2&&S.layer===7&&S.hp===Math.floor(d.maxHp()*0.1)&&S.log[0].m.includes('修為跌落 3 層'),'fell '+S.layer+' '+S.log[0].m);
+assert(S.realm===2&&S.layer===7&&S.hp===Math.floor(d.maxHp()*0.1)&&S.log.slice(0,6).some(e=>e.m.includes('修為跌落 3 層')),'fell '+S.layer);
 // tribulation always comes first: survive it, then the chance roll can still fail
 ready(2);S.xp.vit=1e9;S.hp=d.maxHp();Math.random=()=>0.99;d.breakthrough();Math.random=R;
-assert(S.realm===2&&S.layer===10&&S.log[1].m.includes('扛過')&&S.log[0].m.includes('突破失敗'),'trib then fail '+S.log[1].m+'/'+S.log[0].m);
+{const l=S.log.slice(0,8).map(e=>e.m),iT=l.findIndex(m=>m.includes('扛過')),iF=l.findIndex(m=>m.includes('突破失敗'));assert(S.realm===2&&S.layer===10&&iT>iF&&iF>=0,'trib then fail '+l.join('|'));}
 console.log('trib ok');
 // 靈氣上限: grows with layer, gains over the cap are lost, always covers layer cost and breakthrough
 ready(1);S.layer=3;S.qi=0;const cap3=d.qiMax();d.addQi(cap3*2);assert(S.qi===cap3,'capped');
@@ -35,3 +35,11 @@ S.qi=d.breakCost()+1e9;go({tab:'meditate'});const shield=+els.panel.innerHTML.ma
 assert(Math.abs(shield*2-noShield)<=2,'half '+shield+' vs '+noShield);
 S.eq.t='t8';go({tab:'meditate'});const res=+els.panel.innerHTML.match(/預計損失生命約 (\d+)/)[1];assert(els.panel.innerHTML.includes('法寶減免 40%')&&res<shield,'treasure '+res);
 console.log('trib qi ok');
+// any failed breakthrough empties 精氣神 and starts all three 狀態
+ready(2);S.en={j:100,q:100,s:100};S.hp=5;Math.random=()=>0;d.breakthrough();Math.random=R;
+assert(S.en.j===0&&S.en.q===0&&S.en.s===0&&S.cond.q&&S.cond.j&&S.cond.s,'trib fail drains '+JSON.stringify(S.en));
+ready(2);S.en={j:100,q:100,s:100};S.xp.vit=1e9;S.hp=d.maxHp();Math.random=()=>0.99;d.breakthrough();Math.random=R;
+assert(S.realm===2&&S.en.s===0&&S.cond.s,'roll fail drains');
+ready(2);S.en={j:100,q:100,s:100};S.xp.vit=1e9;S.hp=d.maxHp();Math.random=()=>0;d.breakthrough();Math.random=R;
+assert(S.realm===3&&S.en.q===100,'success keeps 氣');
+console.log('fail drain ok');
