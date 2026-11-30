@@ -26,6 +26,7 @@ small{color:var(--ink2)}
 .num{font-variant-numeric:tabular-nums}
 
 .top{position:sticky;top:0;z-index:5;background:var(--page);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 12px}
+.ver{display:block;font-size:11px;line-height:1.2;letter-spacing:.3px;margin-bottom:2px}
 .brand h1{font-weight:480;font-size:21px;margin:0;letter-spacing:.3px}
 .realm{display:inline-block;margin-top:4px;font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;background:rgba(198,146,60,.2);color:#ead3a6}
 .wallet{display:flex;gap:18px;text-align:right}
@@ -106,8 +107,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.06';
+const VERSION='0.01.07';
 const PATCH_NOTES=[
+ ['0.01.07','2026-11-30',['版本號移到標題上方，以小字顯示']],
  ['0.01.06','2026-11-30',['新增「角色」分頁：境界、氣血／傷害／防禦與各項加成來源、裝備、全部技能等級','「背包」改為「儲物戒」：起始 12 格，每格一種物品、數量不限，可用靈石擴充（每次 +4 格，最多 36 格）','儲物戒滿時：產出新種類的行動會停止，歷練掉落的新種類物品無法收取','離線期間行動若因材料不足或儲物戒已滿而停止，「閉關歸來」視窗會註明原因']],
  ['0.01.05','2026-11-30',['分頁與各頁標題加上圖示（來源 game-icons.net，CC BY 3.0）']],
  ['0.01.04','2026-11-30',['進度條改為漸層填色','目前行動的進度條改為每一格畫面更新，移動更順','經驗、精通、靈氣與洞府進度條增加時會平滑成長，升級歸零時直接重來']],
@@ -488,7 +490,7 @@ function renderActive(){
     :'<div class="grow"><div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div></div>';
 }
 function renderTop(){
-  $('top').innerHTML='<div class="brand"><h1>Idle Immortal</h1><span class="realm">'+realmName()+'</span> <small>v'+VERSION+'</small></div>'
+  $('top').innerHTML='<div class="brand"><small class="ver">v'+VERSION+'</small><h1>Idle Immortal</h1><span class="realm">'+realmName()+'</span></div>'
     +'<div class="wallet"><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b></div></div>';
 }
 function renderLog(){
