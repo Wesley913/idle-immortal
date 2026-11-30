@@ -126,8 +126,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.34';
+const VERSION='0.01.35';
 const PATCH_NOTES=[
+ ['0.01.35','2026-11-30',['一到十層改為自動升層：靈氣足夠就升，移除「修煉」「一鍵修煉」按鈕；離線升層會顯示在閉關歸來視窗','新增「壓境修煉」：十層後可再手動修到十二層，每層靈氣是第九升十層的兩倍；每層突破成功率 +5%、靈氣上限提高，但不加屬性']],
  ['0.01.34','2026-11-30',['天劫改為必定發生：築基期起每次嘗試突破都會先降天劫，扛過才擲成功率','「血量」改名為「生命」','靈氣新增上限：隨境界與層數提高，足夠支付目前的修煉與突破；滿了之後修行、歷練得到的靈氣不再增加，修行卡會標示「靈氣已滿」','頂部靈氣下方顯示上限，角色頁顯示「靈氣 目前 / 上限」']],
  ['0.01.33','2026-11-30',['新增天劫：築基期起，突破成功前要先承受天雷（築基 3 道，之後每個境界多 2 道），不能閃避、不會自動服丹，只能靠血量和防禦硬扛','扛不過：突破失敗，修為跌落三層，血量剩 10%；突破卡會預先顯示天雷數量、每道傷害與是否扛得過']],
  ['0.01.32','2026-11-30',['修行改為九個步驟，對應九大境界：吐納引氣、液化淬體、固化靈力、凝練元神、感悟天地、靈肉合一、凝聚法相、虛空悟道、融合規則；解鎖等級為各境界起點（Lv 1／15／30／45／60／72／82／90／95）','舊存檔：前六個步驟的精通沿用到同位置的新步驟，天人合一的精通移到融合規則']],
@@ -283,12 +284,13 @@ const sub={};
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
 const lv=s=>levelOf(S.xp[s]);
-const layerCost=()=>Math.round(BCOST[S.realm]*S.layer/45), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
+// layers 1→10 rise on their own when qi suffices; 11–12 (壓境) are optional, each costs double the 9→10 step
+const LMAX=12, layerCost=()=>Math.round(BCOST[S.realm]*(S.layer<10?S.layer/45:0.4)), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
 const pillOn=()=>{const k=bpItem(S.realm);return S.bp&&!!k&&(S.inv[k]||0)>0;};
-const breakChance=()=>Math.min(100,Math.min(90,50+(lv('meditate')-BREQ[S.realm]))+(pillOn()?20:0));
+const breakChance=()=>Math.min(100,Math.min(90,50+(lv('meditate')-BREQ[S.realm]))+(pillOn()?20:0)+5*Math.max(0,S.layer-10));
 // six base attributes, all grown by cultivation: start 10, +2 per layer, +10 per breakthrough
 const ATTR=[['gen','根骨','生命、防禦'],['ling','靈力','攻擊'],['shen','身法','出手速度、閃避'],['sen','神識','暴擊率'],['wu','悟性','技能經驗'],['fu','福緣','掉落、靈石、雙倍產出']];
-const attrBase=()=>10+2*(S.realm*9+S.layer-1)+10*S.realm, attr=()=>attrBase()+(S.eq.t?ITEMS[S.eq.t].at:0);
+const attrBase=()=>10+2*(S.realm*9+Math.min(S.layer,10)-1)+10*S.realm, attr=()=>attrBase()+(S.eq.t?ITEMS[S.eq.t].at:0);
 const fmOn=k=>!!S.fm&&S.fm.i===k;
 const xpMult=()=>1+attr()*0.005;
 const maxHp=()=>Math.floor(20+attr()*4+lv('vit')*4);
@@ -398,6 +400,7 @@ function step(dt){
   const rate=(S.act&&S.act.t==='combat')?0.004:0.02;
   S.hp=Math.min(maxHp(),S.hp+maxHp()*rate*dt/1000);
   restore((S.act?2:5)*dt/60000);
+  autoLayer();
   for(const k in S.bs)if(S.bs[k].cd>0)S.bs[k].cd=Math.max(0,S.bs[k].cd-dt);
   if(!S.act)return;
   if(S.fm&&S.act.t==='combat'&&(S.fm.left-=dt)<=0){L(ITEMS[S.fm.i].n+'效力已盡');S.fm=null;}
@@ -432,14 +435,14 @@ function fight(zi){
 }
 function stop(){S.act=null;S.cm=null;dirty=true;}
 // spend qi on as many layers as affordable, with one log line
-function layerMax(){
-  let n=0;while(S.layer<10&&S.qi>=layerCost()){S.qi-=layerCost();S.layer++;n++;}
-  if(n)L('一口氣修煉 '+n+' 層，達到'+realmName(),'up');
+function autoLayer(){
+  const from=S.layer;while(S.layer<10&&S.qi>=layerCost()){S.qi-=layerCost();S.layer++;}
+  if(S.layer>from){L('修為精進，達到'+realmName(),'up');if(T)T.layers=(T.layers||0)+S.layer-from;}
 }
 function layerUp(){
-  if(S.layer>=10||S.qi<layerCost())return;
+  if(S.layer<10||S.layer>=LMAX||S.realm>=TOP||S.qi<layerCost())return;
   S.qi-=layerCost();S.layer++;
-  L('修為精進，達到'+realmName(),'up');
+  L('壓境修煉，達到'+realmName()+'，突破成功率 +5%','up');
 }
 // 天劫: breakthroughs out of 築基 and later end with lightning strikes you can only endure — no dodge, no pills;
 // falling drops 3 layers. Damage per strike before defense, by current realm.
@@ -534,7 +537,8 @@ function encode(){return btoa(unescape(encodeURIComponent(JSON.stringify(S))));}
 function decode(s){return JSON.parse(decodeURIComponent(escape(atob(s.trim()))));}
 
 /* ---------- rendering ---------- */
-function realmName(){return REALMS[S.realm]+' '+CN[S.layer-1]+'層';}
+const layerName=l=>(l<=10?CN[l-1]:'十'+CN[l-11])+'層';
+function realmName(){return REALMS[S.realm]+' '+layerName(S.layer);}
 function actLabel(){
   if(!S.act)return null;
   if(S.act.t==='combat')return '歷練　'+ZONES[S.act.z].n;
@@ -621,16 +625,19 @@ function realmCard(){
   const qiBar=c=>'<div class="bar qi"><i data-k="q" style="width:'+Math.min(100,S.qi/c*100)+'%"></i></div>';
   if(S.layer<10){
     const c=layerCost();
-    return '<div class="card wide"><h3><span>修煉：'+realmName()+' → '+CN[S.layer]+'層</span><span class="tag num">'+S.layer+' / 10</span></h3>'+qiBar(c)
+    return '<div class="card wide"><h3><span>修煉：'+realmName()+' → '+layerName(S.layer+1)+'</span><span class="tag num">'+S.layer+' / 10</span></h3>'+qiBar(c)
       +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'</p>'
-      +'<p>每層：全屬性 +2；突破成功：全屬性 +10。修到十層後可嘗試突破。</p>'
-      +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="layer" '+(S.qi>=c?'':'disabled')+'>修煉</button><button class="btn" data-a="layerMax" '+(S.qi>=c?'':'disabled')+'>一鍵修煉</button></div></div>';
+      +'<p>靈氣足夠時自動升層。每層：全屬性 +2；突破成功：全屬性 +10。修到十層後可嘗試突破，或繼續壓境修煉。</p></div>';
   }
+  const lc=layerCost(),over=S.layer<LMAX?'<div class="card wide"><h3><span>壓境修煉：'+realmName()+' → '+layerName(S.layer+1)+'</span><span class="tag num">'+S.layer+' / '+LMAX+'</span></h3>'+qiBar(lc)
+    +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(lc)+'</p>'
+    +'<p>十層後可再壓境到十二層，每層靈氣加倍：突破成功率 +5%、靈氣上限提高，多一點餘裕應付天劫與失敗。不加屬性。</p>'
+    +'<div class="push"><button class="btn" data-a="layer" '+(S.qi>=lc?'':'disabled')+'>壓境修煉</button></div></div>':'';
   const c=breakCost(),req=BREQ[S.realm],ok=S.qi>=c&&lv('meditate')>=req,ch=breakChance();
-  return '<div class="card wide"><h3><span>境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+'</span><span class="tag num">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
+  return over+'<div class="card wide"><h3><span>境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+'</span><span class="tag num">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
     +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　修行需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'
     +(S.realm>=1?'<p class="num">天劫：'+tribN()+' 道天雷，每道約 '+Math.round(tribHit())+' 傷害（已扣防禦）；目前生命 '+Math.floor(S.hp)+'，'+(S.hp>tribHit()*tribN()?'預計扛得過':'<span class="short">可能扛不過</span>')+'</p>':'')
-    +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；服用丹藥再 +20%（煉氣～金丹用築基丹，元嬰～煉虛用破境丹，合體、大乘用渡厄丹）。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹），扛過才擲成功率，扛不過修為跌落三層。失敗：靈氣照扣，生命降至 30%，層數保留。</p>'
+    +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；壓境每層 +5%；服用丹藥再 +20%（煉氣～金丹用築基丹，元嬰～煉虛用破境丹，合體、大乘用渡厄丹）。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹），扛過才擲成功率，扛不過修為跌落三層。失敗：靈氣照扣，生命降至 30%，層數保留。</p>'
     +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="break" '+(ok?'':'disabled')+'>嘗試突破</button>'
     +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+((S.inv[bpItem(S.realm)]||0)>0?'':'disabled')+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div></div>';
 }
@@ -836,6 +843,7 @@ function showOffline(t,ms){
   for(const k in t.xp)li.push(NAME[k]+' 經驗 +'+fmt(t.xp[k])+(t.lvup[k]?'（升至 Lv '+t.lvup[k]+'）':''));
   if(t.stones)li.push('靈石 +'+fmt(t.stones));
   if(t.qi)li.push('靈氣 +'+fmt(t.qi));
+  if(t.layers)li.push('修為提升 '+t.layers+' 層，達到'+realmName());
   if(t.kills)li.push('擊敗妖獸 '+t.kills+' 隻');
   for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
   if(t.died)li.push('途中不敵妖獸，已重傷撤退');
@@ -856,7 +864,6 @@ document.addEventListener('click',function(e){
     case 'stop':stop();break;
     case 'break':breakthrough();break;
     case 'layer':layerUp();break;
-    case 'layerMax':layerMax();break;
     case 'bp':S.bp=!S.bp;break;
     case 'sell':sell(d.i,d.n);break;
     case 'equip':equip(d.i);break;
@@ -921,7 +928,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,layerCost,breakCost,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,layerMax,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();

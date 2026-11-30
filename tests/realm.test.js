@@ -6,11 +6,11 @@ const store={wendao_dongfu_v1:JSON.stringify({xp:{meditate:0},realm:1,t:Date.now
 global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=()=>d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 assert(S().layer===1&&els.top.innerHTML.includes('築基期 一層'),'old save layer 1');
-// layer costs over 9 layers sum to ~BCOST
-S().realm=0;S().layer=1;let spent=0;for(let i=0;i<9;i++){S().qi=1e9;const b=S().qi;d.layerUp();spent+=b-S().qi;}
-assert(S().layer===10&&Math.abs(spent-5000)<=5,'sum '+spent);d.layerUp();assert(S().layer===10,'capped at 10');
-// not enough qi
-S().layer=3;S().qi=0;d.layerUp();assert(S().layer===3);
+// auto layers: 1→10 rise on their own as qi arrives, costs over 9 layers sum to ~BCOST
+S().realm=0;S().layer=1;S().qi=5000;d.advance(500);assert(S().layer===10&&S().qi<=5,'auto to 10, left '+S().qi);
+S().layer=3;S().qi=0;d.advance(500);assert(S().layer===3,'no qi no layer');
+// layerUp only works from 10 (壓境), never below
+S().layer=5;S().qi=1e9;d.layerUp();assert(S().layer===5,'no manual below 10');
 // breakthrough gating: needs layer 10 and meditate lv
 S().layer=9;S().qi=1e9;d.breakthrough();assert(S().realm===0,'need layer 10');
 S().layer=10;S().xp.meditate=0;d.breakthrough();assert(S().realm===0,'need meditate lv');
@@ -28,16 +28,24 @@ S().xp.meditate=0;for(let x=0;d.lv('meditate')<50;x+=100)S().xp.meditate=x;go({t
 S().xp.meditate=1e7;go({tab:'meditate'});assert(els.panel.innerHTML.includes('成功率 90%'),'cap');
 // layer bonus applies (+2% hp per layer)
 S().realm=0;S().layer=1;const h1=d.maxHp();S().layer=6;assert(d.maxHp()===Math.floor(h1/1*1.1)||d.maxHp()>h1,'hp up');
-// 化神 can layer, peak at 10
-S().realm=8;S().layer=9;S().qi=1e9;d.layerUp();assert(S().layer===10);go({tab:'meditate'});assert(els.panel.innerHTML.includes('渡劫圓滿'));
-// UI layer card and click
-S().realm=0;S().layer=2;S().qi=1e9;go({tab:'meditate'});assert(els.panel.innerHTML.includes('修煉：煉氣期 二層 → 三層'));go({a:'layer'});assert(S().layer===3);
+// 渡劫 at 10: peak, no 壓境
+S().realm=8;S().layer=10;S().qi=1e9;d.layerUp();assert(S().layer===10);go({tab:'meditate'});assert(els.panel.innerHTML.includes('渡劫圓滿'));
+// layer card: no buttons, says it is automatic
+S().realm=0;S().layer=2;S().qi=0;go({tab:'meditate'});let h=els.panel.innerHTML;assert(h.includes('修煉：煉氣期 二層 → 三層')&&h.includes('自動升層')&&!h.includes('一鍵修煉')&&!h.includes('data-a="layer"'));
 console.log('realm ok');
-// one-click cultivation: spends qi on as many layers as affordable, one log line
-S().realm=0;S().layer=1;S().qi=200;d.layerMax();assert(S().layer>1&&S().layer<10,'partial '+S().layer);assert(S().log[0].m.startsWith('一口氣修煉'));
-S().layer=1;S().qi=1e9;d.layerMax();assert(S().layer===10,'full');const q=S().qi;d.layerMax();assert(S().qi===q,'no-op at 10');
-go({tab:'meditate'});S().layer=3;S().qi=1e9;go({tab:'meditate'});assert(els.panel.innerHTML.includes('一鍵修煉'));go({a:'layerMax'});assert(S().layer===10);
-console.log('layerMax ok');
+// 壓境: 10→11→12 manual, double the 9→10 cost each, +5% chance per layer, higher qi cap, no attributes
+S().realm=2;S().layer=10;S().xp.meditate=0;for(let x=0;d.lv('meditate')<45;x+=100)S().xp.meditate=x;S().bp=false;
+const ch10=d.breakChance(),cap10=d.qiMax(),hp10=d.maxHp(),cost=Math.round(1.5e5*0.4);
+go({tab:'meditate'});h=els.panel.innerHTML;assert(h.includes('壓境修煉：金丹期 十層 → 十一層')&&h.includes('嘗試突破'));
+S().qi=cost-1;go({a:'layer'});assert(S().layer===10,'not enough');
+S().qi=cost;go({a:'layer'});assert(S().layer===11&&S().qi===0&&d.breakChance()===ch10+5&&d.qiMax()>cap10&&d.maxHp()===hp10,'11');
+S().qi=1e9;go({a:'layer'});assert(S().layer===12&&d.breakChance()===ch10+10,'12');go({a:'layer'});assert(S().layer===12,'max 12');
+go({tab:'meditate'});h=els.panel.innerHTML;assert(!h.includes('壓境修煉：'),'no 壓境 card');assert(els.top.innerHTML.includes('金丹期 十二層'),'name '+els.top.innerHTML.match(/金丹期[^<]*/));
+assert(d.qiMax()>=d.breakCost());
+// breakthrough from 12 lands on layer 1 of next realm, attributes do not drop
+S().xp.vit=1e9;S().hp=d.maxHp();const hpPeak=d.maxHp();const R2=Math.random;Math.random=()=>0;d.breakthrough();Math.random=R2;
+assert(S().realm===3&&S().layer===1&&d.maxHp()>hpPeak,'breakthrough from 12');
+console.log('壓境 ok');
 // 0.01.32: nine 修行 steps, one per realm, unlocked at each realm's starting level
 {const a=d.SK.meditate.acts;assert(a.length===9&&a.map(x=>x.lv).join()==='1,15,30,45,60,72,82,90,95'&&a[8].n==='融合規則','nine steps');}
 console.log('steps ok');
