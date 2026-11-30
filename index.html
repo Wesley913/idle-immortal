@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.56';
+const VERSION='0.01.57';
 const PATCH_NOTES=[
+  ['0.01.57','2026-12-01',['歷練重傷後不再停擺：自動改為修行調息，生命回滿後自動重返原區域（離線也一樣）','新增「自動撤退」：可設定生命低於 20%／30%／50% 時撤退調息，預設不撤退','生命不足一半時按出戰，會先修行調息，回滿後自動出戰','日誌不再記錄每一隻擊殺，只記首領、稀有材料（首領材料、天材地寶）與儲物戒已滿']],
   ['0.01.56','2026-12-01',['修正：首領休養期間擊敗的妖獸也會累積出現率，休養一結束首領幾乎立刻再現；現在休養結束後才從 0 開始累積']],
   ['0.01.55','2026-11-30',['功法改為需要「運轉」才生效：可同時運轉的數量為境界 +1（煉氣期 1 部，大乘期起 8 部全開），未運轉的不生效','在仙緣頁或角色頁點按鈕切換運轉；新得到的功法有空位時自動運轉','舊存檔：已有的功法依原順序運轉，超出格數的暫停']],
   ['0.01.54','2026-11-30',['角色頁新增「功法」區塊，列出已得到的功法、重數與加成；生命、最大傷害、防禦、福緣的算式也會標出功法加成']],
@@ -327,7 +328,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],ar:0,rz:null,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};let notesOpen=false;
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -466,10 +467,14 @@ function kill(z){
   const zx=dis?z.xp/2:z.xp;addXp('sword',zx);addXp('vit',zx);addQi(Math.max(1,Math.round(z.xp*0.2)));
   const yg=z.isBoss?YG_BOSS:1;S.yg=(S.yg||0)+yg;if(T){T.kills++;T.yg=(T.yg||0)+yg;}
   spend('combat');updCond();
-  const got=[],lost=[];
-  for(const d of z.drop){if(Math.random()<d[1]*luckDrop()*fb){const n=rnd(d[2],d[3]);if(hasRoom(d[0])){addItem(d[0],n);got.push(ITEMS[d[0]].n+'×'+n);}else lost.push(ITEMS[d[0]].n);}}
-  L('擊敗'+z.m+'，靈石 +'+st+(got.length?'，'+got.join('、'):'')+(lost.length?'（儲物戒已滿，未收取：'+lost.join('、')+'）':''),'good');
+  const got=[],lost=[],rare=[];
+  for(const d of z.drop){if(Math.random()<d[1]*luckDrop()*fb){const n=rnd(d[2],d[3]);if(hasRoom(d[0])){addItem(d[0],n);got.push(ITEMS[d[0]].n+'×'+n);if(/^[bc]\d$/.test(d[0]))rare.push(ITEMS[d[0]].n);}else lost.push(ITEMS[d[0]].n);}}
+  // normal kills stay out of the log so it keeps 突破/功底/unlock lines; bosses, rare drops and a full ring still show
+  if(z.isBoss)L('擊敗首領'+z.m+'，靈石 +'+fmt(st)+(got.length?'，'+got.join('、'):''),'up');
+  else if(rare.length)L('擊敗'+z.m+'，得到稀有材料：'+rare.join('、'),'up');
+  if(lost.length&&!ringWarn){ringWarn=true;L('儲物戒已滿，歷練掉落無法收取（'+lost.join('、')+'）','bad');}else if(got.length)ringWarn=false;
 }
+let ringWarn=false;
 // player and monster swing on separate timers so 身法 speeds up only the player
 const bsOf=i=>S.bs[i]||(S.bs[i]={k:0,cd:0});
 const bossChance=i=>bsOf(i).cd>0?0:Math.min(BOSS_MAX,bsOf(i).k*BOSS_STEP);
@@ -494,10 +499,10 @@ function round(){
     L('服下'+ITEMS[S.pill].n+'，生命回復');
   }
   if(S.hp<=0){
-    S.hp=Math.max(1,Math.floor(maxHp()*0.3));S.act=null;S.cm=null;
-    if(T)T.died=true;
-    L('不敵'+z.m+'，重傷撤退','bad');
-  }
+    S.hp=Math.max(1,Math.floor(maxHp()*0.3));if(T)T.died=(T.died||0)+1;
+    L('不敵'+z.m+'，重傷撤退，先修行調息','bad');rest(S.act.z);
+  }else if(S.ar&&S.hp<maxHp()*S.ar/100){
+    if(T)T.fled=(T.fled||0)+1;L('生命低於 '+S.ar+'%，自動撤退，先修行調息','bad');rest(S.act.z);}
   dirty=true;
 }
 function step(dt){
@@ -510,6 +515,7 @@ function step(dt){
   if(!fk)S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-2*dt/60000);}
   autoLayer();checkUnlocks();
   for(const k in S.bs)if(S.bs[k].cd>0)S.bs[k].cd=Math.max(0,S.bs[k].cd-dt);
+  if(S.rz!=null&&S.act&&S.act.sk==='meditate'&&S.hp>=maxHp()){const zi=S.rz;S.rz=null;S.act={t:'combat',z:zi,prog:0};S.cm=null;L('調息完畢，重返'+ZONES[zi].n);}
   if(!S.act)return;
   if(S.fm&&S.act.t==='combat'&&(S.fm.left-=dt)<=0){L(ITEMS[S.fm.i].n+'效力已盡');S.fm=null;}
   S.act.prog+=dt;
@@ -534,14 +540,18 @@ function start(sk,id){
   if(S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===id){stop();return;}
   if(!hasInputs(a)){L('材料不足','bad');return;}
   if(!outRoom(a)){L('儲物戒已滿，請先出售或擴充','bad');return;}
-  S.act={t:'skill',sk,id,prog:0};S.cm=null;
+  S.act={t:'skill',sk,id,prog:0};S.cm=null;S.rz=null;
 }
 function fight(zi){
   const z=ZONES[zi];if(lv('sword')<z.lv||S.realm<z.rl)return;
   if(S.act&&S.act.t==='combat'&&S.act.z===zi){stop();return;}
-  S.act={t:'combat',z:zi,prog:0};S.cm=null;
+  if(S.hp<maxHp()*Math.max(FIGHT_MIN,(S.ar||0)/100)){L('生命不足一半，先修行調息，回滿後自動出戰');rest(zi);return;}
+  S.act={t:'combat',z:zi,prog:0};S.cm=null;S.rz=null;
 }
-function stop(){S.act=null;S.cm=null;dirty=true;}
+function stop(){S.act=null;S.cm=null;S.rz=null;dirty=true;}
+// 調息: leave the fight for the best 修行 step and go back to zone zi once 生命 is full (S.rz)
+const FIGHT_MIN=0.5;
+function rest(zi){const a=SK.meditate.acts.filter(x=>x.lv<=lv('meditate')).pop();S.act={t:'skill',sk:'meditate',id:a.id,prog:0};S.cm=null;S.rz=zi;dirty=true;}
 // spend qi on as many layers as affordable, with one log line
 function autoLayer(){
   const from=S.layer;while(S.layer<10&&S.qi>=layerCost()){S.qi-=layerCost();S.layer++;}
@@ -850,6 +860,8 @@ function combatPanel(){
     +'<div><small>護甲</small><b>'+(S.eq.a?ITEMS[S.eq.a].n:'無')+'</b></div>'
     +'<div><small>法寶</small><b>'+(S.eq.t?ITEMS[S.eq.t].n:'無')+'</b></div>'
     +'<div><small>自動服用</small><b>'+(S.pill?ITEMS[S.pill].n+'（'+(S.inv[S.pill]||0)+'）':'未設定')+'</b></div></div>';
+  h+='<div class="card wide"><h3><span>自動撤退</span>'+(S.rz!=null?'<span class="tag hi">調息中</span>':'')+'</h3><p>'+(S.rz!=null?'正在修行調息，生命回滿後自動重返'+ZONES[S.rz].n+'。':'生命低於設定比例時自動撤退，修行調息，回滿後自動重返原區域；重傷（生命歸零）也一樣。生命不足一半時不能直接出戰。')+'</p>'
+    +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+[0,20,30,50].map(v=>'<button class="btn'+((S.ar||0)===v?' pri':'')+'" data-a="ar" data-v="'+v+'" aria-pressed="'+((S.ar||0)===v)+'">'+(v?'低於 '+v+'%':'不撤退')+'</button>').join('')+'</div></div>';
   const own=Object.keys(ITEMS).filter(k=>ITEMS[k].k==='fm'&&S.inv[k]>0);
   h+='<div class="card wide"><h3><span>陣圖</span>'+(S.fm?'<span class="tag hi">'+ITEMS[S.fm.i].n+'　剩 '+fmtLeft(S.fm.left)+'</span>':'')+'</h3>'
     +'<p>'+(S.fm?ITEMS[S.fm.i].fe+'，只在歷練時消耗時間。':'布陣後歷練 10 分鐘內有增益，同時只能布一張，新布的會取代舊的。')+'</p>'
@@ -864,12 +876,12 @@ function combatPanel(){
     const locked=zLock(z);if(locked&&i!==firstLocked)return '';
     const run=S.act&&S.act.t==='combat'&&S.act.z===i;
     const drops=z.drop.map(d=>ITEMS[d[0]].n).join('、');
-    return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
+    return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':S.rz===i?'<span class="tag hi">調息中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
       +'<p class="num">生命 '+z.hp+'　攻擊 '+z.atk+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
       +'<p>靈石 '+z.st[0]+'–'+z.st[1]+'　掉落：'+drops+'</p>'
       +(locked?'':'<p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'，掉落'+ITEMS['b'+i].n+'）　'+(bsOf(i).cd>0?'休養中，約 '+fmtLeft(bsOf(i).cd)+'後再出現':'出現率 '+(bossChance(i)*100).toFixed(1)+'%')+'</p>')
       +'<div class="push">'+(locked?'<small>需要 劍道 Lv '+z.lv+(z.rl?'、'+REALMS[z.rl]:'')+'</small>'
-        :'<button class="btn '+(run?'stop':'')+'" data-a="fight" data-z="'+i+'">'+(run?'撤退':'出戰')+'</button>')+'</div></div>';
+        :S.rz===i?'<button class="btn stop" data-a="stop">取消重返</button>':'<button class="btn '+(run?'stop':'')+'" data-a="fight" data-z="'+i+'">'+(run?'撤退':'出戰')+'</button>')+'</div></div>';
   }).join('')+moreLine(zHidden,'歷練區域')+'</div>';
   return h;
 }
@@ -1092,7 +1104,8 @@ function showOffline(t,ms){
   if(t.layers)li.push('修為提升 '+t.layers+' 層，達到'+realmName());
   if(t.kills)li.push('擊敗妖獸 '+t.kills+' 隻'+(t.yg?'，因果 +'+t.yg:''));
   for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
-  if(t.died)li.push('途中不敵妖獸，已重傷撤退');
+  if(t.died)li.push('途中重傷 '+t.died+' 次，每次修行調息後重返歷練');
+  if(t.fled)li.push('生命過低自動撤退 '+t.fled+' 次');
   if(t.stop)li.push('途中'+t.stop+'，行動已停止');
   if(farmReadyN())li.push('靈田有 '+farmReadyN()+' 塊可收成');
   if(!li.length)return;
@@ -1115,6 +1128,7 @@ document.addEventListener('click',function(e){
     case 'ss':S.ss=!S.ss;break;
     case 'draw':draw(+d.n);break;
     case 'gf':gfToggle(d.k);break;
+    case 'ar':S.ar=+d.v;break;
     case 'buy':buyMk(+d.i);break;
     case 'buytc':buyTc();break;
     case 'mkref':mkRefresh();break;
@@ -1183,7 +1197,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
