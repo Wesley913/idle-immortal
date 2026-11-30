@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.49';
+const VERSION='0.01.50';
 const PATCH_NOTES=[
+  ['0.01.50','2026-11-30',['天劫加難：天雷傷害改依生命上限計算，護甲不再減免；不靠靈氣護體時必定扛不過（總傷害約生命上限 1.5 倍），全程護體也要損失約 75% 生命，需滿生命、留足靈氣，或靠法寶與功底減免']],
  ['0.01.49','2026-11-30',['天劫演出放慢：開場停頓，每道天雷間隔約 1.3 秒，落雷時視窗閃光震動','每道天雷顯示扣了多少生命與靈氣（靈氣護體或全額承受）；靈氣條改以靈氣上限為基準']],
  ['0.01.48','2026-11-30',['新增煉製品質：兵器、護甲、法寶與回復丹藥有機率煉出「上品」（效果 ×1.3）或「極品」（效果 ×1.6），名稱以顏色標示並記在日誌','品質機率隨該配方精通提高：上品 5%～約 20%、極品 1%～約 6%；分心時只會煉出普通品','上品、極品各自佔一格儲物戒，售價較高']],
  ['0.01.47','2026-11-30',['突破演出播放時，頂部境界與頁面等到結果出現才更新，不會提前看到結果']],
@@ -494,10 +495,11 @@ function layerUp(){
 }
 // 天劫: every breakthrough from 築基 on starts with lightning you can only endure (no dodge, no pills).
 // Each strike hits 生命 and 靈氣: while qi covers a strike's qi cost (靈氣護體) the 生命 damage is halved,
-// otherwise it lands in full. Defense (armor) and the 法寶's 天劫減免 cut both. 生命 0 = fall 3 layers.
-const TRIB=[0,120,120,130,140,150,160,170], TRIB_QI=0.02;
+// otherwise it lands in full. Strikes scale with 生命上限 (armor does not help); the 法寶's 天劫減免 and 功底 cut both. 生命 0 = fall 3 layers.
+// TRIB_P: all strikes unshielded deal 1.5× 生命上限 (certain fall); fully shielded 0.75× (needs near-full 生命).
+const TRIB_P=1.5, TRIB_QI=0.02;
 const tribN=()=>3+2*(S.realm-1), tribRes=()=>S.eq.t?ITEMS[S.eq.t].tr/100:0;
-const tribHit=()=>TRIB[S.realm]*100/(100+defense())*(1-tribRes())*(1+gdV(5)/100), tribQi=()=>Math.round(BCOST[S.realm]*TRIB_QI*(1-tribRes())*(1+gdV(5)/100));
+const tribHit=()=>maxHp()*TRIB_P/tribN()*(1-tribRes())*(1+gdV(5)/100), tribQi=()=>Math.round(BCOST[S.realm]*TRIB_QI*(1-tribRes())*(1+gdV(5)/100));
 // expected 生命 loss if attempted now (qi left after paying the breakthrough)
 function tribPreview(){const n=tribN(),qc=tribQi(),left=Math.max(0,S.qi-breakCost()),sh=Math.min(n,Math.floor(left/qc));
   return {n,sh,hp:Math.round(tribHit()*(sh/2+n-sh))};}

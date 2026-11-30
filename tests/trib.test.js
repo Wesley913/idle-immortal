@@ -52,3 +52,9 @@ assert(els.modal.innerHTML.includes('天劫未過')&&els.modal.innerHTML.include
 ready(3);S.xp.vit=1e9;S.hp=d.maxHp();Math.random=()=>0.99;go({a:'break'});Math.random=R;
 assert(els.modal.innerHTML.includes('突破失敗')&&els.modal.innerHTML.includes('已扛過 7 道'),'roll dialog');
 console.log('dialog ok');
+// harder 天劫 (0.01.50): damage scales with 生命上限; full 生命 without qi shield falls, with full shield survives
+{ready(2);S.xp.vit=1e9;S.eq.t=null;S.hp=d.maxHp();S.qi=d.breakCost();Math.random=()=>0.5;d.breakthrough();Math.random=R;
+ assert(S.realm===2&&S.layer===7,'unshielded falls '+S.layer);}
+{ready(2);S.xp.vit=0;S.eq.t=null;S.hp=d.maxHp();const h=S.hp;Math.random=()=>0.5;d.breakthrough();Math.random=R;
+ assert(S.realm===3&&S.log.some(e=>e.m.includes('扛過 5 道天雷')),'shielded survives');}
+console.log('trib hard ok');
