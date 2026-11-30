@@ -88,6 +88,7 @@ small{color:var(--ink2)}
 .tag{font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--tag-bg);color:var(--tag-ink);white-space:nowrap}
 .tag.hi{background:var(--act);color:var(--on-act)}
 .wide{grid-column:1/-1}
+.stl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.stl small{color:var(--ink2);margin-right:2px}
 .grp{margin:8px 0 -2px;font-family:var(--font-d);font-size:15px;font-weight:600;color:var(--ink2)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .stats div{background:var(--surface);border-radius:12px;padding:10px 12px}
@@ -126,8 +127,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.37';
+const VERSION='0.01.38';
 const PATCH_NOTES=[
+ ['0.01.38','2026-11-30',['新增狀態欄（行動列與角色頁）：氣力耗盡「疲憊」（行動變慢 1/3）、精神耗盡「恍神」（每次行動都分心）、神識耗盡「神識受損」（修行無法獲得靈氣）','狀態在數值歸零時發生，回復到 20 才解除；進入與解除都會記在日誌']],
  ['0.01.37','2026-11-30',['精氣神重新定義。氣（氣力）：修行以外的行動都會消耗，是基本行動點數，用完會疲憊變慢','精（精神）：同一件事連續做超過 10 分鐘開始下降；低於 60 時可能「分心」，越低越容易，分心時經驗減半、不會雙倍、歷練掉落與靈石減半；修行與閒置回復','神（神識）：煉製與天劫會消耗，沒有自然回復，只有修行有機率慢慢回復；神越高，靈氣獲得與上限越高（×0.8～×1.2）']],
  ['0.01.36','2026-11-30',['天劫每道雷同時扣生命與靈氣：突破後剩下的靈氣足夠時「靈氣護體」，生命傷害減半；靈氣用完後全額扣生命','壓境與存多的靈氣因此能多擋幾道雷；護甲的防禦照樣減傷','法寶新增「天劫減免」（5%～40%，依階級），同時減少天雷扣的生命與靈氣','突破卡會預估護體道數與生命損失']],
  ['0.01.35','2026-11-30',['一到十層改為自動升層：靈氣足夠就升，移除「修煉」「一鍵修煉」按鈕；離線升層會顯示在閉關歸來視窗','新增「壓境修煉」：十層後可再手動修到十二層，每層靈氣是第九升十層的兩倍；每層突破成功率 +5%、靈氣上限提高，但不加屬性']],
@@ -281,7 +283,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},fx:null,farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -311,8 +313,12 @@ const EN_COST={gather:{q:.25},forge:{q:.25,s:.05},alch:{q:.25,s:.05},combat:{q:.
 const FOCUS_MS=10*60000, SHEN_P=0.2;
 // energy is charged per action kind: 煉製 pills cost like old 煉丹, gear like old 煉器
 const ek=(sk,a)=>sk==='craft'?(a.id>=200?'forge':'alch'):sk;
-const tired=k=>{const c=EN_COST[k];return !!c&&!!c.q&&S.en.q<c.q;};
-const distractP=()=>S.en.j>=60?0:(60-S.en.j)/60, distracted=()=>Math.random()<distractP();
+// 狀態: a bar hitting 0 starts a condition; it lifts once the bar is back to COND_END
+const COND=[['q','疲憊','行動變慢 1/3'],['j','恍神','每次行動都分心'],['s','神識受損','修行無法獲得靈氣']], COND_END=20;
+function updCond(){const c=S.cond;for(const [e] of COND){const was=c[e];if(S.en[e]<=0)c[e]=true;else if(S.en[e]>=COND_END)c[e]=false;
+  if(c[e]!==was){dirty=true;const n=COND.find(x=>x[0]===e);L(c[e]?'陷入「'+n[1]+'」：'+n[2]:'「'+n[1]+'」解除',c[e]?'bad':'good');}}}
+const tired=k=>{const c=EN_COST[k];return !!c&&!!c.q&&S.cond.q;};
+const distractP=()=>S.cond.j?1:S.en.j>=60?0:(60-S.en.j)/60, distracted=()=>Math.random()<distractP();
 const shenMul=()=>0.8+0.4*S.en.s/EN_MAX;
 const spend=k=>{const c=EN_COST[k];if(c)for(const e in c)S.en[e]=Math.max(0,S.en[e]-c[e]);};
 const gain=(e,n)=>{S.en[e]=Math.min(EN_MAX,S.en[e]+n);};
@@ -360,8 +366,8 @@ function complete(sk,a){
   const dis=sk!=='meditate'&&distracted();
   const m0=mLv(sk,a.id),dbl=!dis&&Math.random()<m0*0.005+luckDbl()?2:1;
   if(a.out)addItem(a.out,dbl);
-  if(a.qi)addQi(Math.round(a.qi*(1+0.15*S.up.qi))*dbl);
-  spend(ek(sk,a));if(sk==='meditate'){gain('q',0.5);gain('j',1);if(Math.random()<SHEN_P)gain('s',0.5);}
+  if(a.qi&&!S.cond.s)addQi(Math.round(a.qi*(1+0.15*S.up.qi))*dbl);
+  spend(ek(sk,a));updCond();if(sk==='meditate'){gain('q',0.5);gain('j',1);if(Math.random()<SHEN_P)gain('s',0.5);}
   const mx=S.mx[sk]||(S.mx[sk]={});mx[a.id]=(mx[a.id]||0)+addXp(sk,dis?a.xp/2:a.xp);
   const m1=mLv(sk,a.id);if(m1>m0&&m1%10===0)L(a.n+' 精通升至 Lv '+m1,'up');
   dirty=true;return null;
@@ -370,7 +376,7 @@ function kill(z){
   const dis=distracted(),fb=(fmOn('f2')?1.5:1)*(dis?0.5:1),st=Math.round(rnd(z.st[0],z.st[1])*luckStone()*fb);addStones(st);
   const zx=dis?z.xp/2:z.xp;addXp('sword',zx);addXp('vit',zx);addQi(Math.max(1,Math.round(z.xp*0.2)));
   if(T)T.kills++;
-  spend('combat');
+  spend('combat');updCond();
   const got=[],lost=[];
   for(const d of z.drop){if(Math.random()<d[1]*luckDrop()*fb){const n=rnd(d[2],d[3]);if(hasRoom(d[0])){addItem(d[0],n);got.push(ITEMS[d[0]].n+'×'+n);}else lost.push(ITEMS[d[0]].n);}}
   L('擊敗'+z.m+'，靈石 +'+st+(got.length?'，'+got.join('、'):'')+(lost.length?'（儲物戒已滿，未收取：'+lost.join('、')+'）':''),'good');
@@ -408,6 +414,7 @@ function round(){
 function step(dt){
   const rate=(S.act&&S.act.t==='combat')?0.004:0.02;
   S.hp=Math.min(maxHp(),S.hp+maxHp()*rate*dt/1000);
+  updCond();
   gain('q',(S.act?2:5)*dt/60000);if(!S.act)gain('j',2*dt/60000);
   // 精: the clock runs per non-修行 skill; switching resets it, 修行 clears it
   const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
@@ -523,7 +530,7 @@ function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}
 function normalize(o){
   const f=fresh();const r=Object.assign(f,o);
   r.xp=Object.assign(fresh().xp,o.xp||{});r.up=Object.assign(fresh().up,o.up||{});
-  r.eq=Object.assign({w:null,a:null,t:null},o.eq||{});r.farm=Object.assign({n:2,p:[]},o.farm||{});r.en=Object.assign({j:100,q:100,s:100},o.en||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];
+  r.eq=Object.assign({w:null,a:null,t:null},o.eq||{});r.farm=Object.assign({n:2,p:[]},o.farm||{});r.en=Object.assign({j:100,q:100,s:100},o.en||{});r.cond=Object.assign({q:false,j:false,s:false},o.cond||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];
   // 0.01.15: 採藥＋採礦 merged into 採集 — keep the higher xp/upgrade, keep all mastery, refund the lower upgrade
   if(r.xp.herb!==undefined||r.xp.mine!==undefined){
     r.xp.gather=Math.max(r.xp.gather,r.xp.herb||0,r.xp.mine||0);delete r.xp.herb;delete r.xp.mine;
@@ -626,7 +633,7 @@ function actCard(sk,a){
   const run=S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===a.id;
   const bits=[];
   if(a.out)bits.push('產出 '+ITEMS[a.out].n);
-  if(a.qi)bits.push('靈氣 +'+Math.round(a.qi*(1+0.15*S.up.qi)*shenMul())+(S.qi>=qiMax()?'（靈氣已滿）':''));
+  if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+Math.round(a.qi*(1+0.15*S.up.qi)*shenMul())+(S.qi>=qiMax()?'（靈氣已滿）':''));
   const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+((S.inv[k]||0)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+(S.inv[k]||0)+'）</span>').join('　')+'</p>':'';
   const meta=(interval(sk,a)/1000).toFixed(1)+' 秒　經驗 '+Math.round(a.xp*XP_SCALE*xpMult());
   let extra='';
@@ -756,6 +763,7 @@ function charPanel(){
     +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+A+'</b></div>').join('')+'</div>'
     +'<p style="font-size:12.5px">開局各 10 點；每升一層全屬性 +2，每次突破全屬性 +10。</p></div>';
   h+='<div class="card"><h3><span>精氣神</span></h3>'+EN.map(([e,n])=>'<div class="row"><p>'+n+'</p><p class="num" style="color:var(--ink)">'+Math.floor(S.en[e])+' / '+EN_MAX+'</p></div><div class="bar en-'+e+'"><i style="width:'+S.en[e]/EN_MAX*100+'%"></i></div>').join('')
+    +stLine()+'<p style="font-size:12.5px">耗盡時進入狀態，回到 '+COND_END+' 才解除：氣力耗盡「疲憊」、精神耗盡「恍神」、神識耗盡「神識受損」。</p>'
     +'<p style="font-size:12.5px">氣（氣力）：修行以外的行動都會消耗，用完「疲憊」速度變慢 1/3；修行與自然回復（每分鐘 2，閒置 5）。</p>'
     +'<p style="font-size:12.5px">精（精神）：同一件事連續做超過 10 分鐘開始下降；低於 60 時可能「分心」（目前 '+Math.round(distractP()*100)+'%）：經驗減半、不會雙倍、歷練掉落減半。修行與閒置回復。</p>'
     +'<p style="font-size:12.5px">神（神識）：煉製與天劫會消耗，只有修行有機率慢慢回復。靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
@@ -828,11 +836,16 @@ function renderPanel(){
     if(o<parseFloat(w)){i.style.transition='none';i.style.width=o+'%';void i.offsetWidth;i.style.transition='';i.style.width=w;}});
 }
 const enLine=()=>'<div class="enl">'+EN.map(([e,n])=>'<div class="en"><small>'+n+'</small><div class="bar en-'+e+'" role="img" aria-label="'+n+' '+Math.floor(S.en[e])+'"><i id="en'+e+'" style="width:'+S.en[e]/EN_MAX*100+'%"></i></div></div>').join('')+'</div>';
+const stLine=()=>{const warn=t=>'<span class="tag" style="background:var(--warn-tint);color:var(--warn)">'+t+'</span>';
+  const on=COND.filter(([e])=>S.cond[e]).map(([e,n,d])=>warn(n+'：'+d));
+  const busy=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate');
+  if(!S.cond.j&&busy&&distractP()>0)on.push(warn('分心 '+Math.round(distractP()*100)+'%'));
+  return '<div class="stl"><small>狀態</small>'+(on.length?on.join(''):'<span class="tag">正常</span>')+'</div>';};
 function renderActive(){
   const lbl=actLabel();
   $('active').innerHTML='<canvas id="pet" width="32" height="24" aria-hidden="true"></canvas>'+(lbl
-    ?'<div class="grow"><div class="lbl">'+lbl+(tired(S.act.t==='combat'?'combat':ek(S.act.sk,getAct(S.act.sk,S.act.id)))?' <span class="tag" style="background:var(--warn-tint);color:var(--warn)">疲憊 −33%</span>':'')+(distractP()>0&&!(S.act.t==='skill'&&S.act.sk==='meditate')?' <span class="tag" style="background:var(--warn-tint);color:var(--warn)">分心 '+Math.round(distractP()*100)+'%</span>':'')+'</div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'+enLine()+'</div><button class="btn stop" data-a="stop">停止</button>'
-    :'<div class="grow"><div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div>'+enLine()+'</div>');
+    ?'<div class="grow"><div class="lbl">'+lbl+'</div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'+enLine()+stLine()+'</div><button class="btn stop" data-a="stop">停止</button>'
+    :'<div class="grow"><div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div>'+enLine()+stLine()+'</div>');
   drawPet();
 }
 function renderTop(){
@@ -842,7 +855,7 @@ function renderTop(){
 function renderLog(){
   $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map(e=>'<li class="'+e.c+'">'+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
 }
-function render(){
+function render(){updCond();
   renderTop();renderActive();renderTabs();
   if(tab!=='set'||forceP)renderPanel();
   renderLog();

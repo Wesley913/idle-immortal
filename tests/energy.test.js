@@ -21,7 +21,7 @@ S.hp=1e9;d.advance(5*60e3);assert(S.en.j<100,'drains after 10 min '+S.en.j);
 const j1=S.en.j;S.inv={h0:999};S.ring=6;go({a:'start',sk:'gather',id:'0'});d.advance(5*60e3);assert(Math.abs(S.en.j-j1)<0.01,'switch resets clock');
 // low 精 → 分心: half xp on average, shown on the action bar
 S.en.j=60;assert(d.distractP()===0);S.en.j=30;assert(Math.abs(d.distractP()-0.5)<1e-9);S.en.j=0;assert(d.distractP()===1);
-go({tab:'gather'});assert(els.active.innerHTML.includes('分心 100%'),'tag');
+go({tab:'gather'});assert(els.active.innerHTML.includes('恍神')&&!els.active.innerHTML.includes('分心 100%'),'恍神 tag');
 S.en.q=100;const R=Math.random;Math.random=()=>0.99;const x0=S.xp.gather;d.advance(3000);const xd=S.xp.gather-x0;
 S.en.j=100;S.fx=null;const x1=S.xp.gather;d.advance(3000);const xn=S.xp.gather-x1;Math.random=R;assert(xd>0&&Math.abs(xd*2-xn)<=1,'half xp '+xd+' vs '+xn);
 // 修行 restores 氣 and 精, 神 only by chance; no natural 神 regen
@@ -30,6 +30,14 @@ go({a:'start',sk:'meditate',id:'0'});const before={...S.en};Math.random=()=>0.1;
 assert(S.en.j-before.j>15&&S.en.s>before.s,'meditate restores '+JSON.stringify(S.en));
 // 神 scales qi cap and gain
 S.en.s=100;const c100=d.qiMax();S.en.s=0;const c0=d.qiMax();assert(Math.abs(c100/c0-1.5)<0.01,'cap ×1.2 vs ×0.8');
+// 狀態: 神識受損 at 0 → 修行 gives no qi; lifts only at 20
+S.qi=0;S.en={j:100,q:100,s:0};go({a:'stop'});go({a:'start',sk:'meditate',id:'0'});assert(S.act&&S.act.sk==='meditate');go({tab:'meditate'});
+assert(S.cond.s&&els.active.innerHTML.includes('神識受損')&&els.panel.innerHTML.includes('靈氣 +0（神識受損）'),'damaged');
+d.advance(30e3);assert(S.qi===0,'no qi while damaged '+S.qi);
+S.en.s=10;d.advance(500);assert(S.cond.s,'still damaged below 20');S.en.s=20;d.advance(500);assert(!S.cond.s&&S.log.some(e=>e.m.includes('「神識受損」解除')),'lifted');
+const l0=S.layer;d.advance(30e3);assert(S.qi>0||S.layer>l0,'qi again '+JSON.stringify({qi:S.qi,l:S.layer,act:S.act,c:S.cond,en:S.en,max:d.qiMax()}));
+// normal state shows 正常
+S.en={j:100,q:100,s:100};go({tab:'char'});assert(els.active.innerHTML.includes('正常'));
 // UI: 生命 label, char page card
 go({tab:'char'});assert(els.panel.innerHTML.includes('精氣神')&&els.panel.innerHTML.includes('生命')&&!els.panel.innerHTML.includes('氣血'));
 console.log('en ok');
