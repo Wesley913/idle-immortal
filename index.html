@@ -88,6 +88,8 @@ small{color:var(--ink2)}
 .tag{font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--tag-bg);color:var(--tag-ink);white-space:nowrap}
 .tag.hi{background:var(--act);color:var(--on-act)}
 .wide{grid-column:1/-1}
+.dlg.zap{animation:zap .6s ease-out}
+@keyframes zap{0%{background:var(--gold-b);transform:translateX(-4px)}20%{transform:translateX(4px)}40%{transform:translateX(-2px)}100%{background:var(--card);transform:none}}
 .q1{color:var(--act);font-weight:600}.q2{color:var(--gold-a);font-weight:700}
 .stl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.stl small{color:var(--ink2);margin-right:2px}
 .grp{margin:8px 0 -2px;font-family:var(--font-d);font-size:15px;font-weight:600;color:var(--ink2)}
@@ -128,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.48';
+const VERSION='0.01.49';
 const PATCH_NOTES=[
+ ['0.01.49','2026-11-30',['天劫演出放慢：開場停頓，每道天雷間隔約 1.3 秒，落雷時視窗閃光震動','每道天雷顯示扣了多少生命與靈氣（靈氣護體或全額承受）；靈氣條改以靈氣上限為基準']],
  ['0.01.48','2026-11-30',['新增煉製品質：兵器、護甲、法寶與回復丹藥有機率煉出「上品」（效果 ×1.3）或「極品」（效果 ×1.6），名稱以顏色標示並記在日誌','品質機率隨該配方精通提高：上品 5%～約 20%、極品 1%～約 6%；分心時只會煉出普通品','上品、極品各自佔一格儲物戒，售價較高']],
  ['0.01.47','2026-11-30',['突破演出播放時，頂部境界與頁面等到結果出現才更新，不會提前看到結果']],
  ['0.01.46','2026-11-30',['突破演出：天劫的天雷一道道落下，生命與靈氣條即時下降，可按「略過」；最後顯示結果','突破成功列出生命上限、全屬性、靈氣上限的前後對比；失敗顯示跌落層數或成功率結果與氣精神耗盡','灰階主題與減少動態設定下直接顯示結果']],
@@ -531,9 +534,13 @@ function breakthrough(){
 function showBreak(){
   if(!bk)return;const b=bk,B=b.before,A=b.after,n=b.n;clearTimeout(bkTimer);
   const still=window.__TEST||theme==='gray'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const bars=(k)=>{const st=k>0?b.strikes[k-1]:{hp:B.hp,qi:B.qi};
+  const at=k=>k>0?b.strikes[k-1]:{hp:B.hp,qi:B.qi},qd=Math.max(B.qm,B.qi);
+  const bars=k=>{const st=at(k);
     return '<p class="num">生命 '+st.hp+' / '+B.mh+'</p><div class="bar hp"><i style="width:'+Math.max(0,st.hp/B.mh*100)+'%"></i></div>'
-      +'<p class="num">靈氣 '+fmt(st.qi)+'</p><div class="bar qi"><i style="width:'+Math.min(100,B.qi?st.qi/B.qi*100:0)+'%"></i></div>';};
+      +'<p class="num">靈氣 '+fmt(st.qi)+' / '+fmt(B.qm)+'</p><div class="bar qi"><i style="width:'+Math.min(100,st.qi/qd*100)+'%"></i></div>';};
+  // what this strike took, shown under the counter
+  const hitLine=k=>{if(!k)return '天雷將至⋯⋯';const p=at(k-1),c=at(k),dq=p.qi-c.qi;
+    return '生命 −'+(p.hp-c.hp)+(dq>0?'，靈氣 −'+fmt(dq)+'（靈氣護體）':'，靈氣耗盡，全額承受');};
   const row=(k,v)=>'<li>'+k+'　<b class="num">'+v+'</b></li>';
   const end=()=>{let h;const was=bkPlaying;bkPlaying=false;
     if(b.res==='ok')h='<h3>突破成功！踏入'+REALMS[A.realm]+'</h3><ul>'+row('生命上限',B.mh+' → '+A.mh)+row('全屬性',B.attr+' → '+A.attr)+row('靈氣上限',fmt(B.qm)+' → '+fmt(A.qm))+'</ul>';
@@ -542,8 +549,8 @@ function showBreak(){
     if(was){forceP=true;render();}
     $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true">'+h+'<button class="btn pri" data-a="closeModal">'+(b.res==='ok'?'好':'知道了')+'</button></div>';};
   const frame=k=>{
-    $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>天劫降臨</h3><p class="num" aria-live="polite">第 '+k+' / '+n+' 道天雷</p>'+bars(k)+'<div class="push"><button class="btn" data-a="bkSkip">略過</button></div></div>';
-    if(k<b.strikes.length)bkTimer=setTimeout(()=>frame(k+1),600);else bkTimer=setTimeout(end,800);};
+    $('modal').innerHTML='<div class="dlg'+(k?' zap':'')+'" role="dialog" aria-modal="true"><h3>天劫降臨</h3><p class="num" aria-live="polite"><b>'+(k?'第 '+k+' / '+n+' 道天雷':n+' 道天雷')+'</b>　'+hitLine(k)+'</p>'+bars(k)+'<div class="push"><button class="btn" data-a="bkSkip">略過</button></div></div>';
+    if(k<b.strikes.length)bkTimer=setTimeout(()=>frame(k+1),k?1300:1200);else bkTimer=setTimeout(end,1400);};
   showBreak.end=end;
   if(still||!n){end();return;}
   // hold page redraws until the result shows, so the header does not give the outcome away
