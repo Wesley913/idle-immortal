@@ -126,8 +126,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.30';
+const VERSION='0.01.31';
 const PATCH_NOTES=[
+ ['0.01.31','2026-11-30',['新增區域首領：每個歷練區擊敗一般妖獸會提高首領出現率（每隻 +0.5%，最高 25%）；首領血量 8 倍、攻擊 1.6 倍，掉落首領材料，首次擊敗另有靈石獎勵','首領被擊敗後休養 30 分鐘（離線也計時），期間不會出現，出現率從 0 重新累積','新增「渡厄丹」：煉製 Lv 90，用紫雷竹 ×6、鬼王旗 ×1 煉製，合體、大乘突破時成功率 +20%']],
  ['0.01.30','2026-11-30',['煉製分為四類：丹藥、武器（兵器與護甲）、法寶、陣圖','新增「法寶」裝備欄：用戰利品 ×3＋礦材 ×4 煉製，裝備後全部基本屬性提高（+3～+66）','新增「陣圖」：殺伐（傷害 +30%）、金剛（受到傷害 −30%）、聚寶（掉落與靈石 +50%）；在歷練頁或儲物戒布陣，歷練 10 分鐘內有效，同時只能布一張']],
  ['0.01.29','2026-11-30',['採集與煉製頁上方新增分類切換（靈草／礦材、丹藥／法器），一次只顯示一類，不用再往下捲；預設顯示正在進行的那一類']],
  ['0.01.28','2026-11-30',['「打坐」改名為「修行」']],
@@ -186,7 +187,7 @@ for(let i=0;i<NT;i++){
   ITEMS['a'+i]={n:ARM[i],k:'arm',p:Math.round(OP[i]*15),def:DEF[i]};
   ITEMS['l'+i]={n:LOOT[i],k:'loot',p:LP[i]};
 }
-const KIND_NAME={herb:'靈草',ore:'礦材',pill:'丹藥',elixir:'靈丹',wpn:'兵器',arm:'護甲',trs:'法寶',fm:'陣圖',loot:'戰利品'};
+const KIND_NAME={herb:'靈草',ore:'礦材',pill:'丹藥',elixir:'靈丹',wpn:'兵器',arm:'護甲',trs:'法寶',fm:'陣圖',loot:'戰利品',boss:'首領材料'};
 const NAME={meditate:'修行',gather:'採集',craft:'煉製',sword:'劍道',vit:'體魄'};
 
 const SK={meditate:{n:'修行',acts:[
@@ -228,7 +229,7 @@ const FMS=[{n:'殺伐陣圖',e:'傷害 +30%',lv:10,inp:{l1:2,o1:4}},{n:'金剛�
 const fms=FMS.map((f,i)=>{ITEMS['f'+i]={n:f.n,k:'fm',p:LP[i+1]*4,fe:f.e};return {id:400+i,n:f.n,lv:f.lv,iv:6000,xp:Math.round(FX[i+1]*1.5),inp:f.inp,out:'f'+i,grp:'陣圖'};});
 SK.craft.acts=pills.concat(gear,trs,fms);
 // which pill helps a breakthrough out of realm r: 煉氣–金丹 築基丹, 元嬰–煉虛 破境丹, later none yet
-const bpItem=r=>r<3?'zj':r<6?'pj':null;
+const bpItem=r=>r<3?'zj':r<6?'pj':r<8?'dj':null;
 const UPKEY={gather:'gather',craft:'craft'};
 
 const ZONES=[
@@ -242,6 +243,14 @@ const ZONES=[
  {n:'雷澤',m:'雷鵬',hp:4005,atk:75,xp:900,st:[800,1400],lv:85,rl:5},
  {n:'天外戰場',m:'天魔',hp:6500,atk:85,xp:1500,st:[1400,2400],lv:95,rl:6}];
 ZONES.forEach((z,i)=>{z.drop=[['h'+i,.5,1,3],['o'+i,.4,1,3],['l'+i,.3,1,1]];});
+// 首領: each normal kill raises the zone's boss chance; after a boss dies it rests BOSS_CD (game time, offline included)
+const BOSS_STEP=0.005, BOSS_MAX=0.25, BOSS_CD=30*60000;
+const BN=['狼王','山魈王','白額虎王','炎蜥王','冰蛟龍','魔帥','鬼王','雷鵬王','天魔尊'], BM=['狼王牙','山魈王心','白虎魂','炎蜥丹','蛟龍珠','魔帥印','鬼王旗','雷鵬精魄','天魔元神'];
+ZONES.forEach((z,i)=>{ITEMS['b'+i]={n:BM[i],k:'boss',p:LP[i]*10};
+  z.boss={m:BN[i],hp:z.hp*8,atk:Math.round(z.atk*1.6),xp:z.xp*10,st:[z.st[0]*10,z.st[1]*10],drop:[['b'+i,1,1,2],['l'+i,1,2,4]],isBoss:true};});
+// 渡厄丹: 合體、大乘 breakthroughs; needs a 鬼王旗 from the 九幽冥河 boss
+ITEMS.dj={n:'渡厄丹',k:'elixir',p:20000};
+SK.craft.acts.splice(SK.craft.acts.findIndex(a=>a.id===51)+1,0,{id:52,n:'渡厄丹',lv:90,iv:10000,xp:900,inp:{h7:6,b6:1},out:'dj',grp:'丹藥'});
 
 const REALMS=['煉氣期','築基期','金丹期','元嬰期','化神期','煉虛期','合體期','大乘期','渡劫期'], TOP=REALMS.length-1;
 // BCOST[r]: total qi for layers 1→10 of realm r (layer L→L+1 costs L/45 of it); a breakthrough attempt costs 30% more
@@ -263,7 +272,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:1,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},farm:{n:2,p:[]},bp:false,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -347,15 +356,22 @@ function kill(z){
   L('擊敗'+z.m+'，靈石 +'+st+(got.length?'，'+got.join('、'):'')+(lost.length?'（儲物戒已滿，未收取：'+lost.join('、')+'）':''),'good');
 }
 // player and monster swing on separate timers so 身法 speeds up only the player
+const bsOf=i=>S.bs[i]||(S.bs[i]={k:0,cd:0});
+const bossChance=i=>bsOf(i).cd>0?0:Math.min(BOSS_MAX,bsOf(i).k*BOSS_STEP);
+const foe=()=>{const z=ZONES[S.act.z];return S.cm&&S.cm.b?z.boss:z;};
 function hit(){
-  const z=ZONES[S.act.z];
-  if(!S.cm)S.cm={hp:z.hp};
+  const zi=S.act.z;
+  if(!S.cm){const b=Math.random()<bossChance(zi);S.cm={hp:b?ZONES[zi].boss.hp:ZONES[zi].hp,b};if(b)L('首領「'+ZONES[zi].boss.m+'」現身！','up');}
+  const z=foe();
   S.cm.hp-=Math.max(1,Math.ceil(Math.random()*maxHit()*(Math.random()<crit()?1.5:1)));
-  if(S.cm.hp<=0){kill(z);S.cm=null;}
+  if(S.cm.hp<=0){kill(z);S.cm=null;
+    const bs=bsOf(zi);
+    if(z.isBoss){bs.k=0;bs.cd=BOSS_CD;if(!bs.f){bs.f=1;const x=z.st[1]*3;addStones(x);L('首次擊敗'+z.m+'，額外獲得 '+fmt(x)+' 靈石','up');}}
+    else bs.k++;}
   dirty=true;
 }
 function round(){
-  const z=ZONES[S.act.z];
+  const z=foe();
   if(Math.random()<dodge())return;
   S.hp-=Math.floor(Math.random()*(z.atk+1)*100/(100+defense())*(fmOn('f1')?0.7:1));
   if(S.hp>0&&S.hp<maxHp()*0.5&&S.pill&&(S.inv[S.pill]||0)>0){
@@ -373,6 +389,7 @@ function step(dt){
   const rate=(S.act&&S.act.t==='combat')?0.004:0.02;
   S.hp=Math.min(maxHp(),S.hp+maxHp()*rate*dt/1000);
   restore((S.act?2:5)*dt/60000);
+  for(const k in S.bs)if(S.bs[k].cd>0)S.bs[k].cd=Math.max(0,S.bs[k].cd-dt);
   if(!S.act)return;
   if(S.fm&&S.act.t==='combat'&&(S.fm.left-=dt)<=0){L(ITEMS[S.fm.i].n+'效力已盡');S.fm=null;}
   S.act.prog+=dt;
@@ -585,7 +602,7 @@ function realmCard(){
   const c=breakCost(),req=BREQ[S.realm],ok=S.qi>=c&&lv('meditate')>=req,ch=breakChance();
   return '<div class="card wide"><h3><span>境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+'</span><span class="tag num">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
     +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　修行需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'
-    +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；服用丹藥再 +20%（煉氣～金丹用築基丹，元嬰～煉虛用破境丹，之後暫無丹藥）。成功：踏入下一境界一層，回復全部血量。失敗：靈氣照扣，血量降至 30%，層數保留。</p>'
+    +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；服用丹藥再 +20%（煉氣～金丹用築基丹，元嬰～煉虛用破境丹，合體、大乘用渡厄丹）。成功：踏入下一境界一層，回復全部血量。失敗：靈氣照扣，血量降至 30%，層數保留。</p>'
     +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="break" '+(ok?'':'disabled')+'>嘗試突破</button>'
     +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+((S.inv[bpItem(S.realm)]||0)>0?'':'disabled')+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div></div>';
 }
@@ -619,9 +636,9 @@ function combatPanel(){
     +'<p>'+(S.fm?ITEMS[S.fm.i].fe+'，只在歷練時消耗時間。':'布陣後歷練 10 分鐘內有增益，同時只能布一張，新布的會取代舊的。')+'</p>'
     +(own.length?'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+own.map(k=>'<button class="btn" data-a="fm" data-i="'+k+'">布'+ITEMS[k].n+'（'+S.inv[k]+'）</button>').join('')+'</div>':'<small>在煉製「陣圖」中製作</small>')+'</div>';
   if(S.act&&S.act.t==='combat'){
-    const z=ZONES[S.act.z];const m=S.cm?S.cm.hp:z.hp;
-    h+='<div class="card" style="margin-top:12px"><div class="fight"><div><small>你</small><div class="bar hp"><i id="phb" style="width:'+Math.max(0,hp/mh*100)+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
-      +'<div><small>'+z.m+'</small><div class="bar hp"><i id="mhb" style="width:'+Math.max(0,m/z.hp*100)+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(m))+' / '+z.hp+'</small></div></div></div>';
+    const z=foe();const m=S.cm?S.cm.hp:z.hp;
+    h+='<div class="card'+(z.isBoss?' run':'')+'" style="margin-top:12px"><div class="fight"><div><small>你</small><div class="bar hp"><i id="phb" style="width:'+Math.max(0,hp/mh*100)+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
+      +'<div><small>'+(z.isBoss?'首領　':'')+z.m+'</small><div class="bar hp"><i id="mhb" style="width:'+Math.max(0,m/z.hp*100)+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(m))+' / '+z.hp+'</small></div></div></div>';
   }
   h+='<div class="grid">'+ZONES.map((z,i)=>{
     const locked=lv('sword')<z.lv||S.realm<z.rl;
@@ -630,6 +647,7 @@ function combatPanel(){
     return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
       +'<p class="num">血量 '+z.hp+'　攻擊 '+z.atk+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
       +'<p>靈石 '+z.st[0]+'–'+z.st[1]+'　掉落：'+drops+'</p>'
+      +(locked?'':'<p>首領：'+z.boss.m+'（血量 '+z.boss.hp+'　攻擊 '+z.boss.atk+'，掉落'+ITEMS['b'+i].n+'）　'+(bsOf(i).cd>0?'休養中，約 '+fmtLeft(bsOf(i).cd)+'後再出現':'出現率 '+(bossChance(i)*100).toFixed(1)+'%')+'</p>')
       +'<div class="push">'+(locked?'<small>需要 劍道 Lv '+z.lv+(z.rl?'、'+REALMS[z.rl]:'')+'</small>'
         :'<button class="btn '+(run?'stop':'')+'" data-a="fight" data-z="'+i+'">'+(run?'撤退':'出戰')+'</button>')+'</div></div>';
   }).join('')+'</div>';
@@ -658,7 +676,7 @@ function bagPanel(){
 }
 // item dialog: category, what it does, what uses it and where it comes from — all derived from SK/ZONES so new recipes show up automatically
 const USE={herb:'煉製丹藥的材料，也可播種於靈田（每次 '+SEED+' 株）',ore:'煉製武器、法寶、陣圖的材料',pill:'歷練中血量偏低時自動服用（需在儲物戒設定）',
-  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',trs:'裝備後提高全部基本屬性',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料'};
+  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',trs:'裝備後提高全部基本屬性',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料',boss:'首領掉落的稀有材料'};
 function itemInfo(id){
   const it=ITEMS[id],src=[],uses=[];
   for(const k in SK)for(const a of SK[k].acts){
@@ -779,7 +797,7 @@ function live(){
   const mh=maxHp(),hp=Math.max(0,S.hp);
   const p=$('phb');if(p){p.style.width=(hp/mh*100)+'%';$('phv').textContent=Math.floor(hp)+' / '+mh;}
   if(S.act&&S.act.t==='combat'){
-    const z=ZONES[S.act.z],m=S.cm?S.cm.hp:z.hp,mb=$('mhb');
+    const z=foe(),m=S.cm?S.cm.hp:z.hp,mb=$('mhb');
     if(mb){mb.style.width=Math.max(0,m/z.hp*100)+'%';$('mhv').textContent=Math.max(0,Math.ceil(m))+' / '+z.hp;}
   }
 }

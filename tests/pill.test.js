@@ -36,7 +36,8 @@ for(const [r,k,name] of [[0,'zj','築基丹'],[2,'zj','築基丹'],[3,'pj','破�
 S.inv={pj:3};S.realm=1;assert(bcard().includes('服用築基丹（持有 0）'),'early needs 築基丹');
 S.inv={zj:3};S.realm=4;const hh=bcard();assert(hh.includes('服用破境丹（持有 0）'),'mid needs 破境丹');
 // late realms: no pill button, nothing consumed
-S.inv={zj:3,pj:3};for(const r of [6,7]){S.realm=r;S.layer=10;assert(bcard().includes('此境界暫無突破丹藥'),'no pill r'+r);const R=Math.random;Math.random=()=>0.99;d.breakthrough();Math.random=R;assert(S.inv.zj===3&&S.inv.pj===3,'nothing consumed r'+r);}
+S.inv={zj:3,pj:3,dj:2};for(const r of [6,7]){S.realm=r;S.layer=10;assert(bcard().includes('服用渡厄丹'),'dj r'+r);const R=Math.random;Math.random=()=>0.99;d.breakthrough();Math.random=R;assert(S.inv.zj===3&&S.inv.pj===3,'only dj used r'+r);}
+assert(!('dj' in S.inv),'two dj consumed');
 // 破境丹 recipe: alch Lv 45, 雪蓮×6 + 千年靈芝×3
 S.inv={h3:6,h4:3};S.xp.craft=0;go({a:'start',sk:'craft',id:'51'});assert(!S.act||S.act.id!==51,'locked below 45');
 for(let x=0;d.lv('craft')<45;x+=2000)S.xp.craft=x;S.en={j:100,q:100,s:100};go({a:'start',sk:'craft',id:'51'});d.advance(8000);assert(S.inv.pj>=1&&!(S.inv.h3>0),'pj crafted '+JSON.stringify(S.inv));
