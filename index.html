@@ -114,8 +114,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.17';
+const VERSION='0.01.18';
 const PATCH_NOTES=[
+ ['0.01.18','2026-11-30',['新增「靈田」（洞府頁）：用 3 株靈草播種，依現實時間生長（10 分鐘～4 小時），成熟收成 10～14 株並獲得採集經驗','靈田離線也會生長，不受 8 小時離線上限限制；起始 2 塊，可用靈石開墾至 6 塊','有靈田可收成時，「洞府」分頁會顯示數量，閉關歸來視窗也會提醒']],
  ['0.01.17','2026-11-30',['境界節奏調整：前期境界費用提高、大乘與渡劫大幅降低，各境界耗時改為約前一境界的 1.7～2 倍','突破需求打坐等級提高；成功率改為 50%，打坐每高出需求 1 級 +1%（最高 90%）','聚靈陣改為每級靈氣 +15%','新增「一鍵修煉」：靈氣足夠時一次升滿能升的層數']],
  ['0.01.16','2026-11-30',['目前行動列新增點陣小畫面：角色會依打坐、採集（靈草／礦材）、煉丹、煉器、歷練與閒置做出不同動作，顏色跟隨主題']],
  ['0.01.15','2026-11-30',['採藥與採礦合併為「採集」：一個技能、分靈草與礦材兩區','舊存檔：採集經驗取原本兩者較高者；各行動精通全部保留；洞府「藥園」「礦脈」合併為「靈脈」，取較高等級並退還另一邊花費的靈石']],
@@ -219,7 +220,8 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:1,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,alch:0,forge:0,sword:0,vit:0},inv:{},eq:{w:null,a:null},pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,farm:{n:2,p:[]},layer:1,hp:0,act:null,cm:null,log:[]};}
+let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
 const lv=s=>levelOf(S.xp[s]);
 // realm progress: each layer adds a tenth of a realm's bonus
@@ -240,6 +242,10 @@ const hasRoom=id=>(S.inv[id]||0)>0||ringUsed()<ringCap();
 // crafting can free a slot by using up the last of an input
 const outRoom=a=>!a.out||hasRoom(a.out)||!!(a.inp&&Object.keys(a.inp).some(k=>S.inv[k]===a.inp[k]));
 const ringCost=()=>Math.round(100*Math.pow(2.5,S.ring));
+// 靈田: plant 3 herbs, harvest 10–14 after real time; growth uses timestamps, so it continues offline past the 8 h cap
+const FARM_MIN=[10,20,30,45,60,90,120,180,240], SEED=3, PLOT_COST=[500,2000,8000,30000], PLOT_MAX=6;
+const farmDur=i=>FARM_MIN[i]*60e3, farmReady=p=>Date.now()-p.t>=farmDur(p.i), farmReadyN=()=>S.farm.p.filter(farmReady).length;
+const fmtLeft=ms=>{const m=Math.ceil(ms/60e3);return m>=60?Math.floor(m/60)+' 小時 '+(m%60)+' 分':m+' 分';};
 
 function fmt(n){n=Math.floor(n);
   if(n>=1e8)return(n/1e8).toFixed(2)+'億';
@@ -362,6 +368,19 @@ function equip(id){
 }
 function unequip(slot){const o=S.eq[slot];if(!o)return;if(!hasRoom(o)){L('儲物戒已滿，無法卸下','bad');return;}S.inv[o]=(S.inv[o]||0)+1;S.eq[slot]=null;}
 const upCost=u=>Math.round(u.base*Math.pow(1.7,S.up[u.k]));
+function plant(i){
+  if(lv('gather')<LV[i]||(S.inv['h'+i]||0)<SEED||S.farm.p.length>=S.farm.n)return;
+  S.inv['h'+i]-=SEED;if(S.inv['h'+i]<=0)delete S.inv['h'+i];
+  S.farm.p.push({i,t:Date.now()});L('在靈田種下'+HERB[i]+'，約 '+fmtLeft(farmDur(i))+'後可收成','good');
+}
+function harvest(k){
+  const p=S.farm.p[k];if(!p||!farmReady(p))return false;
+  if(!hasRoom('h'+p.i)){L('儲物戒已滿，無法收成'+HERB[p.i],'bad');return false;}
+  const n=rnd(10,14);addItem('h'+p.i,n);addXp('gather',GX[p.i]*8);S.farm.p.splice(k,1);
+  L('收成'+HERB[p.i]+'×'+n,'good');return true;
+}
+function harvestAll(){for(let k=S.farm.p.length-1;k>=0;k--)harvest(k);}
+function buyPlot(){const c=PLOT_COST[S.farm.n-2];if(S.farm.n>=PLOT_MAX||S.stones<c)return;S.stones-=c;S.farm.n++;L('開墾新靈田，共 '+S.farm.n+' 塊','up');}
 function buyRing(){if(S.ring>=RING_MAX||S.stones<ringCost())return;S.stones-=ringCost();S.ring++;L('儲物戒擴充至 '+ringCap()+' 格','up');}
 function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=10)return;const c=upCost(u);if(S.stones<c)return;S.stones-=c;S.up[k]++;L(u.n+' 升至 '+S.up[k]+' 級','up');}
 
@@ -370,7 +389,7 @@ function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}
 function normalize(o){
   const f=fresh();const r=Object.assign(f,o);
   r.xp=Object.assign(fresh().xp,o.xp||{});r.up=Object.assign(fresh().up,o.up||{});
-  r.eq=Object.assign({w:null,a:null},o.eq||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];
+  r.eq=Object.assign({w:null,a:null},o.eq||{});r.farm=Object.assign({n:2,p:[]},o.farm||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];
   // 0.01.15: 採藥＋採礦 merged into 採集 — keep the higher xp/upgrade, keep all mastery, refund the lower upgrade
   if(r.xp.herb!==undefined||r.xp.mine!==undefined){
     r.xp.gather=Math.max(r.xp.gather,r.xp.herb||0,r.xp.mine||0);delete r.xp.herb;delete r.xp.mine;
@@ -556,8 +575,25 @@ function charPanel(){
   h+='<div class="card wide"><h3><span>技能</span></h3>'+Object.keys(NAME).map(sk=>'<div class="row" style="margin-top:8px"><p style="color:var(--ink)">'+NAME[sk]+'</p><p class="num">Lv '+lv(sk)+' / 99</p></div>'+xpBar(sk)).join('')+'</div></div>';
   return h;
 }
+function farmHtml(){
+  const ps=S.farm.p,now=Date.now(),ready=farmReadyN(),free=ps.length<S.farm.n,c=PLOT_COST[S.farm.n-2];
+  let h='<h3 class="grp" style="margin-top:12px">靈田　<span class="num" style="font-family:var(--font-b);font-size:13px;font-weight:400">'+ps.length+' / '+S.farm.n+' 塊</span></h3><div class="grid">';
+  for(let k=0;k<S.farm.n;k++){const p=ps[k];
+    if(!p){h+='<div class="card"><h3><span>空地</span></h3><p>從下方選一種靈草種下。</p></div>';continue;}
+    const el=now-p.t,left=farmDur(p.i)-el,ok=left<=0;
+    h+='<div class="card'+(ok?' run':'')+'"><h3><span>'+HERB[p.i]+'</span>'+(ok?'<span class="tag hi">可收成</span>':'<span class="tag num">剩 '+fmtLeft(left)+'</span>')+'</h3>'
+      +'<div class="bar qi"><i style="width:'+Math.min(100,el/farmDur(p.i)*100)+'%"></i></div>'
+      +'<div class="push"><button class="btn pri" data-a="harvest" data-k="'+k+'" '+(ok?'':'disabled')+'>收成</button></div></div>';
+  }
+  h+='<div class="card wide"><h3><span>播種</span>'+(ready>1?'<button class="btn pri" data-a="harvestAll" style="min-height:32px;padding:4px 12px">全部收成（'+ready+'）</button>':'')+'</h3>'
+    +'<p>每次用 '+SEED+' 株靈草當種子，成熟後收成 10～14 株，並獲得採集經驗。依現實時間生長，離線也會長。</p>'
+    +'<div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px">'
+    +HERB.map((n,i)=>lv('gather')<LV[i]?'':'<button class="btn" data-a="plant" data-i="'+i+'" '+(free&&(S.inv['h'+i]||0)>=SEED?'':'disabled')+'>'+n+'　<small class="num">'+fmtLeft(farmDur(i))+'・持有 '+(S.inv['h'+i]||0)+'</small></button>').join('')+'</div>'
+    +'<div class="push"><button class="btn" data-a="plot" '+(S.farm.n>=PLOT_MAX||S.stones<c?'disabled':'')+'>'+(S.farm.n>=PLOT_MAX?'靈田已達上限':'開墾 +1 塊　'+fmt(c)+' 靈石')+'</button></div></div></div>';
+  return h;
+}
 function homePanel(){
-  return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div><div class="grid">'+UPG.map(u=>{
+  return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+farmHtml()+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
     const l=S.up[u.k],c=upCost(u),max=l>=10;
     return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / 10</span></h3><p>'+u.d+'</p><div class="bar"><i data-k="u'+u.k+'" style="width:'+l*10+'%"></i></div>'
       +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||S.stones<c?'disabled':'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button></div></div>';
@@ -573,7 +609,7 @@ function setPanel(){
 }
 const TABS=[['meditate','打坐'],['gather','採集'],['alch','煉丹'],['forge','煉器'],['combat','歷練'],['char','角色'],['bag','儲物戒'],['home','洞府'],['set','設定']];
 function renderTabs(){
-  $('tabs').innerHTML=TABS.map(t=>'<button class="tab '+(tab===t[0]?'on':'')+'" role="tab" data-tab="'+t[0]+'">'+ic(t[0])+t[1]+(SK[t[0]]?'<em class="num">'+lv(t[0])+'</em>':'')+'</button>').join('');
+  $('tabs').innerHTML=TABS.map(t=>'<button class="tab '+(tab===t[0]?'on':'')+'" role="tab" data-tab="'+t[0]+'">'+ic(t[0])+t[1]+(SK[t[0]]?'<em class="num">'+lv(t[0])+'</em>':t[0]==='home'&&farmReadyN()?'<em class="num" style="color:var(--accent)">●'+farmReadyN()+'</em>':'')+'</button>').join('');
 }
 function renderPanel(){
   let h='';
@@ -632,6 +668,7 @@ function showOffline(t,ms){
   for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
   if(t.died)li.push('途中不敵妖獸，已重傷撤退');
   if(t.stop)li.push('途中'+t.stop+'，行動已停止');
+  if(farmReadyN())li.push('靈田有 '+farmReadyN()+' 塊可收成');
   if(!li.length)return;
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>閉關歸來</h3><small>離開 '+(hh?hh+' 小時 ':'')+mm+' 分鐘（最多結算 8 小時）</small><ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul><button class="btn pri" data-a="closeModal">收下</button></div>';
 }
@@ -655,6 +692,10 @@ document.addEventListener('click',function(e){
     case 'up':buyUp(d.k);break;
     case 'theme':{const i=THEMES.findIndex(t=>t[0]===theme);theme=THEMES[(i+1)%THEMES.length][0];applyTheme();try{localStorage.setItem(TKEY,theme);}catch(e){}break;}
     case 'ring':buyRing();break;
+    case 'plant':plant(+d.i);break;
+    case 'harvest':harvest(+d.k);break;
+    case 'harvestAll':harvestAll();break;
+    case 'plot':buyPlot();break;
     case 'closeModal':$('modal').innerHTML='';break;
     case 'export':exportText=encode();break;
     case 'copy':{
@@ -694,6 +735,8 @@ function boot(data){
     if(dt>60000){T=newT();advance(Math.min(dt,MAX_OFFLINE));const t=T;T=null;showOffline(t,dt);}
     else advance(dt);
     S.t=now;
+    // farm timers: refresh the home tab each second, elsewhere only when the ready count changes (tab badge)
+    if(now-lastFarm>=1000){lastFarm=now;const r=farmReadyN();if(r!==lastReady||(tab==='home'&&S.farm.p.length))dirty=true;lastReady=r;}
     if(dirty)render();else live();
   },200);
   if(window.requestAnimationFrame)requestAnimationFrame(frame);
@@ -702,7 +745,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},advance,start,fight,mLv,breakthrough,layerUp,layerMax,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,layerMax,maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
