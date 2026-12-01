@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.70';
+const VERSION='0.01.71';
 const PATCH_NOTES=[
+  ['0.01.71','2026-12-01',['靈寵同一時間只能養一隻；想換，要先到坊市賣掉（1.5 萬靈石）','靈獸蛋改為赭殼、碧殼、雲紋三種，不直接寫出是什麼靈寵，只能從蛋殼顏色與孵化時的徵兆判斷','坊市新增「靈獸」：三種蛋常備，每顆 6 萬靈石；不想要的蛋可在儲物戒賣出（3000 靈石）','仙緣遇到的蛋改為隨機種類，可能重複']],
   ['0.01.70','2026-12-01',['新增「靈寵」（洞府頁）：陸「尋寶靈鼠」採集耗時 −10%、海「碧水靈龜」修行靈氣 +10%、空「青羽靈鶴」歷練傷害 +10%','金丹期起，仙緣有機會遇到靈獸蛋（尚未擁有的種類）；在洞府開始孵化並灌注 3 萬靈氣即破殼，一次孵一顆','每隻靈寵讓儲物戒 +5 格']],
   ['0.01.69','2026-12-01',['修行手段與境界綁定：每個手段除了修行等級，還要到達對應境界才能使用（液化淬體需築基期、固化靈力需金丹期……），不能越境修行','採集、煉製不限境界，但階級高於目前境界時靈氣消耗加倍：每高一個境界 ×2（行動卡標示「越境 ×N」）','舊存檔正在進行越境的修行手段，改為目前境界的手段']],
   ['0.01.68','2026-12-01',['坊市新增「收購」：每小時隨貨物輪替 3 筆收購單（丹藥、兵器、護甲、法寶、陣圖、戰利品），價格為原價 ×1.5～2.5，數量有限，要手動賣出','儲物戒中被收購的道具會標示收購價；花靈石換貨時收購單也一起換']],
@@ -280,7 +281,7 @@ for(const id of Object.keys(ITEMS))if(hasQ(id))for(let q=1;q<3;q++){const b=ITEM
   for(const k of ['atk','def','at','heal'])if(b[k])x[k]=Math.round(b[k]*QM[q]);if(b.tr)x.tr=Math.min(60,Math.round(b.tr*QM[q]));ITEMS[id+'q'+q]=x;}
 // chance grows with the recipe's mastery: 上品 5%→~20%, 極品 1%→~6% at mastery 99
 const qChance=(sk,a)=>{const m=mLv(sk,a.id);return [0.05+m*0.0015,0.01+m*0.0005];};
-const iname=id=>{const it=ITEMS[id];return it.q?'<span class="q'+it.q+'">'+it.n+'</span>':it.n;};
+const iname=id=>{const it=ITEMS[id];if(it.col)return '<span style="color:'+it.col+'">●</span> '+it.n;return it.q?'<span class="q'+it.q+'">'+it.n+'</span>':it.n;};
 // which pill helps a breakthrough out of realm r: 煉氣–金丹 築基丹, 元嬰–煉虛 破境丹, later none yet
 const bpItem=r=>r<3?'zj':r<6?'pj':r<8?'dj':null;
 const UPKEY={gather:'gather',craft:'craft'};
@@ -345,7 +346,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],ar:0,rz:null,qr:0,qb:null,dt:0,pet:{own:{},h:null},en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};let notesOpen=false;
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -411,11 +412,15 @@ const gain=(e,n)=>{S.en[e]=Math.min(EN_MAX,S.en[e]+n);};
 const interval=(sk,a)=>Math.max(500,a.iv*upSpeed(S.up[UPKEY[sk]]||0)*(1-0.002*(mLv(sk,a.id)-1))*(tired(ek(sk,a))?TIRED:1)*(sk==='gather'||sk==='craft'?1+gfV(sk)/100:1)*(sk==='gather'?1+petV(0)/100:1));
 const getAct=(sk,id)=>SK[sk].acts.find(a=>a.id===id);
 // storage ring: limited item types (unlimited stack), +4 slots per upgrade
-// 靈寵 (陸海空): eggs come from 仙緣 from 金丹期; pour 靈氣 into an egg in the 洞府 to hatch it.
-// Every pet adds 5 ring slots plus its own bonus: [name, realm, egg name, bonus text, %]
-const PETS=[['尋寶靈鼠','陸','靈鼠蛋','採集耗時',-10],['碧水靈龜','海','靈龜蛋','修行靈氣',10],['青羽靈鶴','空','靈鶴蛋','歷練傷害',10]], PET_QI=30000, PET_P=0.05, PET_RING=5;
-PETS.forEach((p,i)=>{ITEMS['eg'+i]={n:p[2],k:'egg',p:500};});
-const hasPet=i=>!!(S.pet&&S.pet.own[i]), petV=i=>hasPet(i)?PETS[i][4]:0, petN=()=>S.pet?Object.keys(S.pet.own).length:0;
+// 靈寵 (陸海空): one pet at a time. Eggs (仙緣 from 金丹期, or bought in 坊市) do not name the pet — the shell colour and
+// the hatching sign hint at it. Pour 靈氣 into an egg in the 洞府 to hatch it; unwanted eggs or the pet can be sold.
+// [pet, kind, egg, bonus text, %, shell colour, hatching sign]
+const PETS=[['尋寶靈鼠','陸','赭殼靈蛋','採集耗時',-10,'#a0703c','蛋裡傳來沙沙的扒土聲'],
+  ['碧水靈龜','海','碧殼靈蛋','修行靈氣',10,'#2f8f9a','蛋身不停沁出細細水珠'],
+  ['青羽靈鶴','空','雲紋靈蛋','歷練傷害',10,'#6f8fc0','蛋殼雲紋隱隱流動，像要振翅']];
+const PET_QI=30000, PET_P=0.05, PET_RING=5, PET_BUY=60000, PET_SELL=15000;
+PETS.forEach((p,i)=>{ITEMS['eg'+i]={n:p[2],k:'egg',p:3000,col:p[5]};});
+const hasPet=i=>!!S.pet&&S.pet.cur===i, petV=i=>hasPet(i)?PETS[i][4]:0, petN=()=>S.pet&&S.pet.cur!=null?1:0;
 const RING_MAX=6, ringCap=()=>15+5*S.ring+PET_RING*petN(), ringUsed=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0).length;
 const hasRoom=id=>(S.inv[id]||0)>0||ringUsed()<ringCap();
 // crafting can free a slot by using up the last of an input
@@ -485,8 +490,8 @@ const EVENTS=[[25,'頓悟'],[25,'靈石'],[30,'道具'],[12,'指點'],[8,'功法
 let drawn=[];
 function fateEvent(){
   const r=S.realm,t=Math.min(r,TOP-1);
-  if(r>=2&&Math.random()<PET_P){const free=PETS.map((p,i)=>i).filter(i=>!hasPet(i)&&!S.inv['eg'+i]&&!(S.pet.h&&S.pet.h.i===i));
-    if(free.length){const i=free[rnd(0,free.length-1)];if(hasRoom('eg'+i)){addItem('eg'+i,1);return '奇緣：在山澗發現一顆'+PETS[i][2]+'，帶回洞府灌注靈氣即可孵化';}}}
+  if(r>=2&&Math.random()<PET_P){const i=rnd(0,PETS.length-1);
+    if(hasRoom('eg'+i)){addItem('eg'+i,1);return '奇緣：在山澗發現一顆'+PETS[i][2]+'，帶回洞府灌注靈氣即可孵化';}}
   let w=Math.random()*100,e=EVENTS.find(x=>(w-=x[0])<0)[1];
   if(e==='頓悟'){const q0=S.qi;addQi(Math.round(qiMax()*0.25));addXp('meditate',SK.meditate.acts[r].xp*20);return '頓悟：靜坐中豁然開朗，'+(S.qi>q0?'靈氣 +'+fmt(S.qi-q0)+'、':'')+'修行經驗大增';}
   if(e==='靈石'){const n=Math.round(TC_P[t]*rnd(10,30)/100);addStones(n);return '偶遇前人洞府遺跡，得靈石 '+fmt(n);}
@@ -792,6 +797,7 @@ function normalize(o){
   if(!o.gfOn)r.gfOn=Object.keys(r.gf||{});
   // 0.01.58: runs replace endless kills — old fight state is dropped, old kill counts are not run streaks
   if(r.cm&&!r.cm.e)r.cm=null;
+  if(r.pet&&r.pet.own){const ks=Object.keys(r.pet.own).map(Number);r.pet={cur:ks.length?ks[0]:null,h:r.pet.h||null};ks.slice(1).forEach(i=>{r.inv['eg'+i]=(r.inv['eg'+i]||0)+1;});}  // 0.01.71: one pet
   if(r.act&&r.act.sk==='meditate'&&r.act.id>r.realm)r.act.id=r.realm;  // 0.01.69: steps bound to realm
   for(const k in r.bs)r.bs[k]={f:r.bs[k].f,rf:r.bs[k].rf};
   return r;
@@ -1005,7 +1011,7 @@ function bagPanel(){
 }
 // item dialog: category, what it does, what uses it and where it comes from — all derived from SK/ZONES so new recipes show up automatically
 const USE={herb:'煉製丹藥的材料，也可播種於靈田（每次 '+SEED+' 株）',ore:'煉製武器、法寶、陣圖的材料',pill:'回復生命：可在儲物戒直接服用，或設為歷練中生命偏低時自動服用',
-  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',trs:'裝備後提高全部基本屬性，並減輕天劫',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料',boss:'首領掉落的稀有材料',tc:'境界突破必需的資源，每次嘗試消耗一份',byp:'採集時偶爾伴生的靈物，可煉製天材地寶',egg:'在洞府灌注靈氣孵化成靈寵',use:'服用後立即回復'};
+  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',trs:'裝備後提高全部基本屬性，並減輕天劫',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料',boss:'首領掉落的稀有材料',tc:'境界突破必需的資源，每次嘗試消耗一份',byp:'採集時偶爾伴生的靈物，可煉製天材地寶',egg:'在洞府灌注靈氣孵化成靈寵，蛋殼顏色暗示孵出的種類',use:'服用後立即回復'};
 function itemInfo(id){
   const it=ITEMS[id],src=[],uses=[];
   for(const k in SK)for(const a of SK[k].acts){
@@ -1017,7 +1023,7 @@ function itemInfo(id){
   for(let r=0;r<=Math.min(S.realm,TOP-1);r++){const n=breakMat(r)[id];if(n)uses.push(REALMS[r]+'突破需 ×'+n);}
   if(it.k==='tc'||it.k==='use'||/^[hol]\d$|^b\d$/.test(id))src.push('坊市'+(it.k==='tc'?'':'（不定期上架）'));
   if(it.k==='tc')src.push('首領「'+BN[it.r]+'」少量掉落');
-  if(it.k==='egg')src.push('仙緣（金丹期起）');
+  if(it.k==='egg')src.push('仙緣（金丹期起）','坊市（'+fmt(PET_BUY)+' 靈石）');
   if(it.q)src.push('煉製「'+ITEMS[it.base].n+'」時有機率煉出'+QN[it.q]+'（效果 ×'+QM[it.q]+'）');
   const stat=(it.atk?'攻擊 +'+it.atk:'')+(it.def?'防禦 +'+it.def:'')+(it.heal?'回復生命 '+it.heal:'')+(it.at?'全屬性 +'+it.at+'，天劫傷害 −'+it.tr+'%':'')+(it.fe?it.fe+'，持續歷練 10 分鐘':'')+(it.en?EN.find(e=>e[0]===it.en)[1]+' +'+it.amt:'');
   const rs=it.k==='elixir'?REALMS.slice(0,TOP).map((n,r)=>[n,r]).filter(([,r])=>bpItem(r)===id):[],seen=rs.filter(([,r])=>r<=S.realm);
@@ -1090,6 +1096,8 @@ function marketPanel(){mkCheck();
   h+='</div><h3 class="grp" style="margin-top:12px">收購</h3><div class="grid">'+(S.mk.b||[]).map((b,k)=>{const it=ITEMS[b.i],have=S.inv[b.i]||0,pr=Math.round(it.p*b.m);
     return '<div class="card"><h3><button class="nm" data-a="info" data-i="'+b.i+'">'+it.n+'</button><span class="tag num">'+(b.n?'收 '+b.n:'已收滿')+'</span></h3><p class="num">每件 '+fmt(pr)+' 靈石（原價 ×'+b.m.toFixed(1)+'）　持有 '+fmt(have)+'</p>'
       +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="bid" data-k="'+k+'" data-n="1" '+(have&&b.n?'':'disabled')+'>賣 1</button><button class="btn" data-a="bid" data-k="'+k+'" data-n="all" '+(have&&b.n?'':'disabled')+'>全賣（'+Math.min(have,b.n)+'）</button></div></div>';}).join('')+'</div><div class="grid">';
+  if(S.realm>=2){h+='</div><h3 class="grp" style="margin-top:12px">靈獸</h3><div class="grid">'+PETS.map((p,i)=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="tag">常備</span></h3><p>持有 '+(S.inv['eg'+i]||0)+'</p><div class="push"><button class="btn pri" data-a="buyegg" data-i="'+i+'" '+(S.stones>=PET_BUY&&hasRoom('eg'+i)?'':'disabled')+'>購買　'+fmt(PET_BUY)+' 靈石</button></div></div>').join('')
+    +(S.pet.cur!=null?'<div class="card"><h3><span>出售靈寵：'+PETS[S.pet.cur][0]+'</span></h3><p>賣掉後失去加成與儲物戒 '+PET_RING+' 格，才能再養新的。</p><div class="push"><button class="btn stop" data-a="sellpet">賣出　'+fmt(PET_SELL)+' 靈石</button></div></div>':'')+'</div><div class="grid">';}
   h+='<div class="card wide"><h3><span>進貨</span></h3><p>每小時換一批貨與收購單（'+fmtLeft(left)+'後），貨色隨境界提高。'+(ITEMS[tc]?'天材地寶只常備目前境界所需的一種。':'')+'</p><div class="push"><button class="btn" data-a="mkref" '+(S.stones<mkRef()?'disabled':'')+'>立即換貨　'+fmt(mkRef())+' 靈石</button></div></div></div>';
   return h;
 }
@@ -1107,17 +1115,20 @@ function dtCard(){const d=S.dt||0,pc=upPct(),top=d>=DT.length-1,c=DT_COST[d];
     +'<p class="num">建設度 '+Math.floor(pc*100)+'%（設施共 '+upSum()+' / '+UPG.length*upMax()+' 級）'+(d?'　修行靈氣 +'+d*10+'%、靈氣上限 +'+d*5+'%'+(isOpen('farm')?'、靈田收成 +'+d*10+'%':''):'')+'</p>'
     +'<div class="bar"><i data-k="dt" style="width:'+Math.min(100,pc*100)+'%"></i></div>'
     +(top?'<p>已是最高一階。</p>':'<p>建設度達 '+DT_GATE*100+'% 可擴建為「'+DT[d+1]+'」：設施上限 +5 級，修行靈氣 +10%、靈氣上限 +5%'+(isOpen('farm')?'、靈田收成 +10%':'')+'。</p><div class="push"><button class="btn pri" data-a="expand" '+(canExpand()&&S.stones>=c?'':'disabled')+'>'+(canExpand()?'擴建　'+fmt(c)+' 靈石':'建設度未達 '+DT_GATE*100+'%')+'</button></div>')+'</div></div>';}
-function hatch(i){if(S.pet.h||!S.inv['eg'+i])return;S.inv['eg'+i]--;if(S.inv['eg'+i]<=0)delete S.inv['eg'+i];S.pet.h={i,q:0};L('開始孵化'+PETS[i][2],'good');}
+function hatch(i){if(S.pet.h||S.pet.cur!=null||!S.inv['eg'+i])return;S.inv['eg'+i]--;if(S.inv['eg'+i]<=0)delete S.inv['eg'+i];S.pet.h={i,q:0};L('開始孵化'+PETS[i][2]+'：'+PETS[i][6],'good');}
 function pour(){const h=S.pet.h;if(!h)return;const g=Math.min(S.qi,PET_QI-h.q);if(g<=0)return;S.qi-=g;h.q+=g;
-  if(h.q>=PET_QI){S.pet.own[h.i]=1;S.pet.h=null;const p=PETS[h.i];L('「'+p[0]+'」破殼而出！'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%，儲物戒 +'+PET_RING+' 格','up');}}
-function petCard(){const P=S.pet,show=PETS.map((p,i)=>i).filter(i=>hasPet(i)||S.inv['eg'+i]||(P.h&&P.h.i===i));
-  if(S.realm<2&&!show.length)return '';
-  let h='<h3 class="grp" style="margin-top:12px">靈寵　<span class="num" style="font-family:var(--font-b);font-size:13px;font-weight:400">'+petN()+' / '+PETS.length+'</span></h3><div class="grid">';
-  h+=show.map(i=>{const p=PETS[i];
-    if(hasPet(i))return '<div class="card"><h3><span>'+p[0]+'</span><span class="tag">'+p[1]+'</span></h3><p class="num">'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%　儲物戒 +'+PET_RING+' 格</p></div>';
-    if(P.h&&P.h.i===i)return '<div class="card run"><h3><span>孵化中：'+p[2]+'</span><span class="tag hi num">'+Math.floor(P.h.q/PET_QI*100)+'%</span></h3><div class="bar qi"><i data-k="egg" style="width:'+P.h.q/PET_QI*100+'%"></i></div><p class="num">靈氣 '+fmt(P.h.q)+' / '+fmt(PET_QI)+'</p><div class="push"><button class="btn pri" data-a="pour" '+(S.qi>0?'':'disabled')+'>灌注靈氣（目前 '+fmt(S.qi)+'）</button></div></div>';
-    return '<div class="card"><h3><span>'+p[2]+'</span><span class="tag">'+p[1]+'</span></h3><p>灌注 '+fmt(PET_QI)+' 靈氣即可孵化。'+(P.h?'一次只能孵一顆。':'')+'</p><div class="push"><button class="btn pri" data-a="hatch" data-i="'+i+'" '+(P.h?'disabled':'')+'>開始孵化</button></div></div>';}).join('');
-  if(show.length<PETS.length)h+='<p class="wide" style="color:var(--ink2);font-size:13px">金丹期起，仙緣中可能遇到靈獸蛋。</p>';
+  if(h.q>=PET_QI){S.pet.cur=h.i;S.pet.h=null;const p=PETS[h.i];L('「'+p[0]+'」破殼而出！'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%，儲物戒 +'+PET_RING+' 格','up');}}
+function sellPet(){const i=S.pet.cur;if(i==null)return;if(ringUsed()>ringCap()-PET_RING){L('儲物戒放不下，先騰出 '+PET_RING+' 格再賣','bad');return;}
+  S.pet.cur=null;S.stones+=PET_SELL;L('把'+PETS[i][0]+'賣給坊市，靈石 +'+fmt(PET_SELL));}
+function buyEgg(i){const id='eg'+i;if(S.stones<PET_BUY||!hasRoom(id))return;S.stones-=PET_BUY;addItem(id,1);L('坊市購得'+PETS[i][2],'good');}
+function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]);
+  if(S.realm<2&&P.cur==null&&!P.h&&!eggs.length)return '';
+  let h='<h3 class="grp" style="margin-top:12px">靈寵</h3><div class="grid">';
+  if(P.cur!=null){const p=PETS[P.cur];h+='<div class="card"><h3><span>'+p[0]+'</span><span class="tag">'+p[1]+'</span></h3><p class="num">'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%　儲物戒 +'+PET_RING+' 格</p><p style="font-size:12.5px">同一時間只能養一隻；想換，先到坊市賣掉。</p></div>';}
+  if(P.h){const p=PETS[P.h.i];h+='<div class="card run"><h3><span>孵化中：'+iname('eg'+P.h.i)+'</span><span class="tag hi num">'+Math.floor(P.h.q/PET_QI*100)+'%</span></h3><p>'+p[6]+'……</p><div class="bar qi"><i data-k="egg" style="width:'+P.h.q/PET_QI*100+'%"></i></div><p class="num">靈氣 '+fmt(P.h.q)+' / '+fmt(PET_QI)+'</p><div class="push"><button class="btn pri" data-a="pour" '+(S.qi>0?'':'disabled')+'>灌注靈氣（目前 '+fmt(S.qi)+'）</button></div></div>';}
+  h+=eggs.map(i=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="num">×'+S.inv['eg'+i]+'</span></h3><p>灌注 '+fmt(PET_QI)+' 靈氣孵化，孵出什麼看蛋殼。</p><div class="push"><button class="btn pri" data-a="hatch" data-i="'+i+'" '+(P.h||P.cur!=null?'disabled':'')+'>開始孵化</button></div></div>').join('');
+  if(eggs.length&&(P.h||P.cur!=null))h+='<p class="wide" style="color:var(--ink2);font-size:13px">'+(P.cur!=null?'已經養了一隻靈寵，要孵新蛋得先到坊市賣掉。':'一次只能孵一顆。')+'</p>';
+  if(P.cur==null&&!P.h&&!eggs.length)h+='<p class="wide" style="color:var(--ink2);font-size:13px">金丹期起，仙緣中可能遇到靈獸蛋，坊市也買得到。</p>';
   return h+'</div>';}
 function homePanel(){
   return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+dtCard()+petCard()+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
@@ -1254,6 +1265,8 @@ document.addEventListener('click',function(e){
     case 'expand':expand();break;
     case 'hatch':hatch(+d.i);break;
     case 'pour':pour();break;
+    case 'sellpet':sellPet();break;
+    case 'buyegg':buyEgg(+d.i);break;
     case 'qr':S.qr=+d.v;if(!S.qr)S.qb=null;break;
     case 'buy':buyMk(+d.i);break;
     case 'buytc':buyTc();break;
@@ -1325,7 +1338,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,eat,hatch,pour,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,normalize,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
