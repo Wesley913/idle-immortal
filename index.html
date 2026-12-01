@@ -139,8 +139,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.75';
+const VERSION='0.01.76';
 const PATCH_NOTES=[
+  ['0.01.76','2026-12-01',['修正：儲物戒沒有物品時，已裝備的兵器、護甲、法寶也不顯示','新增法寶強化（儲物戒的已裝備法寶）：+1 到 +10，每級全屬性與天劫減免 +10%（減免最高 75%）','每次強化消耗同階首領材料、靈石與靈氣，等級越高越貴；+3 以前必定成功，之後每級成功率 −10%（+10 為 30%）；失敗只損失消耗，等級不變','強化等級記在該種法寶上，卸下再裝回仍保留；角色頁與歷練頁顯示強化等級']],
   ['0.01.75','2026-12-01',['新增角落提示：突破、升層、技能升級、功底進階、煉出上品或極品、首領與稀有材料、仙緣得到功法或靈獸蛋、靈寵破殼、新功能開放時，畫面右下角跳出短提示，約 3.5 秒後淡出（同一技能的升級只留最新一則）','歷練時妖獸名稱旁跳出每一擊的傷害數字，暴擊放大並以警示色顯示','技能升級時，分頁上的等級數字閃一下','灰階主題與系統「減少動態」設定下不播動畫','渡劫圓滿的文字改為不再提及飛升']],
   ['0.01.74','2026-12-01',['修正：十層以上（或突破失敗、神識受損時）靈氣調度的保留量可能變成 0，造成「回氣」與採集、煉製每一刻來回切換，修行永遠做不完、神識也無法恢復；現在至少要回到該行動 5 次的靈氣才接回','新增新手路線模擬工具 tests/tools/newbie.js']],
   ['0.01.73','2026-12-01',['屬性跨界倍增：六項屬性乘上境界倍率，每升一個大境界 ×1.6（煉氣 ×1 → 渡劫約 ×43），突破當下屬性、生命、傷害、防禦大幅跳升','妖獸與回復丹藥依所屬境界同步放大：同境界難度不變，高境界回頭打低境界區域會碾壓','經驗、福緣、出手速度、閃避、暴擊仍按基礎值計算；角色頁顯示基礎值與境界倍率']],
@@ -362,7 +363,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],tl:{},ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};let notesOpen=false;
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -386,7 +387,17 @@ const ATTR=[['gen','根骨','生命、防禦'],['ling','靈力','攻擊'],['shen
 const GD=[['氣力回復',50,'%'],['生命上限',15,'%'],['靈氣上限',15,'%'],['修行回復神識機率',100,'%'],['技能經驗',15,'%'],['天劫傷害',-15,'%'],['戰鬥傷害',15,'%'],['突破成功率',10,'%'],['全屬性',10,'%']];
 const GD_ST=[[81,'圓滿',1],[72,'大成',0.7],[49,'小成',0.4]], gdZ=i=>Math.floor(((S.gd||{})[i]||0)/9);
 const gdSt=i=>GD_ST.find(x=>gdZ(i)>=x[0]), gdF=i=>{const t=gdSt(i);return t?t[2]:0;}, gdV=i=>GD[i][1]*gdF(i);
-const attrBase=()=>10+2*(S.realm*9+Math.min(S.layer,10)-1)+10*S.realm, attr=()=>Math.round((attrBase()+(S.eq.t?ITEMS[S.eq.t].at:0))*(1+gdV(8)/100));
+const attrBase=()=>10+2*(S.realm*9+Math.min(S.layer,10)-1)+10*S.realm, attr=()=>Math.round((attrBase()+tAt())*(1+gdV(8)/100));
+// 法寶強化 +1…+10 (per treasure kind, S.tl[id]): each level +10% of its 全屬性 and 天劫減免 (減免 capped at 75%).
+// Costs that tier's boss material, stones and 靈氣; from +4 the chance drops 10% a level; a failure only loses the cost.
+const T_MAX=10, tLv=id=>(S.tl||{})[id]||0;
+const tAt=()=>S.eq.t?Math.round(ITEMS[S.eq.t].at*(1+0.1*tLv(S.eq.t))):0, tTr=()=>S.eq.t?Math.min(75,Math.round(ITEMS[S.eq.t].tr*(1+0.1*tLv(S.eq.t)))):0;
+function enhCost(id){const L=tLv(id),i=+id[1];return {b:'b'+i,bn:1+Math.floor(L/3),st:LP[i]*20*(L+1),qi:QI_USE[i]*10*(L+1),ch:L<3?1:1-0.1*(L-2)};}
+function enhance(){const id=S.eq.t;if(!id||tLv(id)>=T_MAX)return;const c=enhCost(id);
+  if((S.inv[c.b]||0)<c.bn||S.stones<c.st||S.qi<c.qi)return;
+  S.inv[c.b]-=c.bn;if(S.inv[c.b]<=0)delete S.inv[c.b];S.stones-=c.st;S.qi-=c.qi;
+  if(Math.random()<c.ch){(S.tl||(S.tl={}))[id]=tLv(id)+1;L(ITEMS[id].n+' 強化至 +'+tLv(id)+'：全屬性 +'+tAt()+'、天劫減免 '+tTr()+'%','up');}
+  else L(ITEMS[id].n+' 強化失敗，材料與靈石散去（等級不變）','bad');}
 const fmOn=k=>!!S.fm&&S.fm.i===k;
 const xpMult=()=>(1+attr()*0.005)*(1+gdV(4)/100);
 // 功法: permanent passives found through 仙緣; each draw of one it already has raises it a level (max GF_MAX)
@@ -662,7 +673,7 @@ function layerUp(){
 // otherwise it lands in full. Strikes scale with 生命上限 (armor does not help); the 法寶's 天劫減免 and 功底 cut both. 生命 0 = fall 3 layers.
 // TRIB_P: all strikes unshielded deal 1.5× 生命上限 (certain fall); fully shielded 0.75× (needs near-full 生命).
 const TRIB_P=1.5, TRIB_QI=0.02;
-const tribN=()=>3+2*(S.realm-1), tribRes=()=>S.eq.t?ITEMS[S.eq.t].tr/100:0;
+const tribN=()=>3+2*(S.realm-1), tribRes=()=>tTr()/100;
 const tribHit=()=>maxHp()*TRIB_P/tribN()*(1-tribRes())*(1+gdV(5)/100)*(1+gfV('trib')/100), tribQi=()=>Math.round(BCOST[S.realm]*TRIB_QI*(1-tribRes())*(1+gdV(5)/100));
 // expected 生命 loss if attempted now (qi left after paying the breakthrough)
 function tribPreview(){const n=tribN(),qc=tribQi(),left=Math.max(0,S.qi-breakCost()),sh=Math.min(n,Math.floor(left/qc));
@@ -980,7 +991,7 @@ function combatPanel(){
     +'<div><small>防禦</small><b class="num">'+defense().toFixed(1)+'</b></div>'
     +'<div><small>兵器</small><b>'+(S.eq.w?ITEMS[S.eq.w].n:'無')+'</b></div>'
     +'<div><small>護甲</small><b>'+(S.eq.a?ITEMS[S.eq.a].n:'無')+'</b></div>'
-    +'<div><small>法寶</small><b>'+(S.eq.t?ITEMS[S.eq.t].n:'無')+'</b></div>'
+    +'<div><small>法寶</small><b>'+(S.eq.t?ITEMS[S.eq.t].n+(tLv(S.eq.t)?' +'+tLv(S.eq.t):''):'無')+'</b></div>'
     +'<div><small>補給丹藥</small><b class="num'+(S.pill&&supplyN()?'':' short')+'">'+(S.pill?'共 '+supplyN()+' 顆':'未設定自動服用')+'</b></div></div>';
   h+='<div class="card wide"><h3><span>自動撤退</span>'+(S.rz!=null?'<span class="tag hi">調息中</span>':'')+'</h3><p>'+(S.rz!=null?'正在修行調息，生命回滿後自動重返'+ZONES[S.rz].n+'。':'生命低於設定比例時自動撤退，轉為修行調息，不會自動重返；重傷（生命歸零）也一樣。想一直掛機歷練，要備足回復丹藥（生命低於一半自動服用）。生命不足一半時不能直接出戰。')+'</p>'
     +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+[0,20,30,50].map(v=>'<button class="btn'+((S.ar||0)===v?' pri':'')+'" data-a="ar" data-v="'+v+'" aria-pressed="'+((S.ar||0)===v)+'">'+(v?'低於 '+v+'%':'不撤退')+'</button>').join('')+'</div></div>';
@@ -1013,6 +1024,13 @@ function combatPanel(){
   }).join('')+moreLine(zHidden,'歷練區域')+'</div>';
   return h;
 }
+function enhCard(){const id=S.eq.t,L=tLv(id),c=enhCost(id),top=L>=T_MAX,ok=!top&&(S.inv[c.b]||0)>=c.bn&&S.stones>=c.st&&S.qi>=c.qi;
+  const need=(have,n,t)=>'<span class="'+(have>=n?'':'short')+'">'+t+'</span>';
+  return '<div class="card wide"><h3><span>已裝備：'+iname(id)+(L?' +'+L:'')+'</span><span class="tag">法寶</span></h3>'
+    +'<p class="num">全屬性 +'+tAt()+'　天劫減免 '+tTr()+'%'+(L?'（強化 +'+L*10+'%）':'')+'</p>'
+    +(top?'<p>已強化到 +'+T_MAX+'。</p>':'<p class="num">強化至 +'+(L+1)+'：'+need(S.inv[c.b]||0,c.bn,ITEMS[c.b].n+' ×'+c.bn+'（持有 '+(S.inv[c.b]||0)+'）')+'、'+need(S.stones,c.st,fmt(c.st)+' 靈石')+'、'+need(S.qi,c.qi,fmt(c.qi)+' 靈氣')+'　成功率 '+Math.round(c.ch*100)+'%</p>'
+      +'<p style="font-size:12.5px">每級全屬性與天劫減免 +10%（減免最高 75%）。失敗只損失材料、靈石與靈氣，等級不變；強化等級記在這種法寶上，卸下再裝回仍保留。</p>')
+    +'<div class="push row" style="justify-content:flex-start;gap:8px">'+(top?'':'<button class="btn pri" data-a="enh" '+(ok?'':'disabled')+'>強化</button>')+'<button class="btn" data-a="unequip" data-s="t">卸下</button></div></div>';}
 function bagPanel(){
   const ids=Object.keys(ITEMS).filter(id=>(S.inv[id]||0)>0);
   const used=ringUsed(),cap=ringCap(),maxed=S.ring>=RING_MAX,c=ringCost();
@@ -1021,8 +1039,8 @@ function bagPanel(){
     +'<p>每格存放一種物品，數量不限；已裝備的物品不佔格。格子滿了，新種類的物品就收不進來。</p>'
     +'<div class="bar"><i data-k="r" style="width:'+Math.min(100,used/cap*100)+'%"></i></div>'
     +'<div class="push"><button class="btn pri" data-a="ring" '+(maxed||S.stones<c?'disabled':'')+'>'+(maxed?'已達上限':'擴充 +5 格　'+fmt(c)+' 靈石')+'</button></div></div></div>';
-  if(!ids.length)return h+'<div class="grid"><div class="card"><p>空空如也。去採集或歷練吧。</p></div></div>';
-  h+='<div class="grid">'+ids.map(id=>{
+  if(!ids.length)h+='<div class="grid"><div class="card"><p>空空如也。去採集或歷練吧。</p></div></div>';
+  if(ids.length)h+='<div class="grid">'+ids.map(id=>{
     const it=ITEMS[id],n=S.inv[id];
     let btns='<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button> <button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售</button>';
     if(it.k==='fm')btns='<button class="btn pri" data-a="fm" data-i="'+id+'">布陣</button> '+btns;
@@ -1034,12 +1052,12 @@ function bagPanel(){
     return '<div class="card item" data-a="info" data-i="'+id+'"><h3><button class="nm" data-a="info" data-i="'+id+'">'+iname(id)+'</button><span class="num">×'+fmt(n)+'</span></h3>'+(bd?'<p class="num" style="color:var(--accent)">坊市收購中：每件 '+fmt(Math.round(it.p*bd.m))+'（×'+bd.m.toFixed(1)+'）</p>':'')+'<p>'+KIND_NAME[it.k]+'　單價 '+it.p+(it.atk?'　攻擊 +'+it.atk:'')+(it.def?'　防禦 +'+it.def:'')+(it.heal?'　回復 '+it.heal:'')+(it.at?'　全屬性 +'+it.at+'　天劫減免 '+it.tr+'%':'')+(it.fe?'　'+it.fe:'')+(it.en?'　'+EN.find(e=>e[0]===it.en)[1]+' +'+it.amt:'')+'</p><div class="push row" style="justify-content:flex-start;flex-wrap:wrap">'+btns+'</div></div>';
   }).join('')+'</div>';
   const eqs=[['w','兵器'],['a','護甲'],['t','法寶']].filter(e=>S.eq[e[0]]);
-  if(eqs.length)h+='<div class="grid">'+eqs.map(e=>'<div class="card"><h3><span>已裝備：'+iname(S.eq[e[0]])+'</span><span class="tag">'+e[1]+'</span></h3><div class="push"><button class="btn" data-a="unequip" data-s="'+e[0]+'">卸下</button></div></div>').join('')+'</div>';
+  if(eqs.length)h+='<div class="grid">'+eqs.map(e=>e[0]==='t'?enhCard():'<div class="card"><h3><span>已裝備：'+iname(S.eq[e[0]])+'</span><span class="tag">'+e[1]+'</span></h3><div class="push"><button class="btn" data-a="unequip" data-s="'+e[0]+'">卸下</button></div></div>').join('')+'</div>';
   return h;
 }
 // item dialog: category, what it does, what uses it and where it comes from — all derived from SK/ZONES so new recipes show up automatically
 const USE={herb:'煉製丹藥的材料，也可播種於靈田（每次 '+SEED+' 株）',ore:'煉製武器、法寶、陣圖的材料',pill:'回復生命：可在儲物戒直接服用，或設為歷練中生命偏低時自動服用',
-  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',trs:'裝備後提高全部基本屬性，並減輕天劫',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料',boss:'首領掉落的稀有材料',tc:'境界突破必需的資源，每次嘗試消耗一份',byp:'採集時偶爾伴生的靈物，可煉製天材地寶',egg:'在洞府灌注靈氣孵化成靈寵，蛋殼顏色暗示孵出的種類',use:'服用後立即回復'};
+  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',trs:'裝備後提高全部基本屬性，並減輕天劫',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料',boss:'首領掉落的稀有材料，可強化同階法寶',tc:'境界突破必需的資源，每次嘗試消耗一份',byp:'採集時偶爾伴生的靈物，可煉製天材地寶',egg:'在洞府灌注靈氣孵化成靈寵，蛋殼顏色暗示孵出的種類',use:'服用後立即回復'};
 function itemInfo(id){
   const it=ITEMS[id],src=[],uses=[];
   for(const k in SK)for(const a of SK[k].acts){
@@ -1066,7 +1084,7 @@ function charPanel(){
   let h='<div class="head"><h2>'+ic('char')+'角色</h2><span class="realm">'+realmName()+'</span></div><div class="grid">';
   const A=attr(),pct=v=>(v*100).toFixed(1)+'%';
   const gfS=k=>gfV(k)?'　× '+GF.find(g=>g[0]===k)[1]+' '+(gfV(k)>0?'+':'')+gfV(k)+'%':'',gf=S.gf||{},own=GF.filter(g=>gf[g[0]]);
-  h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界倍率 ×'+fmt1(realmM())+(tr?'　法寶 +'+tr.at:'')+'</span></h3>'
+  h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界倍率 ×'+fmt1(realmM())+(tr?'　法寶 +'+tAt():'')+'</span></h3>'
     +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+fmt(attrShow())+'</b></div>').join('')+'</div>'
     +'<p style="font-size:12.5px">基礎值 '+A+'（開局各 10 點；每升一層 +2，每次突破 +10）× 境界倍率 '+fmt1(realmM())+'（每升一個大境界 ×'+RM_STEP+'）。生命、傷害、防禦按倍率後的屬性計算；經驗、福緣、出手速度、閃避、暴擊按基礎值計算。</p></div>';
   // only what the player has reached is shown, so the page does not spoil later content
@@ -1093,7 +1111,7 @@ function charPanel(){
     +row('技能經驗加成','+'+pct(xpMult()-1),'悟性 × 0.5%')
     +row('福緣加成','掉落 ×'+luckDrop().toFixed(2),'靈石 ×'+luckStone().toFixed(2)+'，雙倍產出 +'+pct(luckDbl())+(gfV('luck')?'；掉落含天機訣 +'+gfV('luck')+'%':''))+'</div>';
   if(gear)h+='<div class="card"><h3><span>裝備</span></h3>'
-    +row('兵器',w?iname(S.eq.w)+'　攻擊 +'+w.atk:'無')+row('護甲',ar?iname(S.eq.a)+'　防禦 +'+ar.def:'無')+row('法寶',tr?iname(S.eq.t)+'　全屬性 +'+tr.at+'　天劫減免 '+tr.tr+'%':'無')
+    +row('兵器',w?iname(S.eq.w)+'　攻擊 +'+w.atk:'無')+row('護甲',ar?iname(S.eq.a)+'　防禦 +'+ar.def:'無')+row('法寶',tr?iname(S.eq.t)+(tLv(S.eq.t)?' +'+tLv(S.eq.t):'')+'　全屬性 +'+tAt()+'　天劫減免 '+tTr()+'%':'無')
     +row('自動服用',S.pill?ITEMS[S.pill].n+'（'+(S.inv[S.pill]||0)+'）':'未設定')
     +'<p style="font-size:12.5px">在儲物戒中裝備兵器、護甲、法寶，或設定自動服用的丹藥。</p></div>';
   h+='<div class="card wide"><h3><span>技能</span></h3>'+Object.keys(NAME).filter(sk=>sk==='meditate'||isOpen(sk==='sword'||sk==='vit'?'combat':sk)).map(sk=>'<div class="row" style="margin-top:8px"><p style="color:var(--ink)">'+NAME[sk]+'</p><p class="num">Lv '+lv(sk)+' / 99</p></div>'+xpBar(sk)).join('')+'</div></div>';
@@ -1292,6 +1310,7 @@ document.addEventListener('click',function(e){
     case 'ss':S.ss=!S.ss;break;
     case 'draw':draw(+d.n);break;
     case 'gf':gfToggle(d.k);break;
+    case 'enh':enhance();break;
     case 'ar':S.ar=+d.v;break;
     case 'expand':expand();break;
     case 'hatch':hatch(+d.i);break;
@@ -1369,7 +1388,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
