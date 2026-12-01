@@ -29,3 +29,18 @@ d.S.ul={};go({tab:'char'});{const h0=els.panel.innerHTML;['採集','煉製','劍
 d.S.ul={gather:true,home:true,craft:true,combat:true,farm:true};go({tab:'char'});const h=els.panel.innerHTML;['修行','採集','煉製','劍道','體魄','戰鬥屬性','裝備'].forEach(k=>assert(h.includes(k),k));
 assert(els.tabs.innerHTML.includes('#i-char')&&els.tabs.innerHTML.includes('儲物戒'));
 console.log('ring/char ok');
+// tiles, tabs, badges, dialog actions, lock and 整批賣出 with protection
+{const s=S();s.realm=1;s.ring=6;s.inv={h1:30,o1:10,va0:5,vb0:1,l0:3,p0:4,zj:2};s.pill='p0';s.lock={};s.ul.market=true;
+ go({tab:'bag'});let h=els.panel.innerHTML;assert(h.includes('class="tile')&&h.includes('#k-herb')&&h.includes('財物 <span class="num">2</span>'),'tiles and tabs');
+ assert(h.includes('<b>突</b>')&&h.includes('<b>服</b>'),'badges');
+ go({a:'sub',sk:'bag',g:'val'});h=els.panel.innerHTML;assert(h.includes('狼皮')&&!h.includes('凝露草'),'財物 tab');
+ // dialog: lock, then sell actions refresh it
+ go({a:'info',i:'va0'});assert(els.modal.innerHTML.includes('全售')&&els.modal.innerHTML.includes('鎖定'));
+ go({a:'lock',i:'va0'});assert(s.lock.va0&&els.modal.innerHTML.includes('解除鎖定'),'locked');go({a:'closeModal'});
+ // 整批賣出 needs two presses and skips locked / breakthrough / auto pill
+ const st=s.stones;go({a:'sub',sk:'bag',g:'all'});go({a:'sellTab'});assert(s.stones===st,'first press only arms');
+ assert(els.panel.innerHTML.includes('再按一次'));go({a:'sellTab'});
+ assert(s.inv.va0===5&&s.inv.h1===30&&s.inv.o1===10&&s.inv.p0===4&&s.inv.zj===2&&!s.inv.vb0&&!s.inv.l0&&s.stones>st,'protected '+JSON.stringify(s.inv));
+ // any other click disarms
+ s.inv.l2=1;go({a:'sellTab'});go({a:'sub',sk:'bag',g:'mat'});go({a:'sellTab'});assert(s.inv.l2===1,'disarmed by another click');}
+console.log('ring tiles ok');

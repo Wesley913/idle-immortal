@@ -27,7 +27,7 @@ S.ar=0;S.rz=null;S.realm=1;S.hp=10;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0
 assert(S.hp===10,'no regen in combat '+S.hp);
 S.act={t:'skill',sk:'gather',id:0,prog:0};S.inv={};d.advance(1000);assert(S.hp===10,'no regen gathering');
 go({a:'stop'});d.advance(1000);assert(S.hp>10,'idle heals');
-S.hp=10;S.inv.p0=2;go({tab:'bag'});assert(els.panel.innerHTML.includes('data-a="eat"'));go({a:'eat',i:'p0'});assert(S.hp===10+25&&S.inv.p0===1,'eat '+S.hp);
+S.hp=10;S.inv.p0=2;go({a:'info',i:'p0'});assert(els.modal.innerHTML.includes('data-a="eat"'));go({a:'eat',i:'p0'});assert(els.modal.innerHTML.includes('×1'),'dialog refreshed');assert(S.hp===10+25&&S.inv.p0===1,'eat '+S.hp);
 console.log('heal ok');
 // 補給: below half eat the chosen pill, then any other healing pill; out of pills logs once
 S.ar=0;S.realm=1;S.xp.vit=0;S.hp=d.maxHp()*0.4;S.inv={p0:1,p2:2};S.pill='p0';S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;

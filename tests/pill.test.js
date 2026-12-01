@@ -23,7 +23,7 @@ S.layer=10;for(let x=0;d.lv('meditate')<30;x+=50)S.xp.meditate=x;go({tab:'medita
 // cap 100
 S.inv.zj=1;S.xp.meditate=1e9;go({tab:'meditate'});assert(els.panel.innerHTML.includes('成功率 100%'),'cap 100');
 // never used as a healing pill: bag shows no auto-use button for it
-go({tab:'bag'});const h=els.panel.innerHTML;const card=h.slice(h.indexOf('築基丹'),h.indexOf('築基丹')+400);assert(!card.includes('自動服用'),'no auto-use');
+go({a:'info',i:'zj'});assert(els.modal.innerHTML.includes('築基丹')&&!els.modal.innerHTML.includes('設為自動服用'),'no auto-use');go({a:'closeModal'});
 console.log('pill ok');
 // per-realm pill: 0–2 築基丹, 3–5 破境丹, 6–7 none
 const bcard=()=>{go({tab:'meditate'});return els.panel.innerHTML;};
