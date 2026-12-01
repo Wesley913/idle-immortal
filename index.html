@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.67';
+const VERSION='0.01.68';
 const PATCH_NOTES=[
+  ['0.01.68','2026-12-01',['坊市新增「收購」：每小時隨貨物輪替 3 筆收購單（丹藥、兵器、護甲、法寶、陣圖、戰利品），價格為原價 ×1.5～2.5，數量有限，要手動賣出','儲物戒中被收購的道具會標示收購價；花靈石換貨時收購單也一起換']],
   ['0.01.67','2026-12-01',['洞府新增「擴建」：九階洞府（荒山洞府 → 青竹小築 → … → 混元聖境）；四項設施建設度達 80% 時可花靈石擴建','每次擴建：設施上限 +5 級（10 → 15 → … → 50），修行靈氣 +10%、靈氣上限 +5%、靈田收成 +10%','設施 10 級以後升級費用成長較緩；靈脈、丹房與鍛爐 10 級後每級耗時再 ×0.97']],
   ['0.01.66','2026-12-01',['修行頁新增「靈氣調度」：可選不保留、保留 20%／40%／60% 靈氣上限','保留的靈氣不會被自動升層用掉，留給採集、煉製','採集、煉製時靈氣不夠，會自動轉去修行，回到保留量再接著原本的行動（離線也一樣）；不保留時維持原本的規則（靈氣不足常常失敗）','手動開始其他行動或停止，會取消自動接回']],
   ['0.01.65','2026-12-01',['靈氣消耗降低：採集、煉製每次 1～1300（原 2～3200，約降六成）；歷練每次出手、挨打 1～325（原 1～1600，約降八成）']],
@@ -679,8 +680,17 @@ const MK_MS=3600e3, mkRef=()=>Math.round(50*Math.pow(4,S.realm)), mkPrice=id=>US
 function mkGen(){const t=Math.min(TOP,S.realm+1),pool=Object.keys(USEIT);
   for(let i=0;i<=t;i++){pool.push('h'+i,'o'+i,'l'+i);if(i<=S.realm)pool.push('b'+i);}
   const g=[];while(g.length<4){const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];g.push({i:id,n:USEIT[id]?3:ITEMS[id].k==='boss'?1:rnd(5,20)});}
-  S.mk={t:Math.floor(Date.now()/MK_MS+1)*MK_MS,g};}
-const mkCheck=()=>{if(!S.mk||Date.now()>=S.mk.t)mkGen();};
+  S.mk={t:Math.floor(Date.now()/MK_MS+1)*MK_MS,g,b:bidGen()};}
+// 收購: 3 crafted goods (or loot) of reachable tiers wanted at ×1.5–2.5 of the normal price, limited quantity; sold by hand only
+function bidGen(){const t=Math.min(TOP,S.realm+1),pool=['f0','f1','f2'].slice(0,Math.min(3,t));
+  for(let i=0;i<=t;i++)pool.push('p'+i,'w'+i,'a'+i,'t'+i,'l'+i);
+  const b=[];while(b.length<3&&pool.length){const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];b.push({i:id,m:rnd(15,25)/10,n:/^[tf]/.test(id)?rnd(1,3):rnd(3,10)});}
+  return b;}
+const bidOf=id=>{mkCheck();return (S.mk.b||[]).find(x=>x.i===id&&x.n>0);};
+function sellBid(k,n){mkCheck();const b=(S.mk.b||[])[k];if(!b)return;const have=S.inv[b.i]||0,c=Math.min(have,b.n,n==='all'?Infinity:+n);if(c<=0)return;
+  const v=Math.round(ITEMS[b.i].p*b.m)*c;S.inv[b.i]-=c;if(S.inv[b.i]<=0){delete S.inv[b.i];if(S.pill===b.i)S.pill=null;}b.n-=c;S.stones+=v;
+  L('坊市收購 '+ITEMS[b.i].n+'×'+c+'，靈石 +'+fmt(v),'good');}
+const mkCheck=()=>{if(!S.mk||Date.now()>=S.mk.t)mkGen();else if(!S.mk.b)S.mk.b=bidGen();};
 function buyMk(i){mkCheck();const g=S.mk.g[i];if(!g||g.n<1)return;const c=mkPrice(g.i);if(S.stones<c||!hasRoom(g.i))return;S.stones-=c;g.n--;addItem(g.i,1);L('坊市購得 '+ITEMS[g.i].n,'good');}
 function buyTc(){const id='c'+S.realm;if(!ITEMS[id])return;const c=TC_P[S.realm];if(S.stones<c||!hasRoom(id))return;S.stones-=c;addItem(id,1);L('坊市購得 '+ITEMS[id].n,'good');}
 function mkRefresh(){const c=mkRef();if(S.stones<c)return;S.stones-=c;const t=S.mk.t;mkGen();S.mk.t=t;}
@@ -970,7 +980,8 @@ function bagPanel(){
     if(it.k==='use')btns='<button class="btn pri" data-a="use" data-i="'+id+'">服用</button> '+btns;
     if(it.k==='pill')btns='<button class="btn pri" data-a="eat" data-i="'+id+'" '+(S.hp>=maxHp()?'disabled':'')+'>服用</button> '+btns;
     if(it.k==='pill')btns='<button class="btn '+(S.pill===id?'pri':'')+'" data-a="pill" data-i="'+id+'">'+(S.pill===id?'自動服用中':'設為自動服用')+'</button> '+btns;
-    return '<div class="card item" data-a="info" data-i="'+id+'"><h3><button class="nm" data-a="info" data-i="'+id+'">'+iname(id)+'</button><span class="num">×'+fmt(n)+'</span></h3><p>'+KIND_NAME[it.k]+'　單價 '+it.p+(it.atk?'　攻擊 +'+it.atk:'')+(it.def?'　防禦 +'+it.def:'')+(it.heal?'　回復 '+it.heal:'')+(it.at?'　全屬性 +'+it.at+'　天劫減免 '+it.tr+'%':'')+(it.fe?'　'+it.fe:'')+(it.en?'　'+EN.find(e=>e[0]===it.en)[1]+' +'+it.amt:'')+'</p><div class="push row" style="justify-content:flex-start;flex-wrap:wrap">'+btns+'</div></div>';
+    const bd=isOpen('market')&&bidOf(id);
+    return '<div class="card item" data-a="info" data-i="'+id+'"><h3><button class="nm" data-a="info" data-i="'+id+'">'+iname(id)+'</button><span class="num">×'+fmt(n)+'</span></h3>'+(bd?'<p class="num" style="color:var(--accent)">坊市收購中：每件 '+fmt(Math.round(it.p*bd.m))+'（×'+bd.m.toFixed(1)+'）</p>':'')+'<p>'+KIND_NAME[it.k]+'　單價 '+it.p+(it.atk?'　攻擊 +'+it.atk:'')+(it.def?'　防禦 +'+it.def:'')+(it.heal?'　回復 '+it.heal:'')+(it.at?'　全屬性 +'+it.at+'　天劫減免 '+it.tr+'%':'')+(it.fe?'　'+it.fe:'')+(it.en?'　'+EN.find(e=>e[0]===it.en)[1]+' +'+it.amt:'')+'</p><div class="push row" style="justify-content:flex-start;flex-wrap:wrap">'+btns+'</div></div>';
   }).join('')+'</div>';
   const eqs=[['w','兵器'],['a','護甲'],['t','法寶']].filter(e=>S.eq[e[0]]);
   if(eqs.length)h+='<div class="grid">'+eqs.map(e=>'<div class="card"><h3><span>已裝備：'+iname(S.eq[e[0]])+'</span><span class="tag">'+e[1]+'</span></h3><div class="push"><button class="btn" data-a="unequip" data-s="'+e[0]+'">卸下</button></div></div>').join('')+'</div>';
@@ -1059,7 +1070,10 @@ function marketPanel(){mkCheck();
   let h='<div class="head"><h2>'+ic('market')+'坊市</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div><div class="grid">';
   if(ITEMS[tc])h+=row(tc,null,TC_P[S.realm],'data-a="buytc"');
   h+=S.mk.g.map((g,i)=>row(g.i,g.n,mkPrice(g.i),'data-a="buy" data-i="'+i+'"')).join('');
-  h+='<div class="card wide"><h3><span>進貨</span></h3><p>每小時換一批貨（'+fmtLeft(left)+'後），貨色隨境界提高。'+(ITEMS[tc]?'天材地寶只常備目前境界所需的一種。':'')+'</p><div class="push"><button class="btn" data-a="mkref" '+(S.stones<mkRef()?'disabled':'')+'>立即換貨　'+fmt(mkRef())+' 靈石</button></div></div></div>';
+  h+='</div><h3 class="grp" style="margin-top:12px">收購</h3><div class="grid">'+(S.mk.b||[]).map((b,k)=>{const it=ITEMS[b.i],have=S.inv[b.i]||0,pr=Math.round(it.p*b.m);
+    return '<div class="card"><h3><button class="nm" data-a="info" data-i="'+b.i+'">'+it.n+'</button><span class="tag num">'+(b.n?'收 '+b.n:'已收滿')+'</span></h3><p class="num">每件 '+fmt(pr)+' 靈石（原價 ×'+b.m.toFixed(1)+'）　持有 '+fmt(have)+'</p>'
+      +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="bid" data-k="'+k+'" data-n="1" '+(have&&b.n?'':'disabled')+'>賣 1</button><button class="btn" data-a="bid" data-k="'+k+'" data-n="all" '+(have&&b.n?'':'disabled')+'>全賣（'+Math.min(have,b.n)+'）</button></div></div>';}).join('')+'</div><div class="grid">';
+  h+='<div class="card wide"><h3><span>進貨</span></h3><p>每小時換一批貨與收購單（'+fmtLeft(left)+'後），貨色隨境界提高。'+(ITEMS[tc]?'天材地寶只常備目前境界所需的一種。':'')+'</p><div class="push"><button class="btn" data-a="mkref" '+(S.stones<mkRef()?'disabled':'')+'>立即換貨　'+fmt(mkRef())+' 靈石</button></div></div></div>';
   return h;
 }
 function fatePanel(){
@@ -1212,6 +1226,7 @@ document.addEventListener('click',function(e){
     case 'qr':S.qr=+d.v;if(!S.qr)S.qb=null;break;
     case 'buy':buyMk(+d.i);break;
     case 'buytc':buyTc();break;
+    case 'bid':sellBid(+d.k,d.n);break;
     case 'mkref':mkRefresh();break;
     case 'use':useIt(d.i);break;
     case 'eat':eat(d.i);break;
@@ -1279,7 +1294,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,eat,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,eat,sellBid,bidGen,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();

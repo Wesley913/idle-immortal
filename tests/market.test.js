@@ -27,3 +27,14 @@ S.realm=0;S.layer=1;S.qi=0;S.en.s=100;S.cond.s=false;S.act=null;S.stones=100;S.s
 d.start('meditate',0);d.advance(3100);const q1=S.qi;assert(S.stones===96&&q1>=16,'stone qi '+q1+' '+S.stones);
 S.layer=10;S.qi=d.qiMax();const s1=S.stones;d.advance(3000);assert(S.stones===s1,'no burn when full');
 console.log('stone meditate ok');
+// 收購: 3 orders at ×1.5–2.5, limited quantity, sold by hand; shown in the ring
+{S.realm=2;S.mk=null;d.mkCheck();const b=S.mk.b;assert(b.length===3&&b.every(x=>x.m>=1.5&&x.m<=2.5&&x.n>=1),'bids '+JSON.stringify(b));
+ const o=b[0],n0=o.n;S.inv={[o.i]:n0+5};const st=S.stones;go({a:'bid',k:'0',n:'1'});
+ assert(S.inv[o.i]===n0+4&&S.stones===st+Math.round(d.ITEMS[o.i].p*o.m),'sell one '+JSON.stringify([o,S.inv,S.stones-st,S.log[0]]));
+ go({a:'bid',k:'0',n:'all'});assert(S.inv[o.i]===5&&o.n===0,'capped by order '+S.inv[o.i]);
+ go({a:'bid',k:'0',n:'all'});assert(S.inv[o.i]===5,'order filled');
+ go({tab:'market'});assert(els.panel.innerHTML.includes('收購')&&els.panel.innerHTML.includes('已收滿'));
+ const o2=b[1];S.inv[o2.i]=1;go({tab:'bag'});assert(els.panel.innerHTML.includes('坊市收購中'),'ring hint');
+ // old save without orders gets them
+ delete S.mk.b;d.mkCheck();assert(S.mk.b.length===3);}
+console.log('bids ok');
