@@ -1,0 +1,22 @@
+const fs=require('fs'),assert=require('assert');
+const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const els={};global.window={__TEST:1,addEventListener(){}};let clk;
+global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
+global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+S.ul={gather:true,home:true,craft:true,combat:true,farm:true};
+// skill level-ups toast; the same skill's toast is replaced, not stacked
+d.start('meditate',0);d.advance(30000);
+const t1=d.toasts;assert(t1.length>=1&&t1.filter(x=>x.m.startsWith('修行 升至')).length===1,'one 修行 toast '+JSON.stringify(t1));
+assert(els.toasts.innerHTML.includes('class="toast"'),'drawn');
+// at most 3, oldest dropped
+['a','b','c','d'].forEach(m=>d.toast('事件'+m));assert(d.toasts.length===3&&d.toasts[0].m==='事件b','max 3');
+// 'good' lines do not toast, 'up' lines do
+const n=d.toasts.map(x=>x.n).join();S.stones=1e6;go({a:'ring'});assert(d.toasts.some(x=>x.m.includes('儲物戒擴充')),'up toasts');
+// combat: each swing records the damage, crits flagged
+S.realm=1;S.xp.sword=1e4;S.hp=d.maxHp();S.qi=1e9;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e9;
+const R=Math.random;Math.random=()=>0;d.advance(3000);Math.random=R;assert(d.lastHit&&d.lastHit.c&&d.lastHit.v>0,'crit hit '+JSON.stringify(d.lastHit));
+go({tab:'combat'});assert(els.panel.innerHTML.includes('id="dmg"'));
+// end-game text no longer promises 飛升
+S.realm=8;S.layer=10;go({tab:'meditate'});assert(!els.panel.innerHTML.includes('飛升'));
+console.log('juice ok');

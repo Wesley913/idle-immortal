@@ -59,6 +59,15 @@ small{color:var(--ink2)}
 .bar.qi>i{background:linear-gradient(90deg,var(--gold-a),var(--gold) 55%,var(--gold-b))}
 #abar{transition:none}
 @media(prefers-reduced-motion:reduce){.bar>i{transition:none}}
+#toasts{position:fixed;right:12px;bottom:12px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(360px,86vw);pointer-events:none}
+.toast{background:var(--ink);color:var(--card);padding:8px 14px;border-radius:999px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.18);animation:tin .25s ease-out,tout .4s ease-in 3.1s forwards}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}@keyframes tout{to{opacity:0;transform:translateY(-4px)}}
+.hit{display:inline-block;margin-left:6px;font-weight:600;color:var(--ink2);animation:hitup .7s ease-out forwards}.hit.crit{color:var(--warn);font-size:1.25em;font-weight:800}
+@keyframes hitup{from{opacity:1;transform:translateY(0)}to{opacity:.15;transform:translateY(-10px)}}
+.tab em.flash{animation:lvflash 1.2s ease-out}@keyframes lvflash{0%,40%{color:var(--card);background:var(--accent);border-radius:6px}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}.hit,.tab em.flash{animation:none}}
+html[data-theme=gray] .toast,html[data-theme=gray] .hit,html[data-theme=gray] .tab em.flash{animation:none}
+html[data-theme=gray] .toast{background:#000;color:#fff}
 .btn{background:var(--tint);border:0;border-radius:10px;padding:8px 16px;min-height:44px;color:var(--ink)}
 .btn:hover{background:var(--tint2)}
 .btn.pri{background:var(--act);color:var(--on-act);font-weight:500}
@@ -125,13 +134,14 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
   <main id="panel"></main>
   <section class="log" id="log"></section>
 </div>
-<div id="modal"></div>
+<div id="modal"></div><div id="toasts" aria-live="polite"></div>
 
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.74';
+const VERSION='0.01.75';
 const PATCH_NOTES=[
+  ['0.01.75','2026-12-01',['新增角落提示：突破、升層、技能升級、功底進階、煉出上品或極品、首領與稀有材料、仙緣得到功法或靈獸蛋、靈寵破殼、新功能開放時，畫面右下角跳出短提示，約 3.5 秒後淡出（同一技能的升級只留最新一則）','歷練時妖獸名稱旁跳出每一擊的傷害數字，暴擊放大並以警示色顯示','技能升級時，分頁上的等級數字閃一下','灰階主題與系統「減少動態」設定下不播動畫','渡劫圓滿的文字改為不再提及飛升']],
   ['0.01.74','2026-12-01',['修正：十層以上（或突破失敗、神識受損時）靈氣調度的保留量可能變成 0，造成「回氣」與採集、煉製每一刻來回切換，修行永遠做不完、神識也無法恢復；現在至少要回到該行動 5 次的靈氣才接回','新增新手路線模擬工具 tests/tools/newbie.js']],
   ['0.01.73','2026-12-01',['屬性跨界倍增：六項屬性乘上境界倍率，每升一個大境界 ×1.6（煉氣 ×1 → 渡劫約 ×43），突破當下屬性、生命、傷害、防禦大幅跳升','妖獸與回復丹藥依所屬境界同步放大：同境界難度不變，高境界回頭打低境界區域會碾壓','經驗、福緣、出手速度、閃避、暴擊仍按基礎值計算；角色頁顯示基礎值與境界倍率']],
   ['0.01.72','2026-12-01',['坊市的靈獸蛋只在金丹期起、且沒有養靈寵（也沒在孵化）時上架；養了靈寵時只顯示出售靈寵']],
@@ -444,19 +454,26 @@ function fmt(n){n=Math.floor(n);
   if(n>=1e4)return(n/1e4).toFixed(n>=1e6?0:1)+'萬';
   return n.toLocaleString('en-US');}
 function newT(){return{xp:{},items:{},stones:0,qi:0,kills:0,lvup:{},died:false};}
-function L(m,c){if(T)return;S.log.unshift({m,c:c||''});if(S.log.length>40)S.log.length=40;dirty=true;}
+function L(m,c){if(T)return;S.log.unshift({m,c:c||''});if(S.log.length>40)S.log.length=40;dirty=true;if(c==='up')toast(m);}
+// 爽度: every 'up' log line also pops a corner toast for TOAST_MS; repeats of the same kind (a skill's level, 修為) replace each other
+const TOAST_MS=3500,TOAST_MAX=3;let toasts=[],toastN=0;
+const toastKey=m=>{const k=m.match(/^(\S+) 升至 Lv/);return k?'lv'+k[1]:/^修為精進/.test(m)?'layer':m;};
+function toast(m){const k=toastKey(m);toasts=toasts.filter(x=>x.k!==k);toasts.push({m,k,t:Date.now(),n:++toastN});if(toasts.length>TOAST_MAX)toasts.shift();drawToasts();}
+function drawToasts(){const el=$('toasts');if(!el)return;el.innerHTML=toasts.map(x=>'<div class="toast">'+x.m+'</div>').join('');}
+function expireToasts(){const n=toasts.length;toasts=toasts.filter(x=>Date.now()-x.t<TOAST_MS);if(toasts.length!==n)drawToasts();}
 function addItem(id,n){S.inv[id]=(S.inv[id]||0)+n;if(T)T.items[id]=(T.items[id]||0)+n;}
 function addStones(n){S.stones+=n;if(T)T.stones+=n;}
 // 靈氣上限 grows with realm and layer: always enough for this layer's cost and, at layer 10, the breakthrough
 const qiMax=()=>Math.round(BCOST[S.realm]*(0.1+0.03*S.layer)*shenMul()*(1+gdV(2)/100)*(1+0.05*(S.dt||0)));
 // over the cap the gain is lost (old saves above the cap keep what they have)
 function addQi(n){n=Math.round(n*shenMul());const g=Math.max(0,Math.min(n,qiMax()-S.qi));S.qi+=g;if(T)T.qi+=g;}
+const lvFlash={};
 function addXp(sk,base){
   const n=Math.max(1,Math.round(base*XP_SCALE*xpMult()));
   const before=lv(sk);S.xp[sk]+=n;
   if(T)T.xp[sk]=(T.xp[sk]||0)+n;
   const after=lv(sk);
-  if(after>before){L(NAME[sk]+' 升至 Lv '+after,'up');if(T)T.lvup[sk]=after;}
+  if(after>before){L(NAME[sk]+' 升至 Lv '+after,'up');if(T)T.lvup[sk]=after;else lvFlash[sk]=Date.now();}
   return n;
 }
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -478,7 +495,7 @@ function complete(sk,a){
   const m0=mLv(sk,a.id),dbl=!dis&&Math.random()<m0*0.005+luckDbl()?2:1;
   let out=a.out;
   if(out&&hasQ(out)&&!dis){const [c1,c2]=qChance(sk,a),r=Math.random(),q=r<c2?2:r<c2+c1?1:0;
-    if(q&&hasRoom(out+'q'+q)){out=out+'q'+q;L('煉出'+QN[q]+'：'+ITEMS[out].n+(dbl>1?' ×2':'')+'！',q===2?'up':'good');}}
+    if(q&&hasRoom(out+'q'+q)){out=out+'q'+q;L('煉出'+QN[q]+'：'+ITEMS[out].n+(dbl>1?' ×2':'')+'！','up');}}
   if(out)addItem(out,dbl);
   if(sk==='gather'&&!dis){const b=bypOf(a);if(b&&Math.random()<bypChance(a)&&hasRoom(b))addItem(b,1);
     if(a.out[0]==='o'&&Math.random()<BYP_STONE*luckDrop())addStones(Math.round(ITEMS[a.out].p*5*luckStone()));}
@@ -514,7 +531,7 @@ function fateEvent(){
   if(!hasRoom(id))return '發現'+ITEMS[id].n+' ×'+n+'，但儲物戒已滿，只能放棄';
   addItem(id,n);return '奇遇：獲得'+ITEMS[id].n+' ×'+n;
 }
-function draw(k){const c=k===10?DRAW10:DRAW;if((S.yg||0)<c)return;S.yg-=c;drawn=[];for(let i=0;i<k;i++){const m=fateEvent();drawn.push(m);L('仙緣・'+m,'good');}}
+function draw(k){const c=k===10?DRAW10:DRAW;if((S.yg||0)<c)return;S.yg-=c;drawn=[];for(let i=0;i<k;i++){const m=fateEvent();drawn.push(m);L('仙緣・'+m,/功法|殘卷|靈獸蛋/.test(m)?'up':'good');}}
 function kill(z){
   const dis=distracted(),fb=(fmOn('f2')?1.5:1)*(dis?0.5:1),st=Math.round(rnd(z.st[0],z.st[1])*luckStone()*fb);addStones(st);
   const zx=dis?z.xp/2:z.xp;addXp('sword',zx);addXp('vit',zx);addQi(Math.max(1,Math.round(z.xp*0.2)));
@@ -548,9 +565,11 @@ const QI_WEAK=0.5, QI_HURT=1.5, cQi=()=>Math.max(1,Math.ceil(QI_USE[S.act.z]/4))
 function payQi(){const c=cQi();if(S.qi>=c){S.qi-=c;cqWarn=false;return true;}
   if(!cqWarn){cqWarn=true;L('靈氣耗盡：攻擊減半、受到傷害 ×1.5','bad');}return false;}
 let cqWarn=false;
+let lastHit=null,hitN=0;
 function hit(){
   const z=foe();if(!z)return;
-  S.cm.hp-=Math.max(1,Math.ceil(Math.random()*maxHit()*(Math.random()<crit()?1.5:1)*(payQi()?1:QI_WEAK)));
+  const cr=Math.random()<crit(),dm=Math.max(1,Math.ceil(Math.random()*maxHit()*(cr?1.5:1)*(payQi()?1:QI_WEAK)));
+  S.cm.hp-=dm;lastHit={v:dm,c:cr,n:++hitN};
   if(S.cm.hp<=0){kill(z);S.cm=null;won(z);}
   dirty=true;
 }
@@ -904,7 +923,7 @@ function actCard(sk,a){
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>';
 }
 function realmCard(){
-  if(S.realm>=TOP&&S.layer>=10)return '<div class="card wide"><h3><span>'+realmName()+'</span></h3><p>渡劫圓滿，飛升仙界尚未開啟。</p></div>';
+  if(S.realm>=TOP&&S.layer>=10)return '<div class="card wide"><h3><span>'+realmName()+'</span></h3><p>渡劫圓滿，已登此界之巔。繼續精進功底、功法、洞府與各項技藝。</p></div>';
   const qiBar=c=>'<div class="bar qi"><i data-k="q" style="width:'+Math.min(100,S.qi/c*100)+'%"></i></div>';
   if(S.layer<10){
     const c=layerCost();
@@ -975,7 +994,7 @@ function combatPanel(){
       +'<div class="bar qi"><i id="runb" style="width:'+h0/HEAT_MAX*100+'%"></i></div>'
       +'<p style="font-size:12.5px">'+['初級：只會遇到小怪，或一路無事。熱度 '+HEAT_MID+' 起可能遇到首領。','中級：每次探索有 '+BOSS_P*100+'% 機率遇到首領「'+zz.boss.m+'」。熱度滿時可能遇到稀有首領。','熱度已滿：每次探索有 '+RARE_P*100+'% 機率遇到稀有首領，'+BOSS_P*100+'% 機率遇到首領；擊敗稀有首領後熱度歸零。'][t]+'</p>';
     if(z)h+='<div class="fight"><div><small>你</small><div class="bar hp"><i id="phb" style="width:'+Math.max(0,hp/mh*100)+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
-      +'<div><small>'+(z.e==='rare'?'稀有首領　':z.isBoss?'首領　':'')+z.m+'</small><div class="bar hp"><i id="mhb" style="width:'+Math.max(0,S.cm.hp/z.hp*100)+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(S.cm.hp))+' / '+z.hp+'</small></div></div>';
+      +'<div><small>'+(z.e==='rare'?'稀有首領　':z.isBoss?'首領　':'')+z.m+'<span id="dmg"></span></small><div class="bar hp"><i id="mhb" style="width:'+Math.max(0,S.cm.hp/z.hp*100)+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(S.cm.hp))+' / '+z.hp+'</small></div></div>';
     else h+='<p class="num">探索中……</p>';
     h+='<p class="num" style="font-size:12.5px">'+(S.qi>=cQi()?'每次出手與挨打各耗靈氣 '+fmt(cQi()):'<span class="short">靈氣不足：攻擊減半、受到傷害 ×1.5</span>')+'</p>';
     h+='<p style="font-size:12.5px">歷練越久熱度越高（每 '+EXPLORE_MS/1000+' 秒探索 +'+HEAT_STEP+'，擊敗小怪 +'+HEAT_KILL+'）；撤退、重傷或自動撤退，熱度歸零。</p></div>';
@@ -1174,7 +1193,7 @@ function checkUnlocks(silent){
 }
 const TABS=[['meditate','修行'],['gather','採集'],['craft','煉製'],['combat','歷練'],['char','角色'],['bag','儲物戒'],['fate','仙緣'],['market','坊市'],['home','洞府'],['set','設定']];
 function renderTabs(){
-  $('tabs').innerHTML=TABS.filter(t=>isOpen(t[0])).map(t=>'<button class="tab '+(tab===t[0]?'on':'')+'" role="tab" data-tab="'+t[0]+'">'+ic(t[0])+t[1]+(SK[t[0]]?'<em class="num">'+lv(t[0])+'</em>':t[0]==='home'&&farmReadyN()?'<em class="num" style="color:var(--accent)">●'+farmReadyN()+'</em>':'')+'</button>').join('');
+  $('tabs').innerHTML=TABS.filter(t=>isOpen(t[0])).map(t=>'<button class="tab '+(tab===t[0]?'on':'')+'" role="tab" data-tab="'+t[0]+'">'+ic(t[0])+t[1]+(SK[t[0]]?'<em class="num'+(Date.now()-(lvFlash[t[0]]||0)<1200?' flash':'')+'">'+lv(t[0])+'</em>':t[0]==='home'&&farmReadyN()?'<em class="num" style="color:var(--accent)">●'+farmReadyN()+'</em>':'')+'</button>').join('');
 }
 function renderPanel(){
   let h='';
@@ -1220,6 +1239,8 @@ function render(){if(bkPlaying)return;updCond();if(!isOpen(tab))tab="meditate";
   dirty=false;forceP=false;live();
 }
 function live(){
+  expireToasts();
+  {const dg=$('dmg');if(dg&&dg.dataset&&lastHit&&dg.dataset.n!=lastHit.n){dg.dataset.n=lastHit.n;dg.innerHTML='<span class="hit'+(lastHit.c?' crit':'')+'">'+(lastHit.c?'暴擊 ':'')+'−'+fmt(lastHit.v)+'</span>';}}
   const s=$('stones'),q=$('qi'),b=$('abar');
   for(const [e] of EN){const x=$('en'+e);if(x)x.style.width=S.en[e]/EN_MAX*100+'%';}
   if(s)s.textContent=fmt(S.stones);
@@ -1348,7 +1369,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
