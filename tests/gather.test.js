@@ -6,6 +6,7 @@ global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=
 const old={xp:{meditate:0,herb:5000,mine:20000},mx:{herb:{0:100,2:50},mine:{0:300,3:70}},up:{qi:0,herb:2,mine:4,craft:0,dojo:0},stones:10,act:{t:'skill',sk:'mine',id:3,prog:500},t:Date.now()};
 const store={wendao_dongfu_v1:JSON.stringify(old)};global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
 assert(S.xp.gather===20000&&!('herb' in S.xp)&&!('mine' in S.xp),'xp max');
 assert(S.mx.gather[0]===100&&S.mx.gather[2]===50&&S.mx.gather[100]===300&&S.mx.gather[103]===70&&!S.mx.herb&&!S.mx.mine,'mastery '+JSON.stringify(S.mx));
 assert(S.up.gather===4&&!('herb' in S.up),'upgrade max');

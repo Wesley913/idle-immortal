@@ -4,6 +4,7 @@ const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S;S.ul={gather:true,home:true,craft:true,combat:true,farm:true},go=x=>clk({target:{closest:()=>({dataset:x})}});
+d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
 // four craft groups
 go({tab:'craft'});const h=els.panel.innerHTML;['丹藥','武器','法寶','陣圖'].forEach(g=>assert(h.includes('data-g="'+g+'"'),g));
 // 法寶: craft from loot + ore, equip raises every attribute
