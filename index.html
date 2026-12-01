@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.62';
+const VERSION='0.01.63';
 const PATCH_NOTES=[
+  ['0.01.63','2026-12-01',['歷練時每次出手、每次挨打都消耗靈氣（依區域 1～1600）','靈氣不足時攻擊減半、受到的傷害 ×1.5；日誌提醒一次，歷練頁也會標示']],
   ['0.01.62','2026-12-01',['採集與煉製每次都要消耗靈氣（依階級 2～3200，約同階修行所得的五分之一）','靈氣不足時有 70% 機率失敗：沒有產出、經驗減半，煉製的材料照樣耗損；行動卡上會標示每次消耗與是否不足']],
   ['0.01.61','2026-12-01',['掛機歷練要靠補給：重傷或自動撤退後改為修行調息，不再自動重返歷練；想一直掛機，要備足回復丹藥','自動服用的丹藥用完時，改吃儲物戒裡其他回復丹藥（回復量大的先吃）；全部吃完會在日誌提醒一次','歷練頁顯示補給丹藥總數；服藥不再逐顆寫進日誌，閉關歸來會列出共服用幾顆']],
   ['0.01.60','2026-12-01',['生命不再自動回復：歷練、採集、煉製時都不回血，只有修行或閒置休息時回復（每秒 2%），或服用丹藥','儲物戒中的回復丹藥新增「服用」按鈕，可隨時吃藥回血']],
@@ -508,9 +509,14 @@ function won(z){const zi=S.act.z,bs=bsOf(zi),f=z.e==='rare'?'rf':'f';
   if(z.e==='mob'){S.act.heat=Math.min(HEAT_MAX,(S.act.heat||0)+HEAT_KILL);return;}
   if(!bs[f]){bs[f]=1;const x=z.st[1]*3;addStones(x);L('首次擊敗'+z.m+'，額外獲得 '+fmt(x)+' 靈石','up');}
   if(z.e==='rare'){S.act.heat=0;L('稀有首領伏誅，熱度歸零','up');}}
+// 歷練 靈氣: each swing and each blow taken costs 靈氣 (half the zone tier's 採集 cost); short of it you hit half as hard and take 1.5× damage
+const QI_WEAK=0.5, QI_HURT=1.5, cQi=()=>Math.max(1,Math.ceil(QI_USE[S.act.z]/2));
+function payQi(){const c=cQi();if(S.qi>=c){S.qi-=c;cqWarn=false;return true;}
+  if(!cqWarn){cqWarn=true;L('靈氣耗盡：攻擊減半、受到傷害 ×1.5','bad');}return false;}
+let cqWarn=false;
 function hit(){
   const z=foe();if(!z)return;
-  S.cm.hp-=Math.max(1,Math.ceil(Math.random()*maxHit()*(Math.random()<crit()?1.5:1)));
+  S.cm.hp-=Math.max(1,Math.ceil(Math.random()*maxHit()*(Math.random()<crit()?1.5:1)*(payQi()?1:QI_WEAK)));
   if(S.cm.hp<=0){kill(z);S.cm=null;won(z);}
   dirty=true;
 }
@@ -520,7 +526,7 @@ const supplyN=()=>Object.keys(S.inv).filter(k=>ITEMS[k]&&ITEMS[k].heal).reduce((
 function round(){
   const z=foe();if(!z)return;
   if(Math.random()<dodge())return;
-  S.hp-=Math.floor(Math.random()*(z.atk+1)*100/(100+defense())*(fmOn('f1')?0.7:1));
+  S.hp-=Math.floor(Math.random()*(z.atk+1)*100/(100+defense())*(fmOn('f1')?0.7:1)*(payQi()?1:QI_HURT));
   // 補給: below half 生命 eat the chosen pill, or any other healing pill once it runs out; no log per pill (counted for 閉關歸來)
   if(S.hp>0&&S.hp<maxHp()*0.5&&S.pill){const k=supply();
     if(k){S.inv[k]--;if(S.inv[k]<=0)delete S.inv[k];S.hp=Math.min(maxHp(),S.hp+ITEMS[k].heal);if(T)T.pills=(T.pills||0)+1;}
@@ -909,6 +915,7 @@ function combatPanel(){
     if(z)h+='<div class="fight"><div><small>你</small><div class="bar hp"><i id="phb" style="width:'+Math.max(0,hp/mh*100)+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
       +'<div><small>'+(z.e==='rare'?'稀有首領　':z.isBoss?'首領　':'')+z.m+'</small><div class="bar hp"><i id="mhb" style="width:'+Math.max(0,S.cm.hp/z.hp*100)+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(S.cm.hp))+' / '+z.hp+'</small></div></div>';
     else h+='<p class="num">探索中……</p>';
+    h+='<p class="num" style="font-size:12.5px">'+(S.qi>=cQi()?'每次出手與挨打各耗靈氣 '+fmt(cQi()):'<span class="short">靈氣不足：攻擊減半、受到傷害 ×1.5</span>')+'</p>';
     h+='<p style="font-size:12.5px">歷練越久熱度越高（每 '+EXPLORE_MS/1000+' 秒探索 +'+HEAT_STEP+'，擊敗小怪 +'+HEAT_KILL+'）；撤退、重傷或自動撤退，熱度歸零。</p></div>';
   }
   const zLock=z=>lv('sword')<z.lv||S.realm<z.rl,firstLocked=ZONES.findIndex(zLock),zHidden=ZONES.filter((z,i)=>zLock(z)&&i!==firstLocked).length;
@@ -918,7 +925,7 @@ function combatPanel(){
     const drops=z.drop.map(d=>ITEMS[d[0]].n).join('、');
     return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':S.rz===i?'<span class="tag hi">調息中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
       +'<p class="num">'+z.m+'　生命 '+z.hp+'　攻擊 '+z.atk+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
-      +'<p>靈石 '+z.st[0]+'–'+z.st[1]+'　掉落：'+drops+'</p>'
+      +'<p>靈石 '+z.st[0]+'–'+z.st[1]+'　掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(Math.max(1,Math.ceil(QI_USE[i]/2)))+'</p>'
       +(locked?'':'<p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'，掉落'+ITEMS['b'+i].n+'），熱度 '+HEAT_MID+' 起出現'+(bsOf(i).rf?'；稀有首領「'+z.enc.rare.m+'」':'；稀有首領')+'在熱度滿時出現</p>')
       +'<div class="push">'+(locked?'<small>需要 劍道 Lv '+z.lv+(z.rl?'、'+REALMS[z.rl]:'')+'</small>'
         :S.rz===i?'<button class="btn stop" data-a="stop">取消重返</button>':'<button class="btn '+(run?'stop':'')+'" data-a="fight" data-z="'+i+'">'+(run?'撤退':'出戰')+'</button>')+'</div></div>';
