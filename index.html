@@ -140,8 +140,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.77';
+const VERSION='0.01.78';
 const PATCH_NOTES=[
+  ['0.01.78','2026-12-01',['歷練的妖獸不再直接掉靈石，改掉「財物」：每個區域一種常見（60%）、一種稀有（6%），例如狼皮、銀紋狼皮；要拿去儲物戒或坊市收購賣成靈石','首領、稀有首領必掉多件財物；稀有財物會記在日誌','首次擊敗首領的靈石獎勵維持不變；坊市收購單也會收財物']],
   ['0.01.77','2026-12-01',['新增「圖鑑」分頁（修行 Lv 3 開放）：記錄得到過的道具（含上品、極品）、擊敗過的妖獸（小怪、首領、稀有首領）、功法與靈寵，未取得的顯示「？？？」','整體完成度 25%／50%／75%／100% 時，永久獲得技能經驗 +5%、掉落機率 +10%、全屬性 +5%、儲物戒 +10 格','舊存檔：目前持有、已裝備的道具，已首殺的首領，以及目前的靈寵直接記入圖鑑']],
   ['0.01.76','2026-12-01',['修正：儲物戒沒有物品時，已裝備的兵器、護甲、法寶也不顯示','新增法寶強化（儲物戒的已裝備法寶）：+1 到 +10，每級全屬性與天劫減免 +10%（減免最高 75%）','每次強化消耗同階首領材料、靈石與靈氣，等級越高越貴；+3 以前必定成功，之後每級成功率 −10%（+10 為 30%）；失敗只損失消耗，等級不變','強化等級記在該種法寶上，卸下再裝回仍保留；角色頁與歷練頁顯示強化等級']],
   ['0.01.75','2026-12-01',['新增角落提示：突破、升層、技能升級、功底進階、煉出上品或極品、首領與稀有材料、仙緣得到功法或靈獸蛋、靈寵破殼、新功能開放時，畫面右下角跳出短提示，約 3.5 秒後淡出（同一技能的升級只留最新一則）','歷練時妖獸名稱旁跳出每一擊的傷害數字，暴擊放大並以警示色顯示','技能升級時，分頁上的等級數字閃一下','灰階主題與系統「減少動態」設定下不播動畫','渡劫圓滿的文字改為不再提及飛升']],
@@ -250,7 +251,7 @@ for(let i=0;i<NT;i++){
   ITEMS['a'+i]={n:ARM[i],k:'arm',p:Math.round(OP[i]*15),def:DEF[i]};
   ITEMS['l'+i]={n:LOOT[i],k:'loot',p:LP[i]};
 }
-const KIND_NAME={herb:'靈草',ore:'礦材',pill:'丹藥',elixir:'靈丹',wpn:'兵器',arm:'護甲',trs:'法寶',fm:'陣圖',loot:'戰利品',boss:'首領材料',tc:'天材地寶',use:'消耗品',byp:'伴生物品',egg:'靈獸蛋'};
+const KIND_NAME={herb:'靈草',ore:'礦材',pill:'丹藥',elixir:'靈丹',wpn:'兵器',arm:'護甲',trs:'法寶',fm:'陣圖',loot:'戰利品',val:'財物',boss:'首領材料',tc:'天材地寶',use:'消耗品',byp:'伴生物品',egg:'靈獸蛋'};
 const NAME={meditate:'修行',gather:'採集',craft:'煉製',sword:'劍道',vit:'體魄'};
 
 const SK={meditate:{n:'修行',acts:[
@@ -315,16 +316,20 @@ const ZONES=[
  {n:'九幽冥河',m:'鬼將',hp:2370,atk:64,xp:550,st:[450,800],lv:75,rl:4},
  {n:'雷澤',m:'雷鵬',hp:4005,atk:75,xp:900,st:[800,1400],lv:85,rl:5},
  {n:'天外戰場',m:'天魔',hp:6500,atk:85,xp:1500,st:[1400,2400],lv:95,rl:6}];
-ZONES.forEach((z,i)=>{z.drop=[['h'+i,.5,1,3],['o'+i,.4,1,3],['l'+i,.3,1,1]];z.rl=ZRL[i];z.hp=Math.round(z.hp*rMul(z.rl));z.atk=Math.round(z.atk*rMul(z.rl));});
+// 財物: monsters drop valuables instead of 靈石 — a common one (60%) and a rare one (6%) per zone, sold by hand.
+// Prices keep about the old stone income: common 1.5×, rare 12× the zone's average 靈石.
+const VAL=[['狼皮','銀紋狼皮'],['山魈毛皮','山魈靈果'],['斑斕虎皮','虎魄'],['火蜥皮','赤炎晶'],['冰蛟鱗甲','寒玉髓'],['魔將殘甲','魔晶'],['鬼將殘幡','幽冥玉'],['雷鵬翎','雷擊木'],['天魔殘鎧','天魔血玉']];
+ZONES.forEach((z,i)=>{const avg=(z.st[0]+z.st[1])/2;ITEMS['va'+i]={n:VAL[i][0],k:'val',p:Math.round(avg*1.5)};ITEMS['vb'+i]={n:VAL[i][1],k:'val',p:Math.round(avg*12)};
+  z.drop=[['h'+i,.5,1,3],['o'+i,.4,1,3],['l'+i,.3,1,1],['va'+i,.6,1,1],['vb'+i,.06,1,1]];z.rl=ZRL[i];z.hp=Math.round(z.hp*rMul(z.rl));z.atk=Math.round(z.atk*rMul(z.rl));});
 // 歷練 熱度: every 探索 step (EXPLORE_MS) raises heat; low heat = small monsters or nothing, from HEAT_MID a 首領 may show,
 // at full heat a 稀有首領 may show (meeting it cools heat to 0). Leaving 歷練 for any reason loses the heat.
 const EXPLORE_MS=3000, HEAT_MAX=100, HEAT_MID=50, HEAT_STEP=1, HEAT_KILL=2, MOB_P=0.6, BOSS_P=0.04, RARE_P=0.05;
 const BN=['狼王','山魈王','白額虎王','炎蜥王','冰蛟龍','魔帥','鬼王','雷鵬王','天魔尊'], BM=['狼王牙','山魈王心','白虎魂','炎蜥丹','蛟龍珠','魔帥印','鬼王旗','雷鵬精魄','天魔元神'];
 ZONES.forEach((z,i)=>{ITEMS['b'+i]={n:BM[i],k:'boss',p:LP[i]*10};
   const enc=(m,hm,am,rm,drop,yg,e)=>({m,hp:Math.round(z.hp*hm),atk:Math.round(z.atk*am),xp:z.xp*rm,st:[z.st[0]*rm,z.st[1]*rm],drop,yg,e});
-  z.boss=enc(BN[i],8,1.6,10,[['b'+i,1,1,2],['l'+i,1,2,4]],10,'boss');z.boss.isBoss=true;
+  z.boss=enc(BN[i],8,1.6,10,[['b'+i,1,1,2],['l'+i,1,2,4],['va'+i,1,4,8],['vb'+i,0.4,1,2]],10,'boss');z.boss.isBoss=true;
   z.enc={mob:enc(z.m,1,1,1,z.drop,1,'mob'),boss:z.boss,
-    rare:Object.assign(enc('血煞'+BN[i],16,2,30,[['b'+i,1,2,4],['l'+i,1,4,8],['c'+Math.min(i,7),0.6,1,1]],30,'rare'),{isBoss:true})};});
+    rare:Object.assign(enc('血煞'+BN[i],16,2,30,[['b'+i,1,2,4],['l'+i,1,4,8],['c'+Math.min(i,7),0.6,1,1],['va'+i,1,8,15],['vb'+i,1,2,4]],30,'rare'),{isBoss:true})};});
 // 渡厄丹: 合體、大乘 breakthroughs; needs a 鬼王旗 from the 九幽冥河 boss
 ITEMS.dj={n:'渡厄丹',k:'elixir',p:20000};
 // 財: 天材地寶 — every breakthrough needs the current realm's one; always stocked in 坊市, bosses drop them rarely
@@ -557,15 +562,15 @@ function fateEvent(){
 }
 function draw(k){const c=k===10?DRAW10:DRAW;if((S.yg||0)<c)return;S.yg-=c;drawn=[];for(let i=0;i<k;i++){const m=fateEvent();drawn.push(m);L('仙緣・'+m,/功法|殘卷|靈獸蛋/.test(m)?'up':'good');}}
 function kill(z){
-  const dis=distracted(),fb=(fmOn('f2')?1.5:1)*(dis?0.5:1),st=Math.round(rnd(z.st[0],z.st[1])*luckStone()*fb);addStones(st);
+  const dis=distracted(),fb=(fmOn('f2')?1.5:1)*(dis?0.5:1);
   const zx=dis?z.xp/2:z.xp;addXp('sword',zx);addXp('vit',zx);addQi(Math.max(1,Math.round(z.xp*0.2)));
   clSeen('m',S.act.z+(z.e||'mob'));
   const yg=z.yg||1;S.yg=(S.yg||0)+yg;if(T){T.kills=(T.kills||0)+1;T.yg=(T.yg||0)+yg;}
   spend('combat');updCond();
   const got=[],lost=[],rare=[];
-  for(const d of z.drop){if(Math.random()<d[1]*luckDrop()*fb){const n=rnd(d[2],d[3]);if(hasRoom(d[0])){addItem(d[0],n);got.push(ITEMS[d[0]].n+'×'+n);if(/^[bc]\d$/.test(d[0]))rare.push(ITEMS[d[0]].n);}else lost.push(ITEMS[d[0]].n);}}
+  for(const d of z.drop){if(Math.random()<d[1]*luckDrop()*fb){const n=rnd(d[2],d[3]);if(hasRoom(d[0])){addItem(d[0],n);got.push(ITEMS[d[0]].n+'×'+n);if(/^[bc]\d$|^vb/.test(d[0]))rare.push(ITEMS[d[0]].n);}else lost.push(ITEMS[d[0]].n);}}
   // normal kills stay out of the log so it keeps 突破/功底/unlock lines; bosses, rare drops and a full ring still show
-  if(z.isBoss)L('擊敗'+(z.e==='rare'?'稀有首領':'首領')+z.m+'，靈石 +'+fmt(st)+(got.length?'，'+got.join('、'):''),'up');
+  if(z.isBoss)L('擊敗'+(z.e==='rare'?'稀有首領':'首領')+z.m+(got.length?'，得到 '+got.join('、'):''),'up');
   else if(rare.length)L('擊敗'+z.m+'，得到稀有材料：'+rare.join('、'),'up');
   if(lost.length&&!ringWarn){ringWarn=true;L('儲物戒已滿，歷練掉落無法收取（'+lost.join('、')+'）','bad');}else if(got.length)ringWarn=false;
 }
@@ -754,9 +759,9 @@ function mkGen(){const t=Math.min(TOP,S.realm+1),pool=Object.keys(USEIT);
   for(let i=0;i<=t;i++){pool.push('h'+i,'o'+i,'l'+i);if(i<=S.realm)pool.push('b'+i);}
   const g=[];while(g.length<4){const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];g.push({i:id,n:USEIT[id]?3:ITEMS[id].k==='boss'?1:rnd(5,20)});}
   S.mk={t:Math.floor(Date.now()/MK_MS+1)*MK_MS,g,b:bidGen()};}
-// 收購: 3 crafted goods (or loot) of reachable tiers wanted at ×1.5–2.5 of the normal price, limited quantity; sold by hand only
+// 收購: 3 crafted goods (or loot, valuables) of reachable tiers wanted at ×1.5–2.5 of the normal price, limited quantity; sold by hand only
 function bidGen(){const t=Math.min(TOP,S.realm+1),pool=['f0','f1','f2'].slice(0,Math.min(3,t));
-  for(let i=0;i<=t;i++)pool.push('p'+i,'w'+i,'a'+i,'t'+i,'l'+i);
+  for(let i=0;i<=t;i++)pool.push('p'+i,'w'+i,'a'+i,'t'+i,'l'+i,'va'+i,'vb'+i);
   const b=[];while(b.length<3&&pool.length){const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];b.push({i:id,m:rnd(15,25)/10,n:/^[tf]/.test(id)?rnd(1,3):rnd(3,10)});}
   return b;}
 const bidOf=id=>{mkCheck();return (S.mk.b||[]).find(x=>x.i===id&&x.n>0);};
@@ -1034,7 +1039,7 @@ function combatPanel(){
     const drops=z.drop.map(d=>ITEMS[d[0]].n).join('、');
     return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':S.rz===i?'<span class="tag hi">調息中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
       +'<p class="num">'+z.m+'　生命 '+z.hp+'　攻擊 '+z.atk+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
-      +'<p>靈石 '+z.st[0]+'–'+z.st[1]+'　掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(Math.max(1,Math.ceil(QI_USE[i]/4)))+'</p>'
+      +'<p>掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(Math.max(1,Math.ceil(QI_USE[i]/4)))+'</p>'
       +(locked?'':'<p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'，掉落'+ITEMS['b'+i].n+'），熱度 '+HEAT_MID+' 起出現'+(bsOf(i).rf?'；稀有首領「'+z.enc.rare.m+'」':'；稀有首領')+'在熱度滿時出現</p>')
       +'<div class="push">'+(locked?'<small>需要 劍道 Lv '+z.lv+(z.rl?'、'+REALMS[z.rl]:'')+'</small>'
         :S.rz===i?'<button class="btn stop" data-a="stop">取消重返</button>':'<button class="btn '+(run?'stop':'')+'" data-a="fight" data-z="'+i+'">'+(run?'撤退':'出戰')+'</button>')+'</div></div>';
@@ -1074,7 +1079,7 @@ function bagPanel(){
 }
 // item dialog: category, what it does, what uses it and where it comes from — all derived from SK/ZONES so new recipes show up automatically
 const USE={herb:'煉製丹藥的材料，也可播種於靈田（每次 '+SEED+' 株）',ore:'煉製武器、法寶、陣圖的材料',pill:'回復生命：可在儲物戒直接服用，或設為歷練中生命偏低時自動服用',
-  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',trs:'裝備後提高全部基本屬性，並減輕天劫',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料',boss:'首領掉落的稀有材料，可強化同階法寶',tc:'境界突破必需的資源，每次嘗試消耗一份',byp:'採集時偶爾伴生的靈物，可煉製天材地寶',egg:'在洞府灌注靈氣孵化成靈寵，蛋殼顏色暗示孵出的種類',use:'服用後立即回復'};
+  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',trs:'裝備後提高全部基本屬性，並減輕天劫',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料',boss:'首領掉落的稀有材料，可強化同階法寶',val:'妖獸身上的值錢東西，拿去賣換靈石（坊市有時高價收購）',tc:'境界突破必需的資源，每次嘗試消耗一份',byp:'採集時偶爾伴生的靈物，可煉製天材地寶',egg:'在洞府灌注靈氣孵化成靈寵，蛋殼顏色暗示孵出的種類',use:'服用後立即回復'};
 function itemInfo(id){
   const it=ITEMS[id],src=[],uses=[];
   for(const k in SK)for(const a of SK[k].acts){

@@ -27,6 +27,13 @@ S.act.heat=80;go({a:'stop'});go({a:'fight',z:'0'});assert(S.act.heat===0,'heat r
 // old save: run fields and old cooldowns are dropped
 const o=JSON.parse(JSON.stringify(S));o.bs={0:{k:40,cd:1000,f:1}};o.cm={hp:3,b:true};const n=d.normalize(o);
 assert(n.bs[0].f===1&&!('k' in n.bs[0])&&n.cm===null,'migrate');
+// 財物: kills give no 靈石, they drop valuables that sell for 靈石
+{go({a:'stop'});S.inv={};S.stones=0;S.qi=1e9;S.hp=d.maxHp();S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');
+ const R2=Math.random;Math.random=()=>0.01;for(let t=0;t<40&&S.cm;t++)d.advance(500);Math.random=R2;
+ assert(S.stones===0&&S.inv.va0===1&&S.inv.vb0===1,'valuables, no stones '+S.stones+' '+JSON.stringify(S.inv));
+ assert(d.ITEMS.va0.n==='狼皮'&&d.ITEMS.va0.k==='val'&&d.ITEMS.vb0.p>d.ITEMS.va0.p*5);
+ go({a:'sell',i:'vb0',n:'all'});assert(S.stones===d.ITEMS.vb0.p,'sold');
+ go({a:'stop'});go({tab:'combat'});assert(els.panel.innerHTML.includes('狼皮')&&!els.panel.innerHTML.includes('靈石 3–8'));}
 // 渡厄丹 recipe uses the 鬼王 material
 const a=d.SK.craft.acts.find(x=>x.id===52);assert(a.out==='dj'&&a.inp.b6===1&&a.lv===90);
 console.log('boss ok');
