@@ -12,11 +12,11 @@ fill(12);go({a:'start',sk:'gather',id:'0'});assert(!S().act,'start blocked');ass
 // 2 existing type still ok
 S().inv.o0=1;S().xp.gather=0;go({a:'start',sk:'gather',id:'100'});assert(S().act,'existing type ok');d.advance(3000);assert(S().inv.o0>=2);go({a:'stop'});
 // 3 crafting that uses up the last input frees the slot
-fill(11);S().inv.h0=2;go({a:'start',sk:'craft',id:'0'});assert(S().act,'craft allowed');d.advance(3000);assert(S().inv.p0===1&&!(S().inv.h0>0),'pill made');
+fill(11);S().inv.h0=2;go({a:'start',sk:'craft',id:'0'});assert(S().act,'craft allowed');{const R=Math.random;Math.random=()=>0.99;d.advance(3000);Math.random=R;}assert(S().inv.p0===1&&!(S().inv.h0>0),'pill made');
 // 4 mid-action fill stops with message
 fill(12);S().act={t:'skill',sk:'gather',id:0,prog:0};d.advance(3000);assert(!S().act&&S().log[0].m.startsWith('儲物戒已滿，已停止'));
 // 5 combat drops lost when full
-fill(12);const R=Math.random;Math.random=()=>0.25;S().xp.sword=1e7;S().hp=999;go({a:'fight',z:'0'});d.encounter('elite');d.advance(20000);Math.random=R;
+fill(12);const R=Math.random;Math.random=()=>0.25;S().xp.sword=1e7;S().hp=999;go({a:'fight',z:'0'});d.encounter('mob');d.advance(20000);Math.random=R;
 assert(!(S().inv.h0>0),'drop not stored');assert(S().log.some(e=>e.m.includes('歷練掉落無法收取')),S().log[0].m);go({a:'stop'});
 // 6 unequip blocked when full
 fill(12);S().eq.w='w0';go({a:'unequip',s:'w'});assert(S().eq.w==='w0'&&S().log[0].m.includes('無法卸下'));

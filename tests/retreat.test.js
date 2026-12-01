@@ -11,12 +11,12 @@ go({tab:'combat'});assert(els.panel.innerHTML.includes('取消重返'));d.advanc
 // normal kills are not logged
 const before=S.log.length;d.advance(30e3);assert(!S.log.slice(0,5).some(e=>e.m.startsWith('擊敗野狼，靈石')),'no kill spam');
 // death: 調息 then back
-S.xp.sword=1e9;S.xp.vit=0;S.realm=0;S.act={t:'combat',z:8,prog:0};S.cm=null;S.ul.combat=true;S.hp=5;d.encounter('elite');
+S.xp.sword=1e9;S.xp.vit=0;S.realm=0;S.act={t:'combat',z:8,prog:0};S.cm=null;S.ul.combat=true;S.hp=5;d.encounter('mob');
 for(let i=0;i<20&&S.act.t==='combat';i++)d.advance(500);
 assert(S.act.sk==='meditate'&&S.rz===8&&S.log.some(e=>e.m.includes('重傷撤退')),'died → rest');
 // auto retreat threshold
 go({tab:'combat'});go({a:'ar',v:'50'});assert(S.ar===50);
-S.realm=1;S.hp=d.maxHp();S.act={t:'combat',z:8,prog:0};S.rz=null;S.cm=null;d.encounter('elite');
+S.realm=1;S.hp=d.maxHp();S.act={t:'combat',z:8,prog:0};S.rz=null;S.cm=null;d.encounter('mob');
 for(let i=0;i<40&&S.act.t==='combat';i++)d.advance(500);
 assert(S.act.sk==='meditate'&&S.rz===8&&S.hp>0&&S.log.some(e=>e.m.includes('自動撤退')),'retreat at 50%');
 go({tab:'combat'});assert(els.panel.innerHTML.includes('調息中'));
