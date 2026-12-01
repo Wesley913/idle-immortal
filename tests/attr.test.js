@@ -12,7 +12,7 @@ S.realm=8;S.layer=10;go({tab:'char'});assert(els.panel.innerHTML.includes('境�
 assert(els.panel.innerHTML.includes('出手間隔')&&els.panel.innerHTML.includes('閃避率')&&els.panel.innerHTML.includes('暴擊率')&&els.panel.innerHTML.includes('福緣加成'));
 // a fresh character at 煉氣一層 beats the first zone without dying (average over many fights)
 S.realm=0;S.layer=1;S.xp.sword=0;S.xp.vit=0;S.eq={w:null,a:null};S.hp=d.maxHp();S.inv={};S.ring=6;
-let kill0=0;for(let i=0;i<360;i++){if(!S.act)go({a:'fight',z:'0'});const n=S.log.length&&S.log[0];d.advance(10e3);}
+let kill0=0;for(let i=0;i<360;i++){if(!S.act||(S.act.t!=='combat'&&S.rz==null))go({a:'fight',z:'0'});const n=S.log.length&&S.log[0];d.advance(10e3);}
 assert(d.lv('sword')>5,'can win in zone 0');console.log('zone0 1h: sword lv',d.lv('sword'),'hp',Math.floor(S.hp)+'/'+d.maxHp());
 // player and monster timers are independent: player swings faster with higher 身法
 S.en={j:100,q:100,s:100};S.realm=4;S.layer=5;go({tab:'char'});const iv=els.panel.innerHTML.match(/([\d.]+) 秒/);assert(iv&&+iv[1]<1,'faster swings '+(iv&&iv[1]));

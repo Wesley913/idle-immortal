@@ -10,16 +10,15 @@ S.hp=1;go({a:'fight',z:'0'});assert(S.act.sk==='meditate'&&S.rz===0,'rest first'
 go({tab:'combat'});assert(els.panel.innerHTML.includes('取消重返'));d.advance(120e3);assert(S.act.t==='combat'&&S.act.z===0&&S.rz===null,'resumed '+JSON.stringify(S.act));
 // normal kills are not logged
 const before=S.log.length;d.advance(30e3);assert(!S.log.slice(0,5).some(e=>e.m.startsWith('擊敗野狼，靈石')),'no kill spam');
-// death: 調息 then back
+// death: 調息, no return (idling in 歷練 needs pills)
 S.xp.sword=1e9;S.xp.vit=0;S.realm=0;S.act={t:'combat',z:8,prog:0};S.cm=null;S.ul.combat=true;S.hp=5;d.encounter('mob');
 for(let i=0;i<20&&S.act.t==='combat';i++)d.advance(500);
-assert(S.act.sk==='meditate'&&S.rz===8&&S.log.some(e=>e.m.includes('重傷撤退')),'died → rest');
+assert(S.act.sk==='meditate'&&S.rz===null&&S.log.some(e=>e.m.includes('重傷撤退')),'died → rest, no return');
 // auto retreat threshold
 go({tab:'combat'});go({a:'ar',v:'50'});assert(S.ar===50);
 S.realm=1;S.hp=d.maxHp();S.act={t:'combat',z:8,prog:0};S.rz=null;S.cm=null;d.encounter('mob');
 for(let i=0;i<40&&S.act.t==='combat';i++)d.advance(500);
-assert(S.act.sk==='meditate'&&S.rz===8&&S.hp>0&&S.log.some(e=>e.m.includes('自動撤退')),'retreat at 50%');
-go({tab:'combat'});assert(els.panel.innerHTML.includes('調息中'));
+assert(S.act.sk==='meditate'&&S.rz===null&&S.hp>0&&S.log.some(e=>e.m.includes('自動撤退')),'retreat at 50%');
 // manual action cancels the return
 go({a:'start',sk:'meditate',id:'0'});go({a:'stop'});assert(S.rz===null);
 console.log('retreat ok');
@@ -30,3 +29,11 @@ S.act={t:'skill',sk:'gather',id:0,prog:0};S.inv={};d.advance(1000);assert(S.hp==
 go({a:'stop'});d.advance(1000);assert(S.hp>10,'idle heals');
 S.hp=10;S.inv.p0=2;go({tab:'bag'});assert(els.panel.innerHTML.includes('data-a="eat"'));go({a:'eat',i:'p0'});assert(S.hp===10+25&&S.inv.p0===1,'eat '+S.hp);
 console.log('heal ok');
+// 補給: below half eat the chosen pill, then any other healing pill; out of pills logs once
+S.ar=0;S.realm=1;S.xp.vit=0;S.hp=d.maxHp()*0.4;S.inv={p0:1,p2:2};S.pill='p0';S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;
+{const R=Math.random;Math.random=()=>0.5;for(let i=0;i<4;i++)d.advance(500);Math.random=R;}
+assert(!S.inv.p0&&S.inv.p2>=1,'chosen first, then fallback '+JSON.stringify(S.inv));
+go({tab:'combat'});assert(els.panel.innerHTML.includes('補給丹藥'));
+S.inv={};S.hp=d.maxHp()*0.4;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;{const R=Math.random;Math.random=()=>0.5;for(let i=0;i<10;i++)d.advance(500);Math.random=R;}
+assert(S.log.filter(e=>e.m==='補給丹藥已用完').length===1,'out of pills once');
+console.log('supply ok');
