@@ -50,3 +50,10 @@ console.log('combat qi ok');
  S.qi=0;d.advance(3100);assert(S.qb);go({a:'stop'});assert(!S.qb);
  go({a:'qr',v:'0'});S.qi=0;d.start('gather',0);Math.random=()=>0.1;d.advance(3100);Math.random=R;assert(S.act.sk==='gather','no reserve: stays and fails');}
 console.log('reserve ok');
+// regression: at 十層 with 神識受損 the reserve must not be 0 and the game must not bounce every step
+{go({a:'stop'});S.realm=3;S.layer=10;S.qr=40;S.qi=0;S.en={j:0,q:0,s:0};S.cond={q:true,j:true,s:true};S.inv={};S.xp.gather=1e9;S.xp.meditate=1e9;
+ assert(d.qrAmt()>0,'reserve at 十層 '+d.qrAmt());
+ d.start('gather',3);d.advance(8000);assert(S.act.sk==='meditate'&&S.qb,'to meditate '+JSON.stringify(S.act));
+ let flips=0,last=S.act.sk;for(let i=0;i<200;i++){d.advance(500);if(S.act.sk!==last){flips++;last=S.act.sk;}}
+ assert(flips<=2,'no bouncing '+flips);}
+console.log('reserve bounce ok');

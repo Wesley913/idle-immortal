@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.73';
+const VERSION='0.01.74';
 const PATCH_NOTES=[
+  ['0.01.74','2026-12-01',['修正：十層以上（或突破失敗、神識受損時）靈氣調度的保留量可能變成 0，造成「回氣」與採集、煉製每一刻來回切換，修行永遠做不完、神識也無法恢復；現在至少要回到該行動 5 次的靈氣才接回','新增新手路線模擬工具 tests/tools/newbie.js']],
   ['0.01.73','2026-12-01',['屬性跨界倍增：六項屬性乘上境界倍率，每升一個大境界 ×1.6（煉氣 ×1 → 渡劫約 ×43），突破當下屬性、生命、傷害、防禦大幅跳升','妖獸與回復丹藥依所屬境界同步放大：同境界難度不變，高境界回頭打低境界區域會碾壓','經驗、福緣、出手速度、閃避、暴擊仍按基礎值計算；角色頁顯示基礎值與境界倍率']],
   ['0.01.72','2026-12-01',['坊市的靈獸蛋只在金丹期起、且沒有養靈寵（也沒在孵化）時上架；養了靈寵時只顯示出售靈寵']],
   ['0.01.71','2026-12-01',['靈寵同一時間只能養一隻；想換，要先到坊市賣掉（1.5 萬靈石）','靈獸蛋改為赭殼、碧殼、雲紋三種，不直接寫出是什麼靈寵，只能從蛋殼顏色與孵化時的徵兆判斷','坊市新增「靈獸」：三種蛋常備，每顆 6 萬靈石；不想要的蛋可在儲物戒賣出（3000 靈石）','仙緣遇到的蛋改為隨機種類，可能重複']],
@@ -580,7 +581,8 @@ function step(dt){
   const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
   if(!fk)S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-2*dt/60000);}
   autoLayer();checkUnlocks();
-  if(S.qb&&S.act&&S.act.sk==='meditate'&&S.qi>=qrAmt()){const b=S.qb;S.qb=null;S.act={t:'skill',sk:b.sk,id:b.id,prog:0};}
+  // back only with enough for a few actions, so a zero reserve (or 神識受損) cannot bounce between the two every step
+  if(S.qb&&S.act&&S.act.sk==='meditate'&&S.qi>=Math.max(qrAmt(),Math.min(qiMax(),(S.qb.c||0)*5))){const b=S.qb;S.qb=null;S.act={t:'skill',sk:b.sk,id:b.id,prog:0};}
   if(S.rz!=null&&S.act&&S.act.sk==='meditate'&&S.hp>=maxHp()){const zi=S.rz;S.rz=null;S.act={t:'combat',z:zi,prog:0,mp:0,rp:0,heat:0};S.cm=null;L('調息完畢，重返'+ZONES[zi].n);}
   if(!S.act)return;
   if(S.fm&&S.act.t==='combat'&&(S.fm.left-=dt)<=0){L(ITEMS[S.fm.i].n+'效力已盡');S.fm=null;}
@@ -624,9 +626,9 @@ function rest(zi,back){const a=SK.meditate.acts.filter(x=>!actLocked('meditate',
 // spend qi on as many layers as affordable, with one log line
 // 靈氣調度: S.qr% of the cap is kept back from auto 升層 for actions; when an action runs short it switches to 修行
 // and comes back once qi is at that reserve again (S.qb = the action to return to). Never more than the cap minus the next layer.
-const QR_OPT=[0,20,40,60], qrAmt=()=>S.qr?Math.min(Math.round(qiMax()*S.qr/100),Math.max(0,qiMax()-layerCost())):0;
+const QR_OPT=[0,20,40,60], qrAmt=()=>!S.qr?0:S.layer>=10?Math.round(qiMax()*S.qr/100):Math.min(Math.round(qiMax()*S.qr/100),Math.max(0,qiMax()-layerCost()));
 const bestMed=()=>SK.meditate.acts.filter(x=>!actLocked('meditate',x)).pop();
-function qiBreak(sk,a){S.qb={sk,id:a.id};S.act={t:'skill',sk:'meditate',id:bestMed().id,prog:0};if(T)T.qb=(T.qb||0)+1;dirty=true;}
+function qiBreak(sk,a){S.qb={sk,id:a.id,c:qiUse(sk,a)};S.act={t:'skill',sk:'meditate',id:bestMed().id,prog:0};if(T)T.qb=(T.qb||0)+1;dirty=true;}
 function autoLayer(){
   const from=S.layer;while(S.layer<10&&S.qi-layerCost()>=qrAmt()){S.qi-=layerCost();S.layer++;}
   if(S.layer>from){L('修為精進，達到'+realmName(),'up');if(T)T.layers=(T.layers||0)+S.layer-from;}
