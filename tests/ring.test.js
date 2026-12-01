@@ -5,6 +5,7 @@ global.document={getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},queryS
 const store={wendao_dongfu_v1:JSON.stringify({xp:{herb:0},t:Date.now()})};// old save without ring
 global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,go=x=>clk({target:{closest:()=>({dataset:x})}}),S=()=>d.S;
+d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
 const fill=n=>{S().inv={};['o0','o1','o2','o3','o4','o5','l0','l1','l2','l3','l4','l5','a1','a2'].slice(0,n).forEach(k=>S().inv[k]=1);};
 go({tab:'bag'});assert(els.panel.innerHTML.includes('0 / 12 格'),'old save cap 12');
 // 1 full ring blocks a new output type at start

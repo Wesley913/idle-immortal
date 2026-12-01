@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.61';
+const VERSION='0.01.62';
 const PATCH_NOTES=[
+  ['0.01.62','2026-12-01',['採集與煉製每次都要消耗靈氣（依階級 2～3200，約同階修行所得的五分之一）','靈氣不足時有 70% 機率失敗：沒有產出、經驗減半，煉製的材料照樣耗損；行動卡上會標示每次消耗與是否不足']],
   ['0.01.61','2026-12-01',['掛機歷練要靠補給：重傷或自動撤退後改為修行調息，不再自動重返歷練；想一直掛機，要備足回復丹藥','自動服用的丹藥用完時，改吃儲物戒裡其他回復丹藥（回復量大的先吃）；全部吃完會在日誌提醒一次','歷練頁顯示補給丹藥總數；服藥不再逐顆寫進日誌，閉關歸來會列出共服用幾顆']],
   ['0.01.60','2026-12-01',['生命不再自動回復：歷練、採集、煉製時都不回血，只有修行或閒置休息時回復（每秒 2%），或服用丹藥','儲物戒中的回復丹藥新增「服用」按鈕，可隨時吃藥回血']],
   ['0.01.59','2026-12-01',['歷練改為「熱度」制，取代上一版的一趟制：在同一區域歷練越久熱度越高（每 3 秒探索 +1，擊敗小怪 +2，上限 100）','熱度未滿 50（初級）：只會遇到小怪或一路無事；50 起（中級）：每次探索 4% 遇到首領；熱度滿：再加 5% 遇到稀有首領，擊敗稀有首領後熱度歸零','撤退、重傷或自動撤退，熱度歸零','因果：小怪 +1、首領 +10、稀有首領 +30；取消上一版的精英怪、寶箱、陷阱等事件與歷練中持續扣氣']],
@@ -344,6 +345,9 @@ const lv=s=>levelOf(S.xp[s]);
 // layers 1→10 rise on their own when qi suffices; 11–12 (壓境) are optional, each costs double the 9→10 step
 const LMAX=12, layerCost=()=>Math.round(BCOST[S.realm]*(S.layer<10?S.layer/45:0.4)), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
 const ssCost=a=>Math.ceil(a.qi/2);
+// 靈氣 is spent by every 採集／煉製 action (about 1/5 of a same-tier 修行 gain); short of it, the action usually fails
+const QI_USE=[2,9,36,90,220,520,1100,2000,3200], QI_FAIL=0.7;
+const qiUse=(sk,a)=>sk==='gather'||sk==='craft'?QI_USE[LV.filter(l=>l<=a.lv).length-1]:0;
 const pillOn=()=>{const k=bpItem(S.realm);return S.bp&&!!k&&(S.inv[k]||0)>0;};
 const breakChance=()=>Math.min(100,Math.min(90,50+(lv('meditate')-BREQ[S.realm]))+(pillOn()?20:0)+5*Math.max(0,S.layer-10)+gdV(7));
 // six base attributes, all grown by cultivation: start 10, +2 per layer, +10 per breakthrough
@@ -428,10 +432,16 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
 /* ---------- engine ---------- */
 function hasInputs(a){if(!a.inp)return true;for(const k in a.inp)if((S.inv[k]||0)<a.inp[k])return false;return true;}
+let qiWarn=false;
 function complete(sk,a){
   if(!hasInputs(a))return '材料不足';
   if(!outRoom(a))return '儲物戒已滿';
   if(a.inp)for(const k in a.inp)S.inv[k]-=a.inp[k];
+  const qc=qiUse(sk,a);
+  if(qc){if(S.qi>=qc){S.qi-=qc;qiWarn=false;}
+    else if(Math.random()<QI_FAIL){spend(ek(sk,a));updCond();if(T)T.fails=(T.fails||0)+1;
+      const mx=S.mx[sk]||(S.mx[sk]={});mx[a.id]=(mx[a.id]||0)+addXp(sk,a.xp/2);
+      if(!qiWarn){qiWarn=true;L('靈氣不足，'+NAME[sk]+'常常失敗'+(a.inp?'，材料照樣耗損':''),'bad');}dirty=true;return null;}}
   const dis=sk!=='meditate'&&distracted();
   const m0=mLv(sk,a.id),dbl=!dis&&Math.random()<m0*0.005+luckDbl()?2:1;
   let out=a.out;
@@ -807,6 +817,7 @@ function actCard(sk,a){
   const run=S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===a.id;
   const bits=[];
   if(a.out)bits.push('產出 '+ITEMS[a.out].n);
+  const qu=qiUse(sk,a);if(qu&&!locked)bits.push(S.qi>=qu?'靈氣 −'+fmt(qu):'<span class="short">靈氣 −'+fmt(qu)+'（不足，失敗率 '+QI_FAIL*100+'%）</span>');
   if(sk==='gather'&&bypOf(a)&&!locked)bits.push('伴生 '+ITEMS[bypOf(a)].n+' '+(bypChance(a)*100).toFixed(1)+'%'+(a.out[0]==='o'?'、靈石 '+(BYP_STONE*luckDrop()*100).toFixed(1)+'%':''));
   if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+Math.round(a.qi*(1+0.15*S.up.qi)*shenMul())+(S.qi>=qiMax()?'（靈氣已滿）':''));
   const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+((S.inv[k]||0)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+(S.inv[k]||0)+'）</span>').join('　')+'</p>':'';
@@ -1136,6 +1147,7 @@ function showOffline(t,ms){
   if(t.runs)li.push('完成歷練 '+t.runs+' 趟');
   if(t.kills)li.push('擊敗妖獸 '+t.kills+' 場'+(t.yg?'，因果 +'+t.yg:''));
   for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
+  if(t.fails)li.push('靈氣不足，行動失敗 '+t.fails+' 次');
   if(t.pills)li.push('歷練中服用丹藥 '+t.pills+' 顆');
   if(t.died)li.push('途中重傷撤退，之後轉為修行調息');
   if(t.fled)li.push('生命過低自動撤退，之後轉為修行調息');
@@ -1231,7 +1243,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,eat,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,eat,QI_USE,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();

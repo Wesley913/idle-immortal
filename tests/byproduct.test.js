@@ -4,6 +4,7 @@ const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
 S.ul={gather:true,home:true,craft:true,combat:true,farm:true,market:true};
 const R=Math.random;
 // roll 0: herb gives 靈露, ore gives 靈晶 and loose stones (graded by tier)

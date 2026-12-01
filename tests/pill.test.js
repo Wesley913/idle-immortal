@@ -4,6 +4,7 @@ const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S;S.ul={gather:true,home:true,craft:true,combat:true,farm:true},go=x=>clk({target:{closest:()=>({dataset:x})}});
+d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
 // crafting: locked below alch 15, then makes 1 pill from 6+3 herbs
 S.inv={h0:12,h1:6};go({a:'start',sk:'craft',id:'50'});assert(!S.act,'locked');
 for(let x=0;d.lv('craft')<15;x+=500)S.xp.craft=x;go({a:'start',sk:'craft',id:'50'});assert(S.act&&S.act.id===50);

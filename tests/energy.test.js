@@ -5,6 +5,7 @@ global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=
 const store={wendao_dongfu_v1:JSON.stringify({xp:{meditate:0},t:Date.now()})};// old save without en
 global.localStorage={getItem:k=>store[k]||null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
 assert(S.en.j===100&&S.en.q===100&&S.en.s===100,'old save starts full');
 // 氣: everything but 修行 spends it; at 0 → 疲憊 (slower, keeps running)
 S.ring=6;go({a:'start',sk:'gather',id:'0'});d.advance(30e3);

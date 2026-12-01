@@ -4,6 +4,7 @@ const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});S.ul={gather:true,home:true,craft:true,combat:true,farm:true};
+d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
 const I=d.ITEMS,R=Math.random;
 // quality variants exist for weapons, armor, 法寶, healing pills — not for elixirs or materials
 assert(I.w0q1.n==='上品凡鐵劍'&&I.w0q2.atk===Math.round(I.w0.atk*1.6)&&I.a3q1.def===Math.round(I.a3.def*1.3)&&I.t2q2.at===Math.round(I.t2.at*1.6)&&I.p0q1.heal===Math.round(I.p0.heal*1.3));
