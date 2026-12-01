@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.71';
+const VERSION='0.01.72';
 const PATCH_NOTES=[
+  ['0.01.72','2026-12-01',['坊市的靈獸蛋只在金丹期起、且沒有養靈寵（也沒在孵化）時上架；養了靈寵時只顯示出售靈寵']],
   ['0.01.71','2026-12-01',['靈寵同一時間只能養一隻；想換，要先到坊市賣掉（1.5 萬靈石）','靈獸蛋改為赭殼、碧殼、雲紋三種，不直接寫出是什麼靈寵，只能從蛋殼顏色與孵化時的徵兆判斷','坊市新增「靈獸」：三種蛋常備，每顆 6 萬靈石；不想要的蛋可在儲物戒賣出（3000 靈石）','仙緣遇到的蛋改為隨機種類，可能重複']],
   ['0.01.70','2026-12-01',['新增「靈寵」（洞府頁）：陸「尋寶靈鼠」採集耗時 −10%、海「碧水靈龜」修行靈氣 +10%、空「青羽靈鶴」歷練傷害 +10%','金丹期起，仙緣有機會遇到靈獸蛋（尚未擁有的種類）；在洞府開始孵化並灌注 3 萬靈氣即破殼，一次孵一顆','每隻靈寵讓儲物戒 +5 格']],
   ['0.01.69','2026-12-01',['修行手段與境界綁定：每個手段除了修行等級，還要到達對應境界才能使用（液化淬體需築基期、固化靈力需金丹期……），不能越境修行','採集、煉製不限境界，但階級高於目前境界時靈氣消耗加倍：每高一個境界 ×2（行動卡標示「越境 ×N」）','舊存檔正在進行越境的修行手段，改為目前境界的手段']],
@@ -1096,7 +1097,8 @@ function marketPanel(){mkCheck();
   h+='</div><h3 class="grp" style="margin-top:12px">收購</h3><div class="grid">'+(S.mk.b||[]).map((b,k)=>{const it=ITEMS[b.i],have=S.inv[b.i]||0,pr=Math.round(it.p*b.m);
     return '<div class="card"><h3><button class="nm" data-a="info" data-i="'+b.i+'">'+it.n+'</button><span class="tag num">'+(b.n?'收 '+b.n:'已收滿')+'</span></h3><p class="num">每件 '+fmt(pr)+' 靈石（原價 ×'+b.m.toFixed(1)+'）　持有 '+fmt(have)+'</p>'
       +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="bid" data-k="'+k+'" data-n="1" '+(have&&b.n?'':'disabled')+'>賣 1</button><button class="btn" data-a="bid" data-k="'+k+'" data-n="all" '+(have&&b.n?'':'disabled')+'>全賣（'+Math.min(have,b.n)+'）</button></div></div>';}).join('')+'</div><div class="grid">';
-  if(S.realm>=2){h+='</div><h3 class="grp" style="margin-top:12px">靈獸</h3><div class="grid">'+PETS.map((p,i)=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="tag">常備</span></h3><p>持有 '+(S.inv['eg'+i]||0)+'</p><div class="push"><button class="btn pri" data-a="buyegg" data-i="'+i+'" '+(S.stones>=PET_BUY&&hasRoom('eg'+i)?'':'disabled')+'>購買　'+fmt(PET_BUY)+' 靈石</button></div></div>').join('')
+  // eggs are only on sale from 金丹期 while no pet is kept or hatching; the sell card shows whenever there is a pet
+  if(S.realm>=2||S.pet.cur!=null){const noPet=S.pet.cur==null&&!S.pet.h;h+='</div><h3 class="grp" style="margin-top:12px">靈獸</h3><div class="grid">'+(S.realm<2||!noPet?[]:PETS).map((p,i)=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="tag">常備</span></h3><p>持有 '+(S.inv['eg'+i]||0)+'</p><div class="push"><button class="btn pri" data-a="buyegg" data-i="'+i+'" '+(S.stones>=PET_BUY&&hasRoom('eg'+i)?'':'disabled')+'>購買　'+fmt(PET_BUY)+' 靈石</button></div></div>').join('')
     +(S.pet.cur!=null?'<div class="card"><h3><span>出售靈寵：'+PETS[S.pet.cur][0]+'</span></h3><p>賣掉後失去加成與儲物戒 '+PET_RING+' 格，才能再養新的。</p><div class="push"><button class="btn stop" data-a="sellpet">賣出　'+fmt(PET_SELL)+' 靈石</button></div></div>':'')+'</div><div class="grid">';}
   h+='<div class="card wide"><h3><span>進貨</span></h3><p>每小時換一批貨與收購單（'+fmtLeft(left)+'後），貨色隨境界提高。'+(ITEMS[tc]?'天材地寶只常備目前境界所需的一種。':'')+'</p><div class="push"><button class="btn" data-a="mkref" '+(S.stones<mkRef()?'disabled':'')+'>立即換貨　'+fmt(mkRef())+' 靈石</button></div></div></div>';
   return h;
@@ -1120,7 +1122,7 @@ function pour(){const h=S.pet.h;if(!h)return;const g=Math.min(S.qi,PET_QI-h.q);i
   if(h.q>=PET_QI){S.pet.cur=h.i;S.pet.h=null;const p=PETS[h.i];L('「'+p[0]+'」破殼而出！'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%，儲物戒 +'+PET_RING+' 格','up');}}
 function sellPet(){const i=S.pet.cur;if(i==null)return;if(ringUsed()>ringCap()-PET_RING){L('儲物戒放不下，先騰出 '+PET_RING+' 格再賣','bad');return;}
   S.pet.cur=null;S.stones+=PET_SELL;L('把'+PETS[i][0]+'賣給坊市，靈石 +'+fmt(PET_SELL));}
-function buyEgg(i){const id='eg'+i;if(S.stones<PET_BUY||!hasRoom(id))return;S.stones-=PET_BUY;addItem(id,1);L('坊市購得'+PETS[i][2],'good');}
+function buyEgg(i){const id='eg'+i;if(S.realm<2||S.pet.cur!=null||S.pet.h||S.stones<PET_BUY||!hasRoom(id))return;S.stones-=PET_BUY;addItem(id,1);L('坊市購得'+PETS[i][2],'good');}
 function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]);
   if(S.realm<2&&P.cur==null&&!P.h&&!eggs.length)return '';
   let h='<h3 class="grp" style="margin-top:12px">靈寵</h3><div class="grid">';
