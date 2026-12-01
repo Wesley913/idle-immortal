@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.66';
+const VERSION='0.01.67';
 const PATCH_NOTES=[
+  ['0.01.67','2026-12-01',['洞府新增「擴建」：九階洞府（荒山洞府 → 青竹小築 → … → 混元聖境）；四項設施建設度達 80% 時可花靈石擴建','每次擴建：設施上限 +5 級（10 → 15 → … → 50），修行靈氣 +10%、靈氣上限 +5%、靈田收成 +10%','設施 10 級以後升級費用成長較緩；靈脈、丹房與鍛爐 10 級後每級耗時再 ×0.97']],
   ['0.01.66','2026-12-01',['修行頁新增「靈氣調度」：可選不保留、保留 20%／40%／60% 靈氣上限','保留的靈氣不會被自動升層用掉，留給採集、煉製','採集、煉製時靈氣不夠，會自動轉去修行，回到保留量再接著原本的行動（離線也一樣）；不保留時維持原本的規則（靈氣不足常常失敗）','手動開始其他行動或停止，會取消自動接回']],
   ['0.01.65','2026-12-01',['靈氣消耗降低：採集、煉製每次 1～1300（原 2～3200，約降六成）；歷練每次出手、挨打 1～325（原 1～1600，約降八成）']],
   ['0.01.64','2026-12-01',['儲物戒容量提高 25%：起始 15 格（原 12），每次擴充 +5 格（原 +4），最多 45 格（原 36）；舊存檔直接套用']],
@@ -328,8 +329,8 @@ const REALMS=['煉氣期','築基期','金丹期','元嬰期','化神期','煉�
 const BCOST=[5000,40000,1.5e5,1e6,9e6,4.5e7,1.6e8,2.4e8,6e8], BREQ=[15,30,45,60,72,82,90,95], CN='一二三四五六七八九十';
 const UPG=[
  {k:'qi',n:'聚靈陣',d:'修行靈氣 +15% / 級',base:150},
- {k:'gather',n:'靈脈',d:'採集耗時 −5% / 級',base:120},
- {k:'craft',n:'丹房與鍛爐',d:'煉製耗時 −5% / 級',base:200},
+ {k:'gather',n:'靈脈',d:'採集耗時 −5% / 級（10 級後每級 ×0.97）',base:120},
+ {k:'craft',n:'丹房與鍛爐',d:'煉製耗時 −5% / 級（10 級後每級 ×0.97）',base:200},
  {k:'dojo',n:'演武場',d:'歷練傷害 +5% / 級',base:300}];
 
 /* ---------- state ---------- */
@@ -341,7 +342,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],ar:0,rz:null,qr:0,qb:null,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],ar:0,rz:null,qr:0,qb:null,dt:0,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};let notesOpen=false;
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -399,7 +400,7 @@ const distractP=()=>S.cond.j?1:S.en.j>=60?0:(60-S.en.j)/60, distracted=()=>Math.
 const shenMul=()=>0.8+0.4*S.en.s/EN_MAX;
 const spend=k=>{const c=EN_COST[k];if(c)for(const e in c)S.en[e]=Math.max(0,S.en[e]-c[e]);};
 const gain=(e,n)=>{S.en[e]=Math.min(EN_MAX,S.en[e]+n);};
-const interval=(sk,a)=>Math.max(500,a.iv*(1-0.05*(S.up[UPKEY[sk]]||0))*(1-0.002*(mLv(sk,a.id)-1))*(tired(ek(sk,a))?TIRED:1)*(sk==='gather'||sk==='craft'?1+gfV(sk)/100:1));
+const interval=(sk,a)=>Math.max(500,a.iv*upSpeed(S.up[UPKEY[sk]]||0)*(1-0.002*(mLv(sk,a.id)-1))*(tired(ek(sk,a))?TIRED:1)*(sk==='gather'||sk==='craft'?1+gfV(sk)/100:1));
 const getAct=(sk,id)=>SK[sk].acts.find(a=>a.id===id);
 // storage ring: limited item types (unlimited stack), +4 slots per upgrade
 const RING_MAX=6, ringCap=()=>15+5*S.ring, ringUsed=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0).length;
@@ -421,7 +422,7 @@ function L(m,c){if(T)return;S.log.unshift({m,c:c||''});if(S.log.length>40)S.log.
 function addItem(id,n){S.inv[id]=(S.inv[id]||0)+n;if(T)T.items[id]=(T.items[id]||0)+n;}
 function addStones(n){S.stones+=n;if(T)T.stones+=n;}
 // 靈氣上限 grows with realm and layer: always enough for this layer's cost and, at layer 10, the breakthrough
-const qiMax=()=>Math.round(BCOST[S.realm]*(0.1+0.03*S.layer)*shenMul()*(1+gdV(2)/100));
+const qiMax=()=>Math.round(BCOST[S.realm]*(0.1+0.03*S.layer)*shenMul()*(1+gdV(2)/100)*(1+0.05*(S.dt||0)));
 // over the cap the gain is lost (old saves above the cap keep what they have)
 function addQi(n){n=Math.round(n*shenMul());const g=Math.max(0,Math.min(n,qiMax()-S.qi));S.qi+=g;if(T)T.qi+=g;}
 function addXp(sk,base){
@@ -455,7 +456,7 @@ function complete(sk,a){
   if(out)addItem(out,dbl);
   if(sk==='gather'&&!dis){const b=bypOf(a);if(b&&Math.random()<bypChance(a)&&hasRoom(b))addItem(b,1);
     if(a.out[0]==='o'&&Math.random()<BYP_STONE*luckDrop())addStones(Math.round(ITEMS[a.out].p*5*luckStone()));}
-  if(a.qi&&!S.cond.s){let q=Math.round(a.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100))*dbl;
+  if(a.qi&&!S.cond.s){let q=Math.round(a.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0)))*dbl;
     // 靈石輔助: burn stones for double qi, only while qi is below the cap
     if(sk==='meditate'&&S.ss&&S.qi<qiMax()){const c=ssCost(a);if(S.stones>=c){S.stones-=c;q*=2;}}
     addQi(q);}
@@ -700,7 +701,15 @@ function equip(id){
 }
 function useFm(id){if((S.inv[id]||0)<1)return;S.inv[id]--;if(S.inv[id]<=0)delete S.inv[id];S.fm={i:id,left:FM_MS};L('布下'+ITEMS[id].n+'：'+ITEMS[id].fe+'，歷練 10 分鐘','good');}
 function unequip(slot){const o=S.eq[slot];if(!o)return;if(!hasRoom(o)){L('儲物戒已滿，無法卸下','bad');return;}S.inv[o]=(S.inv[o]||0)+1;S.eq[slot]=null;}
-const upCost=u=>Math.round(u.base*Math.pow(1.7,S.up[u.k]));
+// 洞府 tiers: facilities cap at 10 + 5 per tier; once total build-up reaches DT_GATE of the cap the 洞府 can be 擴建.
+// Each tier: 修行靈氣 +10%, 靈氣上限 +5%, 靈田收成 +10%. Past level 10 costs grow more slowly so later tiers stay reachable.
+const DT=['荒山洞府','青竹小築','靈泉別院','雲霧山莊','紫府仙居','玄天福地','太虛洞天','九霄仙宮','混元聖境'], DT_COST=[5e3,4e4,3e5,2e6,1e7,5e7,2e8,6e8], DT_GATE=0.8;
+const upMax=()=>10+5*(S.dt||0), upSum=()=>UPG.reduce((n,u)=>n+S.up[u.k],0), upPct=()=>upSum()/(UPG.length*upMax());
+const canExpand=()=>(S.dt||0)<DT.length-1&&upPct()>=DT_GATE;
+const upCost=u=>{const l=S.up[u.k];return Math.round(u.base*Math.pow(1.7,Math.min(l,10))*Math.pow(1.25,Math.max(0,l-10)));};
+// 靈脈／丹房: −5% per level up to 10, then ×0.97 per level (never reaches 0)
+const upSpeed=l=>l<=10?1-0.05*l:0.5*Math.pow(0.97,l-10);
+function expand(){if(!canExpand())return;const c=DT_COST[S.dt||0];if(S.stones<c)return;S.stones-=c;S.dt=(S.dt||0)+1;L('洞府擴建為「'+DT[S.dt]+'」：設施上限 '+upMax()+' 級，修行靈氣 +'+S.dt*10+'%、靈氣上限 +'+S.dt*5+'%、靈田收成 +'+S.dt*10+'%','up');}
 function plant(i){
   if(lv('gather')<LV[i]||(S.inv['h'+i]||0)<SEED||S.farm.p.length>=S.farm.n)return;
   S.inv['h'+i]-=SEED;if(S.inv['h'+i]<=0)delete S.inv['h'+i];
@@ -709,13 +718,13 @@ function plant(i){
 function harvest(k){
   const p=S.farm.p[k];if(!p||!farmReady(p))return false;
   if(!hasRoom('h'+p.i)){L('儲物戒已滿，無法收成'+HERB[p.i],'bad');return false;}
-  const n=rnd(10,14);addItem('h'+p.i,n);addXp('gather',GX[p.i]*8);S.farm.p.splice(k,1);
+  const n=Math.round(rnd(10,14)*(1+0.1*(S.dt||0)));addItem('h'+p.i,n);addXp('gather',GX[p.i]*8);S.farm.p.splice(k,1);
   L('收成'+HERB[p.i]+'×'+n,'good');return true;
 }
 function harvestAll(){for(let k=S.farm.p.length-1;k>=0;k--)harvest(k);}
 function buyPlot(){const c=PLOT_COST[S.farm.n-2];if(S.farm.n>=PLOT_MAX||S.stones<c)return;S.stones-=c;S.farm.n++;L('開墾新靈田，共 '+S.farm.n+' 塊','up');}
 function buyRing(){if(S.ring>=RING_MAX||S.stones<ringCost())return;S.stones-=ringCost();S.ring++;L('儲物戒擴充至 '+ringCap()+' 格','up');}
-function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=10)return;const c=upCost(u);if(S.stones<c)return;S.stones-=c;S.up[k]++;L(u.n+' 升至 '+S.up[k]+' 級','up');}
+function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=upMax())return;const c=upCost(u);if(S.stones<c)return;S.stones-=c;S.up[k]++;L(u.n+' 升至 '+S.up[k]+' 級','up');}
 
 /* ---------- save / load ---------- */
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -835,7 +844,7 @@ function actCard(sk,a){
   if(a.out)bits.push('產出 '+ITEMS[a.out].n);
   const qu=qiUse(sk,a);if(qu&&!locked)bits.push(S.qi>=qu?'靈氣 −'+fmt(qu):'<span class="short">靈氣 −'+fmt(qu)+'（不足，失敗率 '+QI_FAIL*100+'%）</span>');
   if(sk==='gather'&&bypOf(a)&&!locked)bits.push('伴生 '+ITEMS[bypOf(a)].n+' '+(bypChance(a)*100).toFixed(1)+'%'+(a.out[0]==='o'?'、靈石 '+(BYP_STONE*luckDrop()*100).toFixed(1)+'%':''));
-  if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+Math.round(a.qi*(1+0.15*S.up.qi)*shenMul())+(S.qi>=qiMax()?'（靈氣已滿）':''));
+  if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+Math.round(a.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*shenMul())+(S.qi>=qiMax()?'（靈氣已滿）':''));
   const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+((S.inv[k]||0)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+(S.inv[k]||0)+'）</span>').join('　')+'</p>':'';
   const meta=(interval(sk,a)/1000).toFixed(1)+' 秒　經驗 '+Math.round(a.xp*XP_SCALE*xpMult());
   let extra='';
@@ -1062,10 +1071,15 @@ function fatePanel(){
   h+='<div class="card wide"><h3><span>功法</span><span class="tag num">運轉 '+gfAct().length+' / '+gfSlots()+'</span></h3>'+(own.length?gfList():'<p>尚未得到功法。功法只能從仙緣中得到，重複得到會參悟更深一重。</p>')+'</div></div>';
   return h;
 }
+function dtCard(){const d=S.dt||0,pc=upPct(),top=d>=DT.length-1,c=DT_COST[d];
+  return '<div class="grid"><div class="card wide"><h3><span>'+DT[d]+'</span><span class="tag num">第 '+(d+1)+' / '+DT.length+' 階</span></h3>'
+    +'<p class="num">建設度 '+Math.floor(pc*100)+'%（設施共 '+upSum()+' / '+UPG.length*upMax()+' 級）'+(d?'　修行靈氣 +'+d*10+'%、靈氣上限 +'+d*5+'%'+(isOpen('farm')?'、靈田收成 +'+d*10+'%':''):'')+'</p>'
+    +'<div class="bar"><i data-k="dt" style="width:'+Math.min(100,pc*100)+'%"></i></div>'
+    +(top?'<p>已是最高一階。</p>':'<p>建設度達 '+DT_GATE*100+'% 可擴建為「'+DT[d+1]+'」：設施上限 +5 級，修行靈氣 +10%、靈氣上限 +5%'+(isOpen('farm')?'、靈田收成 +10%':'')+'。</p><div class="push"><button class="btn pri" data-a="expand" '+(canExpand()&&S.stones>=c?'':'disabled')+'>'+(canExpand()?'擴建　'+fmt(c)+' 靈石':'建設度未達 '+DT_GATE*100+'%')+'</button></div>')+'</div></div>';}
 function homePanel(){
-  return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
-    const l=S.up[u.k],c=upCost(u),max=l>=10;
-    return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / 10</span></h3><p>'+u.d+'</p><div class="bar"><i data-k="u'+u.k+'" style="width:'+l*10+'%"></i></div>'
+  return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+dtCard()+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
+    const l=S.up[u.k],c=upCost(u),max=l>=upMax();
+    return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / '+upMax()+'</span></h3><p>'+u.d+'</p><div class="bar"><i data-k="u'+u.k+'" style="width:'+l/upMax()*100+'%"></i></div>'
       +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||S.stones<c?'disabled':'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button></div></div>';
   }).join('')+'</div>';
 }
@@ -1194,6 +1208,7 @@ document.addEventListener('click',function(e){
     case 'draw':draw(+d.n);break;
     case 'gf':gfToggle(d.k);break;
     case 'ar':S.ar=+d.v;break;
+    case 'expand':expand();break;
     case 'qr':S.qr=+d.v;if(!S.qr)S.qb=null;break;
     case 'buy':buyMk(+d.i);break;
     case 'buytc':buyTc();break;
@@ -1264,7 +1279,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,eat,QI_USE,qrAmt,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,eat,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
