@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.63';
+const VERSION='0.01.64';
 const PATCH_NOTES=[
+  ['0.01.64','2026-12-01',['儲物戒容量提高 25%：起始 15 格（原 12），每次擴充 +5 格（原 +4），最多 45 格（原 36）；舊存檔直接套用']],
   ['0.01.63','2026-12-01',['歷練時每次出手、每次挨打都消耗靈氣（依區域 1～1600）','靈氣不足時攻擊減半、受到的傷害 ×1.5；日誌提醒一次，歷練頁也會標示']],
   ['0.01.62','2026-12-01',['採集與煉製每次都要消耗靈氣（依階級 2～3200，約同階修行所得的五分之一）','靈氣不足時有 70% 機率失敗：沒有產出、經驗減半，煉製的材料照樣耗損；行動卡上會標示每次消耗與是否不足']],
   ['0.01.61','2026-12-01',['掛機歷練要靠補給：重傷或自動撤退後改為修行調息，不再自動重返歷練；想一直掛機，要備足回復丹藥','自動服用的丹藥用完時，改吃儲物戒裡其他回復丹藥（回復量大的先吃）；全部吃完會在日誌提醒一次','歷練頁顯示補給丹藥總數；服藥不再逐顆寫進日誌，閉關歸來會列出共服用幾顆']],
@@ -399,7 +400,7 @@ const gain=(e,n)=>{S.en[e]=Math.min(EN_MAX,S.en[e]+n);};
 const interval=(sk,a)=>Math.max(500,a.iv*(1-0.05*(S.up[UPKEY[sk]]||0))*(1-0.002*(mLv(sk,a.id)-1))*(tired(ek(sk,a))?TIRED:1)*(sk==='gather'||sk==='craft'?1+gfV(sk)/100:1));
 const getAct=(sk,id)=>SK[sk].acts.find(a=>a.id===id);
 // storage ring: limited item types (unlimited stack), +4 slots per upgrade
-const RING_MAX=6, ringCap=()=>12+4*S.ring, ringUsed=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0).length;
+const RING_MAX=6, ringCap=()=>15+5*S.ring, ringUsed=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0).length;
 const hasRoom=id=>(S.inv[id]||0)>0||ringUsed()<ringCap();
 // crafting can free a slot by using up the last of an input
 const outRoom=a=>!a.out||hasRoom(a.out)||!!(a.inp&&Object.keys(a.inp).some(k=>S.inv[k]===a.inp[k]));
@@ -939,7 +940,7 @@ function bagPanel(){
   h+='<div class="grid"><div class="card wide"><h3><span>儲物戒 Lv '+(S.ring+1)+'</span><span class="tag num">'+used+' / '+cap+'</span></h3>'
     +'<p>每格存放一種物品，數量不限；已裝備的物品不佔格。格子滿了，新種類的物品就收不進來。</p>'
     +'<div class="bar"><i data-k="r" style="width:'+Math.min(100,used/cap*100)+'%"></i></div>'
-    +'<div class="push"><button class="btn pri" data-a="ring" '+(maxed||S.stones<c?'disabled':'')+'>'+(maxed?'已達上限':'擴充 +4 格　'+fmt(c)+' 靈石')+'</button></div></div></div>';
+    +'<div class="push"><button class="btn pri" data-a="ring" '+(maxed||S.stones<c?'disabled':'')+'>'+(maxed?'已達上限':'擴充 +5 格　'+fmt(c)+' 靈石')+'</button></div></div></div>';
   if(!ids.length)return h+'<div class="grid"><div class="card"><p>空空如也。去採集或歷練吧。</p></div></div>';
   h+='<div class="grid">'+ids.map(id=>{
     const it=ITEMS[id],n=S.inv[id];
