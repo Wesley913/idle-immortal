@@ -33,3 +33,20 @@ console.log('qi use ok');
  assert(S.log.some(e=>e.m.startsWith('靈氣耗盡')));
  go({tab:'combat'});assert(els.panel.innerHTML.includes('耗靈氣'));}
 console.log('combat qi ok');
+// 靈氣調度: reserve is kept from auto 升層; short of qi an action goes to 修行 and comes back at the reserve
+{go({a:'stop'});S.realm=0;S.layer=3;S.en={j:100,q:100,s:100};S.cond={q:false,j:false,s:false};S.inv={};S.xp.meditate=0;
+ S.qr=40;const res=d.qrAmt();assert(res>0&&res<=d.qiMax()-d.layerCost(),'reserve '+res);
+ S.qi=res+d.layerCost()-1;d.advance(100);assert(S.layer===3,'kept for actions');
+ S.qi=res+d.layerCost()+5;d.advance(100);assert(S.layer===4&&S.qi>=res,'layer above reserve '+S.layer);
+ // reserve never blocks layering forever: capped at cap minus next layer
+ S.qr=60;S.layer=9;assert(d.qrAmt()<=d.qiMax()-d.layerCost(),'cap');S.layer=4;S.qr=40;
+ // gathering with no qi: switch to 修行, then come back
+ S.qi=0;Math.random=()=>0.99;d.start('gather',0);d.advance(3100);
+ assert(S.act.sk==='meditate'&&S.qb&&S.qb.sk==='gather'&&!S.inv.h0,'went to meditate');
+ go({tab:'meditate'});assert(els.panel.innerHTML.includes('回氣中')&&els.panel.innerHTML.includes('靈氣調度'));
+ for(let i=0;i<400&&S.act.sk==='meditate';i++)d.advance(3000);Math.random=R;
+ assert(S.act.sk==='gather'&&S.act.id===0&&!S.qb,'back to gather '+JSON.stringify(S.act));
+ // manual action cancels; 不保留 keeps the old failure rule
+ S.qi=0;d.advance(3100);assert(S.qb);go({a:'stop'});assert(!S.qb);
+ go({a:'qr',v:'0'});S.qi=0;d.start('gather',0);Math.random=()=>0.1;d.advance(3100);Math.random=R;assert(S.act.sk==='gather','no reserve: stays and fails');}
+console.log('reserve ok');

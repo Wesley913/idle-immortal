@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.65';
+const VERSION='0.01.66';
 const PATCH_NOTES=[
+  ['0.01.66','2026-12-01',['修行頁新增「靈氣調度」：可選不保留、保留 20%／40%／60% 靈氣上限','保留的靈氣不會被自動升層用掉，留給採集、煉製','採集、煉製時靈氣不夠，會自動轉去修行，回到保留量再接著原本的行動（離線也一樣）；不保留時維持原本的規則（靈氣不足常常失敗）','手動開始其他行動或停止，會取消自動接回']],
   ['0.01.65','2026-12-01',['靈氣消耗降低：採集、煉製每次 1～1300（原 2～3200，約降六成）；歷練每次出手、挨打 1～325（原 1～1600，約降八成）']],
   ['0.01.64','2026-12-01',['儲物戒容量提高 25%：起始 15 格（原 12），每次擴充 +5 格（原 +4），最多 45 格（原 36）；舊存檔直接套用']],
   ['0.01.63','2026-12-01',['歷練時每次出手、每次挨打都消耗靈氣（依區域 1～1600）','靈氣不足時攻擊減半、受到的傷害 ×1.5；日誌提醒一次，歷練頁也會標示']],
@@ -340,7 +341,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],ar:0,rz:null,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],ar:0,rz:null,qr:0,qb:null,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};let notesOpen=false;
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -439,6 +440,7 @@ let qiWarn=false;
 function complete(sk,a){
   if(!hasInputs(a))return '材料不足';
   if(!outRoom(a))return '儲物戒已滿';
+  if(S.qr&&S.qi<qiUse(sk,a)){qiBreak(sk,a);return null;}
   if(a.inp)for(const k in a.inp)S.inv[k]-=a.inp[k];
   const qc=qiUse(sk,a);
   if(qc){if(S.qi>=qc){S.qi-=qc;qiWarn=false;}
@@ -549,6 +551,7 @@ function step(dt){
   const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
   if(!fk)S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-2*dt/60000);}
   autoLayer();checkUnlocks();
+  if(S.qb&&S.act&&S.act.sk==='meditate'&&S.qi>=qrAmt()){const b=S.qb;S.qb=null;S.act={t:'skill',sk:b.sk,id:b.id,prog:0};}
   if(S.rz!=null&&S.act&&S.act.sk==='meditate'&&S.hp>=maxHp()){const zi=S.rz;S.rz=null;S.act={t:'combat',z:zi,prog:0,mp:0,rp:0,heat:0};S.cm=null;L('調息完畢，重返'+ZONES[zi].n);}
   if(!S.act)return;
   if(S.fm&&S.act.t==='combat'&&(S.fm.left-=dt)<=0){L(ITEMS[S.fm.i].n+'效力已盡');S.fm=null;}
@@ -576,22 +579,27 @@ function start(sk,id){
   if(S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===id){stop();return;}
   if(!hasInputs(a)){L('材料不足','bad');return;}
   if(!outRoom(a)){L('儲物戒已滿，請先出售或擴充','bad');return;}
-  S.act={t:'skill',sk,id,prog:0};S.cm=null;S.rz=null;
+  S.act={t:'skill',sk,id,prog:0};S.cm=null;S.rz=null;S.qb=null;
 }
 function fight(zi){
   const z=ZONES[zi];if(lv('sword')<z.lv||S.realm<z.rl)return;
   if(S.act&&S.act.t==='combat'&&S.act.z===zi){stop();return;}
   if(S.hp<maxHp()*Math.max(FIGHT_MIN,(S.ar||0)/100)){L('生命不足一半，先修行調息，回滿後自動出戰');rest(zi);return;}
-  S.act={t:'combat',z:zi,prog:0,mp:0,rp:0,heat:0};S.cm=null;S.rz=null;pillOut=false;
+  S.act={t:'combat',z:zi,prog:0,mp:0,rp:0,heat:0};S.cm=null;S.rz=null;S.qb=null;pillOut=false;
 }
-function stop(){S.act=null;S.cm=null;S.rz=null;dirty=true;}
+function stop(){S.act=null;S.cm=null;S.rz=null;S.qb=null;dirty=true;}
 // 調息: leave the fight for the best 修行 step; only a manual 出戰 at low 生命 goes back to zone zi once full (S.rz).
 // Defeat or auto-retreat does not return, so idling in 歷練 needs enough pills.
 const FIGHT_MIN=0.5;
 function rest(zi,back){const a=SK.meditate.acts.filter(x=>x.lv<=lv('meditate')).pop();S.act={t:'skill',sk:'meditate',id:a.id,prog:0};S.cm=null;S.rz=back===false?null:zi;dirty=true;}
 // spend qi on as many layers as affordable, with one log line
+// 靈氣調度: S.qr% of the cap is kept back from auto 升層 for actions; when an action runs short it switches to 修行
+// and comes back once qi is at that reserve again (S.qb = the action to return to). Never more than the cap minus the next layer.
+const QR_OPT=[0,20,40,60], qrAmt=()=>S.qr?Math.min(Math.round(qiMax()*S.qr/100),Math.max(0,qiMax()-layerCost())):0;
+const bestMed=()=>SK.meditate.acts.filter(x=>x.lv<=lv('meditate')).pop();
+function qiBreak(sk,a){S.qb={sk,id:a.id};S.act={t:'skill',sk:'meditate',id:bestMed().id,prog:0};if(T)T.qb=(T.qb||0)+1;dirty=true;}
 function autoLayer(){
-  const from=S.layer;while(S.layer<10&&S.qi>=layerCost()){S.qi-=layerCost();S.layer++;}
+  const from=S.layer;while(S.layer<10&&S.qi-layerCost()>=qrAmt()){S.qi-=layerCost();S.layer++;}
   if(S.layer>from){L('修為精進，達到'+realmName(),'up');if(T)T.layers=(T.layers||0)+S.layer-from;}
 }
 function layerUp(){
@@ -762,7 +770,7 @@ function realmName(){return REALMS[S.realm]+' '+layerName(S.layer);}
 function actLabel(){
   if(!S.act)return null;
   if(S.act.t==='combat')return '歷練　'+ZONES[S.act.z].n+(S.cm?'　'+foe().m:'　探索中');
-  return SK[S.act.sk].n+'　'+getAct(S.act.sk,S.act.id).n;
+  return SK[S.act.sk].n+'　'+getAct(S.act.sk,S.act.id).n+(S.qb?'（回氣後續'+getAct(S.qb.sk,S.qb.id).n+'）':'');
 }
 function actPct(){
   if(!S.act)return 0;
@@ -851,7 +859,7 @@ function realmCard(){
   if(S.layer<10){
     const c=layerCost();
     return '<div class="card wide"><h3><span>修煉：'+realmName()+' → '+layerName(S.layer+1)+'</span><span class="tag num">'+S.layer+' / 10</span></h3>'+qiBar(c)
-      +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'</p>'
+      +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+(qrAmt()?'（另保留 '+fmt(qrAmt())+'，共需 '+fmt(c+qrAmt())+'）':'')+'</p>'
       +'<p>靈氣足夠時自動升層。每層：全屬性 +2；突破成功：全屬性 +10。修到十層後可嘗試突破，或繼續壓境修煉。</p></div>';
   }
   const lc=layerCost(),over=S.layer<LMAX?'<div class="card wide"><h3><span>壓境修煉：'+realmName()+' → '+layerName(S.layer+1)+'</span><span class="tag num">'+S.layer+' / '+LMAX+'</span></h3>'+qiBar(lc)
@@ -870,6 +878,8 @@ function realmCard(){
 function skillPanel(sk){
   let h=skillHead(sk)+'<div class="grid">';
   if(sk==='meditate'){h+=realmCard();
+    if(isOpen('gather'))h+='<div class="card wide"><h3><span>靈氣調度</span>'+(S.qb?'<span class="tag hi">回氣中</span>':'')+'</h3><p>'+(S.qr?'自動升層時保留 '+fmt(qrAmt())+' 靈氣（上限的 '+S.qr+'%）給採集、煉製；行動時靈氣不夠，會自動轉去修行，回到保留量再接著做'+(S.qb?'（目前回氣後續「'+getAct(S.qb.sk,S.qb.id).n+'」）':'')+'。保留越多，行動越順，升層越慢。':'不保留：靈氣一夠就自動升層。採集、煉製時靈氣不夠會常常失敗。')+'</p>'
+      +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+QR_OPT.map(v=>'<button class="btn'+(S.qr===v?' pri':'')+'" data-a="qr" data-v="'+v+'" aria-pressed="'+(S.qr===v)+'">'+(v?'保留 '+v+'%':'不保留')+'</button>').join('')+'</div></div>';
     if(isOpen('market'))h+='<div class="card wide"><h3><span>靈石輔助修行</span>'+(S.ss?'<span class="tag">開啟中</span>':'')+'</h3><p>修行時燃燒靈石，靈氣加倍。每次約消耗該手段靈氣的一半（'+SK.meditate.acts.filter(a=>a.lv<=lv(sk)).slice(-1).map(a=>a.n+' 每次 '+fmt(ssCost(a))+' 靈石').join('')+'）；靈氣已滿或靈石不足時不消耗。</p><div class="push"><button class="btn'+(S.ss?' pri':'')+'" data-a="ss" aria-pressed="'+S.ss+'">'+(S.ss?'✓ 靈石輔助中':'開啟靈石輔助')+'</button></div></div>';}
   // grouped skills (採集, 煉製) show one group at a time; default to the running action's group
   const gs=[...new Set(SK[sk].acts.map(a=>a.grp).filter(Boolean))];
@@ -1156,6 +1166,7 @@ function showOffline(t,ms){
   if(t.runs)li.push('完成歷練 '+t.runs+' 趟');
   if(t.kills)li.push('擊敗妖獸 '+t.kills+' 場'+(t.yg?'，因果 +'+t.yg:''));
   for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
+  if(t.qb)li.push('靈氣用完自動轉修行 '+t.qb+' 次');
   if(t.fails)li.push('靈氣不足，行動失敗 '+t.fails+' 次');
   if(t.pills)li.push('歷練中服用丹藥 '+t.pills+' 顆');
   if(t.died)li.push('途中重傷撤退，之後轉為修行調息');
@@ -1183,6 +1194,7 @@ document.addEventListener('click',function(e){
     case 'draw':draw(+d.n);break;
     case 'gf':gfToggle(d.k);break;
     case 'ar':S.ar=+d.v;break;
+    case 'qr':S.qr=+d.v;if(!S.qr)S.qb=null;break;
     case 'buy':buyMk(+d.i);break;
     case 'buytc':buyTc();break;
     case 'mkref':mkRefresh();break;
@@ -1252,7 +1264,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,eat,QI_USE,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,eat,QI_USE,qrAmt,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
