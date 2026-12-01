@@ -22,8 +22,8 @@ go({tab:'gather'});assert(els.panel.innerHTML.includes('靈氣 −1')&&els.panel
 S.qi=0;d.start('meditate',0);d.advance(3100);assert(S.qi>0,'meditate gives');
 console.log('qi use ok');
 // 歷練: each swing and each blow taken costs 靈氣; without it you hit half as hard and take 1.5×
-{go({a:'stop'});S.realm=1;S.layer=10;S.xp.sword=1e4;S.xp.vit=1e4;S.hp=d.maxHp();S.ar=0;S.pill=null;
- S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e9;
+{go({a:'stop'});S.realm=1;S.layer=10;S.xp.sword=1e4;S.xp.vit=0;S.hp=d.maxHp();S.ar=0;S.pill=null;
+ S.act={t:'combat',z:3,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e9;
  S.qi=1000;Math.random=()=>0.5;d.advance(2000);const paid=1000-S.qi;
  assert(paid>=2&&paid%1===0,'combat pays '+paid);
  const swing=q=>{S.qi=q;S.cm.hp=1e9;S.act.mp=-1e9;S.act.prog=0;const a=S.cm.hp;for(let i=0;i<20;i++)d.advance(500);return a-S.cm.hp;};

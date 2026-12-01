@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.72';
+const VERSION='0.01.73';
 const PATCH_NOTES=[
+  ['0.01.73','2026-12-01',['屬性跨界倍增：六項屬性乘上境界倍率，每升一個大境界 ×1.6（煉氣 ×1 → 渡劫約 ×43），突破當下屬性、生命、傷害、防禦大幅跳升','妖獸與回復丹藥依所屬境界同步放大：同境界難度不變，高境界回頭打低境界區域會碾壓','經驗、福緣、出手速度、閃避、暴擊仍按基礎值計算；角色頁顯示基礎值與境界倍率']],
   ['0.01.72','2026-12-01',['坊市的靈獸蛋只在金丹期起、且沒有養靈寵（也沒在孵化）時上架；養了靈寵時只顯示出售靈寵']],
   ['0.01.71','2026-12-01',['靈寵同一時間只能養一隻；想換，要先到坊市賣掉（1.5 萬靈石）','靈獸蛋改為赭殼、碧殼、雲紋三種，不直接寫出是什麼靈寵，只能從蛋殼顏色與孵化時的徵兆判斷','坊市新增「靈獸」：三種蛋常備，每顆 6 萬靈石；不想要的蛋可在儲物戒賣出（3000 靈石）','仙緣遇到的蛋改為隨機種類，可能重複']],
   ['0.01.70','2026-12-01',['新增「靈寵」（洞府頁）：陸「尋寶靈鼠」採集耗時 −10%、海「碧水靈龜」修行靈氣 +10%、空「青羽靈鶴」歷練傷害 +10%','金丹期起，仙緣有機會遇到靈獸蛋（尚未擁有的種類）；在洞府開始孵化並灌注 3 萬靈氣即破殼，一次孵一顆','每隻靈寵讓儲物戒 +5 格']],
@@ -220,7 +221,10 @@ const ARM=['凡鐵甲','青銅甲','寒鐵甲','赤銅甲','星隕甲','玄金�
 const LOOT=['狼牙','山魈毛','虎骨','火蜥鱗','冰蛟角','魔核','鬼將令','雷鵬羽','天魔心'];
 const LV=[1,8,18,30,45,65,75,85,95], NT=LV.length;
 const HP_=[2,5,12,30,80,220,600,1600,4500], OP=[3,7,15,35,90,240,650,1800,5000], PP=[8,20,50,120,320,900,2400,6500,18000], LP=[6,15,40,100,260,700,1900,5200,14000];
-const HEAL=[25,60,120,220,380,650,1000,1500,2200], ATK=[3,6,10,15,22,32,45,62,85], DEF=[2,5,9,14,20,30,42,58,80];
+// 跨界: every realm multiplies attributes (and so 生命／傷害／防禦) by RM_STEP; monsters and healing pills scale with the
+// realm their zone / tier belongs to (ZRL), so a higher realm overpowers lower zones. Ratio effects (經驗、福緣、速度) use the unmultiplied value.
+const RM_STEP=1.6, rMul=r=>Math.pow(RM_STEP,r), ZRL=[0,0,0,1,2,3,4,5,6];
+const HEAL=[25,60,120,220,380,650,1000,1500,2200].map((h,i)=>Math.round(h*rMul(ZRL[i]))), ATK=[3,6,10,15,22,32,45,62,85], DEF=[2,5,9,14,20,30,42,58,80];
 const GX=[8,16,30,55,100,180,300,500,800], GI=[3000,3000,3500,3500,4000,4500,5000,5500,6000];
 const AX=[12,26,50,90,170,320,550,900,1500], FX=[20,40,80,150,300,600,1000,1700,2800];
 const ITEMS={};
@@ -297,7 +301,7 @@ const ZONES=[
  {n:'九幽冥河',m:'鬼將',hp:2370,atk:64,xp:550,st:[450,800],lv:75,rl:4},
  {n:'雷澤',m:'雷鵬',hp:4005,atk:75,xp:900,st:[800,1400],lv:85,rl:5},
  {n:'天外戰場',m:'天魔',hp:6500,atk:85,xp:1500,st:[1400,2400],lv:95,rl:6}];
-ZONES.forEach((z,i)=>{z.drop=[['h'+i,.5,1,3],['o'+i,.4,1,3],['l'+i,.3,1,1]];});
+ZONES.forEach((z,i)=>{z.drop=[['h'+i,.5,1,3],['o'+i,.4,1,3],['l'+i,.3,1,1]];z.rl=ZRL[i];z.hp=Math.round(z.hp*rMul(z.rl));z.atk=Math.round(z.atk*rMul(z.rl));});
 // 歷練 熱度: every 探索 step (EXPLORE_MS) raises heat; low heat = small monsters or nothing, from HEAT_MID a 首領 may show,
 // at full heat a 稀有首領 may show (meeting it cools heat to 0). Leaving 歷練 for any reason loses the heat.
 const EXPLORE_MS=3000, HEAT_MAX=100, HEAT_MID=50, HEAT_STEP=1, HEAT_KILL=2, MOB_P=0.6, BOSS_P=0.04, RARE_P=0.05;
@@ -385,9 +389,11 @@ function gfToggle(k){const on=S.gfOn||(S.gfOn=[]),i=on.indexOf(k);if(i>=0){on.sp
 function gfList(){const gf=S.gf||{},own=GF.filter(g=>gf[g[0]]),act=gfAct(),full=act.length>=gfSlots();
   return own.map(g=>{const on=act.includes(g[0]);return '<div class="row"><p>'+g[1]+'　<span class="num">第 '+gf[g[0]]+' / '+GF_MAX+' 重</span></p><p class="num" style="color:var(--ink)">'+g[2]+' '+(g[3]>0?'+':'')+g[3]*gf[g[0]]+'%'+(on?'':'（未運轉）')+'　<button class="btn'+(on?' pri':'')+'" data-a="gf" data-k="'+g[0]+'" aria-pressed="'+on+'" '+(!on&&full?'disabled':'')+'>'+(on?'運轉中':'運轉')+'</button></p></div>';}).join('')
     +'<p style="font-size:12.5px">可同時運轉 '+gfSlots()+' 部功法（境界越高越多），目前 '+act.length+' / '+gfSlots()+'；未運轉的不生效，點按鈕切換。</p>';}
-const maxHp=()=>Math.floor((20+attr()*4+lv('vit')*4)*(1+gdV(1)/100)*(1+gfV('hp')/100));
-const maxHit=()=>(3+attr()*0.6+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*(1+0.05*S.up.dojo)*(fmOn('f0')?1.3:1)*(1+gdV(6)/100)*(1+gfV('atk')/100)*(1+petV(2)/100);
-const defense=()=>(attr()*0.3+lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0))*(1+gfV('def')/100);
+const fmt1=v=>v<10?v.toFixed(2).replace(/0$/,''):v<100?v.toFixed(1):fmt(v);
+const realmM=()=>rMul(S.realm), attrShow=()=>Math.round(attr()*realmM());
+const maxHp=()=>Math.floor((20+attr()*4+lv('vit')*4)*realmM()*(1+gdV(1)/100)*(1+gfV('hp')/100));
+const maxHit=()=>(3+attr()*0.6+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*realmM()*(1+0.05*S.up.dojo)*(fmOn('f0')?1.3:1)*(1+gdV(6)/100)*(1+gfV('atk')/100)*(1+petV(2)/100);
+const defense=()=>(attr()*0.3+lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0))*realmM()*(1+gfV('def')/100);
 const atkIv=()=>Math.round(ROUND*100/(100+attr())*(tired('combat')?TIRED:1)), dodge=()=>Math.min(0.3,attr()*0.001), crit=()=>Math.min(0.5,0.05+attr()*0.002);
 const luckDrop=()=>(1+attr()*0.004)*(1+gfV('luck')/100), luckStone=()=>1+attr()*0.002, luckDbl=()=>attr()*0.0004;
 // mastery: per-action level from repeats; −0.2% time and +0.5% double-output chance per level
@@ -553,7 +559,7 @@ const supplyN=()=>Object.keys(S.inv).filter(k=>ITEMS[k]&&ITEMS[k].heal).reduce((
 function round(){
   const z=foe();if(!z)return;
   if(Math.random()<dodge())return;
-  S.hp-=Math.floor(Math.random()*(z.atk+1)*100/(100+defense())*(fmOn('f1')?0.7:1)*(payQi()?1:QI_HURT));
+  const k=100*rMul(ZONES[S.act.z].rl);S.hp-=Math.floor(Math.random()*(z.atk+1)*k/(k+defense())*(fmOn('f1')?0.7:1)*(payQi()?1:QI_HURT));
   // 補給: below half 生命 eat the chosen pill, or any other healing pill once it runs out; no log per pill (counted for 閉關歸來)
   if(S.hp>0&&S.hp<maxHp()*0.5&&S.pill){const k=supply();
     if(k){S.inv[k]--;if(S.inv[k]<=0)delete S.inv[k];S.hp=Math.min(maxHp(),S.hp+ITEMS[k].heal);if(T)T.pills=(T.pills||0)+1;}
@@ -656,7 +662,7 @@ function tribulation(){
 }
 // bk: record of the last breakthrough, replayed by showBreak(); the outcome is already decided when it plays
 let bk=null,bkTimer=0,bkPlaying=false;
-const snap=()=>({realm:S.realm,layer:S.layer,mh:maxHp(),attr:attr(),qm:qiMax(),hp:Math.floor(S.hp),qi:S.qi});
+const snap=()=>({realm:S.realm,layer:S.layer,mh:maxHp(),attr:attrShow(),qm:qiMax(),hp:Math.floor(S.hp),qi:S.qi});
 function breakthrough(){
   if(S.realm>=TOP||S.layer<10)return;
   if(S.qi<breakCost()||lv('meditate')<BREQ[S.realm]||!hasMat())return;
@@ -1039,9 +1045,9 @@ function charPanel(){
   let h='<div class="head"><h2>'+ic('char')+'角色</h2><span class="realm">'+realmName()+'</span></div><div class="grid">';
   const A=attr(),pct=v=>(v*100).toFixed(1)+'%';
   const gfS=k=>gfV(k)?'　× '+GF.find(g=>g[0]===k)[1]+' '+(gfV(k)>0?'+':'')+gfV(k)+'%':'',gf=S.gf||{},own=GF.filter(g=>gf[g[0]]);
-  h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界 +'+(attrBase()-10)+(tr?'　法寶 +'+tr.at:'')+'</span></h3>'
-    +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+A+'</b></div>').join('')+'</div>'
-    +'<p style="font-size:12.5px">開局各 10 點；每升一層全屬性 +2，每次突破全屬性 +10。</p></div>';
+  h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界倍率 ×'+fmt1(realmM())+(tr?'　法寶 +'+tr.at:'')+'</span></h3>'
+    +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+fmt(attrShow())+'</b></div>').join('')+'</div>'
+    +'<p style="font-size:12.5px">基礎值 '+A+'（開局各 10 點；每升一層 +2，每次突破 +10）× 境界倍率 '+fmt1(realmM())+'（每升一個大境界 ×'+RM_STEP+'）。生命、傷害、防禦按倍率後的屬性計算；經驗、福緣、出手速度、閃避、暴擊按基礎值計算。</p></div>';
   // only what the player has reached is shown, so the page does not spoil later content
   const known=SK.meditate.acts.filter(a=>!actLocked('meditate',a)),hidden=SK.meditate.acts.length-known.length;
   const cbt=isOpen('combat'),gear=isOpen('craft')||cbt;
@@ -1057,9 +1063,9 @@ function charPanel(){
     +'<p style="font-size:12.5px">神（神識）：'+(isOpen('craft')||S.realm>=1?[isOpen('craft')&&'煉製',S.realm>=1&&'天劫'].filter(Boolean).join('與')+'會消耗，':'')+'只有修行有機率慢慢回復。靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
   h+='<div class="card"><h3><span>'+(cbt?'戰鬥屬性':'修為')+'</span></h3>'
     +row('靈氣',fmt(S.qi)+' / '+fmt(qiMax()),'上限隨境界與層數提高；滿了之後得到的靈氣不再增加')
-    +row('生命',Math.floor(hp)+' / '+mh,'20 + 根骨 '+A+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+gfS('hp')+'。只在修行或閒置時回復（每秒 2%），或服用丹藥')
-    +(cbt?row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+A+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 演武場 +'+5*S.up.dojo+'%'+gfS('atk'))
-    +row('防禦',defense().toFixed(1),'根骨 '+A+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0)+gfS('def'))
+    +row('生命',Math.floor(hp)+' / '+mh,'（20 + 根骨 '+A+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+'）× 境界 '+fmt1(realmM())+gfS('hp')+'。只在修行或閒置時回復（每秒 2%），或服用丹藥')
+    +(cbt?row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+A+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 境界 '+fmt1(realmM())+' × 演武場 +'+5*S.up.dojo+'%'+gfS('atk'))
+    +row('防禦',defense().toFixed(1),'（根骨 '+A+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0)+'）× 境界 '+fmt1(realmM())+gfS('def'))
     +row('出手間隔',(atkIv()/1000).toFixed(2)+' 秒','2 秒 × 100 ÷（100 + 身法 '+A+'）')
     +row('閃避率',pct(dodge()),'身法 × 0.1%（最高 30%）')
     +row('暴擊率',pct(crit()),'5% + 神識 × 0.2%（最高 50%），暴擊 1.5 倍傷害'):'')
@@ -1340,7 +1346,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,normalize,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
