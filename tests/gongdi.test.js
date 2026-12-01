@@ -13,7 +13,7 @@ S.gd[1]=72*9;assert(Math.abs(d.maxHp()-hp0*1.105)<=1,'大成');S.gd[1]=81*9;asse
 // milestone log when crossing 81 周天 on a real completion
 S.gd[0]=81*9-1;S.en={j:100,q:100,s:100};d.advance(3100);assert(S.log.some(e=>e.m.includes('吐納引氣 功底圓滿')),'log');
 // 修行 page: best first, only the next locked step, then a count line
-for(let x=0;d.lv('meditate')<30;x+=500)S.xp.meditate=x;go({tab:'meditate'});const h=els.panel.innerHTML;
+S.realm=2;for(let x=0;d.lv('meditate')<30;x+=500)S.xp.meditate=x;go({tab:'meditate'});const h=els.panel.innerHTML;
 const iNext=h.indexOf('凝練元神'),iBest=h.indexOf('固化靈力'),iLow=h.indexOf('吐納引氣');
 assert(iNext>0&&iNext<iBest&&iBest<iLow&&!h.includes('感悟天地')&&h.includes('還有 5 個修行手段未解鎖'),'order');
 // char page lists only the steps already reached
