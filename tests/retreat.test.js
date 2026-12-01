@@ -23,3 +23,10 @@ go({tab:'combat'});assert(els.panel.innerHTML.includes('調息中'));
 // manual action cancels the return
 go({a:'start',sk:'meditate',id:'0'});go({a:'stop'});assert(S.rz===null);
 console.log('retreat ok');
+// 生命 does not come back in 歷練 or other work; 修行 / idle heal; pills heal on demand
+S.ar=0;S.rz=null;S.realm=1;S.hp=10;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};S.cm=null;{const R=Math.random;Math.random=()=>0.99;d.advance(2500);Math.random=R;}
+assert(S.hp===10,'no regen in combat '+S.hp);
+S.act={t:'skill',sk:'gather',id:0,prog:0};S.inv={};d.advance(1000);assert(S.hp===10,'no regen gathering');
+go({a:'stop'});d.advance(1000);assert(S.hp>10,'idle heals');
+S.hp=10;S.inv.p0=2;go({tab:'bag'});assert(els.panel.innerHTML.includes('data-a="eat"'));go({a:'eat',i:'p0'});assert(S.hp===10+25&&S.inv.p0===1,'eat '+S.hp);
+console.log('heal ok');

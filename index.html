@@ -130,8 +130,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.59';
+const VERSION='0.01.60';
 const PATCH_NOTES=[
+  ['0.01.60','2026-12-01',['生命不再自動回復：歷練、採集、煉製時都不回血，只有修行或閒置休息時回復（每秒 2%），或服用丹藥','儲物戒中的回復丹藥新增「服用」按鈕，可隨時吃藥回血']],
   ['0.01.59','2026-12-01',['歷練改為「熱度」制，取代上一版的一趟制：在同一區域歷練越久熱度越高（每 3 秒探索 +1，擊敗小怪 +2，上限 100）','熱度未滿 50（初級）：只會遇到小怪或一路無事；50 起（中級）：每次探索 4% 遇到首領；熱度滿：再加 5% 遇到稀有首領，擊敗稀有首領後熱度歸零','撤退、重傷或自動撤退，熱度歸零','因果：小怪 +1、首領 +10、稀有首領 +30；取消上一版的精英怪、寶箱、陷阱等事件與歷練中持續扣氣']],
   ['0.01.58','2026-12-01',['歷練改為「一趟」制：每趟固定時間（後山野林 5 分鐘，逐區增加到天外戰場 30 分鐘），完成後自動開始下一趟','進度每到 20%、40%、60%、80% 遇到一件事：精英怪、妖獸群（要打贏才繼續）、寶箱、奇遇（同仙緣）、陷阱（扣生命與氣，可閃避）；100% 是首領戰','連續完成同一區域的趟數會提高「稀有首領」出現率（2% 起，每趟 +1%，最高 30%），遇到後重新累積；稀有首領更強，必掉首領材料並有機率掉天材地寶','中途撤退、重傷或自動撤退：這一趟的進度歸零，連續趟數保留','取消舊的首領出現率與休養時間；因果改由精英怪、妖獸群 +3、首領 +10、稀有首領 +30']],
   ['0.01.57','2026-12-01',['歷練重傷後不再停擺：自動改為修行調息，生命回滿後自動重返原區域（離線也一樣）','新增「自動撤退」：可設定生命低於 20%／30%／50% 時撤退調息，預設不撤退','生命不足一半時按出戰，會先修行調息，回滿後自動出戰','日誌不再記錄每一隻擊殺，只記首領、稀有材料（首領材料、天材地寶）與儲物戒已滿']],
@@ -518,8 +519,8 @@ function round(){
   dirty=true;
 }
 function step(dt){
-  const rate=(S.act&&S.act.t==='combat')?0.004:0.02;
-  S.hp=Math.min(maxHp(),S.hp+maxHp()*rate*dt/1000);
+  // 生命 only comes back while resting (no action) or in 修行; 歷練 and other work do not heal — pills do
+  if(!S.act||S.act.sk==='meditate')S.hp=Math.min(maxHp(),S.hp+maxHp()*0.02*dt/1000);
   updCond();
   gain('q',(S.act?2:5)*dt/60000*(1+gdV(0)/100));if(!S.act)gain('j',2*dt/60000);
   // 精: the clock runs per non-修行 skill; switching resets it, 修行 clears it
@@ -651,6 +652,7 @@ const mkCheck=()=>{if(!S.mk||Date.now()>=S.mk.t)mkGen();};
 function buyMk(i){mkCheck();const g=S.mk.g[i];if(!g||g.n<1)return;const c=mkPrice(g.i);if(S.stones<c||!hasRoom(g.i))return;S.stones-=c;g.n--;addItem(g.i,1);L('坊市購得 '+ITEMS[g.i].n,'good');}
 function buyTc(){const id='c'+S.realm;if(!ITEMS[id])return;const c=TC_P[S.realm];if(S.stones<c||!hasRoom(id))return;S.stones-=c;addItem(id,1);L('坊市購得 '+ITEMS[id].n,'good');}
 function mkRefresh(){const c=mkRef();if(S.stones<c)return;S.stones-=c;const t=S.mk.t;mkGen();S.mk.t=t;}
+function eat(id){const it=ITEMS[id];if(!it||!it.heal||(S.inv[id]||0)<1||S.hp>=maxHp())return;S.inv[id]--;if(S.inv[id]<=0)delete S.inv[id];S.hp=Math.min(maxHp(),S.hp+it.heal);L('服下'+it.n+'，生命 +'+it.heal,'good');}
 function useIt(id){const u=USEIT[id];if(!u||(S.inv[id]||0)<1)return;S.inv[id]--;if(S.inv[id]<=0)delete S.inv[id];gain(u[1],u[2]);updCond();L('服用'+u[0]+'：'+EN.find(e=>e[0]===u[1])[1]+' +'+u[2],'good');}
 function sell(id,n){
   const have=S.inv[id]||0;const c=n==='all'?have:Math.min(have,+n);if(c<=0)return;
@@ -922,6 +924,7 @@ function bagPanel(){
     if(it.k==='fm')btns='<button class="btn pri" data-a="fm" data-i="'+id+'">布陣</button> '+btns;
     if(it.k==='wpn'||it.k==='arm'||it.k==='trs')btns='<button class="btn pri" data-a="equip" data-i="'+id+'">裝備</button> '+btns;
     if(it.k==='use')btns='<button class="btn pri" data-a="use" data-i="'+id+'">服用</button> '+btns;
+    if(it.k==='pill')btns='<button class="btn pri" data-a="eat" data-i="'+id+'" '+(S.hp>=maxHp()?'disabled':'')+'>服用</button> '+btns;
     if(it.k==='pill')btns='<button class="btn '+(S.pill===id?'pri':'')+'" data-a="pill" data-i="'+id+'">'+(S.pill===id?'自動服用中':'設為自動服用')+'</button> '+btns;
     return '<div class="card item" data-a="info" data-i="'+id+'"><h3><button class="nm" data-a="info" data-i="'+id+'">'+iname(id)+'</button><span class="num">×'+fmt(n)+'</span></h3><p>'+KIND_NAME[it.k]+'　單價 '+it.p+(it.atk?'　攻擊 +'+it.atk:'')+(it.def?'　防禦 +'+it.def:'')+(it.heal?'　回復 '+it.heal:'')+(it.at?'　全屬性 +'+it.at+'　天劫減免 '+it.tr+'%':'')+(it.fe?'　'+it.fe:'')+(it.en?'　'+EN.find(e=>e[0]===it.en)[1]+' +'+it.amt:'')+'</p><div class="push row" style="justify-content:flex-start;flex-wrap:wrap">'+btns+'</div></div>';
   }).join('')+'</div>';
@@ -930,7 +933,7 @@ function bagPanel(){
   return h;
 }
 // item dialog: category, what it does, what uses it and where it comes from — all derived from SK/ZONES so new recipes show up automatically
-const USE={herb:'煉製丹藥的材料，也可播種於靈田（每次 '+SEED+' 株）',ore:'煉製武器、法寶、陣圖的材料',pill:'歷練中生命偏低時自動服用（需在儲物戒設定）',
+const USE={herb:'煉製丹藥的材料，也可播種於靈田（每次 '+SEED+' 株）',ore:'煉製武器、法寶、陣圖的材料',pill:'回復生命：可在儲物戒直接服用，或設為歷練中生命偏低時自動服用',
   elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',trs:'裝備後提高全部基本屬性，並減輕天劫',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料',boss:'首領掉落的稀有材料',tc:'境界突破必需的資源，每次嘗試消耗一份',byp:'採集時偶爾伴生的靈物，可煉製天材地寶',use:'服用後立即回復'};
 function itemInfo(id){
   const it=ITEMS[id],src=[],uses=[];
@@ -975,7 +978,7 @@ function charPanel(){
     +'<p style="font-size:12.5px">神（神識）：'+(isOpen('craft')||S.realm>=1?[isOpen('craft')&&'煉製',S.realm>=1&&'天劫'].filter(Boolean).join('與')+'會消耗，':'')+'只有修行有機率慢慢回復。靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
   h+='<div class="card"><h3><span>'+(cbt?'戰鬥屬性':'修為')+'</span></h3>'
     +row('靈氣',fmt(S.qi)+' / '+fmt(qiMax()),'上限隨境界與層數提高；滿了之後得到的靈氣不再增加')
-    +row('生命',Math.floor(hp)+' / '+mh,'20 + 根骨 '+A+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+gfS('hp'))
+    +row('生命',Math.floor(hp)+' / '+mh,'20 + 根骨 '+A+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+gfS('hp')+'。只在修行或閒置時回復（每秒 2%），或服用丹藥')
     +(cbt?row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+A+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 演武場 +'+5*S.up.dojo+'%'+gfS('atk'))
     +row('防禦',defense().toFixed(1),'根骨 '+A+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0)+gfS('def'))
     +row('出手間隔',(atkIv()/1000).toFixed(2)+' 秒','2 秒 × 100 ÷（100 + 身法 '+A+'）')
@@ -1157,6 +1160,7 @@ document.addEventListener('click',function(e){
     case 'buytc':buyTc();break;
     case 'mkref':mkRefresh();break;
     case 'use':useIt(d.i);break;
+    case 'eat':eat(d.i);break;
     case 'sell':sell(d.i,d.n);break;
     case 'equip':equip(d.i);break;
     case 'unequip':unequip(d.s);break;
@@ -1221,7 +1225,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,eat,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
