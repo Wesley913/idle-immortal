@@ -27,3 +27,6 @@ s.inv={h0:1};s.wh.i={h0:5};d.take('h0',3);assert(!s.inv.h0&&s.wh.i.h0===3);
 console.log('warehouse ok');
 // blocked buttons explain themselves
 s.stones=0;s.wh.l=0;go({tab:'home'});assert(els.panel.innerHTML.includes('data-why="靈石差'),'why attr');go({a:'wh',why:'靈石差 1,000'});assert(els.toasts.innerHTML.includes('靈石差 1,000')&&s.wh.l===0,'why toast');
+// warehouse tiles live on the ring page, dashed; dialog offers 取出
+s.inv={h0:1,h1:1};s.wh.i={o0:3};go({tab:'bag'});{const h=els.panel.innerHTML;assert(!/class="tile[^"]*wh"[^>]*h1/.test(h)&&h.includes('class="tile wh"')&&h.includes('aria-label="倉庫 ')&&h.includes('倉庫</h3>'),'wh tiles');}
+go({a:'info',i:'o0'});assert(els.modal.innerHTML.includes('從倉庫取出 3')&&els.modal.innerHTML.includes('倉庫 3'));go({a:'whOut',i:'o0'});assert(s.inv.o0===3&&!s.wh.i.o0);go({a:'closeModal'});
