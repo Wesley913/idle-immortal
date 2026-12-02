@@ -25,3 +25,5 @@ assert(els.panel.innerHTML.includes('快速歸庫'));go({a:'stash'});assert(s.wh
 // consumption takes ring first, then warehouse
 s.inv={h0:1};s.wh.i={h0:5};d.take('h0',3);assert(!s.inv.h0&&s.wh.i.h0===3);
 console.log('warehouse ok');
+// blocked buttons explain themselves
+s.stones=0;s.wh.l=0;go({tab:'home'});assert(els.panel.innerHTML.includes('data-why="靈石差'),'why attr');go({a:'wh',why:'靈石差 1,000'});assert(els.toasts.innerHTML.includes('靈石差 1,000')&&s.wh.l===0,'why toast');

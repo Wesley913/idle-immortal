@@ -21,7 +21,7 @@ html[data-theme=gray]{--page:#ffffff; --surface:#f5f5f5; --card:#ebebeb; --track
 html[data-theme=gray] .bar{box-shadow:inset 0 0 0 1px #000}
 html[data-theme=gray] .bar>i,html[data-theme=gray] .card,html[data-theme=gray] .btn{transition:none}
 html[data-theme=gray] .short{font-weight:700;text-decoration:underline}
-html[data-theme=gray] .btn.stop,html[data-theme=gray] .btn:disabled{box-shadow:inset 0 0 0 1px #000}
+html[data-theme=gray] .btn.stop,html[data-theme=gray] .btn:disabled,html[data-theme=gray] .btn[aria-disabled=true]{box-shadow:inset 0 0 0 1px #000}
 .brand h1,.head h2,.card h3,.dlg h3{font-family:var(--font-d);font-weight:600}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--page);}
@@ -82,7 +82,7 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .btn:hover{background:var(--tint2)}
 .btn.pri{background:var(--act);color:var(--on-act);font-weight:500}
 .btn.stop{background:var(--warn-tint);color:var(--warn)}
-.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.4;cursor:not-allowed}
 
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
 .tab{flex:0 0 auto;background:var(--tint0);border:0;border-radius:999px;padding:8px 16px;min-height:40px;color:var(--ink2);white-space:nowrap}
@@ -150,9 +150,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.88';
+const VERSION='0.01.89';
 const PATCH_NOTES=[
-  ['0.01.88','2026-12-02',['條件不足時按「突破」會跳出提示，列出缺少的靈氣、修行等級與各項突破資源']],
+  ['0.01.89','2026-12-02',['所有條件不足的按鈕都可以按，按下會跳出原因：靈石、靈氣差多少、缺哪些材料、已達上限等（升級、擴建、強化、購買、靈田、仙緣、孵化…）']],
+ ['0.01.88','2026-12-02',['條件不足時按「突破」會跳出提示，列出缺少的靈氣、修行等級與各項突破資源']],
  ['0.01.87','2026-12-02',['境界突破按鈕無法按時，直接顯示原因（靈氣不足並列出差額、修行等級不足、突破資源不足）']],
  ['0.01.86','2026-12-02',['畫面最下方註明作者 Wesley']],
  ['0.01.85','2026-12-02',['什麼都不做（靜坐）時，神也會緩慢恢復（每分鐘 +1）；氣、精原本就會恢復']],
@@ -447,7 +448,7 @@ const gfV=k=>{if(!gfAct().includes(k))return 0;const g=GF.find(x=>x[0]===k);retu
 function gfToggle(k){const on=S.gfOn||(S.gfOn=[]),i=on.indexOf(k);if(i>=0){on.splice(i,1);return;}if(!(S.gf||{})[k]||gfAct().length>=gfSlots())return;on.push(k);}
 // shared by 仙緣 and 角色: owned 功法 with a 運轉/停止 button each
 function gfList(){const gf=S.gf||{},own=GF.filter(g=>gf[g[0]]),act=gfAct(),full=act.length>=gfSlots();
-  return own.map(g=>{const on=act.includes(g[0]);return '<div class="row"><p>'+g[1]+'　<span class="num">第 '+gf[g[0]]+' / '+GF_MAX+' 重</span></p><p class="num" style="color:var(--ink)">'+g[2]+' '+(g[3]>0?'+':'')+g[3]*gf[g[0]]+'%'+(on?'':'（未運轉）')+'　<button class="btn'+(on?' pri':'')+'" data-a="gf" data-k="'+g[0]+'" aria-pressed="'+on+'" '+(!on&&full?'disabled':'')+'>'+(on?'運轉中':'運轉')+'</button></p></div>';}).join('')
+  return own.map(g=>{const on=act.includes(g[0]);return '<div class="row"><p>'+g[1]+'　<span class="num">第 '+gf[g[0]]+' / '+GF_MAX+' 重</span></p><p class="num" style="color:var(--ink)">'+g[2]+' '+(g[3]>0?'+':'')+g[3]*gf[g[0]]+'%'+(on?'':'（未運轉）')+'　<button class="btn'+(on?' pri':'')+'" data-a="gf" data-k="'+g[0]+'" aria-pressed="'+on+'" '+(!on&&full?off('運轉中的功法已滿，先停下一門'):'')+'>'+(on?'運轉中':'運轉')+'</button></p></div>';}).join('')
     +'<p style="font-size:12.5px">可同時運轉 '+gfSlots()+' 部功法（境界越高越多），目前 '+act.length+' / '+gfSlots()+'；未運轉的不生效，點按鈕切換。</p>';}
 const fmt1=v=>v<10?v.toFixed(2).replace(/0$/,''):v<100?v.toFixed(1):fmt(v);
 const realmM=()=>rMul(S.realm), attrShow=()=>Math.round(attr()*realmM());
@@ -742,6 +743,9 @@ function tribulation(){
 let bk=null,bkTimer=0,bkPlaying=false;
 const snap=()=>({realm:S.realm,layer:S.layer,mh:maxHp(),attr:attrShow(),qm:qiMax(),hp:Math.floor(S.hp),qi:S.qi});
 // what still blocks 境界突破, for the toast on a press that cannot go through
+// a blocked button stays pressable and explains itself in a toast
+const off=w=>'aria-disabled="true" data-why="'+w+'"';
+function enhMiss(){const c=enhCost(S.eq.t),m=[];if(have(c.b)<c.bn)m.push(ITEMS[c.b].n+' 差 '+(c.bn-have(c.b)));if(S.stones<c.st)m.push('靈石差 '+fmt(c.st-S.stones));if(S.qi<c.qi)m.push('靈氣差 '+fmt(c.qi-S.qi));return '無法強化：'+m.join('、');}
 function breakMiss(){const m=[],c=breakCost(),req=BREQ[S.realm];if(S.qi<c)m.push('靈氣差 '+fmt(c-S.qi));if(lv('meditate')<req)m.push('修行需 Lv '+req);
   for(const [k,n] of Object.entries(breakMat(S.realm)))if(have(k)<n)m.push(ITEMS[k].n+' 差 '+(n-have(k)));return m;}
 function breakthrough(){
@@ -848,7 +852,7 @@ function whOut(id){const n=S.wh.i[id]||0;if(!n)return;if(!hasRoom(id)){L('儲物
 function whCard(){const u=whUsed(),c=whCap(),max=S.wh.l>=WH_MAX,ids=Object.keys(S.wh.i);
   return '<div class="card wide"><h3><span>倉庫</span><span class="tag num">'+u+' / '+c+' 格</span></h3><p>在儲物戒道具視窗按「存入倉庫」整疊存放，不佔戒指格；用時再取出（點道具取出）。儲物戒的「快速歸庫」可一次存入戰利品、首領材料與財物；煉製、突破、強化、播種可直接用倉庫的材料。</p>'
     +(ids.length?'<div class="push row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">'+ids.map(id=>'<button class="btn" data-a="whOut" data-i="'+id+'">'+iname(id)+' <span class="num">×'+fmt(S.wh.i[id])+'</span></button>').join('')+'</div>':'')
-    +'<div class="push"><button class="btn" data-a="wh" '+(max||S.stones<whCost()?'disabled':'')+'>'+(max?'已達上限':'擴建 +10 格　'+fmt(whCost())+' 靈石')+'</button></div></div>';}
+    +'<div class="push"><button class="btn" data-a="wh" '+(max||S.stones<whCost()?off(max?'倉庫已達上限':'靈石差 '+fmt(whCost()-S.stones)):'')+'>'+(max?'已達上限':'擴建 +10 格　'+fmt(whCost())+' 靈石')+'</button></div></div>';}
 function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=upMax())return;const c=upCost(u);if(S.stones<c)return;S.stones-=c;S.up[k]++;L(u.n+' 升至 '+S.up[k]+' 級','up');}
 
 /* ---------- save / load ---------- */
@@ -1004,15 +1008,15 @@ function realmCard(){
   const lc=layerCost(),over=S.layer<LMAX?'<div class="card wide"><h3><span>壓境修煉：'+realmName()+' → '+layerName(S.layer+1)+'</span><span class="tag num">'+S.layer+' / '+LMAX+'</span></h3>'+qiBar(lc)
     +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(lc)+'</p>'
     +'<p>十層後可再壓境到十二層，每層靈氣加倍：突破成功率 +5%、靈氣上限提高，多一點餘裕應付天劫與失敗。不加屬性。</p>'
-    +'<div class="push"><button class="btn" data-a="layer" '+(S.qi>=lc?'':'disabled')+'>壓境修煉</button></div></div>':'';
+    +'<div class="push"><button class="btn" data-a="layer" '+(S.qi>=lc?'':off('靈氣差 '+fmt(lc-S.qi)))+'>壓境修煉</button></div></div>':'';
   const c=breakCost(),req=BREQ[S.realm],ok=S.qi>=c&&lv('meditate')>=req&&hasMat(),ch=breakChance();
   return over+'<div class="card wide"><h3><span>境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+'</span><span class="tag num">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
     +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　修行需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'
     +'<p class="num">突破資源（每次嘗試消耗）：'+Object.entries(breakMat(S.realm)).map(([k,n])=>{const h=have(k);return '<button class="nm" data-a="info" data-i="'+k+'">'+ITEMS[k].n+'</button> '+(h>=n?fmt(h)+' / '+n:'<span class="short">'+fmt(h)+' / '+n+'</span>');}).join('、')+'</p>'
     +(S.realm>=1?(()=>{const t=tribPreview();return '<p class="num">天劫：'+t.n+' 道天雷，每道約 '+Math.round(tribHit())+' 生命、'+fmt(tribQi())+' 靈氣'+(tribRes()?'（法寶減免 '+Math.round(tribRes()*100)+'%）':'')+'；突破後剩餘靈氣可護體 '+t.sh+' 道（生命傷害減半）。預計損失生命約 '+t.hp+'，目前 '+Math.floor(S.hp)+'，'+(S.hp>t.hp?'預計扛得過':'<span class="short">可能扛不過</span>')+'</p>';})():'')
     +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；壓境每層 +5%'+(bpItem(S.realm)?'；服用'+ITEMS[bpItem(S.realm)].n+'再 +20%':'')+'。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹）：每道雷扣生命與靈氣，靈氣夠時生命傷害減半，法寶與功底可減輕；扛過才擲成功率，扛不過修為跌落三層。突破資源不論成敗都會消耗。失敗：靈氣照扣，生命降至 30%，層數保留。任何突破失敗都會讓氣精神歸零（疲憊、恍神、神識受損）。</p>'
-    +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="break" '+(ok?'':'aria-disabled="true" style="opacity:.4"')+'>'+(ok?'嘗試突破':S.qi<c?'靈氣不足（差 '+fmt(c-S.qi)+'）':lv('meditate')<req?'修行等級不足':'突破資源不足')+'</button>'
-    +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+(have(bpItem(S.realm))>0?'':'disabled')+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div></div>';
+    +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="break" '+(ok?'':off('無法突破：'+breakMiss().join('、')))+'>'+(ok?'嘗試突破':S.qi<c?'靈氣不足（差 '+fmt(c-S.qi)+'）':lv('meditate')<req?'修行等級不足':'突破資源不足')+'</button>'
+    +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+(have(bpItem(S.realm))>0?'':off('沒有'+ITEMS[bpItem(S.realm)].n))+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div></div>';
 }
 function skillPanel(sk){
   let h=skillHead(sk)+'<div class="grid">';
@@ -1089,7 +1093,7 @@ function enhCard(){const id=S.eq.t,L=tLv(id),c=enhCost(id),top=L>=T_MAX,ok=!top&
     +'<p class="num">全屬性 +'+tAt()+'　天劫減免 '+tTr()+'%'+(L?'（強化 +'+L*10+'%）':'')+'</p>'
     +(top?'<p>已強化到 +'+T_MAX+'。</p>':'<p class="num">強化至 +'+(L+1)+'：'+need(have(c.b),c.bn,ITEMS[c.b].n+' ×'+c.bn+'（持有 '+have(c.b)+'）')+'、'+need(S.stones,c.st,fmt(c.st)+' 靈石')+'、'+need(S.qi,c.qi,fmt(c.qi)+' 靈氣')+'　成功率 '+Math.round(c.ch*100)+'%</p>'
       +'<p style="font-size:12.5px">每級全屬性與天劫減免 +10%（減免最高 75%）。失敗只損失材料、靈石與靈氣，等級不變；強化等級記在這種法寶上，卸下再裝回仍保留。</p>')
-    +'<div class="push row" style="justify-content:flex-start;gap:8px">'+(top?'':'<button class="btn pri" data-a="enh" '+(ok?'':'disabled')+'>強化</button>')+'<button class="btn" data-a="unequip" data-s="t">卸下</button></div></div>';}
+    +'<div class="push row" style="justify-content:flex-start;gap:8px">'+(top?'':'<button class="btn pri" data-a="enh" '+(ok?'':off(enhMiss()))+'>強化</button>')+'<button class="btn" data-a="unequip" data-s="t">卸下</button></div></div>';}
 // 儲物戒: icon tiles grouped by tab; tap a tile for its actions. 整批賣出 skips locked items, this realm's breakthrough
 // materials and the auto pill, and asks for a second press.
 const BAG_TABS=[['all','全部',null],['mat','材料',['herb','ore','byp','loot','boss','tc']],['pill','丹藥',['pill','elixir','use']],['gear','裝備',['wpn','arm','trs','fm']],['val','財物',['val']],['etc','其他',['egg']]];
@@ -1110,13 +1114,13 @@ function bagPanel(){
   const used=ringUsed(),cap=ringCap(),maxed=S.ring>=RING_MAX,c=ringCost(),t=sub.bag||'all',ids=bagIds(t);
   let h='<div class="head"><h2>'+ic('bag')+'儲物戒</h2><span class="num'+(used>=cap?' short':'')+'">'+used+' / '+cap+' 格</span></div>';
   h+='<div class="grid"><div class="card wide"><div class="bar"><i data-k="r" style="width:'+Math.min(100,used/cap*100)+'%"></i></div>'
-    +'<div class="push row" style="justify-content:space-between;align-items:center;gap:8px"><small>每格一種道具、數量不限；滿了收不進新種類</small>'+(isOpen('home')?'<button class="btn" data-a="stash">快速歸庫</button>':'')+'<button class="btn" data-a="ring" '+(maxed||S.stones<c?'disabled':'')+'>'+(maxed?'已達上限':'擴充 +5 格　'+fmt(c)+' 靈石')+'</button></div></div>';
+    +'<div class="push row" style="justify-content:space-between;align-items:center;gap:8px"><small>每格一種道具、數量不限；滿了收不進新種類</small>'+(isOpen('home')?'<button class="btn" data-a="stash">快速歸庫</button>':'')+'<button class="btn" data-a="ring" '+(maxed||S.stones<c?off(maxed?'儲物戒已達上限':'靈石差 '+fmt(c-S.stones)):'')+'>'+(maxed?'已達上限':'擴充 +5 格　'+fmt(c)+' 靈石')+'</button></div></div>';
   h+='<div class="wide row" style="display:flex;gap:6px;flex-wrap:wrap">'+BAG_TABS.map(x=>{const n=bagIds(x[0]).length;return (x[0]==='all'||n)?'<button class="btn'+(x[0]===t?' pri':'')+'" data-a="sub" data-sk="bag" data-g="'+x[0]+'" aria-pressed="'+(x[0]===t)+'">'+x[1]+' <span class="num">'+n+'</span></button>':'';}).join('')+'</div>';
   if(!ids.length)h+='<div class="card wide"><p>空空如也。去採集或歷練吧。</p></div>';
   else{const sellable=ids.filter(id=>!keepId(id)),v=sellable.reduce((n,id)=>n+S.inv[id]*ITEMS[id].p,0);
     h+='<div class="wide tiles">'+ids.map(tile).join('')+'</div>';
     h+='<div class="wide row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><small>標記：收＝坊市收購中、突＝突破要用、服＝自動服用、鎖＝已鎖定（整批賣出會略過突、服、鎖）</small>'
-      +'<button class="btn'+(sellAllArm?' stop':'')+'" data-a="sellTab" '+(sellable.length?'':'disabled')+'>'+(sellAllArm?'再按一次：賣出 '+sellable.length+' 種，共 '+fmt(v)+' 靈石':'整批賣出（'+sellable.length+' 種，'+fmt(v)+' 靈石）')+'</button></div>';}
+      +'<button class="btn'+(sellAllArm?' stop':'')+'" data-a="sellTab" '+(sellable.length?'':off('沒有可賣的道具（突、服、鎖會略過）'))+'>'+(sellAllArm?'再按一次：賣出 '+sellable.length+' 種，共 '+fmt(v)+' 靈石':'整批賣出（'+sellable.length+' 種，'+fmt(v)+' 靈石）')+'</button></div>';}
   h+='</div>';
   const eqs=[['w','兵器'],['a','護甲'],['t','法寶']].filter(e=>S.eq[e[0]]);
   if(eqs.length)h+='<h3 class="grp" style="margin-top:12px">已裝備</h3><div class="grid">'+eqs.map(e=>e[0]==='t'?enhCard():'<div class="card"><h3><span>'+iname(S.eq[e[0]])+'</span><span class="tag">'+e[1]+'</span></h3><p class="num">'+(e[0]==='w'?'攻擊 +'+ITEMS[S.eq.w].atk:'防禦 +'+ITEMS[S.eq.a].def)+'</p><div class="push"><button class="btn" data-a="unequip" data-s="'+e[0]+'">卸下</button></div></div>').join('')+'</div>';
@@ -1146,11 +1150,11 @@ function itemInfo(id){
     uses.length&&['可製作',uses.join('、')],src.length&&['取得',src.join('、')],['售價',it.p+' 靈石　持有 '+fmt(S.inv[id]||0)]].filter(Boolean);
   const n=S.inv[id]||0,bd=isOpen('market')&&bidOf(id),A=[];infoId=id;
   if(n){if(it.k==='wpn'||it.k==='arm'||it.k==='trs')A.push('<button class="btn pri" data-a="equip" data-i="'+id+'">裝備</button>');
-    if(it.k==='pill')A.push('<button class="btn pri" data-a="eat" data-i="'+id+'" '+(S.hp>=maxHp()?'disabled':'')+'>服用</button>','<button class="btn'+(S.pill===id?' pri':'')+'" data-a="pill" data-i="'+id+'">'+(S.pill===id?'自動服用中':'設為自動服用')+'</button>');
+    if(it.k==='pill')A.push('<button class="btn pri" data-a="eat" data-i="'+id+'" '+(S.hp>=maxHp()?off('生命已滿'):'')+'>服用</button>','<button class="btn'+(S.pill===id?' pri':'')+'" data-a="pill" data-i="'+id+'">'+(S.pill===id?'自動服用中':'設為自動服用')+'</button>');
     if(it.k==='use')A.push('<button class="btn pri" data-a="use" data-i="'+id+'">服用</button>');
     if(it.k==='fm')A.push('<button class="btn pri" data-a="fm" data-i="'+id+'">布陣</button>');
     A.push('<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button>','<button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售 '+fmt(n*it.p)+'</button>','<button class="btn" data-a="lock" data-i="'+id+'">'+((S.lock||{})[id]?'解除鎖定':'鎖定')+'</button>');
-    if(isOpen('home'))A.push('<button class="btn" data-a="whIn" data-i="'+id+'" '+(S.wh.i[id]||whUsed()<whCap()?'':'disabled')+'>存入倉庫</button>');}
+    if(isOpen('home'))A.push('<button class="btn" data-a="whIn" data-i="'+id+'" '+(S.wh.i[id]||whUsed()<whCap()?'':off('倉庫已滿，先在洞府擴建'))+'>存入倉庫</button>');}
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3><svg class="ic" aria-hidden="true"'+(it.col?' style="fill:'+it.col+'"':'')+'><use href="#k-'+it.k+'"/></svg>'+iname(id)+(n?'　<span class="num">×'+fmt(n)+'</span>':'')+'</h3>'+(bd?'<p class="num" style="color:var(--accent)">坊市收購中：每件 '+fmt(Math.round(it.p*bd.m))+'（×'+bd.m.toFixed(1)+'）</p>':'')
     +'<ul>'+li.map(x=>'<li><b>'+x[0]+'</b>　'+x[1]+'</li>').join('')+'</ul>'+(A.length?'<div class="push row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">'+A.join('')+'</div>':'')
     +'<div class="push"><button class="btn pri" data-a="closeModal">關閉</button></div></div>';
@@ -1202,34 +1206,34 @@ function farmHtml(){
     const el=now-p.t,left=farmDur(p.i)-el,ok=left<=0;
     h+='<div class="card'+(ok?' run':'')+'"><h3><span>'+HERB[p.i]+'</span>'+(ok?'<span class="tag hi">可收成</span>':'<span class="tag num">剩 '+fmtLeft(left)+'</span>')+'</h3>'
       +'<div class="bar qi"><i style="width:'+Math.min(100,el/farmDur(p.i)*100)+'%"></i></div>'
-      +'<div class="push"><button class="btn pri" data-a="harvest" data-k="'+k+'" '+(ok?'':'disabled')+'>收成</button></div></div>';
+      +'<div class="push"><button class="btn pri" data-a="harvest" data-k="'+k+'" '+(ok?'':off('尚未成熟'))+'>收成</button></div></div>';
   }
   h+='<div class="card wide"><h3><span>播種</span>'+(ready>1?'<button class="btn pri" data-a="harvestAll" style="min-height:32px;padding:4px 12px">全部收成（'+ready+'）</button>':'')+'</h3>'
     +'<p>每次用 '+SEED+' 株靈草當種子，成熟後收成 10～14 株，並獲得採集經驗。依現實時間生長，離線也會長。</p>'
     +'<div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px">'
-    +HERB.map((n,i)=>lv('gather')<LV[i]?'':'<button class="btn" data-a="plant" data-i="'+i+'" '+(free&&have('h'+i)>=SEED?'':'disabled')+'>'+n+'　<small class="num">'+fmtLeft(farmDur(i))+'・持有 '+(S.inv['h'+i]||0)+'</small></button>').join('')+'</div>'
-    +'<div class="push"><button class="btn" data-a="plot" '+(S.farm.n>=PLOT_MAX||S.stones<c?'disabled':'')+'>'+(S.farm.n>=PLOT_MAX?'靈田已達上限':'開墾 +1 塊　'+fmt(c)+' 靈石')+'</button></div></div></div>';
+    +HERB.map((n,i)=>lv('gather')<LV[i]?'':'<button class="btn" data-a="plant" data-i="'+i+'" '+(free&&have('h'+i)>=SEED?'':off(free?n+'不足，需 '+SEED+' 株':'靈田已滿'))+'>'+n+'　<small class="num">'+fmtLeft(farmDur(i))+'・持有 '+(S.inv['h'+i]||0)+'</small></button>').join('')+'</div>'
+    +'<div class="push"><button class="btn" data-a="plot" '+(S.farm.n>=PLOT_MAX||S.stones<c?off(S.farm.n>=PLOT_MAX?'靈田已達上限':'靈石差 '+fmt(c-S.stones)):'')+'>'+(S.farm.n>=PLOT_MAX?'靈田已達上限':'開墾 +1 塊　'+fmt(c)+' 靈石')+'</button></div></div></div>';
   return h;
 }
 function marketPanel(){mkCheck();
-  const tc='c'+S.realm,left=S.mk.t-Date.now(),row=(id,n,c,a)=>'<div class="card"><h3><button class="nm" data-a="info" data-i="'+id+'">'+iname(id)+'</button><span class="tag num">'+(n===null?'常備':'剩 '+n)+'</span></h3><p>'+KIND_NAME[ITEMS[id].k]+'　持有 '+fmt(S.inv[id]||0)+'</p><div class="push"><button class="btn pri" '+a+' '+(S.stones<c||n===0||!hasRoom(id)?'disabled':'')+'>'+(n===0?'售罄':'購買　'+fmt(c)+' 靈石')+'</button></div></div>';
+  const tc='c'+S.realm,left=S.mk.t-Date.now(),row=(id,n,c,a)=>'<div class="card"><h3><button class="nm" data-a="info" data-i="'+id+'">'+iname(id)+'</button><span class="tag num">'+(n===null?'常備':'剩 '+n)+'</span></h3><p>'+KIND_NAME[ITEMS[id].k]+'　持有 '+fmt(S.inv[id]||0)+'</p><div class="push"><button class="btn pri" '+a+' '+(S.stones<c||n===0||!hasRoom(id)?off(n===0?'已售完':S.stones<c?'靈石差 '+fmt(c-S.stones):'儲物戒已滿'):'')+'>'+(n===0?'售罄':'購買　'+fmt(c)+' 靈石')+'</button></div></div>';
   let h='<div class="head"><h2>'+ic('market')+'坊市</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div><div class="grid">';
   if(ITEMS[tc])h+=row(tc,null,TC_P[S.realm],'data-a="buytc"');
   h+=S.mk.g.map((g,i)=>row(g.i,g.n,mkPrice(g.i),'data-a="buy" data-i="'+i+'"')).join('');
   h+='</div><h3 class="grp" style="margin-top:12px">收購</h3><div class="grid">'+(S.mk.b||[]).map((b,k)=>{const it=ITEMS[b.i],have=S.inv[b.i]||0,pr=Math.round(it.p*b.m);
     return '<div class="card"><h3><button class="nm" data-a="info" data-i="'+b.i+'">'+it.n+'</button><span class="tag num">'+(b.n?'收 '+b.n:'已收滿')+'</span></h3><p class="num">每件 '+fmt(pr)+' 靈石（原價 ×'+b.m.toFixed(1)+'）　持有 '+fmt(have)+'</p>'
-      +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="bid" data-k="'+k+'" data-n="1" '+(have&&b.n?'':'disabled')+'>賣 1</button><button class="btn" data-a="bid" data-k="'+k+'" data-n="all" '+(have&&b.n?'':'disabled')+'>全賣（'+Math.min(have,b.n)+'）</button></div></div>';}).join('')+'</div><div class="grid">';
+      +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="bid" data-k="'+k+'" data-n="1" '+(have&&b.n?'':off(have?'已收滿':'沒有這項道具（倉庫的要先取出）'))+'>賣 1</button><button class="btn" data-a="bid" data-k="'+k+'" data-n="all" '+(have&&b.n?'':off(have?'已收滿':'沒有這項道具（倉庫的要先取出）'))+'>全賣（'+Math.min(have,b.n)+'）</button></div></div>';}).join('')+'</div><div class="grid">';
   // eggs are only on sale from 金丹期 while no pet is kept or hatching; the sell card shows whenever there is a pet
-  if(S.realm>=2||S.pet.cur!=null){const noPet=S.pet.cur==null&&!S.pet.h;h+='</div><h3 class="grp" style="margin-top:12px">靈獸</h3><div class="grid">'+(S.realm<2||!noPet?[]:PETS).map((p,i)=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="tag">常備</span></h3><p>持有 '+(S.inv['eg'+i]||0)+'</p><div class="push"><button class="btn pri" data-a="buyegg" data-i="'+i+'" '+(S.stones>=PET_BUY&&hasRoom('eg'+i)?'':'disabled')+'>購買　'+fmt(PET_BUY)+' 靈石</button></div></div>').join('')
+  if(S.realm>=2||S.pet.cur!=null){const noPet=S.pet.cur==null&&!S.pet.h;h+='</div><h3 class="grp" style="margin-top:12px">靈獸</h3><div class="grid">'+(S.realm<2||!noPet?[]:PETS).map((p,i)=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="tag">常備</span></h3><p>持有 '+(S.inv['eg'+i]||0)+'</p><div class="push"><button class="btn pri" data-a="buyegg" data-i="'+i+'" '+(S.stones>=PET_BUY&&hasRoom('eg'+i)?'':off(S.stones<PET_BUY?'靈石差 '+fmt(PET_BUY-S.stones):'儲物戒已滿'))+'>購買　'+fmt(PET_BUY)+' 靈石</button></div></div>').join('')
     +(S.pet.cur!=null?'<div class="card"><h3><span>出售靈寵：'+PETS[S.pet.cur][0]+'</span></h3><p>賣掉後失去加成與儲物戒 '+PET_RING+' 格，才能再養新的。</p><div class="push"><button class="btn stop" data-a="sellpet">賣出　'+fmt(PET_SELL)+' 靈石</button></div></div>':'')+'</div><div class="grid">';}
-  h+='<div class="card wide"><h3><span>進貨</span></h3><p>每小時換一批貨與收購單（'+fmtLeft(left)+'後），貨色隨境界提高。'+(ITEMS[tc]?'天材地寶只常備目前境界所需的一種。':'')+'</p><div class="push"><button class="btn" data-a="mkref" '+(S.stones<mkRef()?'disabled':'')+'>立即換貨　'+fmt(mkRef())+' 靈石</button></div></div></div>';
+  h+='<div class="card wide"><h3><span>進貨</span></h3><p>每小時換一批貨與收購單（'+fmtLeft(left)+'後），貨色隨境界提高。'+(ITEMS[tc]?'天材地寶只常備目前境界所需的一種。':'')+'</p><div class="push"><button class="btn" data-a="mkref" '+(S.stones<mkRef()?off('靈石差 '+fmt(mkRef()-S.stones)):'')+'>立即換貨　'+fmt(mkRef())+' 靈石</button></div></div></div>';
   return h;
 }
 function fatePanel(){
   const y=S.yg||0,gf=S.gf||{},own=GF.filter(g=>gf[g[0]]);
   let h='<div class="head"><h2>'+ic('fate')+'仙緣</h2><span class="num">因果 '+fmt(y)+'</span></div><div class="grid">'
     +'<div class="card wide"><h3><span>求取仙緣</span></h3><p>歷練擊敗小怪得因果 1，首領 10，稀有首領 30。消耗因果求一段機緣：頓悟修為、靈石、奇遇道具、前輩指點，或得到功法。</p>'
-    +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="draw" data-n="1" '+(y<DRAW?'disabled':'')+'>求緣一次　'+DRAW+' 因果</button><button class="btn" data-a="draw" data-n="10" '+(y<DRAW10?'disabled':'')+'>十連　'+DRAW10+' 因果</button></div></div>';
+    +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="draw" data-n="1" '+(y<DRAW?off('因果不足，需 '+DRAW):'')+'>求緣一次　'+DRAW+' 因果</button><button class="btn" data-a="draw" data-n="10" '+(y<DRAW10?off('因果不足，需 '+DRAW10):'')+'>十連　'+DRAW10+' 因果</button></div></div>';
   if(drawn.length)h+='<div class="card wide"><h3><span>此番機緣</span></h3><ul style="margin:0;padding-left:18px">'+drawn.map(m=>'<li>'+m+'</li>').join('')+'</ul></div>';
   h+='<div class="card wide"><h3><span>功法</span><span class="tag num">運轉 '+gfAct().length+' / '+gfSlots()+'</span></h3>'+(own.length?gfList():'<p>尚未得到功法。功法只能從仙緣中得到，重複得到會參悟更深一重。</p>')+'</div></div>';
   return h;
@@ -1238,7 +1242,7 @@ function dtCard(){const d=S.dt||0,pc=upPct(),top=d>=DT.length-1,c=DT_COST[d];
   return '<div class="grid"><div class="card wide"><h3><span>'+DT[d]+'</span><span class="tag num">第 '+(d+1)+' / '+DT.length+' 階</span></h3>'
     +'<p class="num">建設度 '+Math.floor(pc*100)+'%（設施共 '+upSum()+' / '+UPG.length*upMax()+' 級）'+(d?'　修行靈氣 +'+d*10+'%、靈氣上限 +'+d*5+'%'+(isOpen('farm')?'、靈田收成 +'+d*10+'%':''):'')+'</p>'
     +'<div class="bar"><i data-k="dt" style="width:'+Math.min(100,pc*100)+'%"></i></div>'
-    +(top?'<p>已是最高一階。</p>':'<p>建設度達 '+DT_GATE*100+'% 可擴建為「'+DT[d+1]+'」：設施上限 +5 級，修行靈氣 +10%、靈氣上限 +5%'+(isOpen('farm')?'、靈田收成 +10%':'')+'。</p><div class="push"><button class="btn pri" data-a="expand" '+(canExpand()&&S.stones>=c?'':'disabled')+'>'+(canExpand()?'擴建　'+fmt(c)+' 靈石':'建設度未達 '+DT_GATE*100+'%')+'</button></div>')+'</div></div>';}
+    +(top?'<p>已是最高一階。</p>':'<p>建設度達 '+DT_GATE*100+'% 可擴建為「'+DT[d+1]+'」：設施上限 +5 級，修行靈氣 +10%、靈氣上限 +5%'+(isOpen('farm')?'、靈田收成 +10%':'')+'。</p><div class="push"><button class="btn pri" data-a="expand" '+(canExpand()&&S.stones>=c?'':off(canExpand()?'靈石差 '+fmt(c-S.stones):top?'已是最高階':'四項設施建設度需達 80%'))+'>'+(canExpand()?'擴建　'+fmt(c)+' 靈石':'建設度未達 '+DT_GATE*100+'%')+'</button></div>')+'</div></div>';}
 function hatch(i){if(S.pet.h||S.pet.cur!=null||!S.inv['eg'+i])return;S.inv['eg'+i]--;if(S.inv['eg'+i]<=0)delete S.inv['eg'+i];S.pet.h={i,q:0};L('開始孵化'+PETS[i][2]+'：'+PETS[i][6],'good');}
 function pour(){const h=S.pet.h;if(!h)return;const g=Math.min(S.qi,PET_QI-h.q);if(g<=0)return;S.qi-=g;h.q+=g;
   if(h.q>=PET_QI){S.pet.cur=h.i;clSeen('p',h.i);S.pet.h=null;const p=PETS[h.i];L('「'+p[0]+'」破殼而出！'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%，儲物戒 +'+PET_RING+' 格','up');}}
@@ -1249,8 +1253,8 @@ function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]
   if(S.realm<2&&P.cur==null&&!P.h&&!eggs.length)return '';
   let h='<h3 class="grp" style="margin-top:12px">靈寵</h3><div class="grid">';
   if(P.cur!=null){const p=PETS[P.cur];h+='<div class="card"><h3><span>'+p[0]+'</span><span class="tag">'+p[1]+'</span></h3><p class="num">'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%　儲物戒 +'+PET_RING+' 格</p><p style="font-size:12.5px">同一時間只能養一隻；想換，先到坊市賣掉。</p></div>';}
-  if(P.h){const p=PETS[P.h.i];h+='<div class="card run"><h3><span>孵化中：'+iname('eg'+P.h.i)+'</span><span class="tag hi num">'+Math.floor(P.h.q/PET_QI*100)+'%</span></h3><p>'+p[6]+'……</p><div class="bar qi"><i data-k="egg" style="width:'+P.h.q/PET_QI*100+'%"></i></div><p class="num">靈氣 '+fmt(P.h.q)+' / '+fmt(PET_QI)+'</p><div class="push"><button class="btn pri" data-a="pour" '+(S.qi>0?'':'disabled')+'>灌注靈氣（目前 '+fmt(S.qi)+'）</button></div></div>';}
-  h+=eggs.map(i=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="num">×'+S.inv['eg'+i]+'</span></h3><p>灌注 '+fmt(PET_QI)+' 靈氣孵化，孵出什麼看蛋殼。</p><div class="push"><button class="btn pri" data-a="hatch" data-i="'+i+'" '+(P.h||P.cur!=null?'disabled':'')+'>開始孵化</button></div></div>').join('');
+  if(P.h){const p=PETS[P.h.i];h+='<div class="card run"><h3><span>孵化中：'+iname('eg'+P.h.i)+'</span><span class="tag hi num">'+Math.floor(P.h.q/PET_QI*100)+'%</span></h3><p>'+p[6]+'……</p><div class="bar qi"><i data-k="egg" style="width:'+P.h.q/PET_QI*100+'%"></i></div><p class="num">靈氣 '+fmt(P.h.q)+' / '+fmt(PET_QI)+'</p><div class="push"><button class="btn pri" data-a="pour" '+(S.qi>0?'':off('靈氣不足'))+'>灌注靈氣（目前 '+fmt(S.qi)+'）</button></div></div>';}
+  h+=eggs.map(i=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="num">×'+S.inv['eg'+i]+'</span></h3><p>灌注 '+fmt(PET_QI)+' 靈氣孵化，孵出什麼看蛋殼。</p><div class="push"><button class="btn pri" data-a="hatch" data-i="'+i+'" '+(P.h||P.cur!=null?off(P.cur!=null?'已有靈寵':'正在孵化另一顆蛋'):'')+'>開始孵化</button></div></div>').join('');
   if(eggs.length&&(P.h||P.cur!=null))h+='<p class="wide" style="color:var(--ink2);font-size:13px">'+(P.cur!=null?'已經養了一隻靈寵，要孵新蛋得先到坊市賣掉。':'一次只能孵一顆。')+'</p>';
   if(P.cur==null&&!P.h&&!eggs.length)h+='<p class="wide" style="color:var(--ink2);font-size:13px">金丹期起，仙緣中可能遇到靈獸蛋，坊市也買得到。</p>';
   return h+'</div>';}
@@ -1268,7 +1272,7 @@ function homePanel(){
   return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+dtCard()+petCard()+'<h3 class="grp" style="margin-top:12px">倉庫</h3><div class="grid">'+whCard()+'</div>'+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
     const l=S.up[u.k],c=upCost(u),max=l>=upMax();
     return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / '+upMax()+'</span></h3><p>'+u.d+'</p><div class="bar"><i data-k="u'+u.k+'" style="width:'+l/upMax()*100+'%"></i></div>'
-      +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||S.stones<c?'disabled':'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button></div></div>';
+      +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||S.stones<c?off(max?'已滿級':'靈石差 '+fmt(c-S.stones)):'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button></div></div>';
   }).join('')+'</div>';
 }
 function setPanel(){
@@ -1390,6 +1394,7 @@ document.addEventListener('click',function(e){
   const el=e.target.closest('[data-a],[data-tab]');if(!el)return;
   if(el.dataset.tab){tab=el.dataset.tab;confirmReset=false;forceP=true;render();return;}
   const d=el.dataset;
+  if(d.why){toast(d.why);return;}
   switch(d.a){
     case 'start':start(d.sk,+d.id);break;
     case 'fight':fight(+d.z);break;
