@@ -151,9 +151,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.90';
+const VERSION='0.01.91';
 const PATCH_NOTES=[
-  ['0.01.90','2026-12-02',['倉庫道具改在「儲物戒」頁下方顯示與操作，分類篩選一起套用；洞府只保留倉庫擴建','倉庫道具方塊用虛線框、淺底色區分；點開可「從倉庫取出」，視窗也顯示倉庫數量']],
+  ['0.01.91','2026-12-02',['洞府設施升級除了靈石還要礦石：每 5 級換高一階礦（凡鐵礦 → 青銅礦 → … → 混沌神鐵），每級 10～50 個','升級可直接扣倉庫的礦石；材料不足時按下會提示差多少']],
+ ['0.01.90','2026-12-02',['倉庫道具改在「儲物戒」頁下方顯示與操作，分類篩選一起套用；洞府只保留倉庫擴建','倉庫道具方塊用虛線框、淺底色區分；點開可「從倉庫取出」，視窗也顯示倉庫數量']],
  ['0.01.89','2026-12-02',['所有條件不足的按鈕都可以按，按下會跳出原因：靈石、靈氣差多少、缺哪些材料、已達上限等（升級、擴建、強化、購買、靈田、仙緣、孵化…）']],
  ['0.01.88','2026-12-02',['條件不足時按「突破」會跳出提示，列出缺少的靈氣、修行等級與各項突破資源']],
  ['0.01.87','2026-12-02',['境界突破按鈕無法按時，直接顯示原因（靈氣不足並列出差額、修行等級不足、突破資源不足）']],
@@ -854,7 +855,9 @@ function whOut(id){const n=S.wh.i[id]||0;if(!n)return;if(!hasRoom(id)){L('儲物
 function whCard(){const u=whUsed(),c=whCap(),max=S.wh.l>=WH_MAX;
   return '<div class="card wide"><h3><span>倉庫</span><span class="tag num">'+u+' / '+c+' 格</span></h3><p>倉庫道具在「儲物戒」頁管理（虛線框）。煉製、突破、強化、播種可直接用倉庫的材料。</p>'
     +'<div class="push"><button class="btn" data-a="wh" '+(max||S.stones<whCost()?off(max?'倉庫已達上限':'靈石差 '+fmt(whCost()-S.stones)):'')+'>'+(max?'已達上限':'擴建 +10 格　'+fmt(whCost())+' 靈石')+'</button></div></div>';}
-function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=upMax())return;const c=upCost(u);if(S.stones<c)return;S.stones-=c;S.up[k]++;L(u.n+' 升至 '+S.up[k]+' 級','up');}
+// facilities also take ore: every 5 levels moves up one ore tier, 10–50 pieces within the tier
+const upMat=u=>{const l=S.up[u.k];return {id:'o'+Math.min(NT-1,Math.floor(l/5)),n:10*(1+l%5)};};
+function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=upMax())return;const c=upCost(u),m=upMat(u);if(S.stones<c||have(m.id)<m.n)return;S.stones-=c;take(m.id,m.n);S.up[k]++;L(u.n+' 升至 '+S.up[k]+' 級','up');}
 
 /* ---------- save / load ---------- */
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -1275,9 +1278,9 @@ function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},chip=(on,txt,i
   return h;}
 function homePanel(){
   return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+dtCard()+petCard()+'<h3 class="grp" style="margin-top:12px">倉庫</h3><div class="grid">'+whCard()+'</div>'+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
-    const l=S.up[u.k],c=upCost(u),max=l>=upMax();
+    const l=S.up[u.k],c=upCost(u),max=l>=upMax(),m=upMat(u),mh=have(m.id),miss=[S.stones<c&&'靈石差 '+fmt(c-S.stones),mh<m.n&&ITEMS[m.id].n+' 差 '+(m.n-mh)].filter(Boolean);
     return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / '+upMax()+'</span></h3><p>'+u.d+'</p><div class="bar"><i data-k="u'+u.k+'" style="width:'+l/upMax()*100+'%"></i></div>'
-      +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||S.stones<c?off(max?'已滿級':'靈石差 '+fmt(c-S.stones)):'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button></div></div>';
+      +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||miss.length?off(max?'已滿級':'無法升級：'+miss.join('、')):'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button>'+(max?'':'<small class="num"'+(mh<m.n?' style="color:var(--accent)"':'')+'>＋'+ITEMS[m.id].n+' ×'+m.n+'（持有 '+fmt(mh)+'）</small>')+'</div></div>';
   }).join('')+'</div>';
 }
 function setPanel(){

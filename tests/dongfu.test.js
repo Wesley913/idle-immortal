@@ -12,8 +12,9 @@ S.up.dojo=8;const qm=d.qiMax(),st=S.stones;go({a:'expand'});
 assert(S.dt===1&&S.stones===st-5000&&d.upMax()===15&&d.qiMax()>qm,'expanded');
 go({tab:'home'});assert(els.panel.innerHTML.includes('青竹小築')&&els.panel.innerHTML.includes('/ 15'));
 // facilities go past 10; cost keeps rising; speed never hits 0
-const c10=d.upCost({k:'gather',base:120});go({a:'up',k:'gather'});go({a:'up',k:'gather'});go({a:'up',k:'gather'});
+S.inv.o1=1e3;S.inv.o2=1e3;const c10=d.upCost({k:'gather',base:120});go({a:'up',k:'gather'});go({a:'up',k:'gather'});go({a:'up',k:'gather'});
 assert(S.up.gather===11&&d.upCost({k:'gather',base:120})>c10,'past 10');
+{S.up.qi=0;S.inv={};S.wh.i={o0:30};S.stones=1e9;go({a:'up',k:'qi'});assert(S.up.qi===1&&S.wh.i.o0===20,'ore from 倉庫');S.wh.i={};go({a:'up',k:'qi'});assert(S.up.qi===1,'no ore blocks');go({tab:'home'});assert(els.panel.innerHTML.includes('凡鐵礦 差 20'),'ore reason');}
 S.dt=8;S.up.gather=50;const a=d.SK.gather.acts[0];S.act=null;d.start('gather',0);assert(S.act,'start');
 // 修行 qi +10% per tier
 S.dt=0;S.act=null;S.realm=8;S.layer=10;S.qi=0;S.up.qi=0;S.en={j:100,q:100,s:100};S.cond={q:false,j:false,s:false};S.gf={};
