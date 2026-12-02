@@ -38,6 +38,7 @@ S().realm=2;S().layer=10;S().xp.meditate=0;for(let x=0;d.lv('meditate')<45;x+=10
 const ch10=d.breakChance(),cap10=d.qiMax(),hp10=d.maxHp(),cost=Math.round(1.5e5*0.4);
 go({tab:'meditate'});h=els.panel.innerHTML;assert(h.includes('壓境修煉：金丹期 十層 → 十一層')&&h.includes('data-a="break"'));
 {const q=d.S.qi;d.S.qi=0;go({tab:'meditate'});assert(els.panel.innerHTML.includes('靈氣不足（差'),'reason shown');d.S.qi=q;}
+{const q=d.S.qi;d.S.qi=0;go({a:'break'});assert(els.toasts.innerHTML.includes('無法突破：靈氣差'),'miss toast');d.S.qi=q;}
 S().qi=cost-1;go({a:'layer'});assert(S().layer===10,'not enough');
 S().qi=cost;go({a:'layer'});assert(S().layer===11&&S().qi===0&&d.breakChance()===ch10+5&&d.qiMax()>cap10&&d.maxHp()===hp10,'11');
 S().qi=1e9;go({a:'layer'});assert(S().layer===12&&d.breakChance()===ch10+10,'12');go({a:'layer'});assert(S().layer===12,'max 12');

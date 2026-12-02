@@ -150,9 +150,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.87';
+const VERSION='0.01.88';
 const PATCH_NOTES=[
-  ['0.01.87','2026-12-02',['境界突破按鈕無法按時，直接顯示原因（靈氣不足並列出差額、修行等級不足、突破資源不足）']],
+  ['0.01.88','2026-12-02',['條件不足時按「突破」會跳出提示，列出缺少的靈氣、修行等級與各項突破資源']],
+ ['0.01.87','2026-12-02',['境界突破按鈕無法按時，直接顯示原因（靈氣不足並列出差額、修行等級不足、突破資源不足）']],
  ['0.01.86','2026-12-02',['畫面最下方註明作者 Wesley']],
  ['0.01.85','2026-12-02',['什麼都不做（靜坐）時，神也會緩慢恢復（每分鐘 +1）；氣、精原本就會恢復']],
  ['0.01.84','2026-12-02',['「角色」「圖鑑」移到上方人物動畫下方，改成圖示按鈕，分頁列少兩格']],
@@ -740,6 +741,9 @@ function tribulation(){
 // bk: record of the last breakthrough, replayed by showBreak(); the outcome is already decided when it plays
 let bk=null,bkTimer=0,bkPlaying=false;
 const snap=()=>({realm:S.realm,layer:S.layer,mh:maxHp(),attr:attrShow(),qm:qiMax(),hp:Math.floor(S.hp),qi:S.qi});
+// what still blocks 境界突破, for the toast on a press that cannot go through
+function breakMiss(){const m=[],c=breakCost(),req=BREQ[S.realm];if(S.qi<c)m.push('靈氣差 '+fmt(c-S.qi));if(lv('meditate')<req)m.push('修行需 Lv '+req);
+  for(const [k,n] of Object.entries(breakMat(S.realm)))if(have(k)<n)m.push(ITEMS[k].n+' 差 '+(n-have(k)));return m;}
 function breakthrough(){
   if(S.realm>=TOP||S.layer<10)return;
   if(S.qi<breakCost()||lv('meditate')<BREQ[S.realm]||!hasMat())return;
@@ -1007,7 +1011,7 @@ function realmCard(){
     +'<p class="num">突破資源（每次嘗試消耗）：'+Object.entries(breakMat(S.realm)).map(([k,n])=>{const h=have(k);return '<button class="nm" data-a="info" data-i="'+k+'">'+ITEMS[k].n+'</button> '+(h>=n?fmt(h)+' / '+n:'<span class="short">'+fmt(h)+' / '+n+'</span>');}).join('、')+'</p>'
     +(S.realm>=1?(()=>{const t=tribPreview();return '<p class="num">天劫：'+t.n+' 道天雷，每道約 '+Math.round(tribHit())+' 生命、'+fmt(tribQi())+' 靈氣'+(tribRes()?'（法寶減免 '+Math.round(tribRes()*100)+'%）':'')+'；突破後剩餘靈氣可護體 '+t.sh+' 道（生命傷害減半）。預計損失生命約 '+t.hp+'，目前 '+Math.floor(S.hp)+'，'+(S.hp>t.hp?'預計扛得過':'<span class="short">可能扛不過</span>')+'</p>';})():'')
     +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；壓境每層 +5%'+(bpItem(S.realm)?'；服用'+ITEMS[bpItem(S.realm)].n+'再 +20%':'')+'。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹）：每道雷扣生命與靈氣，靈氣夠時生命傷害減半，法寶與功底可減輕；扛過才擲成功率，扛不過修為跌落三層。突破資源不論成敗都會消耗。失敗：靈氣照扣，生命降至 30%，層數保留。任何突破失敗都會讓氣精神歸零（疲憊、恍神、神識受損）。</p>'
-    +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="break" '+(ok?'':'disabled')+'>'+(ok?'嘗試突破':S.qi<c?'靈氣不足（差 '+fmt(c-S.qi)+'）':lv('meditate')<req?'修行等級不足':'突破資源不足')+'</button>'
+    +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="break" '+(ok?'':'aria-disabled="true" style="opacity:.4"')+'>'+(ok?'嘗試突破':S.qi<c?'靈氣不足（差 '+fmt(c-S.qi)+'）':lv('meditate')<req?'修行等級不足':'突破資源不足')+'</button>'
     +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+(have(bpItem(S.realm))>0?'':'disabled')+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div></div>';
 }
 function skillPanel(sk){
@@ -1390,7 +1394,7 @@ document.addEventListener('click',function(e){
     case 'start':start(d.sk,+d.id);break;
     case 'fight':fight(+d.z);break;
     case 'stop':stop();break;
-    case 'break':breakthrough();showBreak();break;
+    case 'break':{const m=breakMiss();if(m.length){toast('無法突破：'+m.join('、'));break;}breakthrough();showBreak();break;}
     case 'bkSkip':clearTimeout(bkTimer);showBreak.end&&showBreak.end();return;
     case 'layer':layerUp();break;
     case 'bp':S.bp=!S.bp;break;
