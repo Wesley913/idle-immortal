@@ -19,14 +19,9 @@ s.wh.i.h1=4;s.inv={};for(let i=0;i<15;i++)s.inv[['o0','o1','o2','o3','o4','o5','
 // upgrade
 s.stones=1000;go({a:'wh'});assert(s.wh.l===1&&s.stones===0);go({tab:'home'});assert(els.panel.innerHTML.includes('/ 20 格'));
 s.stones=1e9;for(let i=0;i<20;i++)go({a:'wh'});assert(s.wh.l===8);go({tab:'home'});assert(els.panel.innerHTML.includes('90 格')&&els.panel.innerHTML.includes('已達上限'));
-// leaving 歷練 stashes loot / boss / val, keeps the rest; pulling out later is not undone
-s.wh={l:0,i:{}};s.inv={l0:4,b0:1,va0:2,h0:3};s.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.advance(10);assert(s.inv.l0===4,'still fighting');
-go({a:'stop'});d.advance(10);assert(s.wh.i.l0===4&&s.wh.i.b0===1&&s.wh.i.va0===2&&s.inv.h0===3&&!s.inv.l0,'stashed');
-go({a:'whOut',i:'va0'});d.advance(10);assert(s.inv.va0===2,'not re-stashed');
-// 調息 is not leaving
-s.inv.l1=1;s.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.advance(10);s.rz=0;s.act={t:'skill',sk:'meditate',id:0,prog:0};d.advance(10);assert(s.inv.l1===1,'resting keeps');s.rz=null;s.act=null;
+// no auto stash; 快速歸庫 moves loot / boss / val only, with a toast
+s.wh={l:0,i:{}};s.inv={l0:4,b0:1,va0:2,h0:3};s.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.advance(10);go({a:'stop'});d.advance(10);go({tab:'bag'});assert(s.inv.l0===4&&!s.wh.i.l0,'no auto');
+assert(els.panel.innerHTML.includes('快速歸庫'));go({a:'stash'});assert(s.wh.i.l0===4&&s.wh.i.b0===1&&s.wh.i.va0===2&&s.inv.h0===3&&!s.inv.l0,'stashed');assert(els.toasts.innerHTML.includes('已歸庫 3 種'),'toast');
 // consumption takes ring first, then warehouse
 s.inv={h0:1};s.wh.i={h0:5};d.take('h0',3);assert(!s.inv.h0&&s.wh.i.h0===3);
-// opening the ring tab also stashes, with a toast
-s.wh={l:0,i:{}};s.inv={l0:2,h0:1};go({tab:'bag'});assert(s.wh.i.l0===2&&s.inv.h0===1,'tab stash');assert(els.toasts.innerHTML.includes('已自動歸庫 1 種'),'toast');
 console.log('warehouse ok');
