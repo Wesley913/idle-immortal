@@ -34,7 +34,7 @@ console.log('stone meditate ok');
  go({a:'bid',k:'0',n:'all'});assert(S.inv[o.i]===5&&o.n===0,'capped by order '+S.inv[o.i]);
  go({a:'bid',k:'0',n:'all'});assert(S.inv[o.i]===5,'order filled');
  go({tab:'market'});assert(els.panel.innerHTML.includes('收購')&&els.panel.innerHTML.includes('已收滿'));
- const o2=b[1];S.inv[o2.i]=1;go({tab:'bag'});assert(els.panel.innerHTML.includes('坊市收購中'),'ring hint');
+ const o2=b[1];go({tab:'bag'});S.inv[o2.i]=1;go({a:'sub',sk:'bag',g:'all'});assert(els.panel.innerHTML.includes('坊市收購中'),'ring hint');
  // old save without orders gets them
  delete S.mk.b;d.mkCheck();assert(S.mk.b.length===3);}
 console.log('bids ok');

@@ -147,9 +147,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.81';
+const VERSION='0.01.82';
 const PATCH_NOTES=[
-  ['0.01.81','2026-12-02',['離開歷練時（調息不算），戰利品、首領材料與財物自動存入倉庫（倉庫滿了就留在儲物戒）','煉製、突破、法寶強化、靈田播種可直接扣倉庫的材料（先扣儲物戒），顯示的持有數含倉庫','服用、裝備、布陣、販賣、孵化仍要先取出']],
+  ['0.01.82','2026-12-02',['打開儲物戒時也會自動歸庫（戰利品、首領材料、財物）','自動歸庫時跳出浮動提示，顯示存入幾種道具']],
+ ['0.01.81','2026-12-02',['離開歷練時（調息不算），戰利品、首領材料與財物自動存入倉庫（倉庫滿了就留在儲物戒）','煉製、突破、法寶強化、靈田播種可直接扣倉庫的材料（先扣儲物戒），顯示的持有數含倉庫','服用、裝備、布陣、販賣、孵化仍要先取出']],
  ['0.01.80','2026-12-02',['洞府新增「倉庫」：儲物戒道具視窗可「存入倉庫」，整疊移出、不佔戒指格；在洞府點道具取出','倉庫起始 10 格，可用靈石擴建 8 次（每次 +10 格，最多 90 格）','倉庫裡的道具不能直接用於煉製、突破、服用或販賣，要先取出']],
  ['0.01.79','2026-12-01',['儲物戒改為圖示格子：每種道具一個圖示（依類別，高階換色），顯示數量與標記：收（坊市收購中）、突（本境界突破要用）、服（自動服用）、鎖（已鎖定）','新增分類頁籤：全部、材料、丹藥、裝備、財物、其他；排序為收購中優先，再依類別與階級','點道具開啟說明，裝備、服用、布陣、售出、鎖定都在裡面操作','新增「整批賣出」這一類：先顯示種數與總價，再按一次確認；會略過鎖定、本境界的突破材料與突破丹藥、自動服用的丹藥']],
   ['0.01.78','2026-12-01',['歷練的妖獸不再直接掉靈石，改掉「財物」：每個區域一種常見（60%）、一種稀有（6%），例如狼皮、銀紋狼皮；要拿去儲物戒或坊市收購賣成靈石','首領、稀有首領必掉多件財物；稀有財物會記在日誌','首次擊敗首領的靈石獎勵維持不變；坊市收購單也會收財物']],
@@ -485,7 +486,7 @@ const have=id=>(S.inv[id]||0)+(S.wh.i[id]||0);
 function take(id,n){const a=Math.min(n,S.inv[id]||0);S.inv[id]=(S.inv[id]||0)-a;if(S.inv[id]<=0)delete S.inv[id];if(n-a>0){S.wh.i[id]-=n-a;if(S.wh.i[id]<=0)delete S.wh.i[id];}}
 // leaving 歷練 (not 調息) moves 戰利品／首領材料／財物 into the 倉庫 while it has room
 const WH_AUTO=['loot','boss','val'];
-function stash(){for(const id of Object.keys(S.inv))if(WH_AUTO.includes(ITEMS[id].k)&&(S.wh.i[id]||whUsed()<whCap()))whIn(id);}
+function stash(){let n=0;for(const id of Object.keys(S.inv))if(WH_AUTO.includes(ITEMS[id].k)&&(S.wh.i[id]||whUsed()<whCap())){whIn(id);n++;}if(n&&!T)toast('已自動歸庫 '+n+' 種道具');}
 const hasRoom=id=>(S.inv[id]||0)>0||ringUsed()<ringCap();
 // crafting can free a slot by using up the last of an input
 const outRoom=a=>!a.out||hasRoom(a.out)||!!(a.inp&&Object.keys(a.inp).some(k=>S.inv[k]===a.inp[k]));
@@ -834,7 +835,7 @@ function buyWh(){if(S.wh.l>=WH_MAX||S.stones<whCost())return;S.stones-=whCost();
 function whIn(id){const n=S.inv[id]||0;if(!n||(!S.wh.i[id]&&whUsed()>=whCap()))return;S.wh.i[id]=(S.wh.i[id]||0)+n;delete S.inv[id];}
 function whOut(id){const n=S.wh.i[id]||0;if(!n)return;if(!hasRoom(id)){L('儲物戒已滿，無法取出');return;}S.inv[id]=(S.inv[id]||0)+n;delete S.wh.i[id];}
 function whCard(){const u=whUsed(),c=whCap(),max=S.wh.l>=WH_MAX,ids=Object.keys(S.wh.i);
-  return '<div class="card wide"><h3><span>倉庫</span><span class="tag num">'+u+' / '+c+' 格</span></h3><p>在儲物戒道具視窗按「存入倉庫」整疊存放，不佔戒指格；用時再取出（點道具取出）。離開歷練時，戰利品、首領材料與財物自動存入；煉製、突破、強化、播種可直接用倉庫的材料。</p>'
+  return '<div class="card wide"><h3><span>倉庫</span><span class="tag num">'+u+' / '+c+' 格</span></h3><p>在儲物戒道具視窗按「存入倉庫」整疊存放，不佔戒指格；用時再取出（點道具取出）。離開歷練或打開儲物戒時，戰利品、首領材料與財物自動存入；煉製、突破、強化、播種可直接用倉庫的材料。</p>'
     +(ids.length?'<div class="push row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">'+ids.map(id=>'<button class="btn" data-a="whOut" data-i="'+id+'">'+iname(id)+' <span class="num">×'+fmt(S.wh.i[id])+'</span></button>').join('')+'</div>':'')
     +'<div class="push"><button class="btn" data-a="wh" '+(max||S.stones<whCost()?'disabled':'')+'>'+(max?'已達上限':'擴建 +10 格　'+fmt(whCost())+' 靈石')+'</button></div></div>';}
 function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=upMax())return;const c=upCost(u);if(S.stones<c)return;S.stones-=c;S.up[k]++;L(u.n+' 升至 '+S.up[k]+' 級','up');}
@@ -1374,7 +1375,7 @@ function showOffline(t,ms){
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
   const el=e.target.closest('[data-a],[data-tab]');if(!el)return;
-  if(el.dataset.tab){tab=el.dataset.tab;confirmReset=false;forceP=true;render();return;}
+  if(el.dataset.tab){tab=el.dataset.tab;if(tab==='bag'&&isOpen('home'))stash();confirmReset=false;forceP=true;render();return;}
   const d=el.dataset;
   switch(d.a){
     case 'start':start(d.sk,+d.id);break;

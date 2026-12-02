@@ -27,4 +27,6 @@ go({a:'whOut',i:'va0'});d.advance(10);assert(s.inv.va0===2,'not re-stashed');
 s.inv.l1=1;s.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.advance(10);s.rz=0;s.act={t:'skill',sk:'meditate',id:0,prog:0};d.advance(10);assert(s.inv.l1===1,'resting keeps');s.rz=null;s.act=null;
 // consumption takes ring first, then warehouse
 s.inv={h0:1};s.wh.i={h0:5};d.take('h0',3);assert(!s.inv.h0&&s.wh.i.h0===3);
+// opening the ring tab also stashes, with a toast
+s.wh={l:0,i:{}};s.inv={l0:2,h0:1};go({tab:'bag'});assert(s.wh.i.l0===2&&s.inv.h0===1,'tab stash');assert(els.toasts.innerHTML.includes('已自動歸庫 1 種'),'toast');
 console.log('warehouse ok');
