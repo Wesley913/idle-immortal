@@ -147,9 +147,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.79';
+const VERSION='0.01.80';
 const PATCH_NOTES=[
-  ['0.01.79','2026-12-01',['儲物戒改為圖示格子：每種道具一個圖示（依類別，高階換色），顯示數量與標記：收（坊市收購中）、突（本境界突破要用）、服（自動服用）、鎖（已鎖定）','新增分類頁籤：全部、材料、丹藥、裝備、財物、其他；排序為收購中優先，再依類別與階級','點道具開啟說明，裝備、服用、布陣、售出、鎖定都在裡面操作','新增「整批賣出」這一類：先顯示種數與總價，再按一次確認；會略過鎖定、本境界的突破材料與突破丹藥、自動服用的丹藥']],
+  ['0.01.80','2026-12-02',['洞府新增「倉庫」：儲物戒道具視窗可「存入倉庫」，整疊移出、不佔戒指格；在洞府點道具取出','倉庫起始 10 格，可用靈石擴建 8 次（每次 +10 格，最多 90 格）','倉庫裡的道具不能直接用於煉製、突破、服用或販賣，要先取出']],
+ ['0.01.79','2026-12-01',['儲物戒改為圖示格子：每種道具一個圖示（依類別，高階換色），顯示數量與標記：收（坊市收購中）、突（本境界突破要用）、服（自動服用）、鎖（已鎖定）','新增分類頁籤：全部、材料、丹藥、裝備、財物、其他；排序為收購中優先，再依類別與階級','點道具開啟說明，裝備、服用、布陣、售出、鎖定都在裡面操作','新增「整批賣出」這一類：先顯示種數與總價，再按一次確認；會略過鎖定、本境界的突破材料與突破丹藥、自動服用的丹藥']],
   ['0.01.78','2026-12-01',['歷練的妖獸不再直接掉靈石，改掉「財物」：每個區域一種常見（60%）、一種稀有（6%），例如狼皮、銀紋狼皮；要拿去儲物戒或坊市收購賣成靈石','首領、稀有首領必掉多件財物；稀有財物會記在日誌','首次擊敗首領的靈石獎勵維持不變；坊市收購單也會收財物']],
   ['0.01.77','2026-12-01',['新增「圖鑑」分頁（修行 Lv 3 開放）：記錄得到過的道具（含上品、極品）、擊敗過的妖獸（小怪、首領、稀有首領）、功法與靈寵，未取得的顯示「？？？」','整體完成度 25%／50%／75%／100% 時，永久獲得技能經驗 +5%、掉落機率 +10%、全屬性 +5%、儲物戒 +10 格','舊存檔：目前持有、已裝備的道具，已首殺的首領，以及目前的靈寵直接記入圖鑑']],
   ['0.01.76','2026-12-01',['修正：儲物戒沒有物品時，已裝備的兵器、護甲、法寶也不顯示','新增法寶強化（儲物戒的已裝備法寶）：+1 到 +10，每級全屬性與天劫減免 +10%（減免最高 75%）','每次強化消耗同階首領材料、靈石與靈氣，等級越高越貴；+3 以前必定成功，之後每級成功率 −10%（+10 為 30%）；失敗只損失消耗，等級不變','強化等級記在該種法寶上，卸下再裝回仍保留；角色頁與歷練頁顯示強化等級']],
@@ -378,7 +379,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},wh:{l:0,i:{}},en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={};let notesOpen=false;
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -477,6 +478,8 @@ const PET_QI=30000, PET_P=0.05, PET_RING=5, PET_BUY=60000, PET_SELL=15000;
 PETS.forEach((p,i)=>{ITEMS['eg'+i]={n:p[2],k:'egg',p:3000,col:p[5]};});
 const hasPet=i=>!!S.pet&&S.pet.cur===i, petV=i=>hasPet(i)?PETS[i][4]:0, petN=()=>S.pet&&S.pet.cur!=null?1:0;
 const RING_MAX=6, ringCap=()=>15+5*S.ring+PET_RING*petN()+clV('ring'), ringUsed=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0).length;
+// 倉庫 (洞府): whole stacks moved out of the ring; actions only use the ring
+const WH_MAX=8, whCap=()=>10+10*S.wh.l, whCost=()=>Math.round(1000*Math.pow(3,S.wh.l)), whUsed=()=>Object.keys(S.wh.i).length;
 const hasRoom=id=>(S.inv[id]||0)>0||ringUsed()<ringCap();
 // crafting can free a slot by using up the last of an input
 const outRoom=a=>!a.out||hasRoom(a.out)||!!(a.inp&&Object.keys(a.inp).some(k=>S.inv[k]===a.inp[k]));
@@ -820,6 +823,13 @@ function harvest(k){
 function harvestAll(){for(let k=S.farm.p.length-1;k>=0;k--)harvest(k);}
 function buyPlot(){const c=PLOT_COST[S.farm.n-2];if(S.farm.n>=PLOT_MAX||S.stones<c)return;S.stones-=c;S.farm.n++;L('開墾新靈田，共 '+S.farm.n+' 塊','up');}
 function buyRing(){if(S.ring>=RING_MAX||S.stones<ringCost())return;S.stones-=ringCost();S.ring++;L('儲物戒擴充至 '+ringCap()+' 格','up');}
+function buyWh(){if(S.wh.l>=WH_MAX||S.stones<whCost())return;S.stones-=whCost();S.wh.l++;L('倉庫擴建至 '+whCap()+' 格','up');}
+function whIn(id){const n=S.inv[id]||0;if(!n||(!S.wh.i[id]&&whUsed()>=whCap()))return;S.wh.i[id]=(S.wh.i[id]||0)+n;delete S.inv[id];}
+function whOut(id){const n=S.wh.i[id]||0;if(!n)return;if(!hasRoom(id)){L('儲物戒已滿，無法取出');return;}S.inv[id]=(S.inv[id]||0)+n;delete S.wh.i[id];}
+function whCard(){const u=whUsed(),c=whCap(),max=S.wh.l>=WH_MAX,ids=Object.keys(S.wh.i);
+  return '<div class="card wide"><h3><span>倉庫</span><span class="tag num">'+u+' / '+c+' 格</span></h3><p>在儲物戒道具視窗按「存入倉庫」整疊存放，不佔戒指格；用時再取出（點道具取出）。</p>'
+    +(ids.length?'<div class="push row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">'+ids.map(id=>'<button class="btn" data-a="whOut" data-i="'+id+'">'+iname(id)+' <span class="num">×'+fmt(S.wh.i[id])+'</span></button>').join('')+'</div>':'')
+    +'<div class="push"><button class="btn" data-a="wh" '+(max||S.stones<whCost()?'disabled':'')+'>'+(max?'已達上限':'擴建 +10 格　'+fmt(whCost())+' 靈石')+'</button></div></div>';}
 function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=upMax())return;const c=upCost(u);if(S.stones<c)return;S.stones-=c;S.up[k]++;L(u.n+' 升至 '+S.up[k]+' 級','up');}
 
 /* ---------- save / load ---------- */
@@ -827,7 +837,7 @@ function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}
 function normalize(o){
   const f=fresh();const r=Object.assign(f,o);
   r.xp=Object.assign(fresh().xp,o.xp||{});r.up=Object.assign(fresh().up,o.up||{});
-  r.eq=Object.assign({w:null,a:null,t:null},o.eq||{});r.farm=Object.assign({n:2,p:[]},o.farm||{});r.en=Object.assign({j:100,q:100,s:100},o.en||{});r.cond=Object.assign({q:false,j:false,s:false},o.cond||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];
+  r.eq=Object.assign({w:null,a:null,t:null},o.eq||{});r.farm=Object.assign({n:2,p:[]},o.farm||{});r.en=Object.assign({j:100,q:100,s:100},o.en||{});r.cond=Object.assign({q:false,j:false,s:false},o.cond||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];r.wh=Object.assign({l:0,i:{}},o.wh||{});
   // 0.01.15: 採藥＋採礦 merged into 採集 — keep the higher xp/upgrade, keep all mastery, refund the lower upgrade
   if(r.xp.herb!==undefined||r.xp.mine!==undefined){
     r.xp.gather=Math.max(r.xp.gather,r.xp.herb||0,r.xp.mine||0);delete r.xp.herb;delete r.xp.mine;
@@ -1120,7 +1130,8 @@ function itemInfo(id){
     if(it.k==='pill')A.push('<button class="btn pri" data-a="eat" data-i="'+id+'" '+(S.hp>=maxHp()?'disabled':'')+'>服用</button>','<button class="btn'+(S.pill===id?' pri':'')+'" data-a="pill" data-i="'+id+'">'+(S.pill===id?'自動服用中':'設為自動服用')+'</button>');
     if(it.k==='use')A.push('<button class="btn pri" data-a="use" data-i="'+id+'">服用</button>');
     if(it.k==='fm')A.push('<button class="btn pri" data-a="fm" data-i="'+id+'">布陣</button>');
-    A.push('<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button>','<button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售 '+fmt(n*it.p)+'</button>','<button class="btn" data-a="lock" data-i="'+id+'">'+((S.lock||{})[id]?'解除鎖定':'鎖定')+'</button>');}
+    A.push('<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button>','<button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售 '+fmt(n*it.p)+'</button>','<button class="btn" data-a="lock" data-i="'+id+'">'+((S.lock||{})[id]?'解除鎖定':'鎖定')+'</button>');
+    if(isOpen('home'))A.push('<button class="btn" data-a="whIn" data-i="'+id+'" '+(S.wh.i[id]||whUsed()<whCap()?'':'disabled')+'>存入倉庫</button>');}
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3><svg class="ic" aria-hidden="true"'+(it.col?' style="fill:'+it.col+'"':'')+'><use href="#k-'+it.k+'"/></svg>'+iname(id)+(n?'　<span class="num">×'+fmt(n)+'</span>':'')+'</h3>'+(bd?'<p class="num" style="color:var(--accent)">坊市收購中：每件 '+fmt(Math.round(it.p*bd.m))+'（×'+bd.m.toFixed(1)+'）</p>':'')
     +'<ul>'+li.map(x=>'<li><b>'+x[0]+'</b>　'+x[1]+'</li>').join('')+'</ul>'+(A.length?'<div class="push row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">'+A.join('')+'</div>':'')
     +'<div class="push"><button class="btn pri" data-a="closeModal">關閉</button></div></div>';
@@ -1235,7 +1246,7 @@ function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},chip=(on,txt,i
   h+='<div class="card"><h3><span>靈寵</span><span class="tag num">'+n.p+' / '+t.p+'</span></h3><div class="chips">'+PETS.map((p,i)=>chip((c.p||{})[i],p[0])).join('')+'</div></div></div>';
   return h;}
 function homePanel(){
-  return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+dtCard()+petCard()+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
+  return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+dtCard()+petCard()+'<h3 class="grp" style="margin-top:12px">倉庫</h3><div class="grid">'+whCard()+'</div>'+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
     const l=S.up[u.k],c=upCost(u),max=l>=upMax();
     return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / '+upMax()+'</span></h3><p>'+u.d+'</p><div class="bar"><i data-k="u'+u.k+'" style="width:'+l/upMax()*100+'%"></i></div>'
       +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||S.stones<c?'disabled':'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button></div></div>';
@@ -1390,6 +1401,9 @@ document.addEventListener('click',function(e){
     case 'up':buyUp(d.k);break;
     case 'theme':{const i=THEMES.findIndex(t=>t[0]===theme);theme=THEMES[(i+1)%THEMES.length][0];applyTheme();try{localStorage.setItem(TKEY,theme);}catch(e){}break;}
     case 'ring':buyRing();break;
+    case 'wh':buyWh();break;
+    case 'whIn':whIn(d.i);break;
+    case 'whOut':whOut(d.i);break;
     case 'plant':plant(+d.i);break;
     case 'harvest':harvest(+d.k);break;
     case 'harvestAll':harvestAll();break;
