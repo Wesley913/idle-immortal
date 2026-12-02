@@ -149,9 +149,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.84';
+const VERSION='0.01.85';
 const PATCH_NOTES=[
-  ['0.01.84','2026-12-02',['「角色」「圖鑑」移到上方人物動畫下方，改成圖示按鈕，分頁列少兩格']],
+  ['0.01.85','2026-12-02',['什麼都不做（靜坐）時，神也會緩慢恢復（每分鐘 +1）；氣、精原本就會恢復']],
+ ['0.01.84','2026-12-02',['「角色」「圖鑑」移到上方人物動畫下方，改成圖示按鈕，分頁列少兩格']],
  ['0.01.83','2026-12-02',['取消自動歸庫（離開歷練、打開儲物戒都不再自動搬移）','儲物戒新增「快速歸庫」按鈕：一次把戰利品、首領材料與財物存入倉庫，並跳出提示']],
  ['0.01.82','2026-12-02',['打開儲物戒時也會自動歸庫（戰利品、首領材料、財物）','自動歸庫時跳出浮動提示，顯示存入幾種道具']],
  ['0.01.81','2026-12-02',['離開歷練時（調息不算），戰利品、首領材料與財物自動存入倉庫（倉庫滿了就留在儲物戒）','煉製、突破、法寶強化、靈田播種可直接扣倉庫的材料（先扣儲物戒），顯示的持有數含倉庫','服用、裝備、布陣、販賣、孵化仍要先取出']],
@@ -457,7 +458,7 @@ const mLv=(sk,id)=>levelOf((S.mx[sk]||{})[id]||0);
 const EN=[['q','氣'],['j','精'],['s','神']], EN_MAX=100, TIRED=1.5;
 // 氣 (氣力): action points, spent by everything except 修行; at 0 you are 疲憊 (slower).
 // 精 (精神): drops after FOCUS_MS on the same non-修行 skill; low 精 makes 分心 likely (half xp, no double, half drops).
-// 神 (神識): spent by 煉製 and 天劫, no natural regen, only 修行 restores it by chance; scales qi gain and cap.
+// 神 (神識): spent by 煉製 and 天劫; idle restores 1/min, 修行 restores it by chance; scales qi gain and cap.
 const EN_COST={gather:{q:.25},forge:{q:.25,s:.05},alch:{q:.25,s:.05},combat:{q:.5}};
 const FOCUS_MS=10*60000, SHEN_P=0.2;
 // energy is charged per action kind: 煉製 pills cost like old 煉丹, gear like old 煉器
@@ -647,7 +648,7 @@ function step(dt){
   // 生命 only comes back while resting (no action) or in 修行; 歷練 and other work do not heal — pills do
   if(!S.act||S.act.sk==='meditate')S.hp=Math.min(maxHp(),S.hp+maxHp()*0.02*dt/1000);
   updCond();
-  gain('q',(S.act?2:5)*dt/60000*(1+gdV(0)/100));if(!S.act)gain('j',2*dt/60000);
+  gain('q',(S.act?2:5)*dt/60000*(1+gdV(0)/100));if(!S.act){gain('j',2*dt/60000);gain('s',1*dt/60000);}
   // 精: the clock runs per non-修行 skill; switching resets it, 修行 clears it
   const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
   if(!fk)S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-2*dt/60000);}
@@ -1168,7 +1169,7 @@ function charPanel(){
     +stLine()+'<p style="font-size:12.5px">耗盡時進入狀態，回到 '+COND_END+' 才解除：氣力耗盡「疲憊」、精神耗盡「恍神」、神識耗盡「神識受損」。</p>'
     +'<p style="font-size:12.5px">氣（氣力）：修行以外的行動都會消耗，用完「疲憊」速度變慢 1/3；修行與自然回復（每分鐘 2，閒置 5）。</p>'
     +'<p style="font-size:12.5px">精（精神）：同一件事連續做超過 10 分鐘開始下降；低於 60 時可能「分心」（目前 '+Math.round(distractP()*100)+'%）：經驗減半、不會雙倍'+(cbt?'、歷練掉落減半':'')+'。修行與閒置回復。</p>'
-    +'<p style="font-size:12.5px">神（神識）：'+(isOpen('craft')||S.realm>=1?[isOpen('craft')&&'煉製',S.realm>=1&&'天劫'].filter(Boolean).join('與')+'會消耗，':'')+'只有修行有機率慢慢回復。靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
+    +'<p style="font-size:12.5px">神（神識）：'+(isOpen('craft')||S.realm>=1?[isOpen('craft')&&'煉製',S.realm>=1&&'天劫'].filter(Boolean).join('與')+'會消耗，':'')+'閒置時緩慢回復，修行有機率回復。靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
   h+='<div class="card"><h3><span>'+(cbt?'戰鬥屬性':'修為')+'</span></h3>'
     +row('靈氣',fmt(S.qi)+' / '+fmt(qiMax()),'上限隨境界與層數提高；滿了之後得到的靈氣不再增加')
     +row('生命',Math.floor(hp)+' / '+mh,'（20 + 根骨 '+A+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+'）× 境界 '+fmt1(realmM())+gfS('hp')+'。只在修行或閒置時回復（每秒 2%），或服用丹藥')

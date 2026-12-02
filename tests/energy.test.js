@@ -26,7 +26,7 @@ go({tab:'gather'});assert(els.active.innerHTML.includes('恍神')&&!els.active.i
 S.en.q=100;const R=Math.random;Math.random=()=>0.99;const x0=S.xp.gather;d.advance(3000);const xd=S.xp.gather-x0;
 S.en.j=100;S.fx=null;const x1=S.xp.gather;d.advance(3000);const xn=S.xp.gather-x1;Math.random=R;assert(xd>0&&Math.abs(xd*2-xn)<=1,'half xp '+xd+' vs '+xn);
 // 修行 restores 氣 and 精, 神 only by chance; no natural 神 regen
-S.en={j:10,q:10,s:10};go({a:'stop'});d.advance(60e3);assert(S.en.s===10&&S.en.q>10&&S.en.j>10,'idle: no 神 '+JSON.stringify(S.en));
+S.en={j:10,q:10,s:10};go({a:'stop'});d.advance(60e3);assert(S.en.s>10&&S.en.q>10&&S.en.j>10,'idle restores all '+JSON.stringify(S.en));
 go({a:'start',sk:'meditate',id:'0'});const before={...S.en};Math.random=()=>0.1;d.advance(60e3);Math.random=R;
 assert(S.en.j-before.j>15&&S.en.s>before.s,'meditate restores '+JSON.stringify(S.en));
 // 神 scales qi cap and gain
