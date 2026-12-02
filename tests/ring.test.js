@@ -27,7 +27,7 @@ S().stones=1e9;for(let i=0;i<10;i++)go({a:'ring'});assert(S().ring===6);go({tab:
 // 8 char panel
 d.S.ul={};go({tab:'char'});{const h0=els.panel.innerHTML;['採集','煉製','劍道','戰鬥屬性','裝備'].forEach(k=>assert(!h0.includes(k),'hidden '+k));}
 d.S.ul={gather:true,home:true,craft:true,combat:true,farm:true};go({tab:'char'});const h=els.panel.innerHTML;['修行','採集','煉製','劍道','體魄','戰鬥屬性','裝備'].forEach(k=>assert(h.includes(k),k));
-assert(els.tabs.innerHTML.includes('#i-char')&&els.tabs.innerHTML.includes('儲物戒'));
+assert(els.active.innerHTML.includes('#i-char')&&!els.tabs.innerHTML.includes('#i-char')&&els.tabs.innerHTML.includes('儲物戒'));
 console.log('ring/char ok');
 // tiles, tabs, badges, dialog actions, lock and 整批賣出 with protection
 {const s=S();s.realm=1;s.ring=6;s.inv={h1:30,o1:10,va0:5,vb0:1,l0:3,p0:4,zj:2};s.pill='p0';s.lock={};s.ul.market=true;
