@@ -83,7 +83,7 @@ small{color:var(--ink2)}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}@keyframes tout{to{opacity:0;transform:translateY(-4px)}}
 .hit{display:inline-block;margin-left:6px;font-weight:600;color:var(--ink2);animation:hitup .7s ease-out forwards}.hit.crit{color:var(--warn);font-size:1.25em;font-weight:800}
 @keyframes hitup{from{opacity:1;transform:translateY(0)}to{opacity:.15;transform:translateY(-10px)}}
-@media(prefers-reduced-motion:reduce){.toast,.tag.breathe,.go.on{animation:none}.hit{animation:none}.fi,.fanbg{transition:none}}
+@media(prefers-reduced-motion:reduce){.toast,.tag.breathe,.go.on{animation:none}.hit{animation:none}}
 html[data-theme=gray] .toast,html[data-theme=gray] .tag.breathe,html[data-theme=gray] .go.on,html[data-theme=gray] .hit{animation:none}
 html[data-theme=gray] .toast{background:#000;color:#fff}
 .btn{background:var(--tint);border:0;border-radius:10px;padding:8px 16px;min-height:44px;color:var(--ink)}
@@ -92,12 +92,9 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .btn.stop{background:var(--warn-tint);color:var(--warn)}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.4;cursor:not-allowed}
 
-#tabs{position:fixed;left:16px;bottom:16px;z-index:15;width:60px;height:60px}
-.fab{position:absolute;left:0;bottom:0;width:60px;height:60px;border-radius:50%;border:0;background:var(--act);color:var(--on-act);box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;font-size:11px;line-height:1.1}
-.fi{position:absolute;left:4px;bottom:4px;width:52px;height:52px;border-radius:50%;border:0;background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;font-size:11px;line-height:1.1;opacity:0;pointer-events:none;transform:scale(.3);transition:transform .18s,opacity .18s}
-.fab .ic,.fi .ic{margin:0 0 2px;width:22px;height:22px}.fi.on{background:var(--act);color:var(--on-act)}
-#tabs.open .fi{opacity:1;pointer-events:auto;transform:translate(var(--x),calc(-1 * var(--y)))}
-.fanbg{position:fixed;inset:0;background:var(--overlay);opacity:0;pointer-events:none;transition:opacity .18s}#tabs.open .fanbg{opacity:1;pointer-events:auto}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;background:var(--surface);box-shadow:0 -2px 10px rgba(0,0,0,.08);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.nb{flex:1;min-width:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;min-height:52px}
+.nb .ic{margin:0;width:22px;height:22px}.nb.on{background:var(--act);color:var(--on-act)}
 .ic{width:18px;height:18px;fill:currentColor;vertical-align:-3px;margin-right:6px;flex:none}
 .head h2 .ic{width:20px;height:20px;color:var(--accent)}
 
@@ -162,9 +159,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.26';
+const VERSION='0.02.27';
 const PATCH_NOTES=[
-  ['0.02.26','2026-12-04',['釣魚沒上鉤時，有 10% 機會勾到同階的靈草或礦材；勾到東西的消耗與釣到一次魚相同（氣、精、靈氣），但不給經驗']],
+  ['0.02.27','2026-12-04',['扇形選單改為固定在畫面最下方的導覽列：各頁一次排開，一點就切換，目前所在頁反白']],
+ ['0.02.26','2026-12-04',['釣魚沒上鉤時，有 10% 機會勾到同階的靈草或礦材；勾到東西的消耗與釣到一次魚相同（氣、精、靈氣），但不給經驗']],
  ['0.02.25','2026-12-04',['「仙緣」併入「坊市」頁最下方，選單少一頁','暫時移除功法：仙緣不再出現功法，已得到的功法暫不生效，角色、圖鑑頁也不再顯示；原本功法的機率改給道具']],
  ['0.02.24','2026-12-04',['分頁列改為左下角的扇形選單：點圓鈕展開，各頁沿兩道弧線往右上散開，點一頁即切換並收起；點空白處也會收起','圓鈕顯示目前所在的頁面，方便左手拇指操作；上方固定區因此變矮']],
  ['0.02.23','2026-12-04',['儲物戒新增「食物」分類：魚獲與料理都放這裡（不再混在材料、丹藥）']],
@@ -444,7 +442,7 @@ const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
   up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:0,yg:0,tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},rv:1,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
-const sub={},mdOpen={};let fanOpen=false,notesOpen=false,brkOpen=false;// brkOpen: 境界突破 details fold away until the player wants to break through
+const sub={},mdOpen={};let notesOpen=false,brkOpen=false;// brkOpen: 境界突破 details fold away until the player wants to break through
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
 const lv=s=>levelOf(S.xp[s]);
@@ -1363,13 +1361,9 @@ function checkUnlocks(silent){
 // view-only tabs sit as icon buttons under the sprite instead of in the tab row
 const INFO_TABS=['char','codex','bag','home'];
 const TABS=[['meditate','修行'],['gather','採集'],['craft','煉製'],['combat','歷練'],['char','角色'],['codex','圖鑑'],['bag','儲物戒'],['market','坊市'],['home','洞府'],['set','設定']];
-// pages open from a fan menu: a round button bottom-left (left thumb), pages spread up-right on two arcs
+// pages sit in a bar fixed to the bottom of the screen, one tap each, within thumb reach on a phone
 function renderTabs(){
-  const ts=TABS.filter(t=>isOpen(t[0])&&!INFO_TABS.includes(t[0])),cur=TABS.find(t=>t[0]===tab)||ts[0];
-  $('tabs').className=fanOpen?'open':'';
-  $('tabs').innerHTML='<div class="fanbg" data-a="fan"></div>'+ts.map((t,i)=>{const o=i<3,m=o?Math.min(3,ts.length):ts.length-3,j=o?i:i-3,R=o?96:168,a=(90-(m>1?j*90/(m-1):45))*Math.PI/180;
-      return '<button class="fi'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" style="--x:'+Math.round(R*Math.cos(a))+'px;--y:'+Math.round(R*Math.sin(a))+'px"'+(fanOpen?'':' tabindex="-1" aria-hidden="true"')+'>'+ic(t[0])+t[1]+'</button>';}).join('')
-    +'<button class="fab" data-a="fan" aria-expanded="'+fanOpen+'" aria-label="切換頁面，目前：'+cur[1]+'">'+(fanOpen?'✕':ic(cur[0])+cur[1])+'</button>';
+  $('tabs').innerHTML=TABS.filter(t=>isOpen(t[0])&&!INFO_TABS.includes(t[0])).map(t=>'<button class="nb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-current="'+(tab===t[0]?'page':'false')+'">'+ic(t[0])+t[1]+'</button>').join('');
 }
 function renderPanel(){
   let h='';
@@ -1456,7 +1450,7 @@ function showOffline(t,ms){
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
   const el=e.target.closest('[data-a],[data-tab]');if(!el)return;
-  if(el.dataset.tab){tab=el.dataset.tab;fanOpen=false;confirmReset=false;forceP=true;render();return;}
+  if(el.dataset.tab){tab=el.dataset.tab;confirmReset=false;forceP=true;render();return;}
   const d=el.dataset;
   if(d.why){toast(d.why);return;}
   switch(d.a){
@@ -1498,7 +1492,6 @@ document.addEventListener('click',function(e){
     case 'sub':sub[d.sk]=d.g;break;
     case 'fm':useFm(d.i);break;
     case 'notes':notesOpen=!notesOpen;break;
-    case 'fan':fanOpen=!fanOpen;break;
     case 'brk':brkOpen=!brkOpen;break;
     case 'md':mdOpen[d.i]=!mdOpen[d.i];break;
     case 'closeModal':clearTimeout(bkTimer);bkPlaying=false;$('modal').innerHTML='';infoId=null;break;
