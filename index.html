@@ -158,9 +158,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.15';
+const VERSION='0.02.16';
 const PATCH_NOTES=[
-  ['0.02.15','2026-12-03',['靈石輔助修行防誤觸：選時長後按鈕變成「確認 N 分」並提示將消耗的靈石，再按一次才開啟；按其他地方取消']],
+  ['0.02.16','2026-12-03',['靈石輔助：第一下只把時長反白，再按同一顆才開啟；拿掉確認文字、「停止」按鈕與「關閉」標籤','四個時長按鈕排成一列']],
+ ['0.02.15','2026-12-03',['靈石輔助修行防誤觸：選時長後按鈕變成「確認 N 分」並提示將消耗的靈石，再按一次才開啟；按其他地方取消']],
  ['0.02.14','2026-12-03',['取消「地城」主題（原本使用地城的會改回山水）','山水、童話主題的金色進度條與計量條調亮一些']],
  ['0.02.13','2026-12-03',['點未開放的修行手段會跳出提示，說明需要的修行等級與境界']],
  ['0.02.12','2026-12-03',['尚未開放的修行手段只顯示名稱，不再列出靈氣、耗時與條件']],
@@ -1061,11 +1062,10 @@ function skillPanel(sk){
       +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+QR_OPT.map(v=>'<button class="btn'+(S.qr===v?' pri':'')+'" data-a="qr" data-v="'+v+'" aria-pressed="'+(S.qr===v)+'" aria-label="'+(v?'保留 '+v+'%':'不保留')+'">'+v+'%</button>').join('')+'</div></div>');
     if(isOpen('market')){const rate=ssRate(),ma=S.act&&S.act.sk==='meditate'?getAct('meditate',S.act.id):SK.meditate.acts.filter(a=>!actLocked(sk,a)).slice(-1)[0],
       qpm=ma?Math.round(ma.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())*60000/interval('meditate',ma):0;
-      h+='<div class="card wide">'+foldH('ss','靈石輔助修行','<span class="tag'+(S.ss>0?' hi':'')+'">'+(S.ss>0?'剩 '+Math.ceil(S.ss/60000)+' 分':'關閉')+'</span>')+(!mdOpen.ss?'</div>':'<p>修行時靈氣加倍。依大境界每分鐘消耗 '+fmt(rate)+' 靈石；只在修行中、靈氣未滿時計時與扣靈石。</p>'
+      h+='<div class="card wide">'+foldH('ss','靈石輔助修行',S.ss>0?'<span class="tag hi">剩 '+Math.ceil(S.ss/60000)+' 分</span>':'')+(!mdOpen.ss?'</div>':'<p>修行時靈氣加倍。依大境界每分鐘消耗 '+fmt(rate)+' 靈石；只在修行中、靈氣未滿時計時與扣靈石。</p>'
       +SS_OPT.map(m=>'<p class="num">'+m+' 分鐘：靈石 −'+fmt(rate*m)+'，靈氣最多 +'+fmt(qpm*m)+(ma?'（'+ma.n+'）':'')+'</p>').join('')
-      +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+SS_OPT.map(m=>'<button class="btn'+(ssArm===m?' pri':'')+'" data-a="ss" data-v="'+m+'" '+(S.stones>=rate*m?'':off('靈石不足，'+m+' 分鐘需 '+fmt(rate*m)))+'>'+(ssArm===m?'確認 '+m+' 分':m+' 分')+'</button>').join('')
-      +(ssArm?'<p class="wide" style="font-size:13px;color:var(--accent)">再按一次「確認 '+ssArm+' 分」開啟，將消耗約 '+fmt(rate*ssArm)+' 靈石；按其他地方取消。</p>':'')
-      +(S.ss>0?'<button class="btn stop" data-a="ss" data-v="0">停止</button>':'')+'</div></div>');}}
+      +'<div class="push" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+SS_OPT.map(m=>'<button class="btn'+(ssArm===m?' pri':'')+'" data-a="ss" data-v="'+m+'" '+(S.stones>=rate*m?'':off('靈石不足，'+m+' 分鐘需 '+fmt(rate*m)))+'>'+m+' 分</button>').join('')
+      +'</div></div>');}}
   // grouped skills (採集, 煉製) show one group at a time; default to the running action's group
   const gs=[...new Set(SK[sk].acts.map(a=>a.grp).filter(Boolean))];
   let acts=SK[sk].acts;
