@@ -67,7 +67,11 @@ small{color:var(--ink2)}
 .tile{position:relative;background:var(--card);border-radius:12px;padding:10px 4px 6px;text-align:center;cursor:pointer;min-height:84px}
 .tile svg{width:28px;height:28px;fill:var(--ink2)}.tile.t3 svg{fill:var(--act)}.tile.t6 svg{fill:var(--gold-a)}
 .tile .tn{display:block;font-size:12px;line-height:1.3;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tile.wh{background:var(--tint0);outline:1.5px dashed var(--ink2);outline-offset:-1.5px}
+/* item kind = tile tint; empty slots are dashed so free space shows at a glance */
+.tile.k-herb{--kc:#4f9a4a}.tile.k-ore{--kc:#8a7a6a}.tile.k-pill{--kc:#c0504a}.tile.k-elixir{--kc:#8a5ab0}.tile.k-use{--kc:#3a9a9a}.tile.k-wpn{--kc:#4a6ab0}.tile.k-arm{--kc:#a07a3a}.tile.k-trs{--kc:#c0a030}
+.tile.k-fm{--kc:#5a5ab0}.tile.k-loot{--kc:#9a6a3a}.tile.k-boss{--kc:#a03a5a}.tile.k-val{--kc:#d0a020}.tile.k-tc{--kc:#3aa0c0}.tile.k-byp{--kc:#8ab03a}.tile.k-egg{--kc:#c07a9a}
+.tile[class*=k-]{background:color-mix(in srgb,var(--kc) 16%,var(--card))}html[data-theme=gray] .tile[class*=k-]{background:var(--card)}
+.tile.empty{background:color-mix(in srgb,var(--card) 45%,transparent);outline:1.5px dashed color-mix(in srgb,var(--ink2) 45%,transparent);outline-offset:-1.5px;cursor:default}
 .tile .tc{position:absolute;right:6px;top:4px;font-size:11.5px;color:var(--ink2)}
 .tile .bd{position:absolute;left:4px;top:4px;display:flex;gap:2px}.tile .bd b{font-size:10.5px;font-weight:600;padding:0 4px;border-radius:6px;background:var(--track);color:var(--ink)}
 .tile .bd b.hot{background:var(--accent);color:var(--card)}
@@ -153,9 +157,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.03';
+const VERSION='0.02.04';
 const PATCH_NOTES=[
-  ['0.02.03','2026-12-03',['右上角改為由上到下三行：版本、靈石、靈氣（靈氣上限接在同一行）']],
+  ['0.02.04','2026-12-03',['取消倉庫：倉庫裡的道具全部移回儲物戒','儲物戒改為初始 8 格、每次擴充 +8 格，最多擴充 12 次（104 格）；舊存檔格數只會變多不會變少','道具方塊依種類上底色（靈草、礦材、丹藥…各一色，灰階主題不上色）；「全部」分頁用虛線空格補到上限，一眼看出還剩幾格']],
+ ['0.02.03','2026-12-03',['右上角改為由上到下三行：版本、靈石、靈氣（靈氣上限接在同一行）']],
  ['0.02.02','2026-12-03',['右上角依序顯示版本號、靈石、靈氣']],
  ['0.02.01','2026-12-03',['壓境修煉併入境界突破卡片：一行顯示壓境進度與靈氣，旁邊就是「壓境修煉」按鈕；壓境規則收在展開內容裡']],
  ['0.01.99','2026-12-03',['數值改用 K／M／B／T 簡寫（1 萬以上，三位有效數字，例如 58.3M、1.30B），取代萬、億','頂部精簡：主題切換移到「設定」頁，版本號縮小放在標題旁，頂部高度變矮']],
@@ -407,7 +412,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},wh:{l:0,i:{}},en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},rv:1,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={},mdOpen={};let notesOpen=false,brkOpen=false;// brkOpen: 境界突破 details fold away until the player wants to break through
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -505,14 +510,9 @@ const PETS=[['尋寶靈鼠','陸','赭殼靈蛋','採集耗時',-10,'#a0703c','�
 const PET_QI=30000, PET_P=0.05, PET_RING=5, PET_BUY=60000, PET_SELL=15000;
 PETS.forEach((p,i)=>{ITEMS['eg'+i]={n:p[2],k:'egg',p:3000,col:p[5]};});
 const hasPet=i=>!!S.pet&&S.pet.cur===i, petV=i=>hasPet(i)?PETS[i][4]:0, petN=()=>S.pet&&S.pet.cur!=null?1:0;
-const RING_MAX=6, ringCap=()=>15+5*S.ring+PET_RING*petN()+clV('ring'), ringUsed=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0).length;
-// 倉庫 (洞府): whole stacks moved out of the ring; actions only use the ring
-const WH_MAX=8, whCap=()=>10+10*S.wh.l, whCost=()=>Math.round(1000*Math.pow(3,S.wh.l)), whUsed=()=>Object.keys(S.wh.i).length;
-const have=id=>(S.inv[id]||0)+(S.wh.i[id]||0);
-function take(id,n){const a=Math.min(n,S.inv[id]||0);S.inv[id]=(S.inv[id]||0)-a;if(S.inv[id]<=0)delete S.inv[id];if(n-a>0){S.wh.i[id]-=n-a;if(S.wh.i[id]<=0)delete S.wh.i[id];}}
-// 快速歸庫 button moves 戰利品／首領材料／財物 into the 倉庫 while it has room
-const WH_AUTO=['loot','boss','val'];
-function stash(){let n=0;for(const id of Object.keys(S.inv))if(WH_AUTO.includes(ITEMS[id].k)&&(S.wh.i[id]||whUsed()<whCap())){whIn(id);n++;}if(!T)toast(n?'已歸庫 '+n+' 種道具':'沒有可歸庫的道具（或倉庫已滿）');}
+const RING_MAX=12, ringCap=()=>8+8*S.ring+PET_RING*petN()+clV('ring'), ringUsed=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0).length;
+const have=id=>S.inv[id]||0;
+function take(id,n){S.inv[id]=(S.inv[id]||0)-n;if(S.inv[id]<=0)delete S.inv[id];}
 const hasRoom=id=>(S.inv[id]||0)>0||ringUsed()<ringCap();
 // crafting can free a slot by using up the last of an input
 const outRoom=a=>!a.out||hasRoom(a.out)||!!(a.inp&&Object.keys(a.inp).some(k=>S.inv[k]===a.inp[k]));
@@ -863,12 +863,6 @@ function harvest(k){
 function harvestAll(){for(let k=S.farm.p.length-1;k>=0;k--)harvest(k);}
 function buyPlot(){const c=PLOT_COST[S.farm.n-2];if(S.farm.n>=PLOT_MAX||S.stones<c)return;S.stones-=c;S.farm.n++;L('開墾新靈田，共 '+S.farm.n+' 塊','up');}
 function buyRing(){if(S.ring>=RING_MAX||S.stones<ringCost())return;S.stones-=ringCost();S.ring++;L('儲物戒擴充至 '+ringCap()+' 格','up');}
-function buyWh(){if(S.wh.l>=WH_MAX||S.stones<whCost())return;S.stones-=whCost();S.wh.l++;L('倉庫擴建至 '+whCap()+' 格','up');}
-function whIn(id){const n=S.inv[id]||0;if(!n||(!S.wh.i[id]&&whUsed()>=whCap()))return;S.wh.i[id]=(S.wh.i[id]||0)+n;delete S.inv[id];}
-function whOut(id){const n=S.wh.i[id]||0;if(!n)return;if(!hasRoom(id)){L('儲物戒已滿，無法取出');return;}S.inv[id]=(S.inv[id]||0)+n;delete S.wh.i[id];}
-function whCard(){const u=whUsed(),c=whCap(),max=S.wh.l>=WH_MAX;
-  return '<div class="card wide"><h3><span>倉庫</span><span class="tag num">'+u+' / '+c+' 格</span></h3><p>倉庫道具在「儲物戒」頁管理（虛線框）。煉製、突破、強化、播種可直接用倉庫的材料。</p>'
-    +'<div class="push"><button class="btn" data-a="wh" '+(max||S.stones<whCost()?off(max?'倉庫已達上限':'靈石差 '+fmt(whCost()-S.stones)):'')+'>'+(max?'已達上限':'擴建 +10 格　'+fmt(whCost())+' 靈石')+'</button></div></div>';}
 // facilities also take ore: every 5 levels moves up one ore tier, 10–50 pieces within the tier
 const upMat=u=>{const l=S.up[u.k];return {id:'o'+Math.min(NT-1,Math.floor(l/5)),n:10*(1+l%5)};};
 function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=upMax())return;const c=upCost(u),m=upMat(u);if(S.stones<c||have(m.id)<m.n)return;S.stones-=c;take(m.id,m.n);S.up[k]++;L(u.n+' 升至 '+S.up[k]+' 級','up');}
@@ -878,7 +872,8 @@ function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}
 function normalize(o){
   const f=fresh();const r=Object.assign(f,o);
   r.xp=Object.assign(fresh().xp,o.xp||{});r.up=Object.assign(fresh().up,o.up||{});
-  r.eq=Object.assign({w:null,a:null,t:null},o.eq||{});r.farm=Object.assign({n:2,p:[]},o.farm||{});r.en=Object.assign({j:100,q:100,s:100},o.en||{});r.cond=Object.assign({q:false,j:false,s:false},o.cond||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];r.wh=Object.assign({l:0,i:{}},o.wh||{});
+  r.eq=Object.assign({w:null,a:null,t:null},o.eq||{});r.farm=Object.assign({n:2,p:[]},o.farm||{});r.en=Object.assign({j:100,q:100,s:100},o.en||{});r.cond=Object.assign({q:false,j:false,s:false},o.cond||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];// 0.02.04: 倉庫 removed — its items go back to the ring; ring now 8 + 8/level, never fewer slots than the old 15 + 5/level
+  if(!o.rv){for(const k in (o.wh||{}).i||{})r.inv[k]=(r.inv[k]||0)+o.wh.i[k];r.ring=Math.max(r.ring||0,Math.ceil((7+5*(r.ring||0))/8));r.rv=1;}delete r.wh;
   // 0.01.15: 採藥＋採礦 merged into 採集 — keep the higher xp/upgrade, keep all mastery, refund the lower upgrade
   if(r.xp.herb!==undefined||r.xp.mine!==undefined){
     r.xp.gather=Math.max(r.xp.gather,r.xp.herb||0,r.xp.mine||0);delete r.xp.herb;delete r.xp.mine;
@@ -1126,24 +1121,22 @@ function bagIds(t,src=S.inv){const ks=(BAG_TABS.find(x=>x[0]===t)||BAG_TABS[0])[
     .sort((a,b)=>(bidOf(b)?1:0)-(bidOf(a)?1:0)||KORD.indexOf(ITEMS[a].k)-KORD.indexOf(ITEMS[b].k)||tierOfId(a)-tierOfId(b)||(ITEMS[a].q||0)-(ITEMS[b].q||0));}
 function sellTab(t){const ids=bagIds(t).filter(id=>!keepId(id));let v=0;for(const id of ids){v+=S.inv[id]*ITEMS[id].p;S.stones+=S.inv[id]*ITEMS[id].p;delete S.inv[id];}
   if(ids.length)L('整批售出 '+ids.length+' 種道具，靈石 +'+fmt(v),'good');}
-// w: a 倉庫 tile (dashed outline), so the two stores read apart on the same page
-function tile(id,w){const it=ITEMS[id],t=tierOfId(id),bd=[],n=w?S.wh.i[id]:S.inv[id];
+function tile(id){const it=ITEMS[id],t=tierOfId(id),bd=[],n=S.inv[id];
   if(isOpen('market')&&bidOf(id))bd.push('<b class="hot">收</b>');if(S.realm<TOP&&(breakMat(S.realm)[id]||id===bpItem(S.realm)))bd.push('<b>突</b>');if(id===S.pill)bd.push('<b>服</b>');if((S.lock||{})[id])bd.push('<b>鎖</b>');
-  return '<div class="tile'+(t>=6?' t6':t>=3?' t3':'')+(w?' wh':'')+'" data-a="info" data-i="'+id+'" role="button" aria-label="'+(w?'倉庫 ':'')+it.n+' ×'+n+'">'+(bd.length?'<span class="bd">'+bd.join('')+'</span>':'')+'<span class="tc num">'+fmt(n)+'</span>'
+  return '<div class="tile k-'+it.k+(t>=6?' t6':t>=3?' t3':'')+'" data-a="info" data-i="'+id+'" role="button" aria-label="'+it.n+' ×'+n+'">'+(bd.length?'<span class="bd">'+bd.join('')+'</span>':'')+'<span class="tc num">'+fmt(n)+'</span>'
     +'<svg aria-hidden="true"'+(it.col?' style="fill:'+it.col+'"':'')+'><use href="#k-'+it.k+'"/></svg><span class="tn">'+iname(id)+'</span></div>';}
 function bagPanel(){
   const used=ringUsed(),cap=ringCap(),maxed=S.ring>=RING_MAX,c=ringCost(),t=sub.bag||'all',ids=bagIds(t);
   let h='<div class="head"><h2>'+ic('bag')+'儲物戒</h2><span class="num'+(used>=cap?' short':'')+'">'+used+' / '+cap+' 格</span></div>';
   h+='<div class="grid"><div class="card wide"><div class="bar"><i data-k="r" style="width:'+Math.min(100,used/cap*100)+'%"></i></div>'
-    +'<div class="push row" style="justify-content:space-between;align-items:center;gap:8px"><small>每格一種道具、數量不限；滿了收不進新種類</small>'+(isOpen('home')?'<button class="btn" data-a="stash">快速歸庫</button>':'')+'<button class="btn" data-a="ring" '+(maxed||S.stones<c?off(maxed?'儲物戒已達上限':'靈石差 '+fmt(c-S.stones)):'')+'>'+(maxed?'已達上限':'擴充 +5 格　'+fmt(c)+' 靈石')+'</button></div></div>';
-  h+='<div class="wide row" style="display:flex;gap:6px;flex-wrap:wrap">'+BAG_TABS.map(x=>{const n=bagIds(x[0]).length+(isOpen('home')?bagIds(x[0],S.wh.i).length:0);return (x[0]==='all'||n)?'<button class="btn'+(x[0]===t?' pri':'')+'" data-a="sub" data-sk="bag" data-g="'+x[0]+'" aria-pressed="'+(x[0]===t)+'">'+x[1]+' <span class="num">'+n+'</span></button>':'';}).join('')+'</div>';
-  if(!ids.length)h+='<div class="card wide"><p>空空如也。去採集或歷練吧。</p></div>';
+    +'<div class="push row" style="justify-content:space-between;align-items:center;gap:8px"><small>每格一種道具、數量不限；滿了收不進新種類</small>'+'<button class="btn" data-a="ring" '+(maxed||S.stones<c?off(maxed?'儲物戒已達上限':'靈石差 '+fmt(c-S.stones)):'')+'>'+(maxed?'已達上限':'擴充 +8 格　'+fmt(c)+' 靈石')+'</button></div></div>';
+  h+='<div class="wide row" style="display:flex;gap:6px;flex-wrap:wrap">'+BAG_TABS.map(x=>{const n=bagIds(x[0]).length;return (x[0]==='all'||n)?'<button class="btn'+(x[0]===t?' pri':'')+'" data-a="sub" data-sk="bag" data-g="'+x[0]+'" aria-pressed="'+(x[0]===t)+'">'+x[1]+' <span class="num">'+n+'</span></button>':'';}).join('')+'</div>';
+  // 全部 view pads with dashed empty slots up to the cap
+  if(!ids.length&&t!=='all')h+='<div class="card wide"><p>這個分類沒有道具。</p></div>';
   else{const sellable=ids.filter(id=>!keepId(id)),v=sellable.reduce((n,id)=>n+S.inv[id]*ITEMS[id].p,0);
-    h+='<div class="wide tiles">'+ids.map(id=>tile(id)).join('')+'</div>';
+    h+='<div class="wide tiles">'+ids.map(id=>tile(id)).join('')+(t==='all'?'<div class="tile empty" aria-hidden="true"></div>'.repeat(Math.max(0,cap-used)):'')+'</div>';
     h+='<div class="wide row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><small>標記：收＝坊市收購中、突＝突破要用、服＝自動服用、鎖＝已鎖定（整批賣出會略過突、服、鎖）</small>'
       +'<button class="btn'+(sellAllArm?' stop':'')+'" data-a="sellTab" '+(sellable.length?'':off('沒有可賣的道具（突、服、鎖會略過）'))+'>'+(sellAllArm?'再按一次：賣出 '+sellable.length+' 種，共 '+fmt(v)+' 靈石':'整批賣出（'+sellable.length+' 種，'+fmt(v)+' 靈石）')+'</button></div>';}
-  if(isOpen('home')){const w=bagIds(t,S.wh.i);h+='<div class="wide head" style="margin-top:8px"><h3 style="margin:0">倉庫</h3><span class="num'+(whUsed()>=whCap()?' short':'')+'">'+whUsed()+' / '+whCap()+' 格</span></div>'
-    +(w.length?'<div class="wide tiles">'+w.map(id=>tile(id,1)).join('')+'</div>':'<p class="wide" style="color:var(--ink2);font-size:13px">這個分類沒有倉庫道具。點儲物戒道具可「存入倉庫」，或按上方「快速歸庫」。</p>');}
   h+='</div>';
   const eqs=[['w','兵器'],['a','護甲'],['t','法寶']].filter(e=>S.eq[e[0]]);
   if(eqs.length)h+='<h3 class="grp" style="margin-top:12px">已裝備</h3><div class="grid">'+eqs.map(e=>e[0]==='t'?enhCard():'<div class="card"><h3><span>'+iname(S.eq[e[0]])+'</span><span class="tag">'+e[1]+'</span></h3><p class="num">'+(e[0]==='w'?'攻擊 +'+ITEMS[S.eq.w].atk:'防禦 +'+ITEMS[S.eq.a].def)+'</p><div class="push"><button class="btn" data-a="unequip" data-s="'+e[0]+'">卸下</button></div></div>').join('')+'</div>';
@@ -1170,15 +1163,13 @@ function itemInfo(id){
   const rs=it.k==='elixir'?REALMS.slice(0,TOP).map((n,r)=>[n,r]).filter(([,r])=>bpItem(r)===id):[],seen=rs.filter(([,r])=>r<=S.realm);
   const realms=rs.length?(seen.length?seen.map(x=>x[0]).join('、')+(seen.length<rs.length?' 及更高境界':''):'更高境界'):'';
   const li=[['分類',KIND_NAME[it.k]],['用途',USE[it.k]+(stat?'：'+stat:'')],realms&&['適用',realms+'突破'],
-    uses.length&&['可製作',uses.join('、')],src.length&&['取得',src.join('、')],['售價',it.p+' 靈石　持有 '+fmt(S.inv[id]||0)+(S.wh.i[id]?'　倉庫 '+fmt(S.wh.i[id]):'')]].filter(Boolean);
+    uses.length&&['可製作',uses.join('、')],src.length&&['取得',src.join('、')],['售價',it.p+' 靈石　持有 '+fmt(S.inv[id]||0)]].filter(Boolean);
   const n=S.inv[id]||0,bd=isOpen('market')&&bidOf(id),A=[];infoId=id;
   if(n){if(it.k==='wpn'||it.k==='arm'||it.k==='trs')A.push('<button class="btn pri" data-a="equip" data-i="'+id+'">裝備</button>');
     if(it.k==='pill')A.push('<button class="btn pri" data-a="eat" data-i="'+id+'" '+(S.hp>=maxHp()?off('生命已滿'):'')+'>服用</button>','<button class="btn'+(S.pill===id?' pri':'')+'" data-a="pill" data-i="'+id+'">'+(S.pill===id?'自動服用中':'設為自動服用')+'</button>');
     if(it.k==='use')A.push('<button class="btn pri" data-a="use" data-i="'+id+'">服用</button>');
     if(it.k==='fm')A.push('<button class="btn pri" data-a="fm" data-i="'+id+'">布陣</button>');
-    A.push('<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button>','<button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售 '+fmt(n*it.p)+'</button>','<button class="btn" data-a="lock" data-i="'+id+'">'+((S.lock||{})[id]?'解除鎖定':'鎖定')+'</button>');
-    if(isOpen('home'))A.push('<button class="btn" data-a="whIn" data-i="'+id+'" '+(S.wh.i[id]||whUsed()<whCap()?'':off('倉庫已滿，先在洞府擴建'))+'>存入倉庫</button>');}
-  if(S.wh.i[id])A.push('<button class="btn" data-a="whOut" data-i="'+id+'">從倉庫取出 '+fmt(S.wh.i[id])+'</button>');
+    A.push('<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button>','<button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售 '+fmt(n*it.p)+'</button>','<button class="btn" data-a="lock" data-i="'+id+'">'+((S.lock||{})[id]?'解除鎖定':'鎖定')+'</button>');}
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3><svg class="ic" aria-hidden="true"'+(it.col?' style="fill:'+it.col+'"':'')+'><use href="#k-'+it.k+'"/></svg>'+iname(id)+(n?'　<span class="num">×'+fmt(n)+'</span>':'')+'</h3>'+(bd?'<p class="num" style="color:var(--accent)">坊市收購中：每件 '+fmt(Math.round(it.p*bd.m))+'（×'+bd.m.toFixed(1)+'）</p>':'')
     +'<ul>'+li.map(x=>'<li><b>'+x[0]+'</b>　'+x[1]+'</li>').join('')+'</ul>'+(A.length?'<div class="push row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">'+A.join('')+'</div>':'')
     +'<div class="push"><button class="btn pri" data-a="closeModal">關閉</button></div></div>';
@@ -1246,7 +1237,7 @@ function marketPanel(){mkCheck();
   h+=S.mk.g.map((g,i)=>row(g.i,g.n,mkPrice(g.i),'data-a="buy" data-i="'+i+'"')).join('');
   h+='</div><h3 class="grp" style="margin-top:12px">收購</h3><div class="grid">'+(S.mk.b||[]).map((b,k)=>{const it=ITEMS[b.i],have=S.inv[b.i]||0,pr=Math.round(it.p*b.m);
     return '<div class="card"><h3><button class="nm" data-a="info" data-i="'+b.i+'">'+it.n+'</button><span class="tag num">'+(b.n?'收 '+b.n:'已收滿')+'</span></h3><p class="num">每件 '+fmt(pr)+' 靈石（原價 ×'+b.m.toFixed(1)+'）　持有 '+fmt(have)+'</p>'
-      +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="bid" data-k="'+k+'" data-n="1" '+(have&&b.n?'':off(have?'已收滿':'沒有這項道具（倉庫的要先取出）'))+'>賣 1</button><button class="btn" data-a="bid" data-k="'+k+'" data-n="all" '+(have&&b.n?'':off(have?'已收滿':'沒有這項道具（倉庫的要先取出）'))+'>全賣（'+Math.min(have,b.n)+'）</button></div></div>';}).join('')+'</div><div class="grid">';
+      +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="bid" data-k="'+k+'" data-n="1" '+(have&&b.n?'':off(have?'已收滿':'沒有這項道具'))+'>賣 1</button><button class="btn" data-a="bid" data-k="'+k+'" data-n="all" '+(have&&b.n?'':off(have?'已收滿':'沒有這項道具'))+'>全賣（'+Math.min(have,b.n)+'）</button></div></div>';}).join('')+'</div><div class="grid">';
   // eggs are only on sale from 金丹期 while no pet is kept or hatching; the sell card shows whenever there is a pet
   if(S.realm>=2||S.pet.cur!=null){const noPet=S.pet.cur==null&&!S.pet.h;h+='</div><h3 class="grp" style="margin-top:12px">靈獸</h3><div class="grid">'+(S.realm<2||!noPet?[]:PETS).map((p,i)=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="tag">常備</span></h3><p>持有 '+(S.inv['eg'+i]||0)+'</p><div class="push"><button class="btn pri" data-a="buyegg" data-i="'+i+'" '+(S.stones>=PET_BUY&&hasRoom('eg'+i)?'':off(S.stones<PET_BUY?'靈石差 '+fmt(PET_BUY-S.stones):'儲物戒已滿'))+'>購買　'+fmt(PET_BUY)+' 靈石</button></div></div>').join('')
     +(S.pet.cur!=null?'<div class="card"><h3><span>出售靈寵：'+PETS[S.pet.cur][0]+'</span></h3><p>賣掉後失去加成與儲物戒 '+PET_RING+' 格，才能再養新的。</p><div class="push"><button class="btn stop" data-a="sellpet">賣出　'+fmt(PET_SELL)+' 靈石</button></div></div>':'')+'</div><div class="grid">';}
@@ -1293,7 +1284,7 @@ function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},chip=(on,txt,i
   h+='<div class="card"><h3><span>靈寵</span><span class="tag num">'+n.p+' / '+t.p+'</span></h3><div class="chips">'+PETS.map((p,i)=>chip((c.p||{})[i],p[0])).join('')+'</div></div></div>';
   return h;}
 function homePanel(){
-  return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+dtCard()+petCard()+'<h3 class="grp" style="margin-top:12px">倉庫</h3><div class="grid">'+whCard()+'</div>'+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
+  return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+dtCard()+petCard()+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
     const l=S.up[u.k],c=upCost(u),max=l>=upMax(),m=upMat(u),mh=have(m.id),miss=[S.stones<c&&'靈石差 '+fmt(c-S.stones),mh<m.n&&ITEMS[m.id].n+' 差 '+(m.n-mh)].filter(Boolean);
     return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / '+upMax()+'</span></h3><p>'+u.d+'</p><div class="bar"><i data-k="u'+u.k+'" style="width:'+l/upMax()*100+'%"></i></div>'
       +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||miss.length?off(max?'已滿級':'無法升級：'+miss.join('、')):'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button>'+(max?'':'<small class="num"'+(mh<m.n?' style="color:var(--accent)"':'')+'>＋'+ITEMS[m.id].n+' ×'+m.n+'（持有 '+fmt(mh)+'）</small>')+'</div></div>';
@@ -1453,10 +1444,6 @@ document.addEventListener('click',function(e){
     case 'up':buyUp(d.k);break;
     case 'theme':{const i=THEMES.findIndex(t=>t[0]===theme);theme=THEMES[(i+1)%THEMES.length][0];applyTheme();try{localStorage.setItem(TKEY,theme);}catch(e){}break;}
     case 'ring':buyRing();break;
-    case 'wh':buyWh();break;
-    case 'whIn':whIn(d.i);break;
-    case 'stash':stash();break;
-    case 'whOut':whOut(d.i);break;
     case 'plant':plant(+d.i);break;
     case 'harvest':harvest(+d.k);break;
     case 'harvestAll':harvestAll();break;
