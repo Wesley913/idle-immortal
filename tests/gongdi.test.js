@@ -6,7 +6,7 @@ global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eva
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 // each 修行 completion adds 1; 9 = one 周天
 go({a:'start',sk:'meditate',id:'0'});d.advance(3000*9+100);assert(S.gd[0]===9,'count '+S.gd[0]);
-go({tab:'meditate'});assert(els.panel.innerHTML.includes('功底 1 / 81 周天'),'card');
+go({tab:'meditate'});assert(!els.panel.innerHTML.includes('功底 1 / 81 周天')&&els.panel.innerHTML.includes('data-a="md"'),'folded');go({a:'md',i:'0'});assert(els.panel.innerHTML.includes('功底 1 / 81 周天'),'card');
 // stages: 49 小成 40%, 72 大成 70%, 81 圓滿 100% (生命上限 step)
 const hp0=d.maxHp();S.gd[1]=48*9;assert(d.maxHp()===hp0);S.gd[1]=49*9;const hp1=d.maxHp();assert(hp1===Math.floor(hp0/1*1.06)||Math.abs(hp1-hp0*1.06)<=1,'小成 +6% '+hp0+'→'+hp1);
 S.gd[1]=72*9;assert(Math.abs(d.maxHp()-hp0*1.105)<=1,'大成');S.gd[1]=81*9;assert(Math.abs(d.maxHp()-hp0*1.15)<=1,'圓滿');

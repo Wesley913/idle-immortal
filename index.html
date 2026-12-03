@@ -151,9 +151,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.96';
+const VERSION='0.01.97';
 const PATCH_NOTES=[
-  ['0.01.96','2026-12-03',['修行頁的境界突破改為摺疊：平時只顯示成功率與靈氣進度；按「準備突破」（條件不足時為「查看突破條件」）才展開突破資源、天劫預估、規則與突破按鈕']],
+  ['0.01.97','2026-12-03',['修行手段卡片改為摺疊：平時只顯示名稱、靈氣收益與按鈕；點名稱才展開耗時、經驗、功底與精通說明']],
+ ['0.01.96','2026-12-03',['修行頁的境界突破改為摺疊：平時只顯示成功率與靈氣進度；按「準備突破」（條件不足時為「查看突破條件」）才展開突破資源、天劫預估、規則與突破按鈕']],
  ['0.01.95','2026-12-03',['修行層數上限改為十三層：壓境修煉可再多修一層（十三層），一樣突破成功率 +5%、靈氣上限提高']],
  ['0.01.94','2026-12-03',['採集、煉製、歷練的氣精神消耗全面減半：每次行動的氣、煉製的神都減半，連續做同一件事時精的下降也減半（每分鐘 −1）']],
  ['0.01.93','2026-12-03',['儲物戒滿了時，圖示右上角顯示「滿」']],
@@ -400,7 +401,7 @@ const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
   up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},wh:{l:0,i:{}},en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
-const sub={};let notesOpen=false,brkOpen=false;// brkOpen: 境界突破 details fold away until the player wants to break through
+const sub={},mdOpen={};let notesOpen=false,brkOpen=false;// brkOpen: 境界突破 details fold away until the player wants to break through
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
 const lv=s=>levelOf(S.xp[s]);
@@ -1000,8 +1001,10 @@ function actCard(sk,a){
   const ql=a.out&&hasQ(a.out)&&!locked?(()=>{const [c1,c2]=qChance(sk,a);return '<p class="num">品質機率：<span class="q1">上品</span> '+(c1*100).toFixed(1)+'%　<span class="q2">極品</span> '+(c2*100).toFixed(1)+'%</p>';})():'';
   const gdl=sk==='meditate'&&!locked?(()=>{const z=gdZ(a.id),t=gdSt(a.id),nx=GD_ST.slice().reverse().find(x=>z<x[0]);return '<p class="num">功底 '+Math.min(z,81)+' / 81 周天'+(t?'　'+t[1]:'')+'　'+GD[a.id][0]+' '+(GD[a.id][1]>0?'+':'')+GD[a.id][1]+GD[a.id][2]+'（目前 '+(GD[a.id][1]>0&&gdV(a.id)?'+':'')+Math.round(gdV(a.id)*10)/10+GD[a.id][2]+(nx?'，'+nx[0]+' 周天'+nx[1]:'')+'）</p>';})():'';
   const mast=locked?'':'<div class="row"><p class="num">精通 Lv '+ml+'</p><p class="num">耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i data-k="m'+sk+a.id+'" style="width:'+mp+'%"></i></div>';
-  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+a.n+'</span>'+(run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
-    +'<p>'+(bits.join('　')||'')+extra+'</p>'+inp+'<p class="num">'+meta+'</p>'+ql+gdl+mast
+  // 修行手段: tap the name to show timing, 功底 and 精通; folded by default to keep the page short
+  const fold=sk==='meditate'&&!locked,open=fold&&mdOpen[a.id];
+  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+a.id+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button>':'<span>'+a.n+'</span>')+(run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
+    +'<p>'+(bits.join('　')||'')+extra+'</p>'+(fold&&!open?'':inp+'<p class="num">'+meta+'</p>'+ql+gdl+mast)
     +'<div class="push">'+(locked?'<small>需要 '+(a.lv>lv(sk)?SK[sk].n+' Lv '+a.lv:'')+(a.lv>lv(sk)&&sk==='meditate'&&a.id>S.realm?'、':'')+(sk==='meditate'&&a.id>S.realm?REALMS[a.id]:'')+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>';
 }
@@ -1455,6 +1458,7 @@ document.addEventListener('click',function(e){
     case 'fm':useFm(d.i);break;
     case 'notes':notesOpen=!notesOpen;break;
     case 'brk':brkOpen=!brkOpen;break;
+    case 'md':mdOpen[d.i]=!mdOpen[d.i];break;
     case 'closeModal':clearTimeout(bkTimer);bkPlaying=false;$('modal').innerHTML='';infoId=null;break;
     case 'lock':{const l=S.lock||(S.lock={});if(l[d.i])delete l[d.i];else l[d.i]=1;break;}
     case 'sellTab':if(sellAllArm){sellTab(sub.bag||'all');sellAllArm=false;}else sellAllArm=true;forceP=true;render();return;
