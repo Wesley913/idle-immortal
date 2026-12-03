@@ -4,9 +4,9 @@ const els={},root={dataset:{}};global.window={__TEST:1,addEventListener(){}};let
 global.document={documentElement:root,getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 const store={ii_theme:'dnd'};global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=()=>d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
-assert(root.dataset.theme==='dnd'&&els.top.innerHTML.includes('主題：地城'),'restored');
-go({a:'theme'});assert(root.dataset.theme==='gray'&&store.ii_theme==='gray'&&els.top.innerHTML.includes('主題：灰階'),'dnd->gray');
-go({a:'theme'});assert(root.dataset.theme==='shan'&&els.top.innerHTML.includes('主題：山水'));go({a:'theme'});assert(root.dataset.theme==='fairy');go({a:'theme'});assert(root.dataset.theme==='dnd');
+assert(root.dataset.theme==='dnd'&&(go({tab:'set'}),els.panel.innerHTML.includes('<span class="tag">地城</span>')),'restored');
+go({a:'theme'});assert(root.dataset.theme==='gray'&&store.ii_theme==='gray'&&(go({tab:'set'}),els.panel.innerHTML.includes('<span class="tag">灰階</span>')),'dnd->gray');
+go({a:'theme'});assert(root.dataset.theme==='shan'&&(go({tab:'set'}),els.panel.innerHTML.includes('<span class="tag">山水</span>')));go({a:'theme'});assert(root.dataset.theme==='fairy');go({a:'theme'});assert(root.dataset.theme==='dnd');
 // reset keeps theme
 go({a:'reset'});go({a:'reset'});assert(store.ii_theme==='dnd'&&root.dataset.theme==='dnd','reset keeps theme');
 // css has blocks for every theme

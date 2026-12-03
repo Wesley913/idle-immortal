@@ -29,7 +29,7 @@ console.log('qi cap ok');
 // rich: qi left after breakthrough shields every strike
 {ready(3);S.xp.vit=1e9;S.eq.t=null;S.hp=d.maxHp();const n=7,qc=Math.round(1e6*0.02);S.qi=d.breakCost()+qc*n;const h0=S.hp;
  Math.random=()=>0.5;(d.mats(),d.breakthrough());Math.random=R;
- assert(S.log.some(e=>e.m.includes('扛過 7 道天雷')&&e.m.includes('靈氣 −'+(qc*n>=1e4?(qc*n/1e4).toFixed(1)+'萬':qc*n))),'qi drained '+S.log[1].m);}
+ assert(S.log.some(e=>e.m.includes('扛過 7 道天雷')&&e.m.includes('靈氣 −'+d.fmt(qc*n))),'qi drained '+S.log[1].m);}
 // 靈氣護體 halves 生命 loss (preview); 法寶 cuts it further
 ready(3);S.xp.vit=0;S.eq.t=null;S.qi=d.breakCost();go({tab:'meditate'});const noShield=+els.panel.innerHTML.match(/預計損失生命約 (\d+)/)[1];
 S.qi=d.breakCost()+1e9;go({tab:'meditate'});const shield=+els.panel.innerHTML.match(/預計損失生命約 (\d+)/)[1];

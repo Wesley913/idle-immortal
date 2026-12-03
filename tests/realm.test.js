@@ -51,3 +51,4 @@ console.log('壓境 ok');
 // 0.01.32: nine 修行 steps, one per realm, unlocked at each realm's starting level
 {const a=d.SK.meditate.acts;assert(a.length===9&&a.map(x=>x.lv).join()==='1,15,30,45,60,72,82,90,95'&&a[8].n==='融合規則','nine steps');}
 console.log('steps ok');
+{const f=d.fmt;assert(f(9999)==='9,999'&&f(12345)==='12.3K'&&f(58330000)==='58.3M'&&f(1.3e9)==='1.3B'&&f(1.234e12)==='1.23T'&&f(999999)==='999K','kmbt '+[f(12345),f(58330000),f(1.3e9)]);}

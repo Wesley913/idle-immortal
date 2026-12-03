@@ -35,9 +35,9 @@ button:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-
 small{color:var(--ink2)}
 .num{font-variant-numeric:tabular-nums}
 
-.top{position:sticky;top:0;z-index:5;background:var(--page);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 12px}
+.top{position:sticky;top:0;z-index:5;background:var(--page);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 8px}
 .theme{font:inherit;font-size:11px;background:var(--tint);color:var(--ink2);border:0;border-radius:999px;padding:1px 8px;margin-left:6px;min-height:22px}
-.ver{display:block;font-size:11px;line-height:1.2;letter-spacing:.3px;margin-bottom:2px}
+.ver{font-size:11px;letter-spacing:.3px;color:var(--ink2);font-family:inherit}
 .brand h1{font-weight:480;font-size:21px;margin:0;letter-spacing:.3px}
 .realm{display:inline-block;margin-top:4px;font-size:12px;font-weight:500;padding:1px 8px;border-radius:3px;background:var(--seal-bg);color:var(--seal-ink);letter-spacing:.15em}
 .wallet{display:flex;gap:18px;text-align:right}
@@ -152,9 +152,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.98';
+const VERSION='0.01.99';
 const PATCH_NOTES=[
-  ['0.01.98','2026-12-03',['境界突破改成跟修行手段一樣：點標題展開／收起','條件都足夠、可以突破時，成功率標籤會呼吸閃動提醒（減少動態效果與灰階主題不閃）']],
+  ['0.01.99','2026-12-03',['數值改用 K／M／B／T 簡寫（1 萬以上，三位有效數字，例如 58.3M、1.30B），取代萬、億','頂部精簡：主題切換移到「設定」頁，版本號縮小放在標題旁，頂部高度變矮']],
+ ['0.01.98','2026-12-03',['境界突破改成跟修行手段一樣：點標題展開／收起','條件都足夠、可以突破時，成功率標籤會呼吸閃動提醒（減少動態效果與灰階主題不閃）']],
  ['0.01.97','2026-12-03',['修行手段卡片改為摺疊：平時只顯示名稱、靈氣收益與按鈕；點名稱才展開耗時、經驗、功底與精通說明']],
  ['0.01.96','2026-12-03',['修行頁的境界突破改為摺疊：平時只顯示成功率與靈氣進度；按「準備突破」（條件不足時為「查看突破條件」）才展開突破資源、天劫預估、規則與突破按鈕']],
  ['0.01.95','2026-12-03',['修行層數上限改為十三層：壓境修煉可再多修一層（十三層），一樣突破成功率 +5%、靈氣上限提高']],
@@ -517,10 +518,11 @@ const FARM_MIN=[10,20,30,45,60,90,120,180,240], SEED=3, PLOT_COST=[500,2000,8000
 const farmDur=i=>FARM_MIN[i]*60e3, farmReady=p=>Date.now()-p.t>=farmDur(p.i), farmReadyN=()=>S.farm.p.filter(farmReady).length;
 const fmtLeft=ms=>{const m=Math.ceil(ms/60e3);return m>=60?Math.floor(m/60)+' 小時 '+(m%60)+' 分':m+' 分';};
 
-function fmt(n){n=Math.floor(n);
-  if(n>=1e8)return(n/1e8).toFixed(2)+'億';
-  if(n>=1e4)return(n/1e4).toFixed(n>=1e6?0:1)+'萬';
-  return n.toLocaleString('en-US');}
+// K/M/B/T… with 3 significant digits from 10,000 up; below that the full number
+const UNITS=['','K','M','B','T','Qa','Qi'];
+function fmt(n){n=Math.floor(n);if(n<1e4)return n.toLocaleString('en-US');
+  const e=Math.min(UNITS.length-1,Math.floor(Math.log10(n)/3)),v=n/Math.pow(1000,e);
+  return (v>=100?Math.floor(v):v>=10?Math.floor(v*10)/10:Math.floor(v*100)/100)+UNITS[e];}
 function newT(){return{xp:{},items:{},stones:0,qi:0,kills:0,lvup:{},died:false};}
 function L(m,c){if(T)return;S.log.unshift({m,c:c||''});if(S.log.length>40)S.log.length=40;dirty=true;if(c==='up')toast(m);}
 // 爽度: every 'up' log line also pops a corner toast for TOAST_MS; repeats of the same kind (a skill's level, 修為) replace each other
@@ -1294,7 +1296,8 @@ function homePanel(){
   }).join('')+'</div>';
 }
 function setPanel(){
-  return '<div class="head"><h2>'+ic('set')+'設定</h2></div><div class="grid">'
+  return '<div class="head"><h2>'+ic('set')+'設定</h2><span class="num">v'+VERSION+'　Idle Immortal</span></div><div class="grid">'
+    +'<div class="card wide"><h3><span>主題</span><span class="tag">'+THEMES.find(t=>t[0]===theme)[1]+'</span></h3><p>山水、童話、地城、灰階（色盲與電子書）輪流切換。</p><div class="push"><button class="btn" data-a="theme">切換主題</button></div></div>'
     +'<div class="card wide"><h3><span>匯出存檔</span></h3><p>進度存在本機瀏覽器。換裝置時複製下方文字，在另一邊匯入。</p><textarea id="exp" readonly>'+exportText+'</textarea><div class="push row" style="justify-content:flex-start"><button class="btn" data-a="export">產生存檔文字</button><button class="btn" data-a="copy">複製</button></div></div>'
     +'<div class="card wide"><h3><span>匯入存檔</span></h3><textarea id="imp" placeholder="貼上存檔文字"></textarea><div class="push"><button class="btn" data-a="import">匯入並覆蓋目前進度</button></div></div>'
     // collapsed by default: the notes describe every later system
@@ -1358,7 +1361,7 @@ function renderActive(){
   drawPet();
 }
 function renderTop(){
-  $('top').innerHTML='<div class="brand"><small class="ver">v'+VERSION+'　Idle Immortal<button class="theme" data-a="theme" aria-label="切換主題">主題：'+THEMES.find(t=>t[0]===theme)[1]+'</button></small><h1>數值修仙傳</h1><span class="realm">'+realmName()+'</span></div>'
+  $('top').innerHTML='<div class="brand"><h1>數值修仙傳 <small class="ver">v'+VERSION+'</small></h1><span class="realm">'+realmName()+'</span></div>'
     +'<div class="wallet"><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b><small id="qim">上限 '+fmt(qiMax())+'</small></div></div>';
 }
 function renderLog(){
@@ -1514,7 +1517,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},take,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,GF,gfAct,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
