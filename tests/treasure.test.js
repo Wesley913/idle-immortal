@@ -16,7 +16,7 @@ assert(after===base+3&&d.maxHp()===hp0+12,'attr +3 '+base+'→'+after);assert(el
 go({a:'unequip',s:'t'});assert(!S.eq.t&&S.inv.t0>=1);
 // 陣圖: 殺伐 +30% damage, ticks only in combat, one at a time
 S.inv.f0=1;S.inv.f1=1;S.stones=0;S.bs[0]={k:0,cd:1e12};
-go({tab:'combat'});assert(els.panel.innerHTML.includes('布殺伐陣圖'));
+go({tab:'combat'});go({a:'md',i:'fm'});assert(els.panel.innerHTML.includes('布殺伐陣圖'));
 const hit0=+els.panel.innerHTML.match(/最大傷害<\/small><b class="num">([\d.]+)/)[1];
 go({a:'fm',i:'f0'});assert(S.fm.i==='f0'&&!S.inv.f0);go({tab:'combat'});
 const hit1=+els.panel.innerHTML.match(/最大傷害<\/small><b class="num">([\d.]+)/)[1];assert(Math.abs(hit1-hit0*1.3)<0.11,hit0+'→'+hit1);

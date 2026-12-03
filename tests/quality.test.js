@@ -21,6 +21,6 @@ S.inv={w0q2:1,p0q1:3};S.cond={q:false,j:false,s:false};go({a:'equip',i:'w0q2'});
 go({tab:'char'});assert(els.panel.innerHTML.includes('<span class="q2">極品凡鐵劍</span>')&&els.panel.innerHTML.includes('攻擊 +'+I.w0q2.atk));
 go({a:'pill',i:'p0q1'});assert(S.pill==='p0q1');go({tab:'bag'});assert(els.panel.innerHTML.includes('class="q1">上品回春丹'));
 // craft card shows chances; item info explains source
-go({tab:'craft'});go({a:'sub',sk:'craft',g:'武器'});assert(els.panel.innerHTML.includes('品質機率')&&els.panel.innerHTML.includes('5.2%'),'card chance');
+go({tab:'craft'});go({a:'sub',sk:'craft',g:'武器'});(els.panel.innerHTML.match(/data-i="craft[^"]*"/g)||[]).forEach(m=>go({a:'md',i:m.slice(8,-1)}));assert(els.panel.innerHTML.includes('品質機率')&&els.panel.innerHTML.includes('5.2%'),'card chance');
 go({a:'info',i:'w0q2'});assert(els.modal.innerHTML.includes('時有機率煉出極品'),'info');
 console.log('quality ok');

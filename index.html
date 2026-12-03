@@ -158,9 +158,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.17';
+const VERSION='0.02.18';
 const PATCH_NOTES=[
-  ['0.02.17','2026-12-03',['靈石輔助改為開啟時一次付清（時長 × 每分鐘費率），之後不再扣款','只在修行中、靈氣未滿時計時；開啟中再選時長會加時並付該段費用']],
+  ['0.02.18','2026-12-03',['採集、煉製的行動卡改為可開合：標題列是名稱、等級與圓形開始鈕；產出與材料照常顯示，點名稱才展開耗時、品質機率與精通','歷練的區域卡同樣改為可開合：標題列右側圓鈕出戰／撤退，妖獸數值照常顯示，掉落與首領資訊收進展開內容','歷練的「自動撤退」「陣圖」卡改為點標題開合，平時只顯示目前設定']],
+ ['0.02.17','2026-12-03',['靈石輔助改為開啟時一次付清（時長 × 每分鐘費率），之後不再扣款','只在修行中、靈氣未滿時計時；開啟中再選時長會加時並付該段費用']],
  ['0.02.16','2026-12-03',['靈石輔助：第一下只把時長反白，再按同一顆才開啟；拿掉確認文字、「停止」按鈕與「關閉」標籤','四個時長按鈕排成一列']],
  ['0.02.15','2026-12-03',['靈石輔助修行防誤觸：選時長後按鈕變成「確認 N 分」並提示將消耗的靈石，再按一次才開啟；按其他地方取消']],
  ['0.02.14','2026-12-03',['取消「地城」主題（原本使用地城的會改回山水）','山水、童話主題的金色進度條與計量條調亮一些']],
@@ -1027,10 +1028,11 @@ function actCard(sk,a){
   const ql=a.out&&hasQ(a.out)&&!locked?(()=>{const [c1,c2]=qChance(sk,a);return '<p class="num">品質機率：<span class="q1">上品</span> '+(c1*100).toFixed(1)+'%　<span class="q2">極品</span> '+(c2*100).toFixed(1)+'%</p>';})():'';
   const gdl=sk==='meditate'&&!locked?(()=>{const z=gdZ(a.id),t=gdSt(a.id),nx=GD_ST.slice().reverse().find(x=>z<x[0]);return '<p class="num">功底 '+Math.min(z,81)+' / 81 周天'+(t?'　'+t[1]:'')+'　'+GD[a.id][0]+' '+(GD[a.id][1]>0?'+':'')+GD[a.id][1]+GD[a.id][2]+'（目前 '+(GD[a.id][1]>0&&gdV(a.id)?'+':'')+Math.round(gdV(a.id)*10)/10+GD[a.id][2]+(nx?'，'+nx[0]+' 周天'+nx[1]:'')+'）</p>';})():'';
   const mast=locked?'':'<div class="row"><p class="num">精通 Lv '+ml+'</p><p class="num">耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i data-k="m'+sk+a.id+'" style="width:'+mp+'%"></i></div>';
-  // 修行手段: tap the name to show timing, 功底 and 精通; folded by default to keep the page short
-  const fold=sk==='meditate'&&!locked,open=fold&&mdOpen[a.id];
-  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+a.id+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span class="num" style="flex:1;margin-left:10px;font-size:14px;color:var(--ink2)">'+bits.join('　')+'</span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag">Lv '+a.lv+'</span><button class="go'+(run?' on':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic('meditate')+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
-    +(fold?'':'<p>'+(bits.join('　')||'')+extra+'</p>')+(fold&&!open?'':inp+'<p class="num">'+meta+'</p>'+ql+gdl+mast)
+  // action cards fold: title row = name, (修行: qi per action), Lv, round start/stop; tap the name for timing, quality, 功底 and 精通.
+  // 採集／煉製 keep output and inputs visible while folded since they decide what to run.
+  const fold=!locked,mk=sk==='meditate'?a.id:sk+a.id,open=fold&&mdOpen[mk],med=sk==='meditate';
+  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span class="num" style="flex:1;margin-left:10px;font-size:14px;color:var(--ink2)">'+(med?bits.join('　'):'')+'</span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag">Lv '+a.lv+'</span><button class="go'+(run?' on':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(sk)+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
+    +(fold&&med?'':'<p>'+(bits.join('　')||'')+extra+'</p>'+(fold?inp:''))+(fold&&!open?'':(fold?'':inp)+'<p class="num">'+meta+'</p>'+ql+gdl+mast)
     +(fold?'</div>':'<div class="push">'+(locked?'<small>需要 '+(a.lv>lv(sk)?SK[sk].n+' Lv '+a.lv:'')+(a.lv>lv(sk)&&sk==='meditate'&&a.id>S.realm?'、':'')+(sk==='meditate'&&a.id>S.realm?REALMS[a.id]:'')+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>');
 }
@@ -1099,12 +1101,11 @@ function combatPanel(){
     +'<div><small>護甲</small><b>'+(S.eq.a?ITEMS[S.eq.a].n:'無')+'</b></div>'
     +'<div><small>法寶</small><b>'+(S.eq.t?ITEMS[S.eq.t].n+(tLv(S.eq.t)?' +'+tLv(S.eq.t):''):'無')+'</b></div>'
     +'<div><small>補給丹藥</small><b class="num'+(S.pill&&supplyN()?'':' short')+'">'+(S.pill?'共 '+supplyN()+' 顆':'未設定自動服用')+'</b></div></div>';
-  h+='<div class="card wide"><h3><span>自動撤退</span>'+(S.rz!=null?'<span class="tag hi">調息中</span>':'')+'</h3><p>'+(S.rz!=null?'正在修行調息，生命回滿後自動重返'+ZONES[S.rz].n+'。':'生命低於設定比例時自動撤退，轉為修行調息，不會自動重返；重傷（生命歸零）也一樣。想一直掛機歷練，要備足回復丹藥（生命低於一半自動服用）。生命不足一半時不能直接出戰。')+'</p>'
-    +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+[0,20,30,50].map(v=>'<button class="btn'+((S.ar||0)===v?' pri':'')+'" data-a="ar" data-v="'+v+'" aria-pressed="'+((S.ar||0)===v)+'">'+(v?'低於 '+v+'%':'不撤退')+'</button>').join('')+'</div></div>';
+  h+='<div class="card wide" style="margin-bottom:8px">'+foldH('ar','自動撤退',S.rz!=null?'<span class="tag hi">調息中</span>':'<span class="tag">'+(S.ar?'低於 '+S.ar+'%':'不撤退')+'</span>')+(!mdOpen.ar?'</div>':'<p>'+(S.rz!=null?'正在修行調息，生命回滿後自動重返'+ZONES[S.rz].n+'。':'生命低於設定比例時自動撤退，轉為修行調息，不會自動重返；重傷（生命歸零）也一樣。想一直掛機歷練，要備足回復丹藥（生命低於一半自動服用）。生命不足一半時不能直接出戰。')+'</p>'
+    +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+[0,20,30,50].map(v=>'<button class="btn'+((S.ar||0)===v?' pri':'')+'" data-a="ar" data-v="'+v+'" aria-pressed="'+((S.ar||0)===v)+'">'+(v?'低於 '+v+'%':'不撤退')+'</button>').join('')+'</div></div>');
   const own=Object.keys(ITEMS).filter(k=>ITEMS[k].k==='fm'&&S.inv[k]>0);
-  h+='<div class="card wide"><h3><span>陣圖</span>'+(S.fm?'<span class="tag hi">'+ITEMS[S.fm.i].n+'　剩 '+fmtLeft(S.fm.left)+'</span>':'')+'</h3>'
-    +'<p>'+(S.fm?ITEMS[S.fm.i].fe+'，只在歷練時消耗時間。':'布陣後歷練 10 分鐘內有增益，同時只能布一張，新布的會取代舊的。')+'</p>'
-    +(own.length?'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+own.map(k=>'<button class="btn" data-a="fm" data-i="'+k+'">布'+ITEMS[k].n+'（'+S.inv[k]+'）</button>').join('')+'</div>':'<small>在煉製「陣圖」中製作</small>')+'</div>';
+  h+='<div class="card wide" style="margin-bottom:8px">'+foldH('fm','陣圖',S.fm?'<span class="tag hi">'+ITEMS[S.fm.i].n+'　剩 '+fmtLeft(S.fm.left)+'</span>':'')+(!mdOpen.fm?'</div>':'<p>'+(S.fm?ITEMS[S.fm.i].fe+'，只在歷練時消耗時間。':'布陣後歷練 10 分鐘內有增益，同時只能布一張，新布的會取代舊的。')+'</p>'
+    +(own.length?'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+own.map(k=>'<button class="btn" data-a="fm" data-i="'+k+'">布'+ITEMS[k].n+'（'+S.inv[k]+'）</button>').join('')+'</div>':'<small>在煉製「陣圖」中製作</small>')+'</div>');
   if(S.act&&S.act.t==='combat'){
     const zz=ZONES[S.act.z],z=foe(),h0=heat(),t=heatTier(h0);
     h+='<div class="card wide run" style="margin-top:12px"><h3><span>'+zz.n+'　熱度 '+Math.floor(h0)+' / '+HEAT_MAX+'</span><span class="tag hi">'+['初級','中級','熱度已滿'][t]+'</span></h3>'
@@ -1121,6 +1122,12 @@ function combatPanel(){
     const locked=zLock(z);if(locked&&i!==firstLocked)return '';
     const run=S.act&&S.act.t==='combat'&&S.act.z===i;
     const drops=z.drop.map(d=>ITEMS[d[0]].n).join('、');
+    // unlocked zones fold like action cards: name ▾, state, round 出戰／撤退; foe stats stay visible
+    if(!locked){const k='z'+i,o=mdOpen[k],rest=S.rz===i;
+      return '<div class="card '+(run?'run':'')+'"><h3><button class="nm" data-a="md" data-i="'+k+'" aria-expanded="'+!!o+'">'+z.n+(o?' ▴':' ▾')+'</button><span style="flex:1"></span>'+(rest?'<span class="tag hi">調息中</span>':'')
+        +'<button class="go'+(run||rest?' on':'')+'" data-a="'+(rest?'stop':'fight')+'" data-z="'+i+'" aria-pressed="'+(run||rest)+'" aria-label="'+(rest?'取消重返':run?'撤退':'出戰')+z.n+'">'+ic('combat')+'</button></h3>'
+        +'<p class="num">'+z.m+'　生命 '+z.hp+'　攻擊 '+z.atk+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
+        +(o?'<p>掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(Math.max(1,Math.ceil(QI_USE[i]/4)))+'</p><p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'，掉落'+ITEMS['b'+i].n+'），熱度 '+HEAT_MID+' 起出現'+(bsOf(i).rf?'；稀有首領「'+z.enc.rare.m+'」':'；稀有首領')+'在熱度滿時出現</p>':'')+'</div>';}
     return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':S.rz===i?'<span class="tag hi">調息中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
       +'<p class="num">'+z.m+'　生命 '+z.hp+'　攻擊 '+z.atk+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
       +'<p>掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(Math.max(1,Math.ceil(QI_USE[i]/4)))+'</p>'
