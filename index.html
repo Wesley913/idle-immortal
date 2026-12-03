@@ -10,12 +10,11 @@
 <style>
 :root{
   /* 主題：山水（預設，宣紙青綠）、童話、地城；以 html[data-theme] 切換，所有顏色只從這些變數取 */
-  --page:#e3eae2; --surface:#edf2ea; --card:#f5f8f1; --track:#d0dbd0; --ink:#22332d; --ink2:#4c5f57; --accent:#2c7558; --act:#2f5f7e; --act-a:#234b66; --act-b:#5a8fab; --good:#27704e; --warn:#9f3923; --warn-a:#d9775c; --gold:#b08530; --gold-a:#8c6720; --gold-b:#d4ac5c; --tint0:rgba(34,51,45,.05); --tint:rgba(34,51,45,.07); --tint2:rgba(34,51,45,.12); --warn-tint:rgba(173,65,41,.12); --tag-bg:rgba(44,117,88,.13); --tag-ink:#1f4c3b; --seal-bg:#b23a2a; --seal-ink:#fbf1e6; --up-ink:#74530f; --overlay:rgba(30,45,40,.45); --on-act:#f4f7f2; --mtn:1; --en-j:#c0503a; --en-q:#2f5f7e; --en-s:#8f6a1f; color-scheme:light;
+  --page:#e3eae2; --surface:#edf2ea; --card:#f5f8f1; --track:#d0dbd0; --ink:#22332d; --ink2:#4c5f57; --accent:#2c7558; --act:#2f5f7e; --act-a:#234b66; --act-b:#5a8fab; --good:#27704e; --warn:#9f3923; --warn-a:#d9775c; --gold:#c99a3c; --gold-a:#a87e2c; --gold-b:#e6c370; --tint0:rgba(34,51,45,.05); --tint:rgba(34,51,45,.07); --tint2:rgba(34,51,45,.12); --warn-tint:rgba(173,65,41,.12); --tag-bg:rgba(44,117,88,.13); --tag-ink:#1f4c3b; --seal-bg:#b23a2a; --seal-ink:#fbf1e6; --up-ink:#74530f; --overlay:rgba(30,45,40,.45); --on-act:#f4f7f2; --mtn:1; --en-j:#c0503a; --en-q:#2f5f7e; --en-s:#8f6a1f; color-scheme:light;
   --font-b:Inter,'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,-apple-system,sans-serif;
   --font-d:'Noto Serif TC','Songti TC','PMingLiU',serif;
 }
-html[data-theme=fairy]{--page:#ebe3f1; --surface:#f5effa; --card:#fbf7fd; --track:#ddd2e8; --ink:#3a2f52; --ink2:#655a7f; --accent:#a8467e; --act:#6f52bd; --act-a:#5a3fa3; --act-b:#9a84dc; --good:#24744f; --warn:#a3341d; --warn-a:#e0846f; --gold:#c08a2a; --gold-a:#a8741c; --gold-b:#e0b45a; --tint0:rgba(58,47,82,.05); --tint:rgba(58,47,82,.07); --tint2:rgba(58,47,82,.12); --warn-tint:rgba(196,71,47,.12); --tag-bg:rgba(111,82,189,.13); --tag-ink:#45348a; --seal-bg:rgba(214,90,140,.18); --seal-ink:#8f2955; --up-ink:#83590f; --overlay:rgba(60,48,80,.45); --on-act:#fdfbff; --mtn:0; --en-j:#c4457a; --en-q:#5a3fa3; --en-s:#93661a; color-scheme:light;}
-html[data-theme=dnd]{--page:#d8c6a0; --surface:#e5d6b3; --card:#eee2c3; --track:#c7b086; --ink:#2b1f15; --ink2:#53402e; --accent:#8e2020; --act:#7c1d1d; --act-a:#5e1414; --act-b:#a53a2a; --good:#2a6233; --warn:#862c14; --warn-a:#7a2814; --gold:#a8781c; --gold-a:#85600f; --gold-b:#c9993a; --tint0:rgba(43,31,21,.06); --tint:rgba(43,31,21,.08); --tint2:rgba(43,31,21,.14); --warn-tint:rgba(163,58,31,.14); --tag-bg:rgba(43,31,21,.10); --tag-ink:#3b2b1d; --seal-bg:#7c1d1d; --seal-ink:#f5ead0; --up-ink:#6e4a0c; --overlay:rgba(40,28,18,.55); --on-act:#f6ecd4; --mtn:0; --en-j:#8e2a20; --en-q:#24566a; --en-s:#6b4a10; color-scheme:light;}
+html[data-theme=fairy]{--page:#ebe3f1; --surface:#f5effa; --card:#fbf7fd; --track:#ddd2e8; --ink:#3a2f52; --ink2:#655a7f; --accent:#a8467e; --act:#6f52bd; --act-a:#5a3fa3; --act-b:#9a84dc; --good:#24744f; --warn:#a3341d; --warn-a:#e0846f; --gold:#d4a03c; --gold-a:#c08c2c; --gold-b:#efc874; --tint0:rgba(58,47,82,.05); --tint:rgba(58,47,82,.07); --tint2:rgba(58,47,82,.12); --warn-tint:rgba(196,71,47,.12); --tag-bg:rgba(111,82,189,.13); --tag-ink:#45348a; --seal-bg:rgba(214,90,140,.18); --seal-ink:#8f2955; --up-ink:#83590f; --overlay:rgba(60,48,80,.45); --on-act:#fdfbff; --mtn:0; --en-j:#c4457a; --en-q:#5a3fa3; --en-s:#93661a; color-scheme:light;}
 /* 灰階: for color-blind players and e-ink readers — meaning never relies on hue, no motion */
 html[data-theme=gray]{--page:#ffffff; --surface:#f5f5f5; --card:#ebebeb; --track:#ffffff; --ink:#000000; --ink2:#333333; --accent:#000000; --act:#000000; --act-a:#000000; --act-b:#000000; --good:#000000; --warn:#000000; --warn-a:#000000; --gold:#666666; --gold-a:#666666; --gold-b:#666666; --tint0:rgba(0,0,0,.05); --tint:rgba(0,0,0,.07); --tint2:rgba(0,0,0,.14); --warn-tint:rgba(0,0,0,.1); --tag-bg:rgba(0,0,0,.08); --tag-ink:#000000; --seal-bg:#000000; --seal-ink:#ffffff; --up-ink:#000000; --overlay:rgba(0,0,0,.5); --on-act:#ffffff; --mtn:0; --en-j:#000000; --en-q:#555555; --en-s:#888888; color-scheme:light;}
 html[data-theme=gray] .bar{box-shadow:inset 0 0 0 1px #000}
@@ -159,9 +158,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.13';
+const VERSION='0.02.14';
 const PATCH_NOTES=[
-  ['0.02.13','2026-12-03',['點未開放的修行手段會跳出提示，說明需要的修行等級與境界']],
+  ['0.02.14','2026-12-03',['取消「地城」主題（原本使用地城的會改回山水）','山水、童話主題的金色進度條與計量條調亮一些']],
+ ['0.02.13','2026-12-03',['點未開放的修行手段會跳出提示，說明需要的修行等級與境界']],
  ['0.02.12','2026-12-03',['尚未開放的修行手段只顯示名稱，不再列出靈氣、耗時與條件']],
  ['0.02.11','2026-12-03',['修行手段的「開始／停止」大按鈕改為標題列右側的打坐圓鈕：點一下開始，進行中會亮起並緩緩呼吸，再點一下停止']],
  ['0.02.10','2026-12-03',['修行手段卡片的每次靈氣收益移到名稱同一行，卡片更矮；數值改用 K／M 簡寫']],
@@ -417,7 +417,7 @@ const UPG=[
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
 // theme is a device preference, kept outside the save so reset/import don't touch it
-const THEMES=[['shan','山水'],['fairy','童話'],['dnd','地城'],['gray','灰階']], TKEY='ii_theme';
+const THEMES=[['shan','山水'],['fairy','童話'],['gray','灰階']], TKEY='ii_theme';
 let theme=(()=>{try{return localStorage.getItem(TKEY)}catch(e){}})();if(!THEMES.some(t=>t[0]===theme))theme='shan';
 const applyTheme=()=>{document.documentElement&&(document.documentElement.dataset.theme=theme);};applyTheme();
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
@@ -1317,7 +1317,7 @@ function homePanel(){
 }
 function setPanel(){
   return '<div class="head"><h2>'+ic('set')+'設定</h2><span class="num">v'+VERSION+'　Idle Immortal</span></div><div class="grid">'
-    +'<div class="card wide"><h3><span>主題</span><span class="tag">'+THEMES.find(t=>t[0]===theme)[1]+'</span></h3><p>山水、童話、地城、灰階（色盲與電子書）輪流切換。</p><div class="push"><button class="btn" data-a="theme">切換主題</button></div></div>'
+    +'<div class="card wide"><h3><span>主題</span><span class="tag">'+THEMES.find(t=>t[0]===theme)[1]+'</span></h3><p>山水、童話、灰階（色盲與電子書）輪流切換。</p><div class="push"><button class="btn" data-a="theme">切換主題</button></div></div>'
     +'<div class="card wide"><h3><span>匯出存檔</span></h3><p>進度存在本機瀏覽器。換裝置時複製下方文字，在另一邊匯入。</p><textarea id="exp" readonly>'+exportText+'</textarea><div class="push row" style="justify-content:flex-start"><button class="btn" data-a="export">產生存檔文字</button><button class="btn" data-a="copy">複製</button></div></div>'
     +'<div class="card wide"><h3><span>匯入存檔</span></h3><textarea id="imp" placeholder="貼上存檔文字"></textarea><div class="push"><button class="btn" data-a="import">匯入並覆蓋目前進度</button></div></div>'
     // collapsed by default: the notes describe every later system
