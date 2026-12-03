@@ -157,9 +157,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.09';
+const VERSION='0.02.10';
 const PATCH_NOTES=[
-  ['0.02.09','2026-12-03',['靈石輔助修行改為選時長：30／60／90／120 分鐘，按下即開啟（再按其他時長會改成新的時長）','改為依大境界每分鐘扣靈石（約為該境界修行手段靈氣的一半），只在修行中、靈氣未滿時計時與扣款；靈石不足或時間到自動停止','每個時長列出預估：靈石消耗與最多可多得的靈氣','舊存檔原本開著的靈石輔助會改為關閉']],
+  ['0.02.10','2026-12-03',['修行手段卡片的每次靈氣收益移到名稱同一行，卡片更矮；數值改用 K／M 簡寫']],
+ ['0.02.09','2026-12-03',['靈石輔助修行改為選時長：30／60／90／120 分鐘，按下即開啟（再按其他時長會改成新的時長）','改為依大境界每分鐘扣靈石（約為該境界修行手段靈氣的一半），只在修行中、靈氣未滿時計時與扣款；靈石不足或時間到自動停止','每個時長列出預估：靈石消耗與最多可多得的靈氣','舊存檔原本開著的靈石輔助會改為關閉']],
  ['0.02.08','2026-12-03',['靈氣調度的按鈕簡化為 0% / 20% / 40% / 60%']],
  ['0.02.07','2026-12-03',['修煉（一到十層）卡片的說明改為收起，點標題才展開；進度條與靈氣數字照常顯示']],
  ['0.02.06','2026-12-03',['修行頁的「靈氣調度」「靈石輔助修行」改為可開合：平時只顯示標題與目前設定，點標題展開說明與按鈕']],
@@ -1002,7 +1003,7 @@ function actCard(sk,a){
   if(a.out)bits.push('產出 '+ITEMS[a.out].n);
   const qu=qiUse(sk,a);if(qu&&!locked)bits.push((S.qi>=qu?'靈氣 −'+fmt(qu):'<span class="short">靈氣 −'+fmt(qu)+'（不足，失敗率 '+QI_FAIL*100+'%）</span>')+(overMul(a)>1?'<span class="short">（越境 ×'+overMul(a)+'）</span>':''));
   if(sk==='gather'&&bypOf(a)&&!locked)bits.push('伴生 '+ITEMS[bypOf(a)].n+' '+(bypChance(a)*100).toFixed(1)+'%'+(a.out[0]==='o'?'、靈石 '+(BYP_STONE*luckDrop()*100).toFixed(1)+'%':''));
-  if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+Math.round(a.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())+(S.qi>=qiMax()?'（靈氣已滿）':''));
+  if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+fmt(a.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())+(S.qi>=qiMax()?'（靈氣已滿）':''));
   const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+(have(k)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+have(k)+'）</span>').join('　')+'</p>':'';
   const meta=(interval(sk,a)/1000).toFixed(1)+' 秒　經驗 '+Math.round(a.xp*XP_SCALE*xpMult());
   let extra='';
@@ -1017,8 +1018,8 @@ function actCard(sk,a){
   const mast=locked?'':'<div class="row"><p class="num">精通 Lv '+ml+'</p><p class="num">耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i data-k="m'+sk+a.id+'" style="width:'+mp+'%"></i></div>';
   // 修行手段: tap the name to show timing, 功底 and 精通; folded by default to keep the page short
   const fold=sk==='meditate'&&!locked,open=fold&&mdOpen[a.id];
-  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+a.id+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button>':'<span>'+a.n+'</span>')+(run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
-    +'<p>'+(bits.join('　')||'')+extra+'</p>'+(fold&&!open?'':inp+'<p class="num">'+meta+'</p>'+ql+gdl+mast)
+  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+a.id+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span class="num" style="flex:1;margin-left:10px;font-size:14px;color:var(--ink2)">'+bits.join('　')+'</span>':'<span>'+a.n+'</span>')+(run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
+    +(fold?'':'<p>'+(bits.join('　')||'')+extra+'</p>')+(fold&&!open?'':inp+'<p class="num">'+meta+'</p>'+ql+gdl+mast)
     +'<div class="push">'+(locked?'<small>需要 '+(a.lv>lv(sk)?SK[sk].n+' Lv '+a.lv:'')+(a.lv>lv(sk)&&sk==='meditate'&&a.id>S.realm?'、':'')+(sk==='meditate'&&a.id>S.realm?REALMS[a.id]:'')+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>';
 }
