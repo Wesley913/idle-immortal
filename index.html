@@ -45,8 +45,8 @@ small{color:var(--ink2)}
 .wallet b{white-space:nowrap;font-size:20px;font-weight:420;font-variant-numeric:tabular-nums}
 
 .active{margin:10px 0 14px;background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center}
-.active .side{display:flex;flex-direction:column;gap:6px;flex:none}.qt{display:flex;gap:6px;justify-content:center}
-.qb{border:0;background:var(--tint0);border-radius:999px;width:44px;height:32px;color:var(--ink2);display:flex;align-items:center;justify-content:center}.qb .ic{margin:0}.qb.on{background:var(--act);color:var(--on-act)}
+.active .side{display:flex;flex-direction:column;gap:6px;flex:none}.qt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qb{border:0;background:var(--tint0);border-radius:999px;width:100%;height:32px;color:var(--ink2);display:flex;position:relative;align-items:center;justify-content:center}.qb .ic{margin:0}.qb em{position:absolute;top:-4px;right:-2px;font-style:normal;font-size:10.5px;line-height:16px;min-width:16px;padding:0 3px;border-radius:999px;background:var(--accent);color:var(--card)}.qb.on{background:var(--act);color:var(--on-act)}
 .active canvas{width:96px;height:72px;flex:none;image-rendering:pixelated;background:var(--track);border-radius:8px}
 .enl{display:grid;gap:5px;margin-top:8px}
 .en{display:flex;align-items:center;gap:5px}
@@ -151,9 +151,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.91';
+const VERSION='0.01.92';
 const PATCH_NOTES=[
-  ['0.01.91','2026-12-02',['洞府設施升級除了靈石還要礦石：每 5 級換高一階礦（凡鐵礦 → 青銅礦 → … → 混沌神鐵），每級 10～50 個','升級可直接扣倉庫的礦石；材料不足時按下會提示差多少']],
+  ['0.01.92','2026-12-03',['「儲物戒」「洞府」也移到人物動畫下方的圖示按鈕（與角色、圖鑑排成兩列）；靈田可收成時洞府圖示右上角顯示數量']],
+ ['0.01.91','2026-12-02',['洞府設施升級除了靈石還要礦石：每 5 級換高一階礦（凡鐵礦 → 青銅礦 → … → 混沌神鐵），每級 10～50 個','升級可直接扣倉庫的礦石；材料不足時按下會提示差多少']],
  ['0.01.90','2026-12-02',['倉庫道具改在「儲物戒」頁下方顯示與操作，分類篩選一起套用；洞府只保留倉庫擴建','倉庫道具方塊用虛線框、淺底色區分；點開可「從倉庫取出」，視窗也顯示倉庫數量']],
  ['0.01.89','2026-12-02',['所有條件不足的按鈕都可以按，按下會跳出原因：靈石、靈氣差多少、缺哪些材料、已達上限等（升級、擴建、強化、購買、靈田、仙緣、孵化…）']],
  ['0.01.88','2026-12-02',['條件不足時按「突破」會跳出提示，列出缺少的靈氣、修行等級與各項突破資源']],
@@ -1310,10 +1311,10 @@ function checkUnlocks(silent){
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>新功能開放</h3><ul>'+got.map(u=>'<li><b>'+u[1]+'</b>　'+u[2]+'</li>').join('')+'</ul><button class="btn pri" data-a="closeModal">知道了</button></div>';
 }
 // view-only tabs sit as icon buttons under the sprite instead of in the tab row
-const INFO_TABS=['char','codex'];
+const INFO_TABS=['char','codex','bag','home'];
 const TABS=[['meditate','修行'],['gather','採集'],['craft','煉製'],['combat','歷練'],['char','角色'],['codex','圖鑑'],['bag','儲物戒'],['fate','仙緣'],['market','坊市'],['home','洞府'],['set','設定']];
 function renderTabs(){
-  $('tabs').innerHTML=TABS.filter(t=>isOpen(t[0])&&!INFO_TABS.includes(t[0])).map(t=>'<button class="tab '+(tab===t[0]?'on':'')+'" role="tab" data-tab="'+t[0]+'">'+ic(t[0])+t[1]+(SK[t[0]]?'<em class="num'+(Date.now()-(lvFlash[t[0]]||0)<1200?' flash':'')+'">'+lv(t[0])+'</em>':t[0]==='home'&&farmReadyN()?'<em class="num" style="color:var(--accent)">●'+farmReadyN()+'</em>':'')+'</button>').join('');
+  $('tabs').innerHTML=TABS.filter(t=>isOpen(t[0])&&!INFO_TABS.includes(t[0])).map(t=>'<button class="tab '+(tab===t[0]?'on':'')+'" role="tab" data-tab="'+t[0]+'">'+ic(t[0])+t[1]+(SK[t[0]]?'<em class="num'+(Date.now()-(lvFlash[t[0]]||0)<1200?' flash':'')+'">'+lv(t[0])+'</em>':'')+'</button>').join('');
 }
 function renderPanel(){
   let h='';
@@ -1341,7 +1342,7 @@ const stLine=()=>{const warn=t=>'<span class="tag" style="background:var(--warn-
   return '<div class="stl"><small>狀態</small>'+(on.length?on.join(''):'<span class="tag">正常</span>')+'</div>';};
 function renderActive(){
   const lbl=actLabel();
-  $('active').innerHTML='<div class="side"><canvas id="pet" width="32" height="24" aria-hidden="true"></canvas><div class="qt">'+TABS.filter(t=>INFO_TABS.includes(t[0])&&isOpen(t[0])).map(t=>'<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-label="'+t[1]+'" title="'+t[1]+'">'+ic(t[0])+'</button>').join('')+'</div></div>'+(lbl
+  $('active').innerHTML='<div class="side"><canvas id="pet" width="32" height="24" aria-hidden="true"></canvas><div class="qt">'+TABS.filter(t=>INFO_TABS.includes(t[0])&&isOpen(t[0])).map(t=>'<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-label="'+t[1]+(t[0]==='home'&&farmReadyN()?'，靈田可收成 '+farmReadyN():'')+'" title="'+t[1]+'">'+ic(t[0])+(t[0]==='home'&&farmReadyN()?'<em class="num" aria-hidden="true">'+farmReadyN()+'</em>':'')+'</button>').join('')+'</div></div>'+(lbl
     ?'<div class="grow"><div class="lbl">'+lbl+'</div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'+enLine()+stLine()+'</div><button class="btn stop" data-a="stop">停止</button>'
     :'<div class="grow"><div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div>'+enLine()+stLine()+'</div>');
   drawPet();

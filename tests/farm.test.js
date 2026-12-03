@@ -15,7 +15,7 @@ S.inv.h1=10;go({a:'plant',i:'1'});assert(S.farm.p.length===1,'tier1 locked by ga
 go({a:'harvest',k:'0'});assert(S.farm.p.length===1);
 go({tab:'home'});assert(els.panel.innerHTML.includes('剩 10 分')&&els.panel.innerHTML.includes('靈田'));
 // grow: move planting time back 11 min
-S.farm.p[0].t-=11*60e3;go({tab:'home'});assert(els.panel.innerHTML.includes('可收成'));assert(els.tabs.innerHTML.includes('●1'),'tab badge');
+S.farm.p[0].t-=11*60e3;go({tab:'home'});assert(els.panel.innerHTML.includes('可收成'));assert(els.active.innerHTML.includes('靈田可收成 1'),'tab badge');
 const xp0=S.xp.gather;go({a:'harvest',k:'0'});assert(S.farm.p.length===0&&S.inv.h0>=12&&S.inv.h0<=16&&S.xp.gather>xp0,'harvest');
 // ring full blocks harvest of a new type
 S.inv={h0:3};go({a:'plant',i:'0'});S.farm.p[0].t-=11*60e3;
