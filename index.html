@@ -52,13 +52,13 @@ small{color:var(--ink2)}
 .go{flex:none;width:38px;height:38px;margin-left:8px;border:0;border-radius:50%;background:var(--tint0);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}.go .ic{margin:0;width:22px;height:22px}
 .go.on{background:var(--act);color:var(--on-act);animation:breathe2 2.4s ease-in-out infinite}@keyframes breathe2{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--act) 25%,transparent)}}.qb em{position:absolute;top:-4px;right:-2px;font-style:normal;font-size:10.5px;line-height:16px;min-width:16px;padding:0 3px;border-radius:999px;background:var(--accent);color:var(--card)}.qb.on{background:var(--act);color:var(--on-act)}
 .active canvas{width:80px;height:60px;flex:none;image-rendering:pixelated;background:var(--track);border-radius:8px}
-.enl{display:grid;gap:4px;margin-top:6px}
+.enl{display:grid;gap:4px;margin-bottom:4px}
 .en{display:flex;align-items:center;gap:5px}
 .en small{font-size:12px;line-height:1;width:1.2em}
 .en .bar{flex:1;height:6px}
 .bar.en-j>i{background:var(--en-j)} .bar.en-q>i{background:var(--en-q)} .bar.en-s>i{background:var(--en-s)}
 .active .grow{flex:1;min-width:0}
-.active .lbl{font-size:15px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}.active .lbl .go{margin:0}
+.active .lbl{font-size:15px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}.active .lbl .go{margin:0}
 .bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
 .bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--act-a),var(--act) 55%,var(--act-b));transition:width .45s cubic-bezier(.25,.8,.3,1)}
 .bar.hp>i{background:linear-gradient(90deg,var(--warn-a),var(--warn))}
@@ -159,9 +159,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.28';
+const VERSION='0.02.29';
 const PATCH_NOTES=[
-  ['0.02.28','2026-12-04',['上方固定區更緊湊：動畫與圖示縮小、間距收緊；狀態正常時不再顯示「狀態 正常」那一行','「停止」大按鈕改為行動名稱右側的圓形停止鈕']],
+  ['0.02.29','2026-12-04',['上方行動卡：氣精神移到最上面，行動名稱與進度條在下；按停止後卡片高度不再跳動']],
+ ['0.02.28','2026-12-04',['上方固定區更緊湊：動畫與圖示縮小、間距收緊；狀態正常時不再顯示「狀態 正常」那一行','「停止」大按鈕改為行動名稱右側的圓形停止鈕']],
  ['0.02.27','2026-12-04',['扇形選單改為固定在畫面最下方的導覽列：各頁一次排開，一點就切換，目前所在頁反白']],
  ['0.02.26','2026-12-04',['釣魚沒上鉤時，有 10% 機會勾到同階的靈草或礦材；勾到東西的消耗與釣到一次魚相同（氣、精、靈氣），但不給經驗']],
  ['0.02.25','2026-12-04',['「仙緣」併入「坊市」頁最下方，選單少一頁','暫時移除功法：仙緣不再出現功法，已得到的功法暫不生效，角色、圖鑑頁也不再顯示；原本功法的機率改給道具']],
@@ -1392,9 +1393,10 @@ const stLine=()=>{const warn=t=>'<span class="tag" style="background:var(--warn-
 function renderActive(){
   const lbl=actLabel();
   $('active').innerHTML='<div class="side"><canvas id="pet" width="32" height="24" aria-hidden="true"></canvas><div class="qt">'+TABS.filter(t=>INFO_TABS.includes(t[0])&&isOpen(t[0])).map(t=>{const b=t[0]==='home'&&farmReadyN()?[farmReadyN(),'靈田可收成 '+farmReadyN()]:t[0]==='bag'&&ringUsed()>=ringCap()?['滿','已滿']:null;
-    return '<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-label="'+t[1]+(b?'，'+b[1]:'')+'" title="'+t[1]+'">'+ic(t[0])+(b?'<em class="num" aria-hidden="true">'+b[0]+'</em>':'')+'</button>';}).join('')+'</div></div>'+(lbl
-    ?'<div class="grow"><div class="lbl"><span>'+lbl+'</span><button class="go on" data-a="stop" aria-label="停止目前行動"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'+enLine()+stLine()+'</div>'
-    :'<div class="grow"><div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div>'+enLine()+stLine()+'</div>');
+    return '<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-label="'+t[1]+(b?'，'+b[1]:'')+'" title="'+t[1]+'">'+ic(t[0])+(b?'<em class="num" aria-hidden="true">'+b[0]+'</em>':'')+'</button>';}).join('')+'</div></div>'// 氣精神 on top and an always-present progress bar keep the card the same height whether or not something runs
+    +'<div class="grow">'+enLine()+(lbl
+    ?'<div class="lbl"><span>'+lbl+'</span><button class="go on" data-a="stop" aria-label="停止目前行動"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'
+    :'<div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div><div class="bar" aria-hidden="true"><i style="width:0"></i></div>')+stLine()+'</div>';
   drawPet();
 }
 function renderTop(){
