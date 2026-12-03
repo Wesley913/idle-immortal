@@ -159,9 +159,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.29';
+const VERSION='0.02.30';
 const PATCH_NOTES=[
-  ['0.02.29','2026-12-04',['上方行動卡：氣精神移到最上面，行動名稱與進度條在下；按停止後卡片高度不再跳動']],
+  ['0.02.30','2026-12-04',['上方行動卡的停止鈕改為目前技能的圖示（打坐、採集、煉製、歷練），亮起呼吸，點一下停止，與下方卡片的進行中圓鈕一致']],
+ ['0.02.29','2026-12-04',['上方行動卡：氣精神移到最上面，行動名稱與進度條在下；按停止後卡片高度不再跳動']],
  ['0.02.28','2026-12-04',['上方固定區更緊湊：動畫與圖示縮小、間距收緊；狀態正常時不再顯示「狀態 正常」那一行','「停止」大按鈕改為行動名稱右側的圓形停止鈕']],
  ['0.02.27','2026-12-04',['扇形選單改為固定在畫面最下方的導覽列：各頁一次排開，一點就切換，目前所在頁反白']],
  ['0.02.26','2026-12-04',['釣魚沒上鉤時，有 10% 機會勾到同階的靈草或礦材；勾到東西的消耗與釣到一次魚相同（氣、精、靈氣），但不給經驗']],
@@ -1395,7 +1396,7 @@ function renderActive(){
   $('active').innerHTML='<div class="side"><canvas id="pet" width="32" height="24" aria-hidden="true"></canvas><div class="qt">'+TABS.filter(t=>INFO_TABS.includes(t[0])&&isOpen(t[0])).map(t=>{const b=t[0]==='home'&&farmReadyN()?[farmReadyN(),'靈田可收成 '+farmReadyN()]:t[0]==='bag'&&ringUsed()>=ringCap()?['滿','已滿']:null;
     return '<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-label="'+t[1]+(b?'，'+b[1]:'')+'" title="'+t[1]+'">'+ic(t[0])+(b?'<em class="num" aria-hidden="true">'+b[0]+'</em>':'')+'</button>';}).join('')+'</div></div>'// 氣精神 on top and an always-present progress bar keep the card the same height whether or not something runs
     +'<div class="grow">'+enLine()+(lbl
-    ?'<div class="lbl"><span>'+lbl+'</span><button class="go on" data-a="stop" aria-label="停止目前行動"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'
+    ?'<div class="lbl"><span>'+lbl+'</span><button class="go on" data-a="stop" aria-label="停止目前行動">'+ic(S.act.t==='combat'?'combat':S.act.sk)+'</button></div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'
     :'<div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div><div class="bar" aria-hidden="true"><i style="width:0"></i></div>')+stLine()+'</div>';
   drawPet();
 }
