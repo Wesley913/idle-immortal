@@ -158,9 +158,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.19';
+const VERSION='0.02.20';
 const PATCH_NOTES=[
-  ['0.02.19','2026-12-03',['採集新增「釣魚」：九種魚（青鱗魚 → 混沌鰲），等級需求同靈草、礦材','煉製新增「烹飪」：兩條魚煮一份料理，可回復生命（同階丹藥的 6 成），能直接食用或設為歷練自動服用','儲物戒新增「魚獲」「料理」種類與底色；魚獲歸在材料、料理歸在丹藥分頁']],
+  ['0.02.20','2026-12-03',['釣魚改為要等魚上鉤：每次拋竿上鉤機率 3%，沒上鉤不消耗任何東西；釣到魚才消耗氣與精、獲得經驗']],
+ ['0.02.19','2026-12-03',['採集新增「釣魚」：九種魚（青鱗魚 → 混沌鰲），等級需求同靈草、礦材','煉製新增「烹飪」：兩條魚煮一份料理，可回復生命（同階丹藥的 6 成），能直接食用或設為歷練自動服用','儲物戒新增「魚獲」「料理」種類與底色；魚獲歸在材料、料理歸在丹藥分頁']],
  ['0.02.18','2026-12-03',['採集、煉製的行動卡改為可開合：標題列是名稱、等級與圓形開始鈕；產出與材料照常顯示，點名稱才展開耗時、品質機率與精通','歷練的區域卡同樣改為可開合：標題列右側圓鈕出戰／撤退，妖獸數值照常顯示，掉落與首領資訊收進展開內容','歷練的「自動撤退」「陣圖」卡改為點標題開合，平時只顯示目前設定']],
  ['0.02.17','2026-12-03',['靈石輔助改為開啟時一次付清（時長 × 每分鐘費率），之後不再扣款','只在修行中、靈氣未滿時計時；開啟中再選時長會加時並付該段費用']],
  ['0.02.16','2026-12-03',['靈石輔助：第一下只把時長反白，再按同一顆才開啟；拿掉確認文字、「停止」按鈕與「關閉」標籤','四個時長按鈕排成一列']],
@@ -511,6 +512,7 @@ const EN=[['q','氣'],['j','精'],['s','神']], EN_MAX=100, TIRED=1.5;
 const EN_COST={gather:{q:.12},forge:{q:.12,s:.025},alch:{q:.12,s:.025},combat:{q:.25}};
 const FOCUS_MS=10*60000, SHEN_P=0.2;
 // energy is charged per action kind: 煉製 pills cost like old 煉丹, gear like old 煉器
+const BITE_P=0.03, isFish=a=>!!a.out&&a.out.startsWith('fi');
 const ek=(sk,a)=>sk==='craft'?(a.id>=200?'forge':'alch'):sk;
 // 狀態: a bar hitting 0 starts a condition; it lifts once the bar is back to COND_END
 const COND=[['q','疲憊','行動變慢 1/3'],['j','恍神','每次行動都分心'],['s','神識受損','修行無法獲得靈氣']], COND_END=20;
@@ -582,6 +584,9 @@ function complete(sk,a){
   if(!hasInputs(a))return '材料不足';
   if(!outRoom(a))return '儲物戒已滿';
   if(S.qr&&S.qi<qiUse(sk,a)){qiBreak(sk,a);return null;}
+  // 釣魚: most casts get no bite and cost nothing; an empty cast may quietly restore 神 (not shown to the player on purpose)
+  if(isFish(a)&&Math.random()>=BITE_P){if(Math.random()<SHEN_P)gain('s',0.5);updCond();return null;}
+  if(isFish(a))S.en.j=Math.max(0,S.en.j-EN_COST.gather.q);
   if(a.inp)for(const k in a.inp)take(k,a.inp[k]);
   const qc=qiUse(sk,a);
   if(qc){if(S.qi>=qc){S.qi-=qc;qiWarn=false;}
@@ -697,7 +702,7 @@ function step(dt){
   gain('q',(S.act?2:5)*dt/60000*(1+gdV(0)/100));if(!S.act){gain('j',2*dt/60000);gain('s',1*dt/60000);}
   // 精: the clock runs per non-修行 skill; switching resets it, 修行 clears it
   const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
-  if(!fk)S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-1*dt/60000);}
+  if(!fk||(S.act.sk==='gather'&&isFish(getAct('gather',S.act.id))))S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-1*dt/60000);}
   autoLayer();checkUnlocks();
   // back only with enough for a few actions, so a zero reserve (or 神識受損) cannot bounce between the two every step
   if(S.qb&&S.act&&S.act.sk==='meditate'&&S.qi>=Math.max(qrAmt(),Math.min(qiMax(),(S.qb.c||0)*5))){const b=S.qb;S.qb=null;S.act={t:'skill',sk:b.sk,id:b.id,prog:0};}
