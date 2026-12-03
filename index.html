@@ -158,9 +158,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.14';
+const VERSION='0.02.15';
 const PATCH_NOTES=[
-  ['0.02.14','2026-12-03',['取消「地城」主題（原本使用地城的會改回山水）','山水、童話主題的金色進度條與計量條調亮一些']],
+  ['0.02.15','2026-12-03',['靈石輔助修行防誤觸：選時長後按鈕變成「確認 N 分」並提示將消耗的靈石，再按一次才開啟；按其他地方取消']],
+ ['0.02.14','2026-12-03',['取消「地城」主題（原本使用地城的會改回山水）','山水、童話主題的金色進度條與計量條調亮一些']],
  ['0.02.13','2026-12-03',['點未開放的修行手段會跳出提示，說明需要的修行等級與境界']],
  ['0.02.12','2026-12-03',['尚未開放的修行手段只顯示名稱，不再列出靈氣、耗時與條件']],
  ['0.02.11','2026-12-03',['修行手段的「開始／停止」大按鈕改為標題列右側的打坐圓鈕：點一下開始，進行中會亮起並緩緩呼吸，再點一下停止']],
@@ -1062,7 +1063,8 @@ function skillPanel(sk){
       qpm=ma?Math.round(ma.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())*60000/interval('meditate',ma):0;
       h+='<div class="card wide">'+foldH('ss','靈石輔助修行','<span class="tag'+(S.ss>0?' hi':'')+'">'+(S.ss>0?'剩 '+Math.ceil(S.ss/60000)+' 分':'關閉')+'</span>')+(!mdOpen.ss?'</div>':'<p>修行時靈氣加倍。依大境界每分鐘消耗 '+fmt(rate)+' 靈石；只在修行中、靈氣未滿時計時與扣靈石。</p>'
       +SS_OPT.map(m=>'<p class="num">'+m+' 分鐘：靈石 −'+fmt(rate*m)+'，靈氣最多 +'+fmt(qpm*m)+(ma?'（'+ma.n+'）':'')+'</p>').join('')
-      +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+SS_OPT.map(m=>'<button class="btn" data-a="ss" data-v="'+m+'" '+(S.stones>=rate*m?'':off('靈石不足，'+m+' 分鐘需 '+fmt(rate*m)))+'>'+m+' 分</button>').join('')
+      +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+SS_OPT.map(m=>'<button class="btn'+(ssArm===m?' pri':'')+'" data-a="ss" data-v="'+m+'" '+(S.stones>=rate*m?'':off('靈石不足，'+m+' 分鐘需 '+fmt(rate*m)))+'>'+(ssArm===m?'確認 '+m+' 分':m+' 分')+'</button>').join('')
+      +(ssArm?'<p class="wide" style="font-size:13px;color:var(--accent)">再按一次「確認 '+ssArm+' 分」開啟，將消耗約 '+fmt(rate*ssArm)+' 靈石；按其他地方取消。</p>':'')
       +(S.ss>0?'<button class="btn stop" data-a="ss" data-v="0">停止</button>':'')+'</div></div>');}}
   // grouped skills (採集, 煉製) show one group at a time; default to the running action's group
   const gs=[...new Set(SK[sk].acts.map(a=>a.grp).filter(Boolean))];
@@ -1140,7 +1142,7 @@ const BAG_TABS=[['all','全部',null],['mat','材料',['herb','ore','byp','loot'
 const KORD=['tc','boss','herb','ore','byp','loot','val','pill','elixir','use','wpn','arm','trs','fm','egg'];
 const tierOfId=id=>{const m=id.match(/\d/);return m?+m[0]:0;};
 const keepId=id=>!!(S.lock||{})[id]||id===S.pill||(S.realm<TOP&&(!!breakMat(S.realm)[id]||id===bpItem(S.realm)));
-let sellAllArm=false;
+let sellAllArm=false,ssArm=0;// ssArm: 靈石輔助 minutes waiting for a confirming second tap
 function bagIds(t,src=S.inv){const ks=(BAG_TABS.find(x=>x[0]===t)||BAG_TABS[0])[2];
   return Object.keys(ITEMS).filter(id=>(src[id]||0)>0&&(!ks||ks.includes(ITEMS[id].k)))
     .sort((a,b)=>(bidOf(b)?1:0)-(bidOf(a)?1:0)||KORD.indexOf(ITEMS[a].k)-KORD.indexOf(ITEMS[b].k)||tierOfId(a)-tierOfId(b)||(ITEMS[a].q||0)-(ITEMS[b].q||0));}
@@ -1445,7 +1447,7 @@ document.addEventListener('click',function(e){
     case 'bkSkip':clearTimeout(bkTimer);showBreak.end&&showBreak.end();return;
     case 'layer':layerUp();break;
     case 'bp':S.bp=!S.bp;break;
-    case 'ss':{const m=+d.v;if(m&&S.stones<ssRate()*m)break;S.ss=m*60000;if(m)L('靈石輔助開啟 '+m+' 分鐘');break;}
+    case 'ss':{const m=+d.v;if(m&&S.stones<ssRate()*m)break;if(m&&ssArm!==m){ssArm=m;forceP=true;render();return;}ssArm=0;S.ss=m*60000;if(m)L('靈石輔助開啟 '+m+' 分鐘');break;}
     case 'draw':draw(+d.n);break;
     case 'gf':gfToggle(d.k);break;
     case 'enh':enhance();break;
@@ -1497,7 +1499,7 @@ document.addEventListener('click',function(e){
       else{S=fresh();S.hp=maxHp();exportText='';confirmReset=false;save();L('重新踏上仙途','up');}
       break;
   }
-  if(d.a!=='sellTab')sellAllArm=false;
+  if(d.a!=='sellTab')sellAllArm=false;if(d.a!=='ss')ssArm=0;
   // item actions taken from the dialog: refresh it (or close when the item is gone)
   if(infoId&&['sell','equip','eat','use','pill','fm','lock'].includes(d.a)){if((S.inv[infoId]||0)>0)itemInfo(infoId);else{$('modal').innerHTML='';infoId=null;}}
   forceP=true;render();
