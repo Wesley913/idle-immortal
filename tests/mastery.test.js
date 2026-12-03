@@ -17,4 +17,4 @@ d.S.inv.h0=0;d.start('craft',0);// no inputs -> no crash
 store.wendao_dongfu_v1=JSON.stringify({xp:{herb:5000},t:Date.now()});
 console.log('ok');
 // header shows the current VERSION exactly once (read from the game, so releases need no test edit)
-const ver=html.match(/const VERSION='([^']+)'/)[1];assert(document.getElementById('top').innerHTML.split('v'+ver).length===2,'version '+ver);
+const ver=html.match(/const VERSION='([^']+)'/)[1];assert(document.getElementById('top').innerHTML.split('>'+ver+'<').length===2,'version '+ver);

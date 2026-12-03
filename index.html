@@ -37,7 +37,7 @@ small{color:var(--ink2)}
 
 .top{position:sticky;top:0;z-index:5;background:var(--page);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 8px}
 .theme{font:inherit;font-size:11px;background:var(--tint);color:var(--ink2);border:0;border-radius:999px;padding:1px 8px;margin-left:6px;min-height:22px}
-.ver{font-size:11px;letter-spacing:.3px;color:var(--ink2);font-family:inherit}
+.wallet b.ver{font-size:13px;color:var(--ink2)}
 .brand h1{font-weight:480;font-size:21px;margin:0;letter-spacing:.3px}
 .realm{display:inline-block;margin-top:4px;font-size:12px;font-weight:500;padding:1px 8px;border-radius:3px;background:var(--seal-bg);color:var(--seal-ink);letter-spacing:.15em}
 .wallet{display:flex;gap:18px;text-align:right}
@@ -152,9 +152,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.01';
+const VERSION='0.02.02';
 const PATCH_NOTES=[
-  ['0.02.01','2026-12-03',['壓境修煉併入境界突破卡片：一行顯示壓境進度與靈氣，旁邊就是「壓境修煉」按鈕；壓境規則收在展開內容裡']],
+  ['0.02.02','2026-12-03',['右上角依序顯示版本號、靈石、靈氣']],
+ ['0.02.01','2026-12-03',['壓境修煉併入境界突破卡片：一行顯示壓境進度與靈氣，旁邊就是「壓境修煉」按鈕；壓境規則收在展開內容裡']],
  ['0.01.99','2026-12-03',['數值改用 K／M／B／T 簡寫（1 萬以上，三位有效數字，例如 58.3M、1.30B），取代萬、億','頂部精簡：主題切換移到「設定」頁，版本號縮小放在標題旁，頂部高度變矮']],
  ['0.01.98','2026-12-03',['境界突破改成跟修行手段一樣：點標題展開／收起','條件都足夠、可以突破時，成功率標籤會呼吸閃動提醒（減少動態效果與灰階主題不閃）']],
  ['0.01.97','2026-12-03',['修行手段卡片改為摺疊：平時只顯示名稱、靈氣收益與按鈕；點名稱才展開耗時、經驗、功底與精通說明']],
@@ -1362,8 +1363,8 @@ function renderActive(){
   drawPet();
 }
 function renderTop(){
-  $('top').innerHTML='<div class="brand"><h1>數值修仙傳 <small class="ver">v'+VERSION+'</small></h1><span class="realm">'+realmName()+'</span></div>'
-    +'<div class="wallet"><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b><small id="qim">上限 '+fmt(qiMax())+'</small></div></div>';
+  $('top').innerHTML='<div class="brand"><h1>數值修仙傳</h1><span class="realm">'+realmName()+'</span></div>'
+    +'<div class="wallet"><div><small>版本</small><b class="ver">'+VERSION+'</b></div><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b><small id="qim">上限 '+fmt(qiMax())+'</small></div></div>';
 }
 function renderLog(){
   $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map(e=>'<li class="'+e.c+'">'+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
