@@ -31,7 +31,7 @@ S().realm=0;S().layer=1;const h1=d.maxHp();S().layer=6;assert(d.maxHp()===Math.f
 // 渡劫 at 10: peak, no 壓境
 S().realm=8;S().layer=10;S().qi=1e9;d.layerUp();assert(S().layer===10);go({tab:'meditate'});assert(els.panel.innerHTML.includes('渡劫圓滿'));
 // layer card: no buttons, says it is automatic
-S().realm=0;S().layer=2;S().qi=0;go({tab:'meditate'});let h=els.panel.innerHTML;assert(h.includes('修煉：煉氣期 二層 → 三層')&&h.includes('自動升層')&&!h.includes('一鍵修煉')&&!h.includes('data-a="layer"'));
+S().realm=0;S().layer=2;S().qi=0;go({tab:'meditate'});let h=els.panel.innerHTML;assert(h.includes('修煉：煉氣期 二層 → 三層')&&!h.includes('自動升層')&&(go({a:'md',i:'lv'}),els.panel.innerHTML.includes('自動升層'))&&!h.includes('一鍵修煉')&&!h.includes('data-a="layer"'));
 console.log('realm ok');
 // 壓境: 10→11→12→13 manual, double the 9→10 cost each, +5% chance per layer, higher qi cap, no attributes
 S().realm=2;S().layer=10;S().xp.meditate=0;for(let x=0;d.lv('meditate')<45;x+=100)S().xp.meditate=x;S().bp=false;

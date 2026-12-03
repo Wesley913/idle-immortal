@@ -157,9 +157,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.06';
+const VERSION='0.02.07';
 const PATCH_NOTES=[
-  ['0.02.06','2026-12-03',['修行頁的「靈氣調度」「靈石輔助修行」改為可開合：平時只顯示標題與目前設定，點標題展開說明與按鈕']],
+  ['0.02.07','2026-12-03',['修煉（一到十層）卡片的說明改為收起，點標題才展開；進度條與靈氣數字照常顯示']],
+ ['0.02.06','2026-12-03',['修行頁的「靈氣調度」「靈石輔助修行」改為可開合：平時只顯示標題與目前設定，點標題展開說明與按鈕']],
  ['0.02.05','2026-12-03',['右上角靈氣改為「目前 / 上限」顯示，上限字略小']],
  ['0.02.04','2026-12-03',['取消倉庫：倉庫裡的道具全部移回儲物戒','儲物戒改為初始 8 格、每次擴充 +8 格，最多擴充 12 次（104 格）；舊存檔格數只會變多不會變少','道具方塊依種類上底色（靈草、礦材、丹藥…各一色，灰階主題不上色）；「全部」分頁用虛線空格補到上限，一眼看出還剩幾格']],
  ['0.02.03','2026-12-03',['右上角改為由上到下三行：版本、靈石、靈氣（靈氣上限接在同一行）']],
@@ -1020,9 +1021,9 @@ function realmCard(){
   const qiBar=c=>'<div class="bar qi"><i data-k="q" style="width:'+Math.min(100,S.qi/c*100)+'%"></i></div>';
   if(S.layer<10){
     const c=layerCost();
-    return '<div class="card wide"><h3><span>修煉：'+realmName()+' → '+layerName(S.layer+1)+'</span><span class="tag num">'+S.layer+' / 10</span></h3>'+qiBar(c)
+    return '<div class="card wide">'+foldH('lv','修煉：'+realmName()+' → '+layerName(S.layer+1),'<span class="tag num">'+S.layer+' / 10</span>')+qiBar(c)
       +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+(qrAmt()?'（另保留 '+fmt(qrAmt())+'，共需 '+fmt(c+qrAmt())+'）':'')+'</p>'
-      +'<p>靈氣足夠時自動升層。每層：全屬性 +2；突破成功：全屬性 +10。修到十層後可嘗試突破，或繼續壓境修煉。</p></div>';
+      +(mdOpen.lv?'<p>靈氣足夠時自動升層。每層：全屬性 +2；突破成功：全屬性 +10。修到十層後可嘗試突破，或繼續壓境修煉。</p>':'')+'</div>';
   }
   // 壓境 lives inside the 境界突破 card: one line + button, its rules only when expanded
   const lc=layerCost(),over=S.layer<LMAX?'<div class="row" style="align-items:center;gap:8px;margin-top:8px"><p class="num">壓境 '+S.layer+' / '+LMAX+'　靈氣 '+fmt(S.qi)+' / '+fmt(lc)+'</p>'
