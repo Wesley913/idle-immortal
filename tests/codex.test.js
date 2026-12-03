@@ -14,12 +14,13 @@ S.realm=1;S.xp.sword=1e5;S.hp=d.maxHp();S.qi=1e9;S.act={t:'combat',z:0,prog:0,mp
 assert(S.cl.m['0mob'],'monster seen '+JSON.stringify(S.cl.m));
 go({tab:'codex'});assert(els.panel.innerHTML.includes('野狼')&&els.panel.innerHTML.includes('靈草'));
 // milestones: crossing 25% through a real pickup logs it and turns the bonus on
-const t=d.clT(),all=t.i+t.m+t.g+t.p,ids=Object.keys(d.ITEMS),need=Math.ceil(all*0.25);
-S.gf={};S.cl={i:{},m:{},p:{}};ids.slice(0,need-1).forEach(k=>S.cl.i[k]=1);S.inv={};d.addItem(ids[need-1],1);
+const t=d.clT(),all=t.i+t.m+t.p,ids=Object.keys(d.ITEMS),need=Math.ceil(all*0.25);
+S.cl={i:{},m:{},p:{}};ids.slice(0,need-1).forEach(k=>S.cl.i[k]=1);S.inv={};d.addItem(ids[need-1],1);
 assert(d.clV('xp')===5&&d.clV('luck')===0&&S.log.some(e=>e.m.startsWith('圖鑑完成度達 25%')),'25% '+d.clPct());
 const cap0=d.ringCap();
 // full completion
-S.cl={i:Object.fromEntries(ids.map(k=>[k,1])),m:{},p:{0:1,1:1,2:1}};d.ZONES.forEach((z,i)=>['mob','boss','rare'].forEach(e=>S.cl.m[i+e]=1));S.gf={hp:1,qi:1,gather:1,craft:1,atk:1,def:1,trib:1,luck:1};
+S.cl={i:Object.fromEntries(ids.map(k=>[k,1])),m:{},p:{0:1,1:1,2:1}};d.ZONES.forEach((z,i)=>['mob','boss','rare'].forEach(e=>S.cl.m[i+e]=1));
+d.S=JSON.parse(JSON.stringify(S));// entries were written directly; a new save object drops the cached completion
 assert(Math.abs(d.clPct()-100)<1e-9,'100% '+d.clPct());assert(d.clV('xp')===5&&d.clV('luck')===10&&d.clV('attr')===5&&d.clV('ring')===10&&d.ringCap()===cap0+10);
 // old save: what it holds counts
 const o=JSON.parse(JSON.stringify(S));delete o.cl;o.inv={o3:2};o.eq={w:'w1',a:null,t:null};o.bs={2:{f:1}};o.pet={cur:1,h:null};
