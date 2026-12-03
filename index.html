@@ -158,9 +158,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.16';
+const VERSION='0.02.17';
 const PATCH_NOTES=[
-  ['0.02.16','2026-12-03',['靈石輔助：第一下只把時長反白，再按同一顆才開啟；拿掉確認文字、「停止」按鈕與「關閉」標籤','四個時長按鈕排成一列']],
+  ['0.02.17','2026-12-03',['靈石輔助改為開啟時一次付清（時長 × 每分鐘費率），之後不再扣款','只在修行中、靈氣未滿時計時；開啟中再選時長會加時並付該段費用']],
+ ['0.02.16','2026-12-03',['靈石輔助：第一下只把時長反白，再按同一顆才開啟；拿掉確認文字、「停止」按鈕與「關閉」標籤','四個時長按鈕排成一列']],
  ['0.02.15','2026-12-03',['靈石輔助修行防誤觸：選時長後按鈕變成「確認 N 分」並提示將消耗的靈石，再按一次才開啟；按其他地方取消']],
  ['0.02.14','2026-12-03',['取消「地城」主題（原本使用地城的會改回山水）','山水、童話主題的金色進度條與計量條調亮一些']],
  ['0.02.13','2026-12-03',['點未開放的修行手段會跳出提示，說明需要的修行等級與境界']],
@@ -432,8 +433,8 @@ let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(),
 const lv=s=>levelOf(S.xp[s]);
 // layers 1→10 rise on their own when qi suffices; 11–12 (壓境) are optional, each costs double the 9→10 step
 const LMAX=13, layerCost=()=>Math.round(BCOST[S.realm]*(S.layer<10?S.layer/45:0.4)), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
-// 靈石輔助: pick 30–120 min; while 修行 runs and qi is below the cap, qi is doubled and stones go at a per-minute rate set by the major realm
-// (half the realm's own method qi per minute of actions). S.ss = ms left; the clock only runs while it is working.
+// 靈石輔助: pick 30–120 min and pay up front (per-minute rate set by the major realm: half the realm's own method qi per minute
+// of actions). S.ss = ms left; the clock only runs while 修行 runs below the qi cap. Picking again adds time.
 const SS_OPT=[30,60,90,120], ssRate=()=>{const a=SK.meditate.acts[Math.min(S.realm,SK.meditate.acts.length-1)];return Math.ceil(a.qi/2*60000/a.iv);};
 const ssOn=()=>S.ss>0&&S.act&&S.act.sk==='meditate'&&S.qi<qiMax();
 // 靈氣 is spent by every 採集／煉製 action (about 1/12 of a same-tier 修行 gain); short of it, the action usually fails
@@ -683,7 +684,7 @@ function round(){
   dirty=true;
 }
 function step(dt){
-  if(ssOn()){const c=ssRate()*dt/60000;if(S.stones<c){S.ss=0;L('靈石不足，靈石輔助已停止','bad');}else{S.stones-=c;S.ss-=dt;if(S.ss<=0){S.ss=0;L('靈石輔助時間到');}}}
+  if(ssOn()){S.ss-=dt;if(S.ss<=0){S.ss=0;L('靈石輔助時間到');}}
   // 生命 only comes back while resting (no action) or in 修行; 歷練 and other work do not heal — pills do
   if(!S.act||S.act.sk==='meditate')S.hp=Math.min(maxHp(),S.hp+maxHp()*0.02*dt/1000);
   updCond();
@@ -1062,7 +1063,7 @@ function skillPanel(sk){
       +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+QR_OPT.map(v=>'<button class="btn'+(S.qr===v?' pri':'')+'" data-a="qr" data-v="'+v+'" aria-pressed="'+(S.qr===v)+'" aria-label="'+(v?'保留 '+v+'%':'不保留')+'">'+v+'%</button>').join('')+'</div></div>');
     if(isOpen('market')){const rate=ssRate(),ma=S.act&&S.act.sk==='meditate'?getAct('meditate',S.act.id):SK.meditate.acts.filter(a=>!actLocked(sk,a)).slice(-1)[0],
       qpm=ma?Math.round(ma.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())*60000/interval('meditate',ma):0;
-      h+='<div class="card wide">'+foldH('ss','靈石輔助修行',S.ss>0?'<span class="tag hi">剩 '+Math.ceil(S.ss/60000)+' 分</span>':'')+(!mdOpen.ss?'</div>':'<p>修行時靈氣加倍。依大境界每分鐘消耗 '+fmt(rate)+' 靈石；只在修行中、靈氣未滿時計時與扣靈石。</p>'
+      h+='<div class="card wide">'+foldH('ss','靈石輔助修行',S.ss>0?'<span class="tag hi">剩 '+Math.ceil(S.ss/60000)+' 分</span>':'')+(!mdOpen.ss?'</div>':'<p>修行時靈氣加倍。開啟時一次付清，依大境界每分鐘 '+fmt(rate)+' 靈石；只在修行中、靈氣未滿時計時，再選一次可加時。</p>'
       +SS_OPT.map(m=>'<p class="num">'+m+' 分鐘：靈石 −'+fmt(rate*m)+'，靈氣最多 +'+fmt(qpm*m)+(ma?'（'+ma.n+'）':'')+'</p>').join('')
       +'<div class="push" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+SS_OPT.map(m=>'<button class="btn'+(ssArm===m?' pri':'')+'" data-a="ss" data-v="'+m+'" '+(S.stones>=rate*m?'':off('靈石不足，'+m+' 分鐘需 '+fmt(rate*m)))+'>'+m+' 分</button>').join('')
       +'</div></div>');}}
@@ -1447,7 +1448,7 @@ document.addEventListener('click',function(e){
     case 'bkSkip':clearTimeout(bkTimer);showBreak.end&&showBreak.end();return;
     case 'layer':layerUp();break;
     case 'bp':S.bp=!S.bp;break;
-    case 'ss':{const m=+d.v;if(m&&S.stones<ssRate()*m)break;if(m&&ssArm!==m){ssArm=m;forceP=true;render();return;}ssArm=0;S.ss=m*60000;if(m)L('靈石輔助開啟 '+m+' 分鐘');break;}
+    case 'ss':{const m=+d.v,c=ssRate()*m;if(!m||S.stones<c)break;if(ssArm!==m){ssArm=m;forceP=true;render();return;}ssArm=0;S.stones-=c;S.ss+=m*60000;L('靈石輔助 +'+m+' 分鐘，花費 '+fmt(c)+' 靈石');break;}
     case 'draw':draw(+d.n);break;
     case 'gf':gfToggle(d.k);break;
     case 'enh':enhance();break;

@@ -55,8 +55,8 @@ console.log('steps ok');
 {d.S.ul.gather=true;go({tab:'meditate'});let h=els.panel.innerHTML;assert(h.includes('data-i="qr"')&&!h.includes('data-a="qr"'),'qr folded');go({a:'md',i:'qr'});assert(els.panel.innerHTML.includes('data-a="qr"'),'qr open');go({a:'md',i:'qr'});}
 // 靈石輔助: pick a duration; per-minute stones by realm; clock only runs in 修行 below the cap
 {const s=d.S;s.realm=0;s.layer=1;s.qi=0;s.ss=0;s.ul.market=true;s.stones=100;go({a:'ss',v:'30'});assert(s.ss===0,'too poor for 30 min');
- s.stones=1e6;go({a:'md',i:'ss'});go({a:'ss',v:'30'});assert(s.ss===0&&/class="btn pri" data-a="ss" data-v="30"/.test(els.panel.innerHTML),'first tap only highlights');go({a:'ss',v:'30'});assert(s.ss===30*60000,'30 min on');d.start('meditate',0);const st=s.stones;d.advance(60000);
- assert(Math.abs((st-s.stones)-80)<1&&s.ss<30*60000-59000,'1 min charge '+(st-s.stones));
+ s.stones=1e6;go({a:'md',i:'ss'});go({a:'ss',v:'30'});assert(s.ss===0&&/class="btn pri" data-a="ss" data-v="30"/.test(els.panel.innerHTML),'first tap only highlights');go({a:'ss',v:'30'});assert(s.ss===30*60000&&s.stones===1e6-80*30,'30 min on, paid up front');d.start('meditate',0);const st=s.stones;d.advance(60000);
+ assert(s.stones===st&&s.ss<30*60000-59000,'no running charge '+(st-s.stones));
  s.act=null;const ss=s.ss,st2=s.stones;d.advance(60000);assert(s.ss===ss&&s.stones===st2,'paused when not meditating');
  go({tab:'meditate'});assert(els.panel.innerHTML.includes('120 分鐘：靈石 −')&&els.panel.innerHTML.includes('剩 29 分'),'card');
 }

@@ -23,9 +23,9 @@ const old=JSON.stringify(S.mk.g);let changed=false;for(let k=0;k<5&&!changed;k++
 console.log('market ok');
 // consumables refill 氣精神
 S.inv.qx=1;S.en.j=10;go({a:'use',i:'qx'});assert(S.en.j===60&&!S.inv.qx,'qx');
-// 靈石輔助: double qi, stones per minute by realm, nothing spent when qi is capped
+// 靈石輔助: double qi (paid up front), nothing spent when qi is capped
 S.realm=0;S.layer=1;S.qi=0;S.en.s=100;S.cond.s=false;S.act=null;S.stones=100;S.ss=60000;
-d.start('meditate',0);d.advance(3100);const q1=S.qi;assert(Math.abs(S.stones-(100-80*3.1/60))<0.2&&q1>=16,'stone qi '+q1+' '+S.stones);
+d.start('meditate',0);d.advance(3100);const q1=S.qi;assert(S.stones===100&&q1>=16,'stone qi '+q1+' '+S.stones);
 S.layer=10;S.qi=d.qiMax();const s1=S.stones;d.advance(3000);assert(S.stones===s1,'no burn when full');
 console.log('stone meditate ok');
 // 收購: 3 orders at ×1.5–2.5, limited quantity, sold by hand; shown in the ring
