@@ -157,9 +157,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.07';
+const VERSION='0.02.08';
 const PATCH_NOTES=[
-  ['0.02.07','2026-12-03',['修煉（一到十層）卡片的說明改為收起，點標題才展開；進度條與靈氣數字照常顯示']],
+  ['0.02.08','2026-12-03',['靈氣調度的按鈕簡化為 0% / 20% / 40% / 60%']],
+ ['0.02.07','2026-12-03',['修煉（一到十層）卡片的說明改為收起，點標題才展開；進度條與靈氣數字照常顯示']],
  ['0.02.06','2026-12-03',['修行頁的「靈氣調度」「靈石輔助修行」改為可開合：平時只顯示標題與目前設定，點標題展開說明與按鈕']],
  ['0.02.05','2026-12-03',['右上角靈氣改為「目前 / 上限」顯示，上限字略小']],
  ['0.02.04','2026-12-03',['取消倉庫：倉庫裡的道具全部移回儲物戒','儲物戒改為初始 8 格、每次擴充 +8 格，最多擴充 12 次（104 格）；舊存檔格數只會變多不會變少','道具方塊依種類上底色（靈草、礦材、丹藥…各一色，灰階主題不上色）；「全部」分頁用虛線空格補到上限，一眼看出還剩幾格']],
@@ -1042,7 +1043,7 @@ function skillPanel(sk){
   let h=skillHead(sk)+'<div class="grid">';
   if(sk==='meditate'){h+=realmCard();
     if(isOpen('gather'))h+='<div class="card wide">'+foldH('qr','靈氣調度',S.qb?'<span class="tag hi">回氣中</span>':'<span class="tag">'+(S.qr?'保留 '+S.qr+'%':'不保留')+'</span>')+(!mdOpen.qr?'</div>':'<p>'+(S.qr?'自動升層時保留 '+fmt(qrAmt())+' 靈氣（上限的 '+S.qr+'%）給採集、煉製；行動時靈氣不夠，會自動轉去修行，回到保留量再接著做'+(S.qb?'（目前回氣後續「'+getAct(S.qb.sk,S.qb.id).n+'」）':'')+'。保留越多，行動越順，升層越慢。':'不保留：靈氣一夠就自動升層。採集、煉製時靈氣不夠會常常失敗。')+'</p>'
-      +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+QR_OPT.map(v=>'<button class="btn'+(S.qr===v?' pri':'')+'" data-a="qr" data-v="'+v+'" aria-pressed="'+(S.qr===v)+'">'+(v?'保留 '+v+'%':'不保留')+'</button>').join('')+'</div></div>');
+      +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+QR_OPT.map(v=>'<button class="btn'+(S.qr===v?' pri':'')+'" data-a="qr" data-v="'+v+'" aria-pressed="'+(S.qr===v)+'" aria-label="'+(v?'保留 '+v+'%':'不保留')+'">'+v+'%</button>').join('')+'</div></div>');
     if(isOpen('market'))h+='<div class="card wide">'+foldH('ss','靈石輔助修行','<span class="tag'+(S.ss?' hi':'')+'">'+(S.ss?'開啟中':'關閉')+'</span>')+(!mdOpen.ss?'</div>':'<p>修行時燃燒靈石，靈氣加倍。每次約消耗該手段靈氣的一半（'+SK.meditate.acts.filter(a=>!actLocked(sk,a)).slice(-1).map(a=>a.n+' 每次 '+fmt(ssCost(a))+' 靈石').join('')+'）；靈氣已滿或靈石不足時不消耗。</p><div class="push"><button class="btn'+(S.ss?' pri':'')+'" data-a="ss" aria-pressed="'+S.ss+'">'+(S.ss?'✓ 靈石輔助中':'開啟靈石輔助')+'</button></div></div>');}
   // grouped skills (採集, 煉製) show one group at a time; default to the running action's group
   const gs=[...new Set(SK[sk].acts.map(a=>a.grp).filter(Boolean))];
