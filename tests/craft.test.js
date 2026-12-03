@@ -20,5 +20,6 @@ console.log('craft ok');
  const R=Math.random;d.S.inv={};d.S.xp.gather=0;d.S.qi=1e6;d.S.layer=10;d.S.en={j:50,q:50,s:50};go({a:'start',sk:'gather',id:'200'});// layer 10: no auto 升層 eating qi
  Math.random=()=>0.5;d.advance(3700);assert(!d.S.inv.fi0&&d.S.xp.gather===0&&d.S.en.s===50&&d.S.qi===1e6,'miss costs nothing '+JSON.stringify([d.S.inv,d.S.xp.gather,d.S.en,d.S.qi]));
  Math.random=()=>0.1;d.advance(3700);assert(!d.S.inv.fi0&&d.S.en.s>50,'miss may restore 神');
+ Math.random=()=>0.05;{const j=d.S.en.j;d.advance(3700);assert(d.S.inv.h0===1&&!d.S.inv.fi0&&d.S.en.j<j&&d.S.xp.gather===0,'snag: same-tier herb, costs 精, no xp');}
  Math.random=()=>0.01;const j=d.S.en.j;d.advance(3700);Math.random=R;assert(d.S.inv.fi0>=1&&d.S.en.j<j&&d.S.xp.gather>0,'bite: fish, 精, xp');go({a:'stop'});
  d.S.inv={fi0:1,h0:2};d.S.qi=1e6;go({a:'start',sk:'craft',id:'600'});d.advance(3500);assert(d.S.inv.fd0>=1&&!d.S.inv.fi0&&!d.S.inv.h0,'cooked');go({a:'stop'});}
