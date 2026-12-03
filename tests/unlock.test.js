@@ -8,7 +8,7 @@ const tabs=()=>els.tabs.innerHTML+els.active.innerHTML;// char/codex/bag/home li
 // new game: only 修行 (plus 角色/儲物戒/設定)
 go({tab:'meditate'});assert(tabs().includes('data-tab="meditate"')&&!tabs().includes('data-tab="gather"')&&!tabs().includes('data-tab="craft"')&&!tabs().includes('data-tab="combat"')&&!tabs().includes('data-tab="home"')&&tabs().includes('data-tab="char"'));
 // a locked tab falls back to 修行
-go({tab:'craft'});assert(tabs().includes('tab on" role="tab" data-tab="meditate"'),'fallback');
+go({tab:'craft'});assert(tabs().includes('fi on" data-tab="meditate"'),'fallback');
 // 修行 Lv 3 → 採集 with popup
 for(let x=0;d.lv('meditate')<3;x+=10)S.xp.meditate=x;d.advance(500);
 assert(S.ul.gather&&!S.ul.craft&&els.modal.innerHTML.includes('新功能開放')&&els.modal.innerHTML.includes('採集'),'gather open');
@@ -29,3 +29,5 @@ go({tab:'gather'});let h=els.panel.innerHTML;assert(h.includes('>靈草<')||h.in
 go({tab:'craft'});h=els.panel.innerHTML;assert(h.includes('回春丹')&&h.includes('凝露丹')&&!h.includes('渡厄丹')&&!h.includes('築基丹'),'craft list');
 go({tab:'combat'});h=els.panel.innerHTML;assert(h.includes('後山野林')&&h.includes('幽暗山谷')&&!h.includes('天外戰場')&&!h.includes('天魔')&&h.includes('還有 7 個歷練區域未解鎖'),'zones');
 console.log('unlock ok');
+// fan menu: closed by default, the round button opens it, picking a page closes it
+assert(!els.tabs.className&&els.tabs.innerHTML.includes('aria-hidden="true"'),'fan closed');go({a:'fan'});assert(els.tabs.className==='open'&&els.tabs.innerHTML.includes('aria-expanded="true"'),'fan open');go({tab:'meditate'});assert(!els.tabs.className,'pick closes');

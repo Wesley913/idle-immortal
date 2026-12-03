@@ -27,7 +27,7 @@ S().stones=1e9;for(let i=0;i<20;i++)go({a:'ring'});assert(S().ring===12);go({tab
 // 8 char panel
 d.S.ul={};go({tab:'char'});{const h0=els.panel.innerHTML;['採集','煉製','劍道','戰鬥屬性','裝備'].forEach(k=>assert(!h0.includes(k),'hidden '+k));}
 d.S.ul={gather:true,home:true,craft:true,combat:true,farm:true};go({tab:'char'});const h=els.panel.innerHTML;['修行','採集','煉製','劍道','體魄','戰鬥屬性','裝備'].forEach(k=>assert(h.includes(k),k));
-assert(els.active.innerHTML.includes('#i-char')&&!els.tabs.innerHTML.includes('#i-char')&&els.active.innerHTML.includes('data-tab="bag"'));
+assert(els.active.innerHTML.includes('#i-char')&&!els.tabs.innerHTML.includes('data-tab="char"')&&els.active.innerHTML.includes('data-tab="bag"'));
 {const s=S();const keep=s.inv,kr=s.ring;s.ring=0;s.inv={};go({tab:'meditate'});assert(!els.active.innerHTML.includes('儲物戒，已滿'));fill(15);go({tab:'meditate'});assert(els.active.innerHTML.includes('儲物戒，已滿'),'full badge');s.inv=keep;s.ring=kr;}
 console.log('ring/char ok');
 // tiles, tabs, badges, dialog actions, lock and 整批賣出 with protection
