@@ -60,3 +60,4 @@ console.log('steps ok');
  s.act=null;const ss=s.ss,st2=s.stones;d.advance(60000);assert(s.ss===ss&&s.stones===st2,'paused when not meditating');
  go({tab:'meditate'});go({a:'md',i:'ss'});assert(els.panel.innerHTML.includes('120 分鐘：靈石 −')&&els.panel.innerHTML.includes('剩 29 分'),'card');
  go({a:'ss',v:'0'});assert(s.ss===0,'stop');}
+{const s=d.S;s.realm=0;go({tab:'meditate'});assert(/data-a="need" data-why="液化淬體：需要 [^"]*築基期"/.test(els.panel.innerHTML),'locked hint');go({a:'need',why:'液化淬體：需要 築基期'});assert(els.toasts.innerHTML.includes('液化淬體：需要'),'toast');}
