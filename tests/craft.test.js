@@ -13,5 +13,9 @@ assert(S.log[0].m.includes('合併為「煉製」')&&S.up.craft===2);
 // one tab, two groups, no id collisions
 assert(els.tabs.innerHTML.includes('data-tab="craft"')&&!els.tabs.innerHTML.includes('煉丹')&&!els.tabs.innerHTML.includes('煉器'));
 go({tab:'craft'});const h=els.panel.innerHTML;assert(h.indexOf('data-g="丹藥"')<h.indexOf('data-g="武器" aria-pressed="true"')&&h.includes('data-id="206"')&&!h.includes('data-id="50"'),'groups');
-const ids=d.SK.craft.acts.map(a=>a.id);assert(new Set(ids).size===ids.length&&ids.length===9+3+18+9+3+8,'unique ids');
+const ids=d.SK.craft.acts.map(a=>a.id);assert(new Set(ids).size===ids.length&&ids.length===9+3+18+9+3+8+9,'unique ids');
 console.log('craft ok');
+// 釣魚 → 烹飪: fish cook into a healing dish that works as combat supply
+{const g=d.SK.gather.acts.filter(a=>a.grp==='釣魚'),c=d.SK.craft.acts.filter(a=>a.grp==='烹飪');assert(g.length===9&&c.length===9&&c[0].inp.fi0===2&&c[0].out==='fd0','fish/cook acts');
+ d.S.inv={};d.S.xp.gather=0;d.S.qi=1e6;go({a:'start',sk:'gather',id:'200'});d.advance(20000);assert(d.S.inv.fi0>=1,'caught');go({a:'stop'});
+ d.S.inv={fi0:2};d.S.qi=1e6;go({a:'start',sk:'craft',id:'600'});d.advance(3500);assert(d.S.inv.fd0>=1&&!d.S.inv.fi0,'cooked');go({a:'stop'});}
