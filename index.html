@@ -40,9 +40,10 @@ small{color:var(--ink2)}
 .wallet b.ver{font-size:13px;color:var(--ink2)}
 .brand h1{font-weight:480;font-size:21px;margin:0;letter-spacing:.3px}
 .realm{display:inline-block;margin-top:4px;font-size:12px;font-weight:500;padding:1px 8px;border-radius:3px;background:var(--seal-bg);color:var(--seal-ink);letter-spacing:.15em}
-.wallet{display:flex;gap:18px;text-align:right}
-.wallet small{display:block;font-size:12px}
-.wallet b{white-space:nowrap;font-size:20px;font-weight:420;font-variant-numeric:tabular-nums}
+.wallet{display:flex;flex-direction:column;gap:1px;text-align:right}
+.wallet>div{display:flex;justify-content:flex-end;align-items:baseline;gap:8px}
+.wallet small{font-size:12px}
+.wallet b{white-space:nowrap;font-size:17px;font-weight:420;font-variant-numeric:tabular-nums}
 
 .active{margin:10px 0 14px;background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center}
 .active .side{display:flex;flex-direction:column;gap:6px;flex:none}.qt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -152,9 +153,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.02';
+const VERSION='0.02.03';
 const PATCH_NOTES=[
-  ['0.02.02','2026-12-03',['右上角依序顯示版本號、靈石、靈氣']],
+  ['0.02.03','2026-12-03',['右上角改為由上到下三行：版本、靈石、靈氣（靈氣上限接在同一行）']],
+ ['0.02.02','2026-12-03',['右上角依序顯示版本號、靈石、靈氣']],
  ['0.02.01','2026-12-03',['壓境修煉併入境界突破卡片：一行顯示壓境進度與靈氣，旁邊就是「壓境修煉」按鈕；壓境規則收在展開內容裡']],
  ['0.01.99','2026-12-03',['數值改用 K／M／B／T 簡寫（1 萬以上，三位有效數字，例如 58.3M、1.30B），取代萬、億','頂部精簡：主題切換移到「設定」頁，版本號縮小放在標題旁，頂部高度變矮']],
  ['0.01.98','2026-12-03',['境界突破改成跟修行手段一樣：點標題展開／收起','條件都足夠、可以突破時，成功率標籤會呼吸閃動提醒（減少動態效果與灰階主題不閃）']],
