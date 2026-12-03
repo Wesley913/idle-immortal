@@ -17,5 +17,5 @@ go({a:'closeModal'});assert(els.modal.innerHTML==='');
 go({tab:'set'});assert(els.panel.innerHTML.includes('展開更新紀錄')&&!els.panel.innerHTML.includes('渡厄丹'),'notes collapsed');
 go({a:'notes'});assert(els.panel.innerHTML.includes('渡厄丹')&&els.panel.innerHTML.includes('收起'),'notes open');go({a:'notes'});
 // breakthrough card names only this realm's pill
-S.layer=10;go({tab:'meditate'});assert(els.panel.innerHTML.includes('服用築基丹再 +20%')&&!els.panel.innerHTML.includes('渡厄丹')&&!els.panel.innerHTML.includes('破境丹'),'card pills');
+S.layer=10;go({a:'brk'});go({tab:'meditate'});assert(els.panel.innerHTML.includes('服用築基丹再 +20%')&&!els.panel.innerHTML.includes('渡厄丹')&&!els.panel.innerHTML.includes('破境丹'),'card pills');
 console.log('item ok');

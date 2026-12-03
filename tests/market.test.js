@@ -8,6 +8,7 @@ S.ul={gather:true,home:true,craft:true,combat:true,farm:true,market:true};
 // breakthrough needs resources; consumed on the attempt
 S.realm=2;S.layer=10;S.qi=1e12;S.xp.meditate=1e9;S.xp.vit=1e9;S.hp=d.maxHp();S.inv={};
 const m=d.breakMat(2);assert(m.h2===20&&m.o2===10&&m.l2===5&&m.b1===1&&m.c2===1,'mats '+JSON.stringify(m));
+go({a:'brk'});// open 境界突破 details
 go({tab:'meditate'});assert(els.panel.innerHTML.includes('突破資源')&&els.panel.innerHTML.includes('元嬰果'));
 d.breakthrough();assert(S.realm===2&&S.qi===1e12,'blocked without mats');
 d.mats();S.inv.h2=25;const R=Math.random;Math.random=()=>0;d.breakthrough();Math.random=R;

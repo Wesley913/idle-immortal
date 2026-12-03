@@ -12,6 +12,7 @@ d.advance(6000);assert(S.inv.zj>=1&&S.inv.h0===6&&S.inv.h1===3,'crafted '+JSON.s
 d.advance(6000);assert(S.inv.zj>=2&&!(S.inv.h1>0));d.advance(6000);assert(!S.act&&S.log[0].m.includes('材料不足'));
 // chance: realm0 req15, meditate lv15 -> 50%; pill on -> 70%
 S.realm=0;S.layer=10;for(let x=0;d.lv('meditate')<15;x+=50)S.xp.meditate=x;S.inv.zj=2;go({tab:'meditate'});
+go({a:'brk'});// open 境界突破 details
 assert(els.panel.innerHTML.includes('成功率 50%')&&els.panel.innerHTML.includes('服用築基丹（持有 2）'));
 go({a:'bp'});go({tab:'meditate'});assert(S.bp&&els.panel.innerHTML.includes('成功率 70%'),'pill +20');
 // fail consumes a pill (roll .99)

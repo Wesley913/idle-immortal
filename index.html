@@ -151,9 +151,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.95';
+const VERSION='0.01.96';
 const PATCH_NOTES=[
-  ['0.01.95','2026-12-03',['修行層數上限改為十三層：壓境修煉可再多修一層（十三層），一樣突破成功率 +5%、靈氣上限提高']],
+  ['0.01.96','2026-12-03',['修行頁的境界突破改為摺疊：平時只顯示成功率與靈氣進度；按「準備突破」（條件不足時為「查看突破條件」）才展開突破資源、天劫預估、規則與突破按鈕']],
+ ['0.01.95','2026-12-03',['修行層數上限改為十三層：壓境修煉可再多修一層（十三層），一樣突破成功率 +5%、靈氣上限提高']],
  ['0.01.94','2026-12-03',['採集、煉製、歷練的氣精神消耗全面減半：每次行動的氣、煉製的神都減半，連續做同一件事時精的下降也減半（每分鐘 −1）']],
  ['0.01.93','2026-12-03',['儲物戒滿了時，圖示右上角顯示「滿」']],
  ['0.01.92','2026-12-03',['「儲物戒」「洞府」也移到人物動畫下方的圖示按鈕（與角色、圖鑑排成兩列）；靈田可收成時洞府圖示右上角顯示數量']],
@@ -399,7 +400,7 @@ const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
   up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},wh:{l:0,i:{}},en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
-const sub={};let notesOpen=false;
+const sub={};let notesOpen=false,brkOpen=false;// brkOpen: 境界突破 details fold away until the player wants to break through
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
 const lv=s=>levelOf(S.xp[s]);
@@ -1020,11 +1021,12 @@ function realmCard(){
   const c=breakCost(),req=BREQ[S.realm],ok=S.qi>=c&&lv('meditate')>=req&&hasMat(),ch=breakChance();
   return over+'<div class="card wide"><h3><span>境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+'</span><span class="tag num">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
     +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　修行需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'
-    +'<p class="num">突破資源（每次嘗試消耗）：'+Object.entries(breakMat(S.realm)).map(([k,n])=>{const h=have(k);return '<button class="nm" data-a="info" data-i="'+k+'">'+ITEMS[k].n+'</button> '+(h>=n?fmt(h)+' / '+n:'<span class="short">'+fmt(h)+' / '+n+'</span>');}).join('、')+'</p>'
+    +(brkOpen?'<p class="num">突破資源（每次嘗試消耗）：'+Object.entries(breakMat(S.realm)).map(([k,n])=>{const h=have(k);return '<button class="nm" data-a="info" data-i="'+k+'">'+ITEMS[k].n+'</button> '+(h>=n?fmt(h)+' / '+n:'<span class="short">'+fmt(h)+' / '+n+'</span>');}).join('、')+'</p>'
     +(S.realm>=1?(()=>{const t=tribPreview();return '<p class="num">天劫：'+t.n+' 道天雷，每道約 '+Math.round(tribHit())+' 生命、'+fmt(tribQi())+' 靈氣'+(tribRes()?'（法寶減免 '+Math.round(tribRes()*100)+'%）':'')+'；突破後剩餘靈氣可護體 '+t.sh+' 道（生命傷害減半）。預計損失生命約 '+t.hp+'，目前 '+Math.floor(S.hp)+'，'+(S.hp>t.hp?'預計扛得過':'<span class="short">可能扛不過</span>')+'</p>';})():'')
     +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；壓境每層 +5%'+(bpItem(S.realm)?'；服用'+ITEMS[bpItem(S.realm)].n+'再 +20%':'')+'。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹）：每道雷扣生命與靈氣，靈氣夠時生命傷害減半，法寶與功底可減輕；扛過才擲成功率，扛不過修為跌落三層。突破資源不論成敗都會消耗。失敗：靈氣照扣，生命降至 30%，層數保留。任何突破失敗都會讓氣精神歸零（疲憊、恍神、神識受損）。</p>'
-    +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="break" '+(ok?'':off('無法突破：'+breakMiss().join('、')))+'>'+(ok?'嘗試突破':S.qi<c?'靈氣不足（差 '+fmt(c-S.qi)+'）':lv('meditate')<req?'修行等級不足':'突破資源不足')+'</button>'
-    +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+(have(bpItem(S.realm))>0?'':off('沒有'+ITEMS[bpItem(S.realm)].n))+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div></div>';
+    +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn" data-a="brk" aria-expanded="true">收起</button><button class="btn pri" data-a="break" '+(ok?'':off('無法突破：'+breakMiss().join('、')))+'>'+(ok?'嘗試突破':S.qi<c?'靈氣不足（差 '+fmt(c-S.qi)+'）':lv('meditate')<req?'修行等級不足':'突破資源不足')+'</button>'
+    +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+(have(bpItem(S.realm))>0?'':off('沒有'+ITEMS[bpItem(S.realm)].n))+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div>'
+    :'<div class="push"><button class="btn'+(ok?' pri':'')+'" data-a="brk" aria-expanded="false">'+(ok?'準備突破':'查看突破條件')+'</button></div>')+'</div>';
 }
 function skillPanel(sk){
   let h=skillHead(sk)+'<div class="grid">';
@@ -1452,6 +1454,7 @@ document.addEventListener('click',function(e){
     case 'sub':sub[d.sk]=d.g;break;
     case 'fm':useFm(d.i);break;
     case 'notes':notesOpen=!notesOpen;break;
+    case 'brk':brkOpen=!brkOpen;break;
     case 'closeModal':clearTimeout(bkTimer);bkPlaying=false;$('modal').innerHTML='';infoId=null;break;
     case 'lock':{const l=S.lock||(S.lock={});if(l[d.i])delete l[d.i];else l[d.i]=1;break;}
     case 'sellTab':if(sellAllArm){sellTab(sub.bag||'all');sellAllArm=false;}else sellAllArm=true;forceP=true;render();return;

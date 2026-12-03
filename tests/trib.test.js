@@ -8,6 +8,7 @@ const R=Math.random;const ready=r=>{S.realm=r;S.layer=10;S.qi=1e12;S.xp.meditate
 // 煉氣→築基: no tribulation
 ready(0);S.hp=1;Math.random=()=>0;(d.mats(),d.breakthrough());Math.random=R;assert(S.realm===1,'no trib from 煉氣');
 // 築基→金丹 with full hp and strong body: survives 3 strikes
+go({a:'brk'});// open 境界突破 details
 ready(1);S.xp.vit=1e9;S.hp=d.maxHp();go({tab:'meditate'});assert(els.panel.innerHTML.includes('天劫：3 道天雷')&&els.panel.innerHTML.includes('預計扛得過'));
 Math.random=()=>0;(d.mats(),d.breakthrough());Math.random=R;assert(S.realm===2&&S.log[1].m.includes('扛過 3 道天雷'),'survived '+S.log[1].m);
 // low hp: falls, loses 3 layers, stays in realm, hp 10%
