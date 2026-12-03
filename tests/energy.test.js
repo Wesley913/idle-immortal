@@ -15,7 +15,7 @@ const n0=S.inv.h0||0;d.advance(45e3);const slow=(S.inv.h0||0)-n0;S.en.q=100;cons
 assert(S.act&&slow>0&&fast>slow,'slower when tired: '+slow+' vs '+fast);
 // 煉製 spends 氣 + a little 神; combat 氣 only
 S.en={j:100,q:100,s:100};S.inv={h0:99};S.xp.craft=0;go({a:'start',sk:'craft',id:'0'});d.advance(30e3);assert(S.en.q<100&&S.en.s<100&&S.en.s>99&&S.en.j===100,'craft '+JSON.stringify(S.en));
-S.en={j:100,q:100,s:100};S.xp.sword=1e9;S.xp.vit=1e9;S.hp=d.maxHp();go({a:'fight',z:'0'});d.advance(60e3);assert(S.en.q<100&&S.en.j===100&&S.en.s===100,'combat '+JSON.stringify(S.en));
+S.en={j:100,q:100,s:100};S.xp.sword=1e9;S.xp.vit=1e9;S.hp=d.maxHp();go({a:'fight',z:'0'});d.encounter('mob');d.advance(60e3);// start in a fight so exploring gaps cannot hide the spend behind 氣 regenassert(S.en.q<100&&S.en.j===100&&S.en.s===100,'combat '+JSON.stringify(S.en));
 // 精: same skill > 10 min drains it; switching resets the clock; 修行 restores
 S.en={j:100,q:100,s:100};S.hp=d.maxHp();d.advance(9*60e3);assert(S.en.j===100,'no drain under 10 min');
 S.hp=1e9;d.advance(5*60e3);assert(S.en.j<100,'drains after 10 min '+S.en.j);
