@@ -6,12 +6,12 @@ global.document={documentElement:root,getElementById:i=>els[i]||(els[i]={innerHT
 const store={ii_theme:'dnd'};global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=()=>d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 assert(root.dataset.theme==='shan'&&(go({tab:'set'}),els.panel.innerHTML.includes('<span class="tag">山水</span>')),'dnd falls back');
-go({a:'theme'});go({a:'theme'});assert(root.dataset.theme==='gray'&&store.ii_theme==='gray'&&(go({tab:'set'}),els.panel.innerHTML.includes('<span class="tag">灰階</span>')),'->gray');
+go({a:'theme'});go({a:'theme'});assert(root.dataset.theme==='cyber'&&(go({tab:'set'}),els.panel.innerHTML.includes('<span class="tag">賽博</span>')),'->cyber');go({a:'theme'});assert(root.dataset.theme==='gray'&&store.ii_theme==='gray'&&(go({tab:'set'}),els.panel.innerHTML.includes('<span class="tag">灰階</span>')),'->gray');
 go({a:'theme'});assert(root.dataset.theme==='shan'&&(go({tab:'set'}),els.panel.innerHTML.includes('<span class="tag">山水</span>')));go({a:'theme'});assert(root.dataset.theme==='fairy');
 // reset keeps theme
 go({a:'reset'});go({a:'reset'});assert(store.ii_theme==='fairy'&&root.dataset.theme==='fairy','reset keeps theme');
 // css has blocks for every theme
-const css=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');['fairy','gray'].forEach(t=>assert(css.includes('html[data-theme='+t+']')));
+const css=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');['fairy','cyber','gray'].forEach(t=>assert(css.includes('html[data-theme='+t+']')));
 // realms 化神 -> 煉虛 -> ... 渡劫
 S().realm=4;S().layer=10;S().qi=1e12;S().xp.meditate=1e9;const R=Math.random;Math.random=()=>0;
 for(let r=4;r<8;r++){S().layer=10;S().xp.vit=1e9;S().hp=d.maxHp();(d.mats(),d.breakthrough());assert(S().realm===r+1,'to '+(r+1));}

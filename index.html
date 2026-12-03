@@ -9,12 +9,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* 主題：山水（預設，宣紙青綠）、童話、地城；以 html[data-theme] 切換，所有顏色只從這些變數取 */
+  /* 主題：山水（預設，宣紙青綠）、童話、賽博、灰階；以 html[data-theme] 切換，所有顏色只從這些變數取 */
   --page:#e3eae2; --surface:#edf2ea; --card:#f5f8f1; --track:#d0dbd0; --ink:#22332d; --ink2:#4c5f57; --accent:#2c7558; --act:#2f5f7e; --act-a:#234b66; --act-b:#5a8fab; --good:#27704e; --warn:#9f3923; --warn-a:#d9775c; --gold:#c99a3c; --gold-a:#a87e2c; --gold-b:#e6c370; --tint0:rgba(34,51,45,.05); --tint:rgba(34,51,45,.07); --tint2:rgba(34,51,45,.12); --warn-tint:rgba(173,65,41,.12); --tag-bg:rgba(44,117,88,.13); --tag-ink:#1f4c3b; --seal-bg:#b23a2a; --seal-ink:#fbf1e6; --up-ink:#74530f; --overlay:rgba(30,45,40,.45); --on-act:#f4f7f2; --mtn:1; --en-j:#c0503a; --en-q:#2f5f7e; --en-s:#8f6a1f; color-scheme:light;
   --font-b:Inter,'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,-apple-system,sans-serif;
   --font-d:'Noto Serif TC','Songti TC','PMingLiU',serif;
 }
 html[data-theme=fairy]{--page:#ebe3f1; --surface:#f5effa; --card:#fbf7fd; --track:#ddd2e8; --ink:#3a2f52; --ink2:#655a7f; --accent:#a8467e; --act:#6f52bd; --act-a:#5a3fa3; --act-b:#9a84dc; --good:#24744f; --warn:#a3341d; --warn-a:#e0846f; --gold:#d4a03c; --gold-a:#c08c2c; --gold-b:#efc874; --tint0:rgba(58,47,82,.05); --tint:rgba(58,47,82,.07); --tint2:rgba(58,47,82,.12); --warn-tint:rgba(196,71,47,.12); --tag-bg:rgba(111,82,189,.13); --tag-ink:#45348a; --seal-bg:rgba(214,90,140,.18); --seal-ink:#8f2955; --up-ink:#83590f; --overlay:rgba(60,48,80,.45); --on-act:#fdfbff; --mtn:0; --en-j:#c4457a; --en-q:#5a3fa3; --en-s:#93661a; color-scheme:light;}
+/* 賽博: dark night city — neon cyan for actions, magenta accents, yellow-neon gold; a faint grid instead of mountains */
+html[data-theme=cyber]{--page:#0b0e1c; --surface:#121733; --card:#181f40; --track:#262f5a; --ink:#e8f1ff; --ink2:#93a3cf; --accent:#ff3d9a; --act:#00d8f0; --act-a:#00a6c8; --act-b:#7af6ff; --good:#3dffa8; --warn:#ff5c6c; --warn-a:#ff8a96; --gold:#ffd23f; --gold-a:#ffb000; --gold-b:#fff27a; --tint0:rgba(122,246,255,.06); --tint:rgba(122,246,255,.09); --tint2:rgba(122,246,255,.16); --warn-tint:rgba(255,92,108,.16); --tag-bg:rgba(0,216,240,.14); --tag-ink:#7af6ff; --seal-bg:#ff3d9a; --seal-ink:#0b0e1c; --up-ink:#ffd23f; --overlay:rgba(4,6,16,.7); --on-act:#04121a; --mtn:0; --en-j:#ff3d9a; --en-q:#00d8f0; --en-s:#ffd23f; color-scheme:dark;}
+html[data-theme=cyber] body{background-image:linear-gradient(rgba(0,216,240,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,216,240,.05) 1px,transparent 1px);background-size:28px 28px}
+html[data-theme=cyber] .card,html[data-theme=cyber] .active{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}
+html[data-theme=cyber] .bar>i{box-shadow:0 0 8px rgba(122,246,255,.45)}
 /* 灰階: for color-blind players and e-ink readers — meaning never relies on hue, no motion */
 html[data-theme=gray]{--page:#ffffff; --surface:#f5f5f5; --card:#ebebeb; --track:#ffffff; --ink:#000000; --ink2:#333333; --accent:#000000; --act:#000000; --act-a:#000000; --act-b:#000000; --good:#000000; --warn:#000000; --warn-a:#000000; --gold:#666666; --gold-a:#666666; --gold-b:#666666; --tint0:rgba(0,0,0,.05); --tint:rgba(0,0,0,.07); --tint2:rgba(0,0,0,.14); --warn-tint:rgba(0,0,0,.1); --tag-bg:rgba(0,0,0,.08); --tag-ink:#000000; --seal-bg:#000000; --seal-ink:#ffffff; --up-ink:#000000; --overlay:rgba(0,0,0,.5); --on-act:#ffffff; --mtn:0; --en-j:#000000; --en-q:#555555; --en-s:#888888; color-scheme:light;}
 html[data-theme=gray] .bar{box-shadow:inset 0 0 0 1px #000}
@@ -159,9 +164,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.31';
+const VERSION='0.02.32';
 const PATCH_NOTES=[
-  ['0.02.31','2026-12-04',['釣魚不再消耗精（上鉤、勾到東西都不扣）']],
+  ['0.02.32','2026-12-04',['新增「賽博」主題：深色夜城底、霓虹青色行動鈕、洋紅點綴、霓虹黃進度條，背景改為淡淡的網格線，卡片有細霓虹框']],
+ ['0.02.31','2026-12-04',['釣魚不再消耗精（上鉤、勾到東西都不扣）']],
  ['0.02.30','2026-12-04',['上方行動卡的停止鈕改為目前技能的圖示（打坐、採集、煉製、歷練），亮起呼吸，點一下停止，與下方卡片的進行中圓鈕一致']],
  ['0.02.29','2026-12-04',['上方行動卡：氣精神移到最上面，行動名稱與進度條在下；按停止後卡片高度不再跳動']],
  ['0.02.28','2026-12-04',['上方固定區更緊湊：動畫與圖示縮小、間距收緊；狀態正常時不再顯示「狀態 正常」那一行','「停止」大按鈕改為行動名稱右側的圓形停止鈕']],
@@ -439,7 +445,7 @@ const UPG=[
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
 // theme is a device preference, kept outside the save so reset/import don't touch it
-const THEMES=[['shan','山水'],['fairy','童話'],['gray','灰階']], TKEY='ii_theme';
+const THEMES=[['shan','山水'],['fairy','童話'],['cyber','賽博'],['gray','灰階']], TKEY='ii_theme';
 let theme=(()=>{try{return localStorage.getItem(TKEY)}catch(e){}})();if(!THEMES.some(t=>t[0]===theme))theme='shan';
 const applyTheme=()=>{document.documentElement&&(document.documentElement.dataset.theme=theme);};applyTheme();
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
@@ -1337,7 +1343,7 @@ function homePanel(){
 }
 function setPanel(){
   return '<div class="head"><h2>'+ic('set')+'設定</h2><span class="num">v'+VERSION+'　Idle Immortal</span></div><div class="grid">'
-    +'<div class="card wide"><h3><span>主題</span><span class="tag">'+THEMES.find(t=>t[0]===theme)[1]+'</span></h3><p>山水、童話、灰階（色盲與電子書）輪流切換。</p><div class="push"><button class="btn" data-a="theme">切換主題</button></div></div>'
+    +'<div class="card wide"><h3><span>主題</span><span class="tag">'+THEMES.find(t=>t[0]===theme)[1]+'</span></h3><p>山水、童話、賽博（深色霓虹）、灰階（色盲與電子書）輪流切換。</p><div class="push"><button class="btn" data-a="theme">切換主題</button></div></div>'
     +'<div class="card wide"><h3><span>匯出存檔</span></h3><p>進度存在本機瀏覽器。換裝置時複製下方文字，在另一邊匯入。</p><textarea id="exp" readonly>'+exportText+'</textarea><div class="push row" style="justify-content:flex-start"><button class="btn" data-a="export">產生存檔文字</button><button class="btn" data-a="copy">複製</button></div></div>'
     +'<div class="card wide"><h3><span>匯入存檔</span></h3><textarea id="imp" placeholder="貼上存檔文字"></textarea><div class="push"><button class="btn" data-a="import">匯入並覆蓋目前進度</button></div></div>'
     // collapsed by default: the notes describe every later system
