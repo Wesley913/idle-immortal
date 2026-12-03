@@ -36,13 +36,13 @@ console.log('realm ok');
 // 壓境: 10→11→12→13 manual, double the 9→10 cost each, +5% chance per layer, higher qi cap, no attributes
 S().realm=2;S().layer=10;S().xp.meditate=0;for(let x=0;d.lv('meditate')<45;x+=100)S().xp.meditate=x;S().bp=false;
 const ch10=d.breakChance(),cap10=d.qiMax(),hp10=d.maxHp(),cost=Math.round(1.5e5*0.4);
-go({tab:'meditate'});h=els.panel.innerHTML;assert(h.includes('壓境修煉：金丹期 十層 → 十一層')&&!h.includes('data-a="break"')&&h.includes('data-a="brk"'),'folded');go({a:'brk'});assert(els.panel.innerHTML.includes('data-a="break"')&&els.panel.innerHTML.includes('突破資源'),'expanded');
+go({tab:'meditate'});h=els.panel.innerHTML;assert(h.includes('壓境 10 / 13')&&h.includes('data-a="layer"')&&!h.includes('data-a="break"')&&h.includes('data-a="brk"'),'folded');go({a:'brk'});assert(els.panel.innerHTML.includes('data-a="break"')&&els.panel.innerHTML.includes('突破資源'),'expanded');
 {const q=d.S.qi;d.S.qi=0;go({tab:'meditate'});assert(els.panel.innerHTML.includes('靈氣不足（差'),'reason shown');d.S.qi=q;}
 {const q=d.S.qi;d.S.qi=0;go({a:'break'});assert(els.toasts.innerHTML.includes('無法突破：靈氣差'),'miss toast');d.S.qi=q;}
 S().qi=cost-1;go({a:'layer'});assert(S().layer===10,'not enough');
 S().qi=cost;go({a:'layer'});assert(S().layer===11&&S().qi===0&&d.breakChance()===ch10+5&&d.qiMax()>cap10&&d.maxHp()===hp10,'11');
 S().qi=1e9;go({a:'layer'});assert(S().layer===12&&d.breakChance()===ch10+10,'12');go({a:'layer'});assert(S().layer===13&&d.breakChance()===ch10+15,'13');go({a:'layer'});assert(S().layer===13,'max 13');
-go({tab:'meditate'});h=els.panel.innerHTML;assert(!h.includes('壓境修煉：'),'no 壓境 card');assert(els.top.innerHTML.includes('金丹期 十三層'),'name '+els.top.innerHTML.match(/金丹期[^<]*/));
+go({tab:'meditate'});h=els.panel.innerHTML;assert(!h.includes('data-a="layer"'),'no 壓境 at max');assert(els.top.innerHTML.includes('金丹期 十三層'),'name '+els.top.innerHTML.match(/金丹期[^<]*/));
 assert(d.qiMax()>=d.breakCost());
 // breakthrough from 13 lands on layer 1 of next realm, attributes do not drop
 S().xp.vit=1e9;S().hp=d.maxHp();const hpPeak=d.maxHp();const R2=Math.random;Math.random=()=>0;(d.mats(),d.breakthrough());Math.random=R2;

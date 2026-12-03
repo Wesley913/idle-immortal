@@ -152,9 +152,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.99';
+const VERSION='0.02.01';
 const PATCH_NOTES=[
-  ['0.01.99','2026-12-03',['數值改用 K／M／B／T 簡寫（1 萬以上，三位有效數字，例如 58.3M、1.30B），取代萬、億','頂部精簡：主題切換移到「設定」頁，版本號縮小放在標題旁，頂部高度變矮']],
+  ['0.02.01','2026-12-03',['壓境修煉併入境界突破卡片：一行顯示壓境進度與靈氣，旁邊就是「壓境修煉」按鈕；壓境規則收在展開內容裡']],
+ ['0.01.99','2026-12-03',['數值改用 K／M／B／T 簡寫（1 萬以上，三位有效數字，例如 58.3M、1.30B），取代萬、億','頂部精簡：主題切換移到「設定」頁，版本號縮小放在標題旁，頂部高度變矮']],
  ['0.01.98','2026-12-03',['境界突破改成跟修行手段一樣：點標題展開／收起','條件都足夠、可以突破時，成功率標籤會呼吸閃動提醒（減少動態效果與灰階主題不閃）']],
  ['0.01.97','2026-12-03',['修行手段卡片改為摺疊：平時只顯示名稱、靈氣收益與按鈕；點名稱才展開耗時、經驗、功底與精通說明']],
  ['0.01.96','2026-12-03',['修行頁的境界突破改為摺疊：平時只顯示成功率與靈氣進度；按「準備突破」（條件不足時為「查看突破條件」）才展開突破資源、天劫預估、規則與突破按鈕']],
@@ -1021,15 +1022,15 @@ function realmCard(){
       +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+(qrAmt()?'（另保留 '+fmt(qrAmt())+'，共需 '+fmt(c+qrAmt())+'）':'')+'</p>'
       +'<p>靈氣足夠時自動升層。每層：全屬性 +2；突破成功：全屬性 +10。修到十層後可嘗試突破，或繼續壓境修煉。</p></div>';
   }
-  const lc=layerCost(),over=S.layer<LMAX?'<div class="card wide"><h3><span>壓境修煉：'+realmName()+' → '+layerName(S.layer+1)+'</span><span class="tag num">'+S.layer+' / '+LMAX+'</span></h3>'+qiBar(lc)
-    +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(lc)+'</p>'
-    +'<p>十層後可再壓境到十三層，每層靈氣加倍：突破成功率 +5%、靈氣上限提高，多一點餘裕應付天劫與失敗。不加屬性。</p>'
-    +'<div class="push"><button class="btn" data-a="layer" '+(S.qi>=lc?'':off('靈氣差 '+fmt(lc-S.qi)))+'>壓境修煉</button></div></div>':'';
+  // 壓境 lives inside the 境界突破 card: one line + button, its rules only when expanded
+  const lc=layerCost(),over=S.layer<LMAX?'<div class="row" style="align-items:center;gap:8px;margin-top:8px"><p class="num">壓境 '+S.layer+' / '+LMAX+'　靈氣 '+fmt(S.qi)+' / '+fmt(lc)+'</p>'
+    +'<button class="btn" style="flex:none;white-space:nowrap" data-a="layer" '+(S.qi>=lc?'':off('靈氣差 '+fmt(lc-S.qi)))+'>壓境修煉</button></div>':'';
   const c=breakCost(),req=BREQ[S.realm],ok=S.qi>=c&&lv('meditate')>=req&&hasMat(),ch=breakChance();
-  return over+'<div class="card wide"><h3><button class="nm" data-a="brk" aria-expanded="'+brkOpen+'">境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+(brkOpen?' ▴':' ▾')+'</button><span class="tag num'+(ok?' breathe" style="animation-delay:-'+Date.now()%2400+'ms':'')+'">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
-    +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　修行需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'
+  return '<div class="card wide"><h3><button class="nm" data-a="brk" aria-expanded="'+brkOpen+'">境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+(brkOpen?' ▴':' ▾')+'</button><span class="tag num'+(ok?' breathe" style="animation-delay:-'+Date.now()%2400+'ms':'')+'">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
+    +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　修行需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'+over
     +(brkOpen?'<p class="num">突破資源（每次嘗試消耗）：'+Object.entries(breakMat(S.realm)).map(([k,n])=>{const h=have(k);return '<button class="nm" data-a="info" data-i="'+k+'">'+ITEMS[k].n+'</button> '+(h>=n?fmt(h)+' / '+n:'<span class="short">'+fmt(h)+' / '+n+'</span>');}).join('、')+'</p>'
     +(S.realm>=1?(()=>{const t=tribPreview();return '<p class="num">天劫：'+t.n+' 道天雷，每道約 '+Math.round(tribHit())+' 生命、'+fmt(tribQi())+' 靈氣'+(tribRes()?'（法寶減免 '+Math.round(tribRes()*100)+'%）':'')+'；突破後剩餘靈氣可護體 '+t.sh+' 道（生命傷害減半）。預計損失生命約 '+t.hp+'，目前 '+Math.floor(S.hp)+'，'+(S.hp>t.hp?'預計扛得過':'<span class="short">可能扛不過</span>')+'</p>';})():'')
+    +(S.layer<LMAX?'<p>壓境：十層後可再修到十三層，每層靈氣加倍：突破成功率 +5%、靈氣上限提高，不加屬性。</p>':'')
     +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；壓境每層 +5%'+(bpItem(S.realm)?'；服用'+ITEMS[bpItem(S.realm)].n+'再 +20%':'')+'。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹）：每道雷扣生命與靈氣，靈氣夠時生命傷害減半，法寶與功底可減輕；扛過才擲成功率，扛不過修為跌落三層。突破資源不論成敗都會消耗。失敗：靈氣照扣，生命降至 30%，層數保留。任何突破失敗都會讓氣精神歸零（疲憊、恍神、神識受損）。</p>'
     +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="break" '+(ok?'':off('無法突破：'+breakMiss().join('、')))+'>'+(ok?'嘗試突破':S.qi<c?'靈氣不足（差 '+fmt(c-S.qi)+'）':lv('meditate')<req?'修行等級不足':'突破資源不足')+'</button>'
     +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+(have(bpItem(S.realm))>0?'':off('沒有'+ITEMS[bpItem(S.realm)].n))+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div>':'')+'</div>';
