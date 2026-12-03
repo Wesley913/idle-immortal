@@ -161,9 +161,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.22';
+const VERSION='0.02.23';
 const PATCH_NOTES=[
-  ['0.02.22','2026-12-03',['頂部、目前行動與分頁列固定在畫面上方，只有下方內容會捲動']],
+  ['0.02.23','2026-12-04',['儲物戒新增「食物」分類：魚獲與料理都放這裡（不再混在材料、丹藥）']],
+ ['0.02.22','2026-12-03',['頂部、目前行動與分頁列固定在畫面上方，只有下方內容會捲動']],
  ['0.02.21','2026-12-03',['烹飪材料改為「1 條魚 ＋ 2 株同階靈草」（例如烤青鱗＝青鱗魚 ×1、靈草 ×2）']],
  ['0.02.20','2026-12-03',['釣魚改為要等魚上鉤：每次拋竿上鉤機率 3%，沒上鉤不消耗任何東西；釣到魚才消耗氣與精、獲得經驗']],
  ['0.02.19','2026-12-03',['採集新增「釣魚」：九種魚（青鱗魚 → 混沌鰲），等級需求同靈草、礦材','煉製新增「烹飪」：兩條魚煮一份料理，可回復生命（同階丹藥的 6 成），能直接食用或設為歷練自動服用','儲物戒新增「魚獲」「料理」種類與底色；魚獲歸在材料、料理歸在丹藥分頁']],
@@ -1161,7 +1162,7 @@ function enhCard(){const id=S.eq.t,L=tLv(id),c=enhCost(id),top=L>=T_MAX,ok=!top&
     +'<div class="push row" style="justify-content:flex-start;gap:8px">'+(top?'':'<button class="btn pri" data-a="enh" '+(ok?'':off(enhMiss()))+'>強化</button>')+'<button class="btn" data-a="unequip" data-s="t">卸下</button></div></div>';}
 // 儲物戒: icon tiles grouped by tab; tap a tile for its actions. 整批賣出 skips locked items, this realm's breakthrough
 // materials and the auto pill, and asks for a second press.
-const BAG_TABS=[['all','全部',null],['mat','材料',['herb','ore','fish','byp','loot','boss','tc']],['pill','丹藥',['pill','food','elixir','use']],['gear','裝備',['wpn','arm','trs','fm']],['val','財物',['val']],['etc','其他',['egg']]];
+const BAG_TABS=[['all','全部',null],['mat','材料',['herb','ore','byp','loot','boss','tc']],['pill','丹藥',['pill','elixir','use']],['food','食物',['fish','food']],['gear','裝備',['wpn','arm','trs','fm']],['val','財物',['val']],['etc','其他',['egg']]];
 const KORD=['tc','boss','herb','ore','fish','byp','loot','val','pill','food','elixir','use','wpn','arm','trs','fm','egg'];
 const tierOfId=id=>{const m=id.match(/\d/);return m?+m[0]:0;};
 const keepId=id=>!!(S.lock||{})[id]||id===S.pill||(S.realm<TOP&&(!!breakMat(S.realm)[id]||id===bpItem(S.realm)));

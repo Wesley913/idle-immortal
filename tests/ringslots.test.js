@@ -14,3 +14,4 @@ assert(h.includes('tile k-herb')&&h.includes('tile k-ore'),'kind class');assert(
 go({a:'sub',sk:'bag',g:'mat'});h=els.panel.innerHTML;assert(!h.includes('tile empty'),'no empties in a filter');
 assert(!h.includes('倉庫')&&!h.includes('快速歸庫'),'warehouse gone');
 console.log('ringslots ok');
+{s.inv={fi0:1,fd0:1,h0:1};go({tab:'bag'});assert(els.panel.innerHTML.includes('食物 <span class="num">2</span>'),'食物 tab');go({a:'sub',sk:'bag',g:'food'});const h=els.panel.innerHTML;assert(h.includes('k-fish')&&h.includes('k-food')&&!h.includes('k-herb'),'食物 filter');}
