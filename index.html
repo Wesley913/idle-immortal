@@ -41,7 +41,7 @@ small{color:var(--ink2)}
 .brand h1{font-weight:480;font-size:21px;margin:0;letter-spacing:.3px}
 .realm{display:inline-block;margin-top:4px;font-size:12px;font-weight:500;padding:1px 8px;border-radius:3px;background:var(--seal-bg);color:var(--seal-ink);letter-spacing:.15em}
 .wallet{display:flex;flex-direction:column;gap:1px;text-align:right}
-.wallet>div{display:flex;justify-content:flex-end;align-items:baseline;gap:8px}
+.wallet>div{display:flex;justify-content:flex-end;align-items:baseline;gap:8px}#qim{margin-left:-4px}
 .wallet small{font-size:12px}
 .wallet b{white-space:nowrap;font-size:17px;font-weight:420;font-variant-numeric:tabular-nums}
 
@@ -157,9 +157,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.04';
+const VERSION='0.02.05';
 const PATCH_NOTES=[
-  ['0.02.04','2026-12-03',['取消倉庫：倉庫裡的道具全部移回儲物戒','儲物戒改為初始 8 格、每次擴充 +8 格，最多擴充 12 次（104 格）；舊存檔格數只會變多不會變少','道具方塊依種類上底色（靈草、礦材、丹藥…各一色，灰階主題不上色）；「全部」分頁用虛線空格補到上限，一眼看出還剩幾格']],
+  ['0.02.05','2026-12-03',['右上角靈氣改為「目前 / 上限」顯示，上限字略小']],
+ ['0.02.04','2026-12-03',['取消倉庫：倉庫裡的道具全部移回儲物戒','儲物戒改為初始 8 格、每次擴充 +8 格，最多擴充 12 次（104 格）；舊存檔格數只會變多不會變少','道具方塊依種類上底色（靈草、礦材、丹藥…各一色，灰階主題不上色）；「全部」分頁用虛線空格補到上限，一眼看出還剩幾格']],
  ['0.02.03','2026-12-03',['右上角改為由上到下三行：版本、靈石、靈氣（靈氣上限接在同一行）']],
  ['0.02.02','2026-12-03',['右上角依序顯示版本號、靈石、靈氣']],
  ['0.02.01','2026-12-03',['壓境修煉併入境界突破卡片：一行顯示壓境進度與靈氣，旁邊就是「壓境修煉」按鈕；壓境規則收在展開內容裡']],
@@ -1357,7 +1358,7 @@ function renderActive(){
 }
 function renderTop(){
   $('top').innerHTML='<div class="brand"><h1>數值修仙傳</h1><span class="realm">'+realmName()+'</span></div>'
-    +'<div class="wallet"><div><small>版本</small><b class="ver">'+VERSION+'</b></div><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b><small id="qim">上限 '+fmt(qiMax())+'</small></div></div>';
+    +'<div class="wallet"><div><small>版本</small><b class="ver">'+VERSION+'</b></div><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b><small id="qim">/ '+fmt(qiMax())+'</small></div></div>';
 }
 function renderLog(){
   $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map(e=>'<li class="'+e.c+'">'+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
@@ -1374,7 +1375,7 @@ function live(){
   const s=$('stones'),q=$('qi'),b=$('abar');
   for(const [e] of EN){const x=$('en'+e);if(x)x.style.width=S.en[e]/EN_MAX*100+'%';}
   if(s)s.textContent=fmt(S.stones);
-  if(q){q.textContent=fmt(S.qi);$('qim').textContent='上限 '+fmt(qiMax());}
+  if(q){q.textContent=fmt(S.qi);$('qim').textContent='/ '+fmt(qiMax());}
   if(b)b.style.width=actPct()+'%';
   const mh=maxHp(),hp=Math.max(0,S.hp);
   const p=$('phb');if(p){p.style.width=(hp/mh*100)+'%';$('phv').textContent=Math.floor(hp)+' / '+mh;}
