@@ -159,9 +159,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.11';
+const VERSION='0.02.12';
 const PATCH_NOTES=[
-  ['0.02.11','2026-12-03',['修行手段的「開始／停止」大按鈕改為標題列右側的打坐圓鈕：點一下開始，進行中會亮起並緩緩呼吸，再點一下停止']],
+  ['0.02.12','2026-12-03',['尚未開放的修行手段只顯示名稱，不再列出靈氣、耗時與條件']],
+ ['0.02.11','2026-12-03',['修行手段的「開始／停止」大按鈕改為標題列右側的打坐圓鈕：點一下開始，進行中會亮起並緩緩呼吸，再點一下停止']],
  ['0.02.10','2026-12-03',['修行手段卡片的每次靈氣收益移到名稱同一行，卡片更矮；數值改用 K／M 簡寫']],
  ['0.02.09','2026-12-03',['靈石輔助修行改為選時長：30／60／90／120 分鐘，按下即開啟（再按其他時長會改成新的時長）','改為依大境界每分鐘扣靈石（約為該境界修行手段靈氣的一半），只在修行中、靈氣未滿時計時與扣款；靈石不足或時間到自動停止','每個時長列出預估：靈石消耗與最多可多得的靈氣','舊存檔原本開著的靈石輔助會改為關閉']],
  ['0.02.08','2026-12-03',['靈氣調度的按鈕簡化為 0% / 20% / 40% / 60%']],
@@ -1001,6 +1002,8 @@ function skillHead(sk){
 const foldH=(key,title,tag)=>'<h3><button class="nm" data-a="md" data-i="'+key+'" aria-expanded="'+!!mdOpen[key]+'">'+title+(mdOpen[key]?' ▴':' ▾')+'</button>'+(tag||'')+'</h3>';
 function actCard(sk,a){
   const locked=actLocked(sk,a);
+  // a 修行手段 not yet reached shows only its name
+  if(sk==='meditate'&&locked)return '<div class="card lock"><h3><span>'+a.n+'</span></h3></div>';
   const run=S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===a.id;
   const bits=[];
   if(a.out)bits.push('產出 '+ITEMS[a.out].n);
