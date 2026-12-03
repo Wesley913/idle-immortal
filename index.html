@@ -159,9 +159,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.30';
+const VERSION='0.02.31';
 const PATCH_NOTES=[
-  ['0.02.30','2026-12-04',['上方行動卡的停止鈕改為目前技能的圖示（打坐、採集、煉製、歷練），亮起呼吸，點一下停止，與下方卡片的進行中圓鈕一致']],
+  ['0.02.31','2026-12-04',['釣魚不再消耗精（上鉤、勾到東西都不扣）']],
+ ['0.02.30','2026-12-04',['上方行動卡的停止鈕改為目前技能的圖示（打坐、採集、煉製、歷練），亮起呼吸，點一下停止，與下方卡片的進行中圓鈕一致']],
  ['0.02.29','2026-12-04',['上方行動卡：氣精神移到最上面，行動名稱與進度條在下；按停止後卡片高度不再跳動']],
  ['0.02.28','2026-12-04',['上方固定區更緊湊：動畫與圖示縮小、間距收緊；狀態正常時不再顯示「狀態 正常」那一行','「停止」大按鈕改為行動名稱右側的圓形停止鈕']],
  ['0.02.27','2026-12-04',['扇形選單改為固定在畫面最下方的導覽列：各頁一次排開，一點就切換，目前所在頁反白']],
@@ -585,14 +586,14 @@ function complete(sk,a){
   if(!hasInputs(a))return '材料不足';
   if(!outRoom(a))return '儲物戒已滿';
   if(S.qr&&S.qi<qiUse(sk,a)){qiBreak(sk,a);return null;}
-  // 釣魚: most casts get no bite and cost nothing; an empty cast may quietly restore 神 (not shown to the player on purpose)
+  // 釣魚 never costs 精; casts quietly restore it (and 神): a little on an empty cast, a lot on a catch (not shown to the player on purpose)
   if(isFish(a)&&Math.random()>=BITE_P){
-    // an empty cast sometimes snags a same-tier herb or ore instead; that costs like a catch (氣, 精, 靈氣) but gives no 採集 xp
+    // an empty cast sometimes snags a same-tier herb or ore instead; that costs 氣 and 靈氣 like a catch but gives no 採集 xp
     const jk=(Math.random()<0.5?'h':'o')+a.out.slice(2);
-    if(Math.random()<SNAG_P&&hasRoom(jk)){addItem(jk,1);S.en.j=Math.max(0,S.en.j-EN_COST.gather.q);spend(ek(sk,a));S.qi=Math.max(0,S.qi-qiUse(sk,a));}
-    else if(Math.random()<SHEN_P)gain('s',0.5);
+    if(Math.random()<SNAG_P&&hasRoom(jk)){addItem(jk,1);spend(ek(sk,a));S.qi=Math.max(0,S.qi-qiUse(sk,a));}
+    else{if(Math.random()<SHEN_P)gain('s',0.5);if(Math.random()<SHEN_P)gain('j',0.5);}
     updCond();return null;}
-  if(isFish(a))S.en.j=Math.max(0,S.en.j-EN_COST.gather.q);
+  if(isFish(a)&&Math.random()<0.5)gain('j',5);
   if(a.inp)for(const k in a.inp)take(k,a.inp[k]);
   const qc=qiUse(sk,a);
   if(qc){if(S.qi>=qc){S.qi-=qc;qiWarn=false;}
