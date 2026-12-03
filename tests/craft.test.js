@@ -16,9 +16,9 @@ go({tab:'craft'});const h=els.panel.innerHTML;assert(h.indexOf('data-g="丹藥"'
 const ids=d.SK.craft.acts.map(a=>a.id);assert(new Set(ids).size===ids.length&&ids.length===9+3+18+9+3+8+9,'unique ids');
 console.log('craft ok');
 // 釣魚 → 烹飪: fish cook into a healing dish that works as combat supply
-{const g=d.SK.gather.acts.filter(a=>a.grp==='釣魚'),c=d.SK.craft.acts.filter(a=>a.grp==='烹飪');assert(g.length===9&&c.length===9&&c[0].inp.fi0===2&&c[0].out==='fd0','fish/cook acts');
+{const g=d.SK.gather.acts.filter(a=>a.grp==='釣魚'),c=d.SK.craft.acts.filter(a=>a.grp==='烹飪');assert(g.length===9&&c.length===9&&c[0].inp.fi0===1&&c[0].inp.h0===2&&c[0].out==='fd0','fish/cook acts');
  const R=Math.random;d.S.inv={};d.S.xp.gather=0;d.S.qi=1e6;d.S.layer=10;d.S.en={j:50,q:50,s:50};go({a:'start',sk:'gather',id:'200'});// layer 10: no auto 升層 eating qi
  Math.random=()=>0.5;d.advance(3700);assert(!d.S.inv.fi0&&d.S.xp.gather===0&&d.S.en.s===50&&d.S.qi===1e6,'miss costs nothing '+JSON.stringify([d.S.inv,d.S.xp.gather,d.S.en,d.S.qi]));
  Math.random=()=>0.1;d.advance(3700);assert(!d.S.inv.fi0&&d.S.en.s>50,'miss may restore 神');
  Math.random=()=>0.01;const j=d.S.en.j;d.advance(3700);Math.random=R;assert(d.S.inv.fi0>=1&&d.S.en.j<j&&d.S.xp.gather>0,'bite: fish, 精, xp');go({a:'stop'});
- d.S.inv={fi0:2};d.S.qi=1e6;go({a:'start',sk:'craft',id:'600'});d.advance(3500);assert(d.S.inv.fd0>=1&&!d.S.inv.fi0,'cooked');go({a:'stop'});}
+ d.S.inv={fi0:1,h0:2};d.S.qi=1e6;go({a:'start',sk:'craft',id:'600'});d.advance(3500);assert(d.S.inv.fd0>=1&&!d.S.inv.fi0&&!d.S.inv.h0,'cooked');go({a:'stop'});}
