@@ -38,7 +38,7 @@ d.advance(30e3);assert(S.qi===0,'no qi while damaged '+S.qi);
 S.en.s=10;d.advance(500);assert(S.cond.s,'still damaged below 20');S.en.s=20;d.advance(500);assert(!S.cond.s&&S.log.some(e=>e.m.includes('「神識受損」解除')),'lifted');
 const l0=S.layer;d.advance(30e3);assert(S.qi>0||S.layer>l0,'qi again '+JSON.stringify({qi:S.qi,l:S.layer,act:S.act,c:S.cond,en:S.en,max:d.qiMax()}));
 // normal state shows 正常
-S.en={j:100,q:100,s:100};go({tab:'char'});assert(els.active.innerHTML.includes('正常'));
+S.en={j:100,q:100,s:100};go({tab:'char'});assert(!els.active.innerHTML.includes('狀態'),'no status row when all is well');
 // UI: 生命 label, char page card
 go({tab:'char'});assert(els.panel.innerHTML.includes('氣精神')&&els.panel.innerHTML.includes('生命')&&!els.panel.innerHTML.includes('氣血'));
 console.log('en ok');

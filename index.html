@@ -35,7 +35,7 @@ small{color:var(--ink2)}
 .num{font-variant-numeric:tabular-nums}
 
 .pin{position:sticky;top:0;z-index:5;background:var(--page)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 4px}
 .theme{font:inherit;font-size:11px;background:var(--tint);color:var(--ink2);border:0;border-radius:999px;padding:1px 8px;margin-left:6px;min-height:22px}
 .wallet b.ver{font-size:13px;color:var(--ink2)}
 .brand h1{font-weight:480;font-size:21px;margin:0;letter-spacing:.3px}
@@ -45,20 +45,20 @@ small{color:var(--ink2)}
 .wallet small{font-size:12px}
 .wallet b{white-space:nowrap;font-size:17px;font-weight:420;font-variant-numeric:tabular-nums}
 
-.active{margin:10px 0 14px;background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center}
-.active .side{display:flex;flex-direction:column;gap:6px;flex:none}.qt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.qb{border:0;background:var(--tint0);border-radius:999px;width:100%;height:32px;color:var(--ink2);display:flex;position:relative;align-items:center;justify-content:center}@keyframes breathe{50%{background:var(--accent);color:var(--card)}}.tag.breathe{animation:breathe 2.4s ease-in-out infinite}
+.active{margin:4px 0 10px;background:var(--surface);border-radius:16px;padding:10px 12px;display:flex;gap:12px;align-items:center}
+.active .side{display:flex;flex-direction:column;gap:4px;flex:none}.qt{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.qb{border:0;background:var(--tint0);border-radius:999px;width:100%;height:28px;color:var(--ink2);display:flex;position:relative;align-items:center;justify-content:center}@keyframes breathe{50%{background:var(--accent);color:var(--card)}}.tag.breathe{animation:breathe 2.4s ease-in-out infinite}
 .qb .ic{margin:0}
 .go{flex:none;width:38px;height:38px;margin-left:8px;border:0;border-radius:50%;background:var(--tint0);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}.go .ic{margin:0;width:22px;height:22px}
 .go.on{background:var(--act);color:var(--on-act);animation:breathe2 2.4s ease-in-out infinite}@keyframes breathe2{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--act) 25%,transparent)}}.qb em{position:absolute;top:-4px;right:-2px;font-style:normal;font-size:10.5px;line-height:16px;min-width:16px;padding:0 3px;border-radius:999px;background:var(--accent);color:var(--card)}.qb.on{background:var(--act);color:var(--on-act)}
-.active canvas{width:96px;height:72px;flex:none;image-rendering:pixelated;background:var(--track);border-radius:8px}
-.enl{display:grid;gap:5px;margin-top:8px}
+.active canvas{width:80px;height:60px;flex:none;image-rendering:pixelated;background:var(--track);border-radius:8px}
+.enl{display:grid;gap:4px;margin-top:6px}
 .en{display:flex;align-items:center;gap:5px}
 .en small{font-size:12px;line-height:1;width:1.2em}
 .en .bar{flex:1;height:6px}
 .bar.en-j>i{background:var(--en-j)} .bar.en-q>i{background:var(--en-q)} .bar.en-s>i{background:var(--en-s)}
 .active .grow{flex:1;min-width:0}
-.active .lbl{font-size:15px;margin-bottom:8px}
+.active .lbl{font-size:15px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}.active .lbl .go{margin:0}
 .bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
 .bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--act-a),var(--act) 55%,var(--act-b));transition:width .45s cubic-bezier(.25,.8,.3,1)}
 .bar.hp>i{background:linear-gradient(90deg,var(--warn-a),var(--warn))}
@@ -159,9 +159,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.27';
+const VERSION='0.02.28';
 const PATCH_NOTES=[
-  ['0.02.27','2026-12-04',['扇形選單改為固定在畫面最下方的導覽列：各頁一次排開，一點就切換，目前所在頁反白']],
+  ['0.02.28','2026-12-04',['上方固定區更緊湊：動畫與圖示縮小、間距收緊；狀態正常時不再顯示「狀態 正常」那一行','「停止」大按鈕改為行動名稱右側的圓形停止鈕']],
+ ['0.02.27','2026-12-04',['扇形選單改為固定在畫面最下方的導覽列：各頁一次排開，一點就切換，目前所在頁反白']],
  ['0.02.26','2026-12-04',['釣魚沒上鉤時，有 10% 機會勾到同階的靈草或礦材；勾到東西的消耗與釣到一次魚相同（氣、精、靈氣），但不給經驗']],
  ['0.02.25','2026-12-04',['「仙緣」併入「坊市」頁最下方，選單少一頁','暫時移除功法：仙緣不再出現功法，已得到的功法暫不生效，角色、圖鑑頁也不再顯示；原本功法的機率改給道具']],
  ['0.02.24','2026-12-04',['分頁列改為左下角的扇形選單：點圓鈕展開，各頁沿兩道弧線往右上散開，點一頁即切換並收起；點空白處也會收起','圓鈕顯示目前所在的頁面，方便左手拇指操作；上方固定區因此變矮']],
@@ -1387,12 +1388,12 @@ const stLine=()=>{const warn=t=>'<span class="tag" style="background:var(--warn-
   const on=COND.filter(([e])=>S.cond[e]).map(([e,n,d])=>warn(n+'：'+d));
   const busy=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate');
   if(!S.cond.j&&busy&&distractP()>0)on.push(warn('分心 '+Math.round(distractP()*100)+'%'));
-  return '<div class="stl"><small>狀態</small>'+(on.length?on.join(''):'<span class="tag">正常</span>')+'</div>';};
+  return on.length?'<div class="stl"><small>狀態</small>'+on.join('')+'</div>':'';};// all well: no row
 function renderActive(){
   const lbl=actLabel();
   $('active').innerHTML='<div class="side"><canvas id="pet" width="32" height="24" aria-hidden="true"></canvas><div class="qt">'+TABS.filter(t=>INFO_TABS.includes(t[0])&&isOpen(t[0])).map(t=>{const b=t[0]==='home'&&farmReadyN()?[farmReadyN(),'靈田可收成 '+farmReadyN()]:t[0]==='bag'&&ringUsed()>=ringCap()?['滿','已滿']:null;
     return '<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-label="'+t[1]+(b?'，'+b[1]:'')+'" title="'+t[1]+'">'+ic(t[0])+(b?'<em class="num" aria-hidden="true">'+b[0]+'</em>':'')+'</button>';}).join('')+'</div></div>'+(lbl
-    ?'<div class="grow"><div class="lbl">'+lbl+'</div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'+enLine()+stLine()+'</div><button class="btn stop" data-a="stop">停止</button>'
+    ?'<div class="grow"><div class="lbl"><span>'+lbl+'</span><button class="go on" data-a="stop" aria-label="停止目前行動"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'+enLine()+stLine()+'</div>'
     :'<div class="grow"><div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div>'+enLine()+stLine()+'</div>');
   drawPet();
 }
