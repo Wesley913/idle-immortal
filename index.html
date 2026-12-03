@@ -151,9 +151,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.01.93';
+const VERSION='0.01.94';
 const PATCH_NOTES=[
-  ['0.01.93','2026-12-03',['儲物戒滿了時，圖示右上角顯示「滿」']],
+  ['0.01.94','2026-12-03',['採集、煉製、歷練的氣精神消耗全面減半：每次行動的氣、煉製的神都減半，連續做同一件事時精的下降也減半（每分鐘 −1）']],
+ ['0.01.93','2026-12-03',['儲物戒滿了時，圖示右上角顯示「滿」']],
  ['0.01.92','2026-12-03',['「儲物戒」「洞府」也移到人物動畫下方的圖示按鈕（與角色、圖鑑排成兩列）；靈田可收成時洞府圖示右上角顯示數量']],
  ['0.01.91','2026-12-02',['洞府設施升級除了靈石還要礦石：每 5 級換高一階礦（凡鐵礦 → 青銅礦 → … → 混沌神鐵），每級 10～50 個','升級可直接扣倉庫的礦石；材料不足時按下會提示差多少']],
  ['0.01.90','2026-12-02',['倉庫道具改在「儲物戒」頁下方顯示與操作，分類篩選一起套用；洞府只保留倉庫擴建','倉庫道具方塊用虛線框、淺底色區分；點開可「從倉庫取出」，視窗也顯示倉庫數量']],
@@ -469,7 +470,7 @@ const EN=[['q','氣'],['j','精'],['s','神']], EN_MAX=100, TIRED=1.5;
 // 氣 (氣力): action points, spent by everything except 修行; at 0 you are 疲憊 (slower).
 // 精 (精神): drops after FOCUS_MS on the same non-修行 skill; low 精 makes 分心 likely (half xp, no double, half drops).
 // 神 (神識): spent by 煉製 and 天劫; idle restores 1/min, 修行 restores it by chance; scales qi gain and cap.
-const EN_COST={gather:{q:.25},forge:{q:.25,s:.05},alch:{q:.25,s:.05},combat:{q:.5}};
+const EN_COST={gather:{q:.12},forge:{q:.12,s:.025},alch:{q:.12,s:.025},combat:{q:.25}};
 const FOCUS_MS=10*60000, SHEN_P=0.2;
 // energy is charged per action kind: 煉製 pills cost like old 煉丹, gear like old 煉器
 const ek=(sk,a)=>sk==='craft'?(a.id>=200?'forge':'alch'):sk;
@@ -661,7 +662,7 @@ function step(dt){
   gain('q',(S.act?2:5)*dt/60000*(1+gdV(0)/100));if(!S.act){gain('j',2*dt/60000);gain('s',1*dt/60000);}
   // 精: the clock runs per non-修行 skill; switching resets it, 修行 clears it
   const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
-  if(!fk)S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-2*dt/60000);}
+  if(!fk)S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-1*dt/60000);}
   autoLayer();checkUnlocks();
   // back only with enough for a few actions, so a zero reserve (or 神識受損) cannot bounce between the two every step
   if(S.qb&&S.act&&S.act.sk==='meditate'&&S.qi>=Math.max(qrAmt(),Math.min(qiMax(),(S.qb.c||0)*5))){const b=S.qb;S.qb=null;S.act={t:'skill',sk:b.sk,id:b.id,prog:0};}
