@@ -157,9 +157,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.08';
+const VERSION='0.02.09';
 const PATCH_NOTES=[
-  ['0.02.08','2026-12-03',['靈氣調度的按鈕簡化為 0% / 20% / 40% / 60%']],
+  ['0.02.09','2026-12-03',['靈石輔助修行改為選時長：30／60／90／120 分鐘，按下即開啟（再按其他時長會改成新的時長）','改為依大境界每分鐘扣靈石（約為該境界修行手段靈氣的一半），只在修行中、靈氣未滿時計時與扣款；靈石不足或時間到自動停止','每個時長列出預估：靈石消耗與最多可多得的靈氣','舊存檔原本開著的靈石輔助會改為關閉']],
+ ['0.02.08','2026-12-03',['靈氣調度的按鈕簡化為 0% / 20% / 40% / 60%']],
  ['0.02.07','2026-12-03',['修煉（一到十層）卡片的說明改為收起，點標題才展開；進度條與靈氣數字照常顯示']],
  ['0.02.06','2026-12-03',['修行頁的「靈氣調度」「靈石輔助修行」改為可開合：平時只顯示標題與目前設定，點標題展開說明與按鈕']],
  ['0.02.05','2026-12-03',['右上角靈氣改為「目前 / 上限」顯示，上限字略小']],
@@ -416,14 +417,17 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:false,yg:0,gf:{},gfOn:[],tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},rv:1,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:0,yg:0,gf:{},gfOn:[],tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},rv:1,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={},mdOpen={};let notesOpen=false,brkOpen=false;// brkOpen: 境界突破 details fold away until the player wants to break through
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
 const lv=s=>levelOf(S.xp[s]);
 // layers 1→10 rise on their own when qi suffices; 11–12 (壓境) are optional, each costs double the 9→10 step
 const LMAX=13, layerCost=()=>Math.round(BCOST[S.realm]*(S.layer<10?S.layer/45:0.4)), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
-const ssCost=a=>Math.ceil(a.qi/2);
+// 靈石輔助: pick 30–120 min; while 修行 runs and qi is below the cap, qi is doubled and stones go at a per-minute rate set by the major realm
+// (half the realm's own method qi per minute of actions). S.ss = ms left; the clock only runs while it is working.
+const SS_OPT=[30,60,90,120], ssRate=()=>{const a=SK.meditate.acts[Math.min(S.realm,SK.meditate.acts.length-1)];return Math.ceil(a.qi/2*60000/a.iv);};
+const ssOn=()=>S.ss>0&&S.act&&S.act.sk==='meditate'&&S.qi<qiMax();
 // 靈氣 is spent by every 採集／煉製 action (about 1/12 of a same-tier 修行 gain); short of it, the action usually fails
 const QI_USE=[1,4,15,36,90,210,440,800,1300], QI_FAIL=0.7;
 const tierOf=a=>LV.filter(l=>l<=a.lv).length-1;
@@ -578,8 +582,8 @@ function complete(sk,a){
   if(sk==='gather'&&!dis){const b=bypOf(a);if(b&&Math.random()<bypChance(a)&&hasRoom(b))addItem(b,1);
     if(a.out[0]==='o'&&Math.random()<BYP_STONE*luckDrop())addStones(Math.round(ITEMS[a.out].p*5*luckStone()));}
   if(a.qi&&!S.cond.s){let q=Math.round(a.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100))*dbl;
-    // 靈石輔助: burn stones for double qi, only while qi is below the cap
-    if(sk==='meditate'&&S.ss&&S.qi<qiMax()){const c=ssCost(a);if(S.stones>=c){S.stones-=c;q*=2;}}
+    // 靈石輔助 doubles qi; its stones are paid per minute in step()
+    if(sk==='meditate'&&ssOn())q*=2;
     addQi(q);}
   spend(ek(sk,a));updCond();if(sk==='meditate'){gain('q',0.5*(1+gdV(0)/100));gain('j',1);if(Math.random()<SHEN_P*(1+gdV(3)/100))gain('s',0.5);
     const g=S.gd||(S.gd={}),z0=gdZ(a.id);g[a.id]=(g[a.id]||0)+1;const t=gdSt(a.id);if(gdZ(a.id)>z0&&t&&gdZ(a.id)===t[0])L(a.n+' 功底'+t[1]+'：'+GD[a.id][0]+' '+(GD[a.id][1]>0?'+':'')+gdV(a.id)+GD[a.id][2],'up');}
@@ -671,6 +675,7 @@ function round(){
   dirty=true;
 }
 function step(dt){
+  if(ssOn()){const c=ssRate()*dt/60000;if(S.stones<c){S.ss=0;L('靈石不足，靈石輔助已停止','bad');}else{S.stones-=c;S.ss-=dt;if(S.ss<=0){S.ss=0;L('靈石輔助時間到');}}}
   // 生命 only comes back while resting (no action) or in 修行; 歷練 and other work do not heal — pills do
   if(!S.act||S.act.sk==='meditate')S.hp=Math.min(maxHp(),S.hp+maxHp()*0.02*dt/1000);
   updCond();
@@ -876,7 +881,7 @@ function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}
 function normalize(o){
   const f=fresh();const r=Object.assign(f,o);
   r.xp=Object.assign(fresh().xp,o.xp||{});r.up=Object.assign(fresh().up,o.up||{});
-  r.eq=Object.assign({w:null,a:null,t:null},o.eq||{});r.farm=Object.assign({n:2,p:[]},o.farm||{});r.en=Object.assign({j:100,q:100,s:100},o.en||{});r.cond=Object.assign({q:false,j:false,s:false},o.cond||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];// 0.02.04: 倉庫 removed — its items go back to the ring; ring now 8 + 8/level, never fewer slots than the old 15 + 5/level
+  r.eq=Object.assign({w:null,a:null,t:null},o.eq||{});r.farm=Object.assign({n:2,p:[]},o.farm||{});r.en=Object.assign({j:100,q:100,s:100},o.en||{});r.cond=Object.assign({q:false,j:false,s:false},o.cond||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];if(typeof r.ss!=='number')r.ss=0;// 0.02.04: 倉庫 removed — its items go back to the ring; ring now 8 + 8/level, never fewer slots than the old 15 + 5/level
   if(!o.rv){for(const k in (o.wh||{}).i||{})r.inv[k]=(r.inv[k]||0)+o.wh.i[k];r.ring=Math.max(r.ring||0,Math.ceil((7+5*(r.ring||0))/8));r.rv=1;}delete r.wh;
   // 0.01.15: 採藥＋採礦 merged into 採集 — keep the higher xp/upgrade, keep all mastery, refund the lower upgrade
   if(r.xp.herb!==undefined||r.xp.mine!==undefined){
@@ -1044,7 +1049,12 @@ function skillPanel(sk){
   if(sk==='meditate'){h+=realmCard();
     if(isOpen('gather'))h+='<div class="card wide">'+foldH('qr','靈氣調度',S.qb?'<span class="tag hi">回氣中</span>':'<span class="tag">'+(S.qr?'保留 '+S.qr+'%':'不保留')+'</span>')+(!mdOpen.qr?'</div>':'<p>'+(S.qr?'自動升層時保留 '+fmt(qrAmt())+' 靈氣（上限的 '+S.qr+'%）給採集、煉製；行動時靈氣不夠，會自動轉去修行，回到保留量再接著做'+(S.qb?'（目前回氣後續「'+getAct(S.qb.sk,S.qb.id).n+'」）':'')+'。保留越多，行動越順，升層越慢。':'不保留：靈氣一夠就自動升層。採集、煉製時靈氣不夠會常常失敗。')+'</p>'
       +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+QR_OPT.map(v=>'<button class="btn'+(S.qr===v?' pri':'')+'" data-a="qr" data-v="'+v+'" aria-pressed="'+(S.qr===v)+'" aria-label="'+(v?'保留 '+v+'%':'不保留')+'">'+v+'%</button>').join('')+'</div></div>');
-    if(isOpen('market'))h+='<div class="card wide">'+foldH('ss','靈石輔助修行','<span class="tag'+(S.ss?' hi':'')+'">'+(S.ss?'開啟中':'關閉')+'</span>')+(!mdOpen.ss?'</div>':'<p>修行時燃燒靈石，靈氣加倍。每次約消耗該手段靈氣的一半（'+SK.meditate.acts.filter(a=>!actLocked(sk,a)).slice(-1).map(a=>a.n+' 每次 '+fmt(ssCost(a))+' 靈石').join('')+'）；靈氣已滿或靈石不足時不消耗。</p><div class="push"><button class="btn'+(S.ss?' pri':'')+'" data-a="ss" aria-pressed="'+S.ss+'">'+(S.ss?'✓ 靈石輔助中':'開啟靈石輔助')+'</button></div></div>');}
+    if(isOpen('market')){const rate=ssRate(),ma=S.act&&S.act.sk==='meditate'?getAct('meditate',S.act.id):SK.meditate.acts.filter(a=>!actLocked(sk,a)).slice(-1)[0],
+      qpm=ma?Math.round(ma.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())*60000/interval('meditate',ma):0;
+      h+='<div class="card wide">'+foldH('ss','靈石輔助修行','<span class="tag'+(S.ss>0?' hi':'')+'">'+(S.ss>0?'剩 '+Math.ceil(S.ss/60000)+' 分':'關閉')+'</span>')+(!mdOpen.ss?'</div>':'<p>修行時靈氣加倍。依大境界每分鐘消耗 '+fmt(rate)+' 靈石；只在修行中、靈氣未滿時計時與扣靈石。</p>'
+      +SS_OPT.map(m=>'<p class="num">'+m+' 分鐘：靈石 −'+fmt(rate*m)+'，靈氣最多 +'+fmt(qpm*m)+(ma?'（'+ma.n+'）':'')+'</p>').join('')
+      +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+SS_OPT.map(m=>'<button class="btn" data-a="ss" data-v="'+m+'" '+(S.stones>=rate*m?'':off('靈石不足，'+m+' 分鐘需 '+fmt(rate*m)))+'>'+m+' 分</button>').join('')
+      +(S.ss>0?'<button class="btn stop" data-a="ss" data-v="0">停止</button>':'')+'</div></div>');}}
   // grouped skills (採集, 煉製) show one group at a time; default to the running action's group
   const gs=[...new Set(SK[sk].acts.map(a=>a.grp).filter(Boolean))];
   let acts=SK[sk].acts;
@@ -1426,7 +1436,7 @@ document.addEventListener('click',function(e){
     case 'bkSkip':clearTimeout(bkTimer);showBreak.end&&showBreak.end();return;
     case 'layer':layerUp();break;
     case 'bp':S.bp=!S.bp;break;
-    case 'ss':S.ss=!S.ss;break;
+    case 'ss':{const m=+d.v;if(m&&S.stones<ssRate()*m)break;S.ss=m*60000;if(m)L('靈石輔助開啟 '+m+' 分鐘');break;}
     case 'draw':draw(+d.n);break;
     case 'gf':gfToggle(d.k);break;
     case 'enh':enhance();break;
