@@ -165,9 +165,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.39';
+const VERSION='0.02.40';
 const PATCH_NOTES=[
-  ['0.02.39','2026-12-04',['奇功開放第一門「神遊」：連續三小時什麼都不做會自行領悟，或在仙緣中有機會被點化；神遊有自己的等級（1～99），每次有 15% 機率得因果 1','神遊 Lv 99 後可進化為「造夢」：每次 25% 機率得因果 3']],
+  ['0.02.40','2026-12-04',['神遊、造夢完全不累：連續進行也不會讓精下降']],
+ ['0.02.39','2026-12-04',['奇功開放第一門「神遊」：連續三小時什麼都不做會自行領悟，或在仙緣中有機會被點化；神遊有自己的等級（1～99），每次有 15% 機率得因果 1','神遊 Lv 99 後可進化為「造夢」：每次 25% 機率得因果 3']],
  ['0.02.38','2026-12-04',['修行頁新增分組：修煉、煉體、奇功','煉體（歷練開放後出現）：九種功法（淬皮功 → 混元體），每次消耗同階丹藥 ×1 與養殖產物 ×2，提升體魄經驗（歷練的生命與防禦），等級需求看體魄；會消耗氣','奇功：尚未開放，之後補上']],
  ['0.02.37','2026-12-04',['養殖項目改為直接寫生物名稱、統一三個字：百花蜂、金絲蠶、赤火蠍、寒冰蠶、噬金蟲、血靈蠱、幽冥蝶、紫雷蜂、混沌蠱']],
  ['0.02.36','2026-12-04',['「靈氣調度」「靈石輔助修行」併入修煉／境界突破卡片：點標題展開後在下方設定；收起時有設定的話，卡片內一行小字顯示（如「保留 20%　靈石輔助 剩 25 分」）']],
@@ -748,7 +749,7 @@ function step(dt){
   S.idle=S.act?0:(S.idle||0)+dt;if(S.idle>=QG_IDLE&&learnWander())S.idle=0;
   // 精: the clock runs per non-修行 skill; switching resets it, 修行 clears it
   const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
-  if(!fk||(S.act.sk==='gather'&&isFish(getAct('gather',S.act.id))))S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-1*dt/60000);}
+  if(!fk||S.act.sk==='wander'||(S.act.sk==='gather'&&isFish(getAct('gather',S.act.id))))S.fx=null;// 奇功 and 釣魚 never tire 精else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-1*dt/60000);}
   autoLayer();checkUnlocks();
   // back only with enough for a few actions, so a zero reserve (or 神識受損) cannot bounce between the two every step
   if(S.qb&&S.act&&S.act.sk==='meditate'&&S.qi>=Math.max(qrAmt(),Math.min(qiMax(),(S.qb.c||0)*5))){const b=S.qb;S.qb=null;S.act={t:'skill',sk:b.sk,id:b.id,prog:0};}

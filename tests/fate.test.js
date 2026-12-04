@@ -30,3 +30,4 @@ for(let k=0;k<50;k++){const m=d.fateEvent();assert(!m.includes('功法'),m);}ass
  S.yg=0;S.xp.wander=0;Math.random=()=>0.1;go({a:'start',sk:'wander',id:'0'});d.advance(6100);Math.random=R;go({a:'stop'});assert(S.yg===1&&S.xp.wander>0,'神遊 gives 因果 '+S.yg);
  go({a:'start',sk:'wander',id:'1'});assert(!S.act,'造夢 locked');S.xp.wander=1e9;go({a:'evolve'});assert(S.qg.z,'evolved');
  S.yg=0;Math.random=()=>0.2;go({a:'start',sk:'wander',id:'1'});d.advance(6100);Math.random=R;go({a:'stop'});assert(S.yg===3,'造夢 gives more '+S.yg);}
+{S.en={j:80,q:80,s:80};S.fx=null;go({a:'start',sk:'wander',id:'1'});d.advance(30*60000);go({a:'stop'});assert(S.en.j>=80&&S.en.q>=80,'奇功 never tires '+JSON.stringify(S.en));}
