@@ -23,3 +23,8 @@ console.log('craft ok');
  Math.random=()=>0.05;{const j=d.S.en.j;d.advance(3700);assert(d.S.inv.h0===1&&!d.S.inv.fi0&&d.S.en.j===j&&d.S.xp.gather===0,'snag: same-tier herb, no 精 cost, no xp');}
  Math.random=()=>0.01;const j=d.S.en.j;d.advance(3700);Math.random=R;assert(d.S.inv.fi0>=1&&d.S.en.j>=j+4&&d.S.xp.gather>0,'bite: fish, big 精 restore, xp');go({a:'stop'});
  d.S.inv={fi0:1,h0:2};d.S.qi=1e6;go({a:'start',sk:'craft',id:'600'});d.advance(3500);assert(d.S.inv.fd0>=1&&!d.S.inv.fi0&&!d.S.inv.h0,'cooked');go({a:'stop'});}
+// 養殖: colony grows by one per tend and the harvest grows with it
+{const g=d.SK.gather.acts.filter(a=>a.grp==='養殖');assert(g.length===9&&g[0].out==='bg0','brood acts');
+ const R=Math.random;Math.random=()=>0.99;d.S.inv={};d.S.col={300:19};d.S.qi=1e6;go({a:'start',sk:'gather',id:'300'});d.advance(4600);Math.random=R;go({a:'stop'});
+ assert(d.S.col[300]===20&&d.S.inv.bg0===3,'colony 20 → 3 per tend '+JSON.stringify([d.S.col,d.S.inv]));
+ d.S.col={300:50};d.S.inv={};Math.random=()=>0.99;go({a:'start',sk:'gather',id:'300'});d.advance(4600);Math.random=R;go({a:'stop'});assert(d.S.col[300]===50&&d.S.inv.bg0===6,'cap 50 → 6');}
