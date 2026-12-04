@@ -44,3 +44,8 @@ console.log('craft ok');
  d.S.en.j=50;go({a:'use',i:'cf'});go({a:'use',i:'cf'});assert(d.S.en.j===56&&!d.S.inv.cf,'drank two');}
 {const R=Math.random;d.S.rcp={coffee:1};d.S.inv={cb:2};Math.random=()=>0.05;go({a:'start',sk:'craft',id:'650'});d.advance(3100);Math.random=R;go({a:'stop'});
  assert(d.S.inv.cfx===1&&!d.S.inv.cf,'strong '+JSON.stringify(d.S.inv));d.S.en.j=10;go({a:'use',i:'cfx'});assert(d.S.en.j===40,'30 精');}
+// 肥宅快樂水: a missed cast may hook one; it restores 氣, 精, 神 by 1 each
+{const R=Math.random;d.S.inv={};d.S.layer=10;d.S.xp.gather=1e9;go({a:'start',sk:'gather',id:'204'});
+ {const q=[0.5,0.5,0.5,0.01];Math.random=()=>q.length?q.shift():0.5;d.advance(5500);}Math.random=R;go({a:'stop'});assert(d.S.inv.cola===1,'cola '+JSON.stringify(d.S.inv));
+ d.S.en={j:10,q:10,s:10};go({a:'use',i:'cola'});assert(d.S.en.j===11&&d.S.en.q===11&&d.S.en.s===11,'all +1');
+ go({a:'info',i:'ys'});assert(els.modal.innerHTML.includes('神'),'single-energy item text still works');go({a:'closeModal'});}
