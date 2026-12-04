@@ -165,9 +165,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.44';
+const VERSION='0.02.45';
 const PATCH_NOTES=[
-  ['0.02.44','2026-12-04',['釣魚（各級都可）沒上鉤時有機會釣到「肥宅快樂水」：喝下氣、精、神各回復 1，可連續飲用']],
+  ['0.02.45','2026-12-04',['釣魚釣到咖啡豆、肥宅快樂水的機率各從 2% 降為 1%']],
+ ['0.02.44','2026-12-04',['釣魚（各級都可）沒上鉤時有機會釣到「肥宅快樂水」：喝下氣、精、神各回復 1，可連續飲用']],
  ['0.02.43','2026-12-04',['煮咖啡有 10% 機率煮出「特濃咖啡」：每杯回復精 30，同樣可連續飲用']],
  ['0.02.42','2026-12-04',['釣魚（各級都可）沒上鉤時有機會釣到「咖啡豆」','身上有咖啡豆時，坊市會出現「食譜：咖啡」（1,000 靈石）；食譜不佔儲物格','學會後烹飪多一項「煮咖啡」：咖啡豆 ×2 煮一杯咖啡，喝下回復精 3，可連續飲用']],
  ['0.02.41','2026-12-04',['神遊、造夢的動畫改成與靜坐相同','領悟神遊後，靜坐（沒有任何行動）超過 3 分鐘會自動進入神遊（進化後為造夢）；神遊中照樣回復生命與氣精神，如同靜坐']],
@@ -386,7 +387,7 @@ const skIc=sk=>sk==='vit'?'meditate':sk==='wander'?'fate':sk;
 function learnWander(){if((S.qg||(S.qg={})).w)return false;S.qg.w=1;L('奇功・領悟「神遊」','up');return true;}
 // 咖啡: any 釣魚 cast that misses may hook a 咖啡豆; holding one lets the 坊市 sell the 咖啡 食譜 (kept as a flag, no ring slot),
 // which adds 煮咖啡 to 烹飪. A cup restores 3 精 and can be drunk back to back.
-ITEMS.cb={n:'咖啡豆',k:'byp',p:20};const COFFEE_P=0.02, COLA_P=0.02, RCP_COST=1000, STRONG_P=0.1;// 煮咖啡 sometimes turns out a 特濃咖啡 (30 精)
+ITEMS.cb={n:'咖啡豆',k:'byp',p:20};const COFFEE_P=0.01, COLA_P=0.01, RCP_COST=1000, STRONG_P=0.1;// 煮咖啡 sometimes turns out a 特濃咖啡 (30 精)
 const isBrood=a=>!!a.out&&a.out.startsWith('bg'), colN=a=>(S.col||{})[a.id]||0;
 // 釣魚 (採集) → 烹飪 (煉製): fish cook into dishes that heal like a weaker, cheaper pill (counts as combat supply)
 const FISH=['青鱗魚','銀線鯉','赤鰭魚','寒潭鱘','靈紋鱖','玄背鯤','冥河鮫','雷紋鰻','混沌鰲'],DISH=['烤青鱗','銀鯉湯','赤鰭羹','鱘魚膾','燉靈鱖','鯤背炙','鮫珠粥','雷鰻煲','混沌鰲宴'];
