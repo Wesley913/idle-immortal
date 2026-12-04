@@ -6,11 +6,10 @@ const store={wendao_dongfu_v1:JSON.stringify({xp:{meditate:0},realm:1,t:Date.now
 global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=()=>d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 assert(S().layer===1&&els.top.innerHTML.includes('築基期 一層'),'old save layer 1');
-// auto layers: 1→10 rise on their own as qi arrives, costs over 9 layers sum to ~BCOST
-S().realm=0;S().layer=1;S().qi=5000;d.advance(500);assert(S().layer===10&&S().qi<=5,'auto to 10, left '+S().qi);
-S().layer=3;S().qi=0;d.advance(500);assert(S().layer===3,'no qi no layer');
-// layerUp only works from 10 (壓境), never below
-S().layer=5;S().qi=1e9;d.layerUp();assert(S().layer===5,'no manual below 10');
+// manual layers: qi alone never raises a layer; each 升層 is a press, 9 presses cost ~BCOST
+S().realm=0;S().layer=1;S().qi=5000;d.advance(500);assert(S().layer===1,'no auto layer');
+for(let i=0;i<9;i++)go({a:'layer'});assert(S().layer===10&&S().qi<=5,'pressed to 10, left '+S().qi);assert(S().log[0].m.includes('全屬性 +2'),'milestone log');
+S().layer=3;S().qi=0;go({a:'layer'});assert(S().layer===3,'no qi no layer');
 // breakthrough gating: needs layer 10 and meditate lv
 S().layer=9;S().qi=1e9;(d.mats(),d.breakthrough());assert(S().realm===0,'need layer 10');
 S().layer=10;S().xp.meditate=0;(d.mats(),d.breakthrough());assert(S().realm===0,'need meditate lv');
@@ -31,7 +30,7 @@ S().realm=0;S().layer=1;const h1=d.maxHp();S().layer=6;assert(d.maxHp()===Math.f
 // 渡劫 at 10: peak, no 壓境
 S().realm=8;S().layer=10;S().qi=1e9;d.layerUp();assert(S().layer===10);go({tab:'meditate'});assert(els.panel.innerHTML.includes('渡劫圓滿'));
 // layer card: no buttons, says it is automatic
-S().realm=0;S().layer=2;S().qi=0;go({tab:'meditate'});let h=els.panel.innerHTML;assert(h.includes('修煉：煉氣期 二層 → 三層')&&!h.includes('自動升層')&&(go({a:'md',i:'lv'}),els.panel.innerHTML.includes('自動升層'))&&!h.includes('一鍵修煉')&&!h.includes('data-a="layer"'));
+S().realm=0;S().layer=2;S().qi=0;go({tab:'meditate'});let h=els.panel.innerHTML;assert(h.includes('修煉：煉氣期 二層 → 三層')&&h.includes('data-a="layer"')&&h.includes('靈氣差')&&!h.includes('一鍵修煉'),'manual 升層 button');;
 console.log('realm ok');
 // 壓境: 10→11→12→13 manual, double the 9→10 cost each, +5% chance per layer, higher qi cap, no attributes
 S().realm=2;S().layer=10;S().xp.meditate=0;for(let x=0;d.lv('meditate')<45;x+=100)S().xp.meditate=x;S().bp=false;

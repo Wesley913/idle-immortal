@@ -52,7 +52,7 @@ small{color:var(--ink2)}
 
 .active{margin:4px 0 10px;background:var(--surface);border-radius:16px;padding:10px 12px;display:flex;gap:12px;align-items:center}
 .active .side{display:flex;flex-direction:column;gap:4px;flex:none}.qt{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.qb{border:0;background:var(--tint0);border-radius:999px;width:100%;height:28px;color:var(--ink2);display:flex;position:relative;align-items:center;justify-content:center}@keyframes breathe{50%{background:var(--accent);color:var(--card)}}.tag.breathe{animation:breathe 2.4s ease-in-out infinite}
+.qb{border:0;background:var(--tint0);border-radius:999px;width:100%;height:28px;color:var(--ink2);display:flex;position:relative;align-items:center;justify-content:center}@keyframes breathe{50%{background:var(--accent);color:var(--card)}}.tag.breathe,.btn.breathe{animation:breathe 2.4s ease-in-out infinite}
 .qb .ic{margin:0}
 .sub{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--tint2)}
 .go{flex:none;width:38px;height:38px;margin-left:8px;border:0;border-radius:50%;background:var(--tint0);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}.go .ic{margin:0;width:22px;height:22px}
@@ -89,8 +89,8 @@ small{color:var(--ink2)}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}@keyframes tout{to{opacity:0;transform:translateY(-4px)}}
 .hit{display:inline-block;margin-left:6px;font-weight:600;color:var(--ink2);animation:hitup .7s ease-out forwards}.hit.crit{color:var(--warn);font-size:1.25em;font-weight:800}
 @keyframes hitup{from{opacity:1;transform:translateY(0)}to{opacity:.15;transform:translateY(-10px)}}
-@media(prefers-reduced-motion:reduce){.toast,.tag.breathe,.go.on,.wallet b.full{animation:none}.hit{animation:none}}
-html[data-theme=gray] .toast,html[data-theme=gray] .wallet b.full,html[data-theme=gray] .tag.breathe,html[data-theme=gray] .go.on,html[data-theme=gray] .hit{animation:none}
+@media(prefers-reduced-motion:reduce){.toast,.tag.breathe,.btn.breathe,.go.on,.wallet b.full{animation:none}.hit{animation:none}}
+html[data-theme=gray] .toast,html[data-theme=gray] .wallet b.full,html[data-theme=gray] .btn.breathe,html[data-theme=gray] .tag.breathe,html[data-theme=gray] .go.on,html[data-theme=gray] .hit{animation:none}
 html[data-theme=gray] .toast{background:#000;color:#fff}
 .btn{background:var(--tint);border:0;border-radius:10px;padding:8px 16px;min-height:44px;color:var(--ink)}
 .btn:hover{background:var(--tint2)}
@@ -169,9 +169,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.51';
+const VERSION='0.02.52';
 const PATCH_NOTES=[
-  ['0.02.51','2026-12-05',['右上角靈氣提醒分兩段：95% 以上數字變警示色；全滿時再加上緩慢發光（減少動態效果與灰階主題不發光）']],
+  ['0.02.52','2026-12-05',['恢復手動升層：一到十層每層都要自己按「升層」，靈氣足夠時按鈕會呼吸提醒；升層時提示全屬性 +2','靈氣調度改為只管「行動時靈氣不夠就先修行回氣」，不再影響升層']],
+ ['0.02.51','2026-12-05',['右上角靈氣提醒分兩段：95% 以上數字變警示色；全滿時再加上緩慢發光（減少動態效果與灰階主題不發光）']],
  ['0.02.50','2026-12-05',['修正修行手段卡片名稱被擠成直排','靈氣已滿不再寫在卡片文字裡：修行手段的靈氣收益改為刪除線變淡，右上角靈氣數字變成警示色']],
  ['0.02.49','2026-12-04',['換上一整套新圖示（使用者生成）：修煉、煉體、奇功（卷軸）、靈草（三葉草）、礦材（晶簇）、釣魚（魚鉤）、養殖（蛋）、丹藥（丹丸）、武器（劍）、法寶（葫蘆）、陣圖、烹飪（鍋）、靈物（晶球）；導覽列的歷練改為山川、坊市改為牌樓']],
  ['0.02.48','2026-12-04',['修煉（打坐）與煉體換上新圖示']],
@@ -778,7 +779,7 @@ function step(dt){
   const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
   // 奇功 and 釣魚 never tire 精
   if(!fk||S.act.sk==='wander'||(S.act.sk==='gather'&&isFish(getAct('gather',S.act.id))))S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-1*dt/60000);}
-  autoLayer();checkUnlocks();
+  checkUnlocks();
   // back only with enough for a few actions, so a zero reserve (or 神識受損) cannot bounce between the two every step
   if(S.qb&&S.act&&S.act.sk==='meditate'&&S.qi>=Math.max(qrAmt(),Math.min(qiMax(),(S.qb.c||0)*5))){const b=S.qb;S.qb=null;S.act={t:'skill',sk:b.sk,id:b.id,prog:0};}
   if(S.rz!=null&&S.act&&S.act.sk==='meditate'&&S.hp>=maxHp()){const zi=S.rz;S.rz=null;S.act={t:'combat',z:zi,prog:0,mp:0,rp:0,heat:0};S.cm=null;L('調息完畢，重返'+ZONES[zi].n);}
@@ -824,17 +825,14 @@ function rest(zi,back){const a=SK.meditate.acts.filter(x=>!actLocked('meditate',
 // spend qi on as many layers as affordable, with one log line
 // 靈氣調度: S.qr% of the cap is kept back from auto 升層 for actions; when an action runs short it switches to 修行
 // and comes back once qi is at that reserve again (S.qb = the action to return to). Never more than the cap minus the next layer.
-const QR_OPT=[0,20,40,60], qrAmt=()=>!S.qr?0:S.layer>=10?Math.round(qiMax()*S.qr/100):Math.min(Math.round(qiMax()*S.qr/100),Math.max(0,qiMax()-layerCost()));
+const QR_OPT=[0,20,40,60], qrAmt=()=>!S.qr?0:Math.round(qiMax()*S.qr/100);
 const bestMed=()=>SK.meditate.acts.filter(x=>!actLocked('meditate',x)).pop();
 function qiBreak(sk,a){S.qb={sk,id:a.id,c:qiUse(sk,a)};S.act={t:'skill',sk:'meditate',id:bestMed().id,prog:0};if(T)T.qb=(T.qb||0)+1;dirty=true;}
-function autoLayer(){
-  const from=S.layer;while(S.layer<10&&S.qi-layerCost()>=qrAmt()){S.qi-=layerCost();S.layer++;}
-  if(S.layer>from){L('修為精進，達到'+realmName(),'up');if(T)T.layers=(T.layers||0)+S.layer-from;}
-}
+// 升層 is always the player's call: layers 1–10 are milestones (全屬性 +2 each), 11–13 are 壓境 (+5% breakthrough chance)
 function layerUp(){
-  if(S.layer<10||S.layer>=LMAX||S.realm>=TOP||S.qi<layerCost())return;
+  if(S.layer>=LMAX||S.realm>=TOP&&S.layer>=10||S.qi<layerCost())return;
   S.qi-=layerCost();S.layer++;
-  L('壓境修煉，達到'+realmName()+'，突破成功率 +5%','up');
+  L(S.layer<=10?'修為精進，踏入'+realmName()+'：全屬性 +2':'壓境修煉，達到'+realmName()+'，突破成功率 +5%','up');
 }
 // 天劫: every breakthrough from 築基 on starts with lightning you can only endure (no dodge, no pills).
 // Each strike hits 生命 and 靈氣: while qi covers a strike's qi cost (靈氣護體) the 生命 damage is halved,
@@ -1132,8 +1130,8 @@ function realmCard(ex){
   if(S.layer<10){
     const c=layerCost();
     return '<div class="card wide">'+foldH('lv','修煉：'+realmName()+' → '+layerName(S.layer+1),'<span class="tag num">'+S.layer+' / 10</span>')+qiBar(c)
-      +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+(qrAmt()?'（另保留 '+fmt(qrAmt())+'，共需 '+fmt(c+qrAmt())+'）':'')+'</p>'
-      +sumL+(mdOpen.lv?'<p>靈氣足夠時自動升層。每層：全屬性 +2；突破成功：全屬性 +10。修到十層後可嘗試突破，或繼續壓境修煉。</p>'+ex:'')+'</div>';
+      +'<div class="row" style="align-items:center;gap:8px"><p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'</p><button class="btn'+(S.qi>=c?' pri breathe" style="flex:none;animation-delay:-'+Date.now()%2400+'ms"':'" style="flex:none"')+' data-a="layer" '+(S.qi>=c?'':off('靈氣差 '+fmt(c-S.qi)))+'>升層</button></div>'
+      +sumL+(mdOpen.lv?'<p>靈氣足夠時按「升層」踏入下一層。每層：全屬性 +2；突破成功：全屬性 +10。修到十層後可嘗試突破，或繼續壓境修煉。</p>'+ex:'')+'</div>';
   }
   // 壓境 lives inside the 境界突破 card: one line + button, its rules only when expanded
   const lc=layerCost(),over=S.layer<LMAX?'<div class="row" style="align-items:center;gap:8px;margin-top:8px"><p class="num">壓境 '+S.layer+' / '+LMAX+'　靈氣 '+fmt(S.qi)+' / '+fmt(lc)+'</p>'
@@ -1152,7 +1150,7 @@ function skillPanel(sk){
   let h=skillHead(sk)+'<div class="grid">';
   // 靈氣調度 and 靈石輔助 live inside the 修煉／境界突破 card's expanded part
   if(sk==='meditate'){let ex='';
-    if(isOpen('gather'))ex+='<h4 class="sub"><span>靈氣調度</span>'+(S.qb?'<span class="tag hi">回氣中</span>':'<span class="tag">'+(S.qr?'保留 '+S.qr+'%':'不保留')+'</span>')+'</h4>'+('<p>'+(S.qr?'自動升層時保留 '+fmt(qrAmt())+' 靈氣（上限的 '+S.qr+'%）給採集、煉製；行動時靈氣不夠，會自動轉去修行，回到保留量再接著做'+(S.qb?'（目前回氣後續「'+getAct(S.qb.sk,S.qb.id).n+'」）':'')+'。保留越多，行動越順，升層越慢。':'不保留：靈氣一夠就自動升層。採集、煉製時靈氣不夠會常常失敗。')+'</p>'
+    if(isOpen('gather'))ex+='<h4 class="sub"><span>靈氣調度</span>'+(S.qb?'<span class="tag hi">回氣中</span>':'<span class="tag">'+(S.qr?'保留 '+S.qr+'%':'不保留')+'</span>')+'</h4>'+('<p>'+(S.qr?'採集、煉製時靈氣不夠，會自動轉去修行，回到 '+fmt(qrAmt())+' 靈氣（上限的 '+S.qr+'%）再接著做'+(S.qb?'（目前回氣後續「'+getAct(S.qb.sk,S.qb.id).n+'」）':'')+'。保留越多，每次回氣越久，行動越不容易中斷。':'不保留：採集、煉製時靈氣不夠會常常失敗。')+'</p>'
       +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+QR_OPT.map(v=>'<button class="btn'+(S.qr===v?' pri':'')+'" data-a="qr" data-v="'+v+'" aria-pressed="'+(S.qr===v)+'" aria-label="'+(v?'保留 '+v+'%':'不保留')+'">'+v+'%</button>').join('')+'</div>');
     if(isOpen('market')){const rate=ssRate(),ma=S.act&&S.act.sk==='meditate'?getAct('meditate',S.act.id):SK.meditate.acts.filter(a=>!actLocked(sk,a)).slice(-1)[0],
       qpm=ma?Math.round(ma.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())*60000/interval('meditate',ma):0;
@@ -1533,7 +1531,6 @@ function showOffline(t,ms){
   if(t.stones)li.push('靈石 +'+fmt(t.stones));
   if(t.qi)li.push('靈氣 +'+fmt(t.qi));
   if(t.ul)li.push('新功能開放：'+t.ul.join('、'));
-  if(t.layers)li.push('修為提升 '+t.layers+' 層，達到'+realmName());
   if(t.runs)li.push('完成歷練 '+t.runs+' 趟');
   if(t.kills)li.push('擊敗妖獸 '+t.kills+' 場'+(t.yg?'，因果 +'+t.yg:''));
   for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
