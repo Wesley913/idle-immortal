@@ -169,9 +169,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.52';
+const VERSION='0.02.53';
 const PATCH_NOTES=[
-  ['0.02.52','2026-12-05',['恢復手動升層：一到十層每層都要自己按「升層」，靈氣足夠時按鈕會呼吸提醒；升層時提示全屬性 +2','靈氣調度改為只管「行動時靈氣不夠就先修行回氣」，不再影響升層']],
+  ['0.02.53','2026-12-05',['取消靈氣調度：行動時靈氣不夠不再自動轉去修行回氣（靈氣不足時照舊會常常失敗）']],
+ ['0.02.52','2026-12-05',['恢復手動升層：一到十層每層都要自己按「升層」，靈氣足夠時按鈕會呼吸提醒；升層時提示全屬性 +2','靈氣調度改為只管「行動時靈氣不夠就先修行回氣」，不再影響升層']],
  ['0.02.51','2026-12-05',['右上角靈氣提醒分兩段：95% 以上數字變警示色；全滿時再加上緩慢發光（減少動態效果與灰階主題不發光）']],
  ['0.02.50','2026-12-05',['修正修行手段卡片名稱被擠成直排','靈氣已滿不再寫在卡片文字裡：修行手段的靈氣收益改為刪除線變淡，右上角靈氣數字變成警示色']],
  ['0.02.49','2026-12-04',['換上一整套新圖示（使用者生成）：修煉、煉體、奇功（卷軸）、靈草（三葉草）、礦材（晶簇）、釣魚（魚鉤）、養殖（蛋）、丹藥（丹丸）、武器（劍）、法寶（葫蘆）、陣圖、烹飪（鍋）、靈物（晶球）；導覽列的歷練改為山川、坊市改為牌樓']],
@@ -494,7 +495,7 @@ const THEMES=[['shan','山水'],['fairy','童話'],['cyber','賽博'],['gray','�
 // 語系: English swaps Chinese terms for English ones as HTML is written (longest term first); switching reloads the page.
 // shortcut: phase 1 covers names, labels and buttons only; longer descriptions and logs stay Chinese until later phases.
 const LKEY='ii_lang', LANG=(()=>{try{return localStorage.getItem(LKEY)}catch(e){}})()==='en'?'en':'zh';
-const EN_DICT={"肥宅快樂水":"Cola","氣精神":"Sta/Foc/Spi","特濃咖啡":"Espresso","咖啡豆":"Coffee Bean","煮咖啡":"Brew Coffee","咖啡":"Coffee","食譜":"Recipe","神遊":"Spirit Wandering","造夢":"Dreamweaving","煉體":"Body Tempering","奇功":"Arcane Arts","體魄":"Physique","淬皮功":"Skin Tempering","煉肉訣":"Flesh Refining","鍛骨法":"Bone Forging","易筋經":"Sinew Changing","洗髓功":"Marrow Washing","換血訣":"Blood Renewal","鑄身法":"Body Casting","雷體功":"Thunder Body","混元體":"Primordial Body","養殖":"Breeding","蟲產":"Brood","族群":"Colony","每次":"per tend","百花蜂":"Flower Bee","金絲蠶":"Golden Silkworm","赤火蠍":"Fire Scorpion","寒冰蠶":"Ice Silkworm","噬金蟲":"Gold-eater Bug","血靈蠱":"Blood Gu","幽冥蝶":"Nether Butterfly","紫雷蜂":"Thunder Bee","混沌蠱":"Chaos Gu","靈蜜":"Spirit Honey","金蠶絲":"Golden Silk","蠍尾毒":"Scorpion Venom","冰蠶絲":"Ice Silk","金蟲甲":"Gold Bug Shell","血蠱精":"Blood Gu Essence","冥蝶粉":"Nether Dust","雷蜂蜜":"Thunder Honey","混沌蠱晶":"Chaos Gu Crystal","數值修仙傳":"Idle Immortal","另保留":"reserve","共需":"total","煉氣期":"Qi Refining","築基期":"Foundation","金丹期":"Golden Core","元嬰期":"Nascent Soul","化神期":"Deity Transformation","煉虛期":"Void Refining","合體期":"Body Integration","大乘期":"Mahayana","渡劫期":"Tribulation","一層":"Layer 1","二層":"Layer 2","三層":"Layer 3","四層":"Layer 4","五層":"Layer 5","六層":"Layer 6","七層":"Layer 7","八層":"Layer 8","九層":"Layer 9","十層":"Layer 10","十一層":"Layer 11","十二層":"Layer 12","十三層":"Layer 13","靈草":"Spirit Herb","凝露草":"Dewgrass","赤陽花":"Crimson Sun Flower","雪蓮":"Snow Lotus","千年靈芝":"Millennium Lingzhi","九轉仙草":"Ninefold Immortal Herb","冥河蓮":"Styx Lotus","紫雷竹":"Violet Thunder Bamboo","混沌青蓮":"Chaos Azure Lotus","凡鐵礦":"Iron Ore","青銅礦":"Bronze Ore","寒鐵礦":"Frost Iron Ore","赤銅礦":"Red Copper Ore","星隕鐵":"Meteor Iron","玄金礦":"Mystic Gold Ore","幽冥石":"Netherstone","紫雷晶":"Thunder Crystal","混沌神鐵":"Chaos Divine Iron","回春丹":"Rejuvenation Pill","凝露丹":"Dew Pill","赤陽丹":"Crimson Sun Pill","雪蓮丹":"Snow Lotus Pill","靈芝丹":"Lingzhi Pill","九轉丹":"Ninefold Pill","冥蓮丹":"Styx Lotus Pill","紫雷丹":"Thunder Pill","混沌丹":"Chaos Pill","凡鐵劍":"Iron Sword","青銅劍":"Bronze Sword","寒鐵劍":"Frost Iron Sword","赤銅劍":"Red Copper Sword","星隕劍":"Meteor Sword","玄金劍":"Mystic Gold Sword","幽冥劍":"Nether Sword","紫雷劍":"Thunder Sword","混沌劍":"Chaos Sword","凡鐵甲":"Iron Armor","青銅甲":"Bronze Armor","寒鐵甲":"Frost Iron Armor","赤銅甲":"Red Copper Armor","星隕甲":"Meteor Armor","玄金甲":"Mystic Gold Armor","幽冥甲":"Nether Armor","紫雷甲":"Thunder Armor","混沌甲":"Chaos Armor","狼牙":"Wolf Fang","山魈毛":"Mandrill Fur","虎骨":"Tiger Bone","火蜥鱗":"Fire Lizard Scale","冰蛟角":"Ice Jiao Horn","魔核":"Demon Core","鬼將令":"Ghost General Token","雷鵬羽":"Thunder Roc Feather","天魔心":"Heavenly Demon Heart","青鱗魚":"Azurescale Fish","銀線鯉":"Silverline Carp","赤鰭魚":"Redfin","寒潭鱘":"Cold Pool Sturgeon","靈紋鱖":"Runed Perch","玄背鯤":"Darkback Kun","冥河鮫":"Styx Shark","雷紋鰻":"Thunder Eel","混沌鰲":"Chaos Turtle","烤青鱗":"Grilled Azurescale","銀鯉湯":"Silver Carp Soup","赤鰭羹":"Redfin Broth","鱘魚膾":"Sturgeon Sashimi","燉靈鱖":"Braised Perch","鯤背炙":"Seared Kun","鮫珠粥":"Shark Pearl Congee","雷鰻煲":"Thunder Eel Stew","混沌鰲宴":"Chaos Turtle Feast","築基丹":"Foundation Pill","破境丹":"Realm-Breaking Pill","渡厄丹":"Calamity Pill","護身玉佩":"Guardian Jade","青銅鈴":"Bronze Bell","寒玉珠":"Frost Jade Bead","赤焰葫蘆":"Flame Gourd","星辰鏡":"Star Mirror","玄金印":"Mystic Gold Seal","幽冥幡":"Nether Banner","紫雷鐘":"Thunder Bell","混沌珠":"Chaos Orb","殺伐陣圖":"Slaughter Array","金剛陣圖":"Vajra Array","聚寶陣圖":"Treasure Array","上品":"Fine ","極品":"Supreme ","下品":"Low ","中品":"Mid ","狼皮":"Wolf Pelt","銀紋狼皮":"Silver Wolf Pelt","山魈毛皮":"Mandrill Hide","山魈靈果":"Mandrill Fruit","斑斕虎皮":"Striped Tiger Pelt","虎魄":"Tiger Amber","火蜥皮":"Fire Lizard Hide","赤炎晶":"Red Flame Crystal","冰蛟鱗甲":"Ice Jiao Scales","寒玉髓":"Frost Jade Marrow","魔將殘甲":"Demon Armor Shard","魔晶":"Demon Crystal","鬼將殘幡":"Ghost Banner Shred","幽冥玉":"Nether Jade","雷鵬翎":"Thunder Roc Plume","雷擊木":"Lightning Wood","天魔殘鎧":"Demon Lord Armor Shard","天魔血玉":"Demon Blood Jade","狼王牙":"Wolf King Fang","山魈王心":"Mandrill King Heart","白虎魂":"White Tiger Soul","炎蜥丹":"Flame Lizard Core","蛟龍珠":"Jiao Dragon Pearl","魔帥印":"Demon Marshal Seal","鬼王旗":"Ghost King Flag","雷鵬精魄":"Thunder Roc Essence","天魔元神":"Demon Lord Soul","洗髓靈乳":"Marrow Milk","凝金玄晶":"Gold Core Crystal","元嬰果":"Nascent Soul Fruit","化神花":"Deity Flower","虛空石":"Void Stone","合道晶":"Dao Union Crystal","大乘舍利":"Mahayana Relic","渡劫雷髓":"Thunder Marrow","靈露":"Spirit Dew","靈晶":"Spirit Crystal","回氣丹":"Stamina Pill","清心香":"Clarity Incense","養神丹":"Spirit Pill","赭殼靈蛋":"Ochre Egg","碧殼靈蛋":"Jade Egg","雲紋靈蛋":"Cloud Egg","後山野林":"Back Hill Woods","幽暗山谷":"Gloom Valley","妖獸森林":"Beast Forest","赤炎洞":"Flame Cave","玄冰淵":"Ice Abyss","魔域邊境":"Demon Frontier","九幽冥河":"Ninefold Styx","雷澤":"Thunder Marsh","天外戰場":"Outer Battlefield","血煞":"Blood-Fiend ","野狼":"Wild Wolf","狼王":"Wolf King","山魈王":"Mandrill King","山魈":"Mandrill","白額虎王":"Tiger King","妖虎":"Demon Tiger","炎蜥王":"Flame Lizard King","火蜥":"Fire Lizard","冰蛟龍":"Ice Jiao Dragon","冰蛟":"Ice Jiao","魔帥":"Demon Marshal","魔將":"Demon General","鬼王":"Ghost King","鬼將":"Ghost General","雷鵬王":"Thunder Roc King","雷鵬":"Thunder Roc","天魔尊":"Demon Lord","天魔":"Heavenly Demon","吐納引氣":"Breath Guiding","液化淬體":"Liquid Tempering","固化靈力":"Solidify Power","凝練元神":"Refine the Soul","感悟天地":"Heaven's Insight","靈肉合一":"Spirit-Body Union","凝聚法相":"Dharma Form","虛空悟道":"Void Enlightenment","融合規則":"Fuse the Laws","礦材":"Ores","釣魚":"Fishing","丹藥":"Pills","武器":"Weapons","法寶":"Treasures","陣圖":"Arrays","烹飪":"Cooking","靈物":"Spirit Objects","靈丹":"Elixirs","兵器":"Weapon","護甲":"Armor","戰利品":"Loot","首領材料":"Boss Materials","天材地寶":"Heavenly Treasures","消耗品":"Consumables","伴生物品":"Byproducts","靈獸蛋":"Beast Eggs","魚獲":"Fish","料理":"Dishes","聚靈陣":"Qi Array","靈脈":"Spirit Vein","丹房與鍛爐":"Alchemy & Forge","演武場":"Training Ground","荒山洞府":"Barren Cave","青竹小築":"Bamboo Lodge","靈泉別院":"Spring Villa","雲霧山莊":"Cloud Manor","紫府仙居":"Violet Residence","玄天福地":"Blessed Land","太虛洞天":"Void Grotto","九霄仙宮":"Ninth Heaven Palace","混元聖境":"Primordial Realm","尋寶靈鼠":"Treasure Rat","碧水靈龜":"Jade Turtle","青羽靈鶴":"Azure Crane","根骨":"Constitution","靈力":"Spirit Power","身法":"Agility","神識受損":"Sense Damaged","神識":"Divine Sense","悟性":"Insight","福緣":"Luck","疲憊":"Tired","恍神":"Dazed","分心":"Distracted","正常":"Normal","修行日誌":"Journal","修行":"Cultivate","採集":"Gather","煉製":"Craft","歷練":"Adventure","坊市":"Market","設定":"Settings","角色":"Character","圖鑑":"Codex","儲物戒":"Storage Ring","洞府":"Abode","仙緣":"Fate","靈田":"Spirit Field","靈寵":"Spirit Pet","版本":"Version","靈石輔助修行":"Stone-Assisted Cultivation","靈氣調度":"Qi Reserve","靈石":"Spirit Stones","靈氣":"Qi","<small>氣</small>":"<small>Sta</small>","<small>精</small>":"<small>Foc</small>","<small>神</small>":"<small>Spi</small>","境界突破":"Breakthrough","壓境修煉":"Suppress","壓境":"Suppress","修煉":"Cultivation","成功率":"Success","修行需":"Cultivate needs","已滿級":"Max level","經驗":"XP","產出":"Output","持有":"Owned","進行中":"Running","靜坐中，尚未選擇行動":"Idle, no action chosen","開始":"Start","停止":"Stop","升級":"Upgrade","擴充":"Expand","擴建":"Expand","出戰":"Fight","撤退":"Retreat","收成":"Harvest","全售":"Sell all","售 1":"Sell 1","解除鎖定":"Unlock","鎖定":"Lock","裝備":"Gear","卸下":"Unequip","服用":"Use","關閉":"Close","整批賣出":"Sell batch","切換主題":"Switch theme","主題":"Theme","山水":"Landscape","童話":"Fairytale","賽博":"Cyber","灰階":"Grayscale","全部":"All","材料":"Materials","食物":"Food","財物":"Valuables","其他":"Other","已達上限":"Maxed","不保留":"None","保留":"Keep","自動撤退":"Auto Retreat","不撤退":"Never","求緣一次":"Seek once","十連":"Seek ×10","因果":"Karma","作者":"Author","語言":"Language"};
+const EN_DICT={"肥宅快樂水":"Cola","氣精神":"Sta/Foc/Spi","特濃咖啡":"Espresso","咖啡豆":"Coffee Bean","煮咖啡":"Brew Coffee","咖啡":"Coffee","食譜":"Recipe","神遊":"Spirit Wandering","造夢":"Dreamweaving","煉體":"Body Tempering","奇功":"Arcane Arts","體魄":"Physique","淬皮功":"Skin Tempering","煉肉訣":"Flesh Refining","鍛骨法":"Bone Forging","易筋經":"Sinew Changing","洗髓功":"Marrow Washing","換血訣":"Blood Renewal","鑄身法":"Body Casting","雷體功":"Thunder Body","混元體":"Primordial Body","養殖":"Breeding","蟲產":"Brood","族群":"Colony","每次":"per tend","百花蜂":"Flower Bee","金絲蠶":"Golden Silkworm","赤火蠍":"Fire Scorpion","寒冰蠶":"Ice Silkworm","噬金蟲":"Gold-eater Bug","血靈蠱":"Blood Gu","幽冥蝶":"Nether Butterfly","紫雷蜂":"Thunder Bee","混沌蠱":"Chaos Gu","靈蜜":"Spirit Honey","金蠶絲":"Golden Silk","蠍尾毒":"Scorpion Venom","冰蠶絲":"Ice Silk","金蟲甲":"Gold Bug Shell","血蠱精":"Blood Gu Essence","冥蝶粉":"Nether Dust","雷蜂蜜":"Thunder Honey","混沌蠱晶":"Chaos Gu Crystal","數值修仙傳":"Idle Immortal","另保留":"reserve","共需":"total","煉氣期":"Qi Refining","築基期":"Foundation","金丹期":"Golden Core","元嬰期":"Nascent Soul","化神期":"Deity Transformation","煉虛期":"Void Refining","合體期":"Body Integration","大乘期":"Mahayana","渡劫期":"Tribulation","一層":"Layer 1","二層":"Layer 2","三層":"Layer 3","四層":"Layer 4","五層":"Layer 5","六層":"Layer 6","七層":"Layer 7","八層":"Layer 8","九層":"Layer 9","十層":"Layer 10","十一層":"Layer 11","十二層":"Layer 12","十三層":"Layer 13","靈草":"Spirit Herb","凝露草":"Dewgrass","赤陽花":"Crimson Sun Flower","雪蓮":"Snow Lotus","千年靈芝":"Millennium Lingzhi","九轉仙草":"Ninefold Immortal Herb","冥河蓮":"Styx Lotus","紫雷竹":"Violet Thunder Bamboo","混沌青蓮":"Chaos Azure Lotus","凡鐵礦":"Iron Ore","青銅礦":"Bronze Ore","寒鐵礦":"Frost Iron Ore","赤銅礦":"Red Copper Ore","星隕鐵":"Meteor Iron","玄金礦":"Mystic Gold Ore","幽冥石":"Netherstone","紫雷晶":"Thunder Crystal","混沌神鐵":"Chaos Divine Iron","回春丹":"Rejuvenation Pill","凝露丹":"Dew Pill","赤陽丹":"Crimson Sun Pill","雪蓮丹":"Snow Lotus Pill","靈芝丹":"Lingzhi Pill","九轉丹":"Ninefold Pill","冥蓮丹":"Styx Lotus Pill","紫雷丹":"Thunder Pill","混沌丹":"Chaos Pill","凡鐵劍":"Iron Sword","青銅劍":"Bronze Sword","寒鐵劍":"Frost Iron Sword","赤銅劍":"Red Copper Sword","星隕劍":"Meteor Sword","玄金劍":"Mystic Gold Sword","幽冥劍":"Nether Sword","紫雷劍":"Thunder Sword","混沌劍":"Chaos Sword","凡鐵甲":"Iron Armor","青銅甲":"Bronze Armor","寒鐵甲":"Frost Iron Armor","赤銅甲":"Red Copper Armor","星隕甲":"Meteor Armor","玄金甲":"Mystic Gold Armor","幽冥甲":"Nether Armor","紫雷甲":"Thunder Armor","混沌甲":"Chaos Armor","狼牙":"Wolf Fang","山魈毛":"Mandrill Fur","虎骨":"Tiger Bone","火蜥鱗":"Fire Lizard Scale","冰蛟角":"Ice Jiao Horn","魔核":"Demon Core","鬼將令":"Ghost General Token","雷鵬羽":"Thunder Roc Feather","天魔心":"Heavenly Demon Heart","青鱗魚":"Azurescale Fish","銀線鯉":"Silverline Carp","赤鰭魚":"Redfin","寒潭鱘":"Cold Pool Sturgeon","靈紋鱖":"Runed Perch","玄背鯤":"Darkback Kun","冥河鮫":"Styx Shark","雷紋鰻":"Thunder Eel","混沌鰲":"Chaos Turtle","烤青鱗":"Grilled Azurescale","銀鯉湯":"Silver Carp Soup","赤鰭羹":"Redfin Broth","鱘魚膾":"Sturgeon Sashimi","燉靈鱖":"Braised Perch","鯤背炙":"Seared Kun","鮫珠粥":"Shark Pearl Congee","雷鰻煲":"Thunder Eel Stew","混沌鰲宴":"Chaos Turtle Feast","築基丹":"Foundation Pill","破境丹":"Realm-Breaking Pill","渡厄丹":"Calamity Pill","護身玉佩":"Guardian Jade","青銅鈴":"Bronze Bell","寒玉珠":"Frost Jade Bead","赤焰葫蘆":"Flame Gourd","星辰鏡":"Star Mirror","玄金印":"Mystic Gold Seal","幽冥幡":"Nether Banner","紫雷鐘":"Thunder Bell","混沌珠":"Chaos Orb","殺伐陣圖":"Slaughter Array","金剛陣圖":"Vajra Array","聚寶陣圖":"Treasure Array","上品":"Fine ","極品":"Supreme ","下品":"Low ","中品":"Mid ","狼皮":"Wolf Pelt","銀紋狼皮":"Silver Wolf Pelt","山魈毛皮":"Mandrill Hide","山魈靈果":"Mandrill Fruit","斑斕虎皮":"Striped Tiger Pelt","虎魄":"Tiger Amber","火蜥皮":"Fire Lizard Hide","赤炎晶":"Red Flame Crystal","冰蛟鱗甲":"Ice Jiao Scales","寒玉髓":"Frost Jade Marrow","魔將殘甲":"Demon Armor Shard","魔晶":"Demon Crystal","鬼將殘幡":"Ghost Banner Shred","幽冥玉":"Nether Jade","雷鵬翎":"Thunder Roc Plume","雷擊木":"Lightning Wood","天魔殘鎧":"Demon Lord Armor Shard","天魔血玉":"Demon Blood Jade","狼王牙":"Wolf King Fang","山魈王心":"Mandrill King Heart","白虎魂":"White Tiger Soul","炎蜥丹":"Flame Lizard Core","蛟龍珠":"Jiao Dragon Pearl","魔帥印":"Demon Marshal Seal","鬼王旗":"Ghost King Flag","雷鵬精魄":"Thunder Roc Essence","天魔元神":"Demon Lord Soul","洗髓靈乳":"Marrow Milk","凝金玄晶":"Gold Core Crystal","元嬰果":"Nascent Soul Fruit","化神花":"Deity Flower","虛空石":"Void Stone","合道晶":"Dao Union Crystal","大乘舍利":"Mahayana Relic","渡劫雷髓":"Thunder Marrow","靈露":"Spirit Dew","靈晶":"Spirit Crystal","回氣丹":"Stamina Pill","清心香":"Clarity Incense","養神丹":"Spirit Pill","赭殼靈蛋":"Ochre Egg","碧殼靈蛋":"Jade Egg","雲紋靈蛋":"Cloud Egg","後山野林":"Back Hill Woods","幽暗山谷":"Gloom Valley","妖獸森林":"Beast Forest","赤炎洞":"Flame Cave","玄冰淵":"Ice Abyss","魔域邊境":"Demon Frontier","九幽冥河":"Ninefold Styx","雷澤":"Thunder Marsh","天外戰場":"Outer Battlefield","血煞":"Blood-Fiend ","野狼":"Wild Wolf","狼王":"Wolf King","山魈王":"Mandrill King","山魈":"Mandrill","白額虎王":"Tiger King","妖虎":"Demon Tiger","炎蜥王":"Flame Lizard King","火蜥":"Fire Lizard","冰蛟龍":"Ice Jiao Dragon","冰蛟":"Ice Jiao","魔帥":"Demon Marshal","魔將":"Demon General","鬼王":"Ghost King","鬼將":"Ghost General","雷鵬王":"Thunder Roc King","雷鵬":"Thunder Roc","天魔尊":"Demon Lord","天魔":"Heavenly Demon","吐納引氣":"Breath Guiding","液化淬體":"Liquid Tempering","固化靈力":"Solidify Power","凝練元神":"Refine the Soul","感悟天地":"Heaven's Insight","靈肉合一":"Spirit-Body Union","凝聚法相":"Dharma Form","虛空悟道":"Void Enlightenment","融合規則":"Fuse the Laws","礦材":"Ores","釣魚":"Fishing","丹藥":"Pills","武器":"Weapons","法寶":"Treasures","陣圖":"Arrays","烹飪":"Cooking","靈物":"Spirit Objects","靈丹":"Elixirs","兵器":"Weapon","護甲":"Armor","戰利品":"Loot","首領材料":"Boss Materials","天材地寶":"Heavenly Treasures","消耗品":"Consumables","伴生物品":"Byproducts","靈獸蛋":"Beast Eggs","魚獲":"Fish","料理":"Dishes","聚靈陣":"Qi Array","靈脈":"Spirit Vein","丹房與鍛爐":"Alchemy & Forge","演武場":"Training Ground","荒山洞府":"Barren Cave","青竹小築":"Bamboo Lodge","靈泉別院":"Spring Villa","雲霧山莊":"Cloud Manor","紫府仙居":"Violet Residence","玄天福地":"Blessed Land","太虛洞天":"Void Grotto","九霄仙宮":"Ninth Heaven Palace","混元聖境":"Primordial Realm","尋寶靈鼠":"Treasure Rat","碧水靈龜":"Jade Turtle","青羽靈鶴":"Azure Crane","根骨":"Constitution","靈力":"Spirit Power","身法":"Agility","神識受損":"Sense Damaged","神識":"Divine Sense","悟性":"Insight","福緣":"Luck","疲憊":"Tired","恍神":"Dazed","分心":"Distracted","正常":"Normal","修行日誌":"Journal","修行":"Cultivate","採集":"Gather","煉製":"Craft","歷練":"Adventure","坊市":"Market","設定":"Settings","角色":"Character","圖鑑":"Codex","儲物戒":"Storage Ring","洞府":"Abode","仙緣":"Fate","靈田":"Spirit Field","靈寵":"Spirit Pet","版本":"Version","靈石輔助修行":"Stone-Assisted Cultivation","靈石":"Spirit Stones","靈氣":"Qi","<small>氣</small>":"<small>Sta</small>","<small>精</small>":"<small>Foc</small>","<small>神</small>":"<small>Spi</small>","境界突破":"Breakthrough","壓境修煉":"Suppress","壓境":"Suppress","修煉":"Cultivation","成功率":"Success","修行需":"Cultivate needs","已滿級":"Max level","經驗":"XP","產出":"Output","持有":"Owned","進行中":"Running","靜坐中，尚未選擇行動":"Idle, no action chosen","開始":"Start","停止":"Stop","升級":"Upgrade","擴充":"Expand","擴建":"Expand","出戰":"Fight","撤退":"Retreat","收成":"Harvest","全售":"Sell all","售 1":"Sell 1","解除鎖定":"Unlock","鎖定":"Lock","裝備":"Gear","卸下":"Unequip","服用":"Use","關閉":"Close","整批賣出":"Sell batch","切換主題":"Switch theme","主題":"Theme","山水":"Landscape","童話":"Fairytale","賽博":"Cyber","灰階":"Grayscale","全部":"All","材料":"Materials","食物":"Food","財物":"Valuables","其他":"Other","已達上限":"Maxed","不保留":"None","保留":"Keep","自動撤退":"Auto Retreat","不撤退":"Never","求緣一次":"Seek once","十連":"Seek ×10","因果":"Karma","作者":"Author","語言":"Language"};
 const EN_PUNC={'、':', ','：':': ','，':', ','（':' (','）':')','。':'. ','；':'; '};let enRe=null;
 function trEN(h){if(!enRe)enRe=new RegExp(Object.keys(EN_DICT).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
   return String(h).replace(enRe,m=>EN_DICT[m]).replace(/[、：，（）。；]/g,c=>EN_PUNC[c]);}
@@ -505,7 +506,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:0,yg:0,tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,rz:null,qr:0,qb:null,dt:0,pet:{cur:null,h:null},rv:1,rcp:{},qg:{},idle:0,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},ss:0,yg:0,tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,rz:null,dt:0,pet:{cur:null,h:null},rv:1,rcp:{},qg:{},idle:0,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={},mdOpen={};let notesOpen=false,brkOpen=false;// brkOpen: 境界突破 details fold away until the player wants to break through
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -645,7 +646,6 @@ let qiWarn=false;
 function complete(sk,a){
   if(!hasInputs(a))return '材料不足';
   if(!outRoom(a))return '儲物戒已滿';
-  if(S.qr&&S.qi<qiUse(sk,a)){qiBreak(sk,a);return null;}
   // 釣魚 never costs 精; casts quietly restore it (and 神): a little on an empty cast, a lot on a catch (not shown to the player on purpose)
   if(isFish(a)&&Math.random()>=BITE_P){
     // an empty cast sometimes snags a same-tier herb or ore instead; that costs 氣 and 靈氣 like a catch but gives no 採集 xp
@@ -781,7 +781,6 @@ function step(dt){
   if(!fk||S.act.sk==='wander'||(S.act.sk==='gather'&&isFish(getAct('gather',S.act.id))))S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-1*dt/60000);}
   checkUnlocks();
   // back only with enough for a few actions, so a zero reserve (or 神識受損) cannot bounce between the two every step
-  if(S.qb&&S.act&&S.act.sk==='meditate'&&S.qi>=Math.max(qrAmt(),Math.min(qiMax(),(S.qb.c||0)*5))){const b=S.qb;S.qb=null;S.act={t:'skill',sk:b.sk,id:b.id,prog:0};}
   if(S.rz!=null&&S.act&&S.act.sk==='meditate'&&S.hp>=maxHp()){const zi=S.rz;S.rz=null;S.act={t:'combat',z:zi,prog:0,mp:0,rp:0,heat:0};S.cm=null;L('調息完畢，重返'+ZONES[zi].n);}
   if(!S.act)return;
   if(S.fm&&S.act.t==='combat'&&(S.fm.left-=dt)<=0){L(ITEMS[S.fm.i].n+'效力已盡');S.fm=null;}
@@ -809,25 +808,20 @@ function start(sk,id){
   if(S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===id){stop();return;}
   if(!hasInputs(a)){L('材料不足','bad');return;}
   if(!outRoom(a)){L('儲物戒已滿，請先出售或擴充','bad');return;}
-  S.act={t:'skill',sk,id,prog:0};S.cm=null;S.rz=null;S.qb=null;
+  S.act={t:'skill',sk,id,prog:0};S.cm=null;S.rz=null;
 }
 function fight(zi){
   const z=ZONES[zi];if(lv('sword')<z.lv||S.realm<z.rl)return;
   if(S.act&&S.act.t==='combat'&&S.act.z===zi){stop();return;}
   if(S.hp<maxHp()*Math.max(FIGHT_MIN,(S.ar||0)/100)){L('生命不足一半，先修行調息，回滿後自動出戰');rest(zi);return;}
-  S.act={t:'combat',z:zi,prog:0,mp:0,rp:0,heat:0};S.cm=null;S.rz=null;S.qb=null;pillOut=false;
+  S.act={t:'combat',z:zi,prog:0,mp:0,rp:0,heat:0};S.cm=null;S.rz=null;pillOut=false;
 }
-function stop(){S.act=null;S.cm=null;S.rz=null;S.qb=null;dirty=true;}
+function stop(){S.act=null;S.cm=null;S.rz=null;dirty=true;}
 // 調息: leave the fight for the best 修行 step; only a manual 出戰 at low 生命 goes back to zone zi once full (S.rz).
 // Defeat or auto-retreat does not return, so idling in 歷練 needs enough pills.
 const FIGHT_MIN=0.5;
 function rest(zi,back){const a=SK.meditate.acts.filter(x=>!actLocked('meditate',x)).pop();S.act={t:'skill',sk:'meditate',id:a.id,prog:0};S.cm=null;S.rz=back===false?null:zi;dirty=true;}
 // spend qi on as many layers as affordable, with one log line
-// 靈氣調度: S.qr% of the cap is kept back from auto 升層 for actions; when an action runs short it switches to 修行
-// and comes back once qi is at that reserve again (S.qb = the action to return to). Never more than the cap minus the next layer.
-const QR_OPT=[0,20,40,60], qrAmt=()=>!S.qr?0:Math.round(qiMax()*S.qr/100);
-const bestMed=()=>SK.meditate.acts.filter(x=>!actLocked('meditate',x)).pop();
-function qiBreak(sk,a){S.qb={sk,id:a.id,c:qiUse(sk,a)};S.act={t:'skill',sk:'meditate',id:bestMed().id,prog:0};if(T)T.qb=(T.qb||0)+1;dirty=true;}
 // 升層 is always the player's call: layers 1–10 are milestones (全屬性 +2 each), 11–13 are 壓境 (+5% breakthrough chance)
 function layerUp(){
   if(S.layer>=LMAX||S.realm>=TOP&&S.layer>=10||S.qi<layerCost())return;
@@ -1028,7 +1022,7 @@ function realmName(){return REALMS[S.realm]+' '+layerName(S.layer);}
 function actLabel(){
   if(!S.act)return null;
   if(S.act.t==='combat')return '歷練　'+ZONES[S.act.z].n+(S.cm?'　'+foe().m:'　探索中');
-  return SK[S.act.sk].n+'　'+getAct(S.act.sk,S.act.id).n+(S.qb?'（回氣後續'+getAct(S.qb.sk,S.qb.id).n+'）':'');
+  return SK[S.act.sk].n+'　'+getAct(S.act.sk,S.act.id).n;
 }
 function actPct(){
   if(!S.act)return 0;
@@ -1123,7 +1117,7 @@ function actCard(sk,a){
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>');
 }
 function realmCard(ex){
-  const sum=[S.qb?'回氣中':S.qr&&'保留 '+S.qr+'%',S.ss>0&&'靈石輔助 剩 '+Math.ceil(S.ss/60000)+' 分'].filter(Boolean),
+  const sum=[S.ss>0&&'靈石輔助 剩 '+Math.ceil(S.ss/60000)+' 分'].filter(Boolean),
     sumL=sum.length?'<p class="num" style="font-size:12.5px;color:var(--ink2)">'+sum.join('　')+'</p>':'';
   if(S.realm>=TOP&&S.layer>=10)return '<div class="card wide">'+foldH('lv',realmName())+'<p>渡劫圓滿，已登此界之巔。繼續精進功底、洞府與各項技藝。</p>'+sumL+(mdOpen.lv?ex:'')+'</div>';
   const qiBar=c=>'<div class="bar qi"><i data-k="q" style="width:'+Math.min(100,S.qi/c*100)+'%"></i></div>';
@@ -1148,10 +1142,8 @@ function realmCard(ex){
 }
 function skillPanel(sk){
   let h=skillHead(sk)+'<div class="grid">';
-  // 靈氣調度 and 靈石輔助 live inside the 修煉／境界突破 card's expanded part
+  // 靈石輔助 lives inside the 修煉／境界突破 card's expanded part
   if(sk==='meditate'){let ex='';
-    if(isOpen('gather'))ex+='<h4 class="sub"><span>靈氣調度</span>'+(S.qb?'<span class="tag hi">回氣中</span>':'<span class="tag">'+(S.qr?'保留 '+S.qr+'%':'不保留')+'</span>')+'</h4>'+('<p>'+(S.qr?'採集、煉製時靈氣不夠，會自動轉去修行，回到 '+fmt(qrAmt())+' 靈氣（上限的 '+S.qr+'%）再接著做'+(S.qb?'（目前回氣後續「'+getAct(S.qb.sk,S.qb.id).n+'」）':'')+'。保留越多，每次回氣越久，行動越不容易中斷。':'不保留：採集、煉製時靈氣不夠會常常失敗。')+'</p>'
-      +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+QR_OPT.map(v=>'<button class="btn'+(S.qr===v?' pri':'')+'" data-a="qr" data-v="'+v+'" aria-pressed="'+(S.qr===v)+'" aria-label="'+(v?'保留 '+v+'%':'不保留')+'">'+v+'%</button>').join('')+'</div>');
     if(isOpen('market')){const rate=ssRate(),ma=S.act&&S.act.sk==='meditate'?getAct('meditate',S.act.id):SK.meditate.acts.filter(a=>!actLocked(sk,a)).slice(-1)[0],
       qpm=ma?Math.round(ma.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())*60000/interval('meditate',ma):0;
       ex+='<h4 class="sub"><span>靈石輔助修行</span>'+(S.ss>0?'<span class="tag hi">剩 '+Math.ceil(S.ss/60000)+' 分</span>':'')+'</h4>'+('<p>修行時靈氣加倍。開啟時一次付清，依大境界每分鐘 '+fmt(rate)+' 靈石；只在修行中、靈氣未滿時計時，再選一次可加時。</p>'
@@ -1534,7 +1526,6 @@ function showOffline(t,ms){
   if(t.runs)li.push('完成歷練 '+t.runs+' 趟');
   if(t.kills)li.push('擊敗妖獸 '+t.kills+' 場'+(t.yg?'，因果 +'+t.yg:''));
   for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
-  if(t.qb)li.push('靈氣用完自動轉修行 '+t.qb+' 次');
   if(t.fails)li.push('靈氣不足，行動失敗 '+t.fails+' 次');
   if(t.pills)li.push('歷練中服用丹藥 '+t.pills+' 顆');
   if(t.died)li.push('途中重傷撤退，之後轉為修行調息');
@@ -1568,7 +1559,6 @@ document.addEventListener('click',function(e){
     case 'pour':pour();break;
     case 'sellpet':sellPet();break;
     case 'buyegg':buyEgg(+d.i);break;
-    case 'qr':S.qr=+d.v;if(!S.qr)S.qb=null;break;
     case 'buy':buyMk(+d.i);break;
     case 'buytc':buyTc();break;
     case 'bid':sellBid(+d.k,d.n);break;
@@ -1649,7 +1639,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,qrAmt,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();

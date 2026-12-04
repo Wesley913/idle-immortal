@@ -51,7 +51,6 @@ console.log('壓境 ok');
 {const a=d.SK.meditate.acts;assert(a.length===9&&a.map(x=>x.lv).join()==='1,15,30,45,60,72,82,90,95'&&a[8].n==='融合規則','nine steps');}
 console.log('steps ok');
 {const f=d.fmt;assert(f(9999)==='9,999'&&f(12345)==='12.3K'&&f(58330000)==='58.3M'&&f(1.3e9)==='1.3B'&&f(1.234e12)==='1.23T'&&f(999999)==='999K','kmbt '+[f(12345),f(58330000),f(1.3e9)]);}
-{d.S.ul.gather=true;go({tab:'meditate'});if(!els.panel.innerHTML.includes('data-a="qr"'))go(els.panel.innerHTML.includes('data-a="brk"')?{a:'brk'}:{a:'md',i:'lv'});assert(els.panel.innerHTML.includes('data-a="qr"')&&els.panel.innerHTML.includes('靈氣調度'),'qr inside realm card');}
 // 靈石輔助: pick a duration; per-minute stones by realm; clock only runs in 修行 below the cap
 {const s=d.S;s.realm=0;s.layer=1;s.qi=0;s.ss=0;s.ul.market=true;s.stones=100;go({a:'ss',v:'30'});assert(s.ss===0,'too poor for 30 min');
  s.stones=1e6;(()=>{go({tab:'meditate'});if(!els.panel.innerHTML.includes('data-a="ss"'))go(els.panel.innerHTML.includes('data-a="brk"')?{a:'brk'}:{a:'md',i:'lv'});})();go({a:'ss',v:'30'});assert(s.ss===0&&/class="btn pri" data-a="ss" data-v="30"/.test(els.panel.innerHTML),'first tap only highlights');go({a:'ss',v:'30'});assert(s.ss===30*60000&&s.stones===1e6-80*30,'30 min on, paid up front');d.start('meditate',0);const st=s.stones;d.advance(60000);

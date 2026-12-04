@@ -33,24 +33,8 @@ console.log('qi use ok');
  assert(S.log.some(e=>e.m.startsWith('靈氣耗盡')));
  go({tab:'combat'});assert(els.panel.innerHTML.includes('耗靈氣'));}
 console.log('combat qi ok');
-// 靈氣調度: short of qi an action goes to 修行 and comes back at the reserve (it no longer touches 升層)
+// 靈氣調度 removed: short of qi an action stays put (and may fail); qi alone never raises a layer
 {go({a:'stop'});S.realm=0;S.layer=3;S.en={j:100,q:100,s:100};S.cond={q:false,j:false,s:false};S.inv={};S.xp.meditate=0;
- S.qr=40;const res=d.qrAmt();assert(res===Math.round(d.qiMax()*0.4),'reserve '+res);
  S.qi=1e9;d.advance(100);assert(S.layer===3,'no auto layer');
- // gathering with no qi: switch to 修行, then come back
- S.qi=0;Math.random=()=>0.99;d.start('gather',0);d.advance(3100);
- assert(S.act.sk==='meditate'&&S.qb&&S.qb.sk==='gather'&&!S.inv.h0,'went to meditate');
- go({tab:'meditate'});assert(els.panel.innerHTML.includes('回氣中'),'folded summary shows 回氣中');
- for(let i=0;i<400&&S.act.sk==='meditate';i++)d.advance(3000);Math.random=R;
- assert(S.act.sk==='gather'&&S.act.id===0&&!S.qb,'back to gather '+JSON.stringify(S.act));
- // manual action cancels; 不保留 keeps the old failure rule
- S.qi=0;d.advance(3100);assert(S.qb);go({a:'stop'});assert(!S.qb);
- go({a:'qr',v:'0'});S.qi=0;d.start('gather',0);Math.random=()=>0.1;d.advance(3100);Math.random=R;assert(S.act.sk==='gather','no reserve: stays and fails');}
-console.log('reserve ok');
-// regression: at 十層 with 神識受損 the reserve must not be 0 and the game must not bounce every step
-{go({a:'stop'});S.realm=3;S.layer=10;S.qr=40;S.qi=0;S.en={j:0,q:0,s:0};S.cond={q:true,j:true,s:true};S.inv={};S.xp.gather=1e9;S.xp.meditate=1e9;
- assert(d.qrAmt()>0,'reserve at 十層 '+d.qrAmt());
- d.start('gather',3);d.advance(8000);assert(S.act.sk==='meditate'&&S.qb,'to meditate '+JSON.stringify(S.act));
- let flips=0,last=S.act.sk;for(let i=0;i<200;i++){d.advance(500);if(S.act.sk!==last){flips++;last=S.act.sk;}}
- assert(flips<=2,'no bouncing '+flips);}
-console.log('reserve bounce ok');
+ S.qi=0;d.start('gather',0);Math.random=()=>0.1;d.advance(3100);Math.random=R;assert(S.act.sk==='gather','stays on gather');go({a:'stop'});}
+console.log('no reserve ok');
