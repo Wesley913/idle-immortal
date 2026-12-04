@@ -18,3 +18,6 @@ for(let r=4;r<8;r++){S().layer=10;S().xp.vit=1e9;S().hp=d.maxHp();(d.mats(),d.br
 S().layer=10;S().hp=d.maxHp();(d.mats(),d.breakthrough());assert(S().realm===8,'no beyond 渡劫');Math.random=R;
 go({tab:'char'});assert(els.top.innerHTML.includes('渡劫期'));
 console.log('theme/realm9 ok');
+// English: longest term first, prefixes keep a space, punctuation converted
+{const t=d.trEN;assert(t('大乘期 十三層')==='Mahayana Layer 13'&&t('上品回春丹、凡鐵劍（持有 3）')==='Fine Rejuvenation Pill, Iron Sword (Owned 3)'&&t('山魈王心')==='Mandrill King Heart','trEN '+t('上品回春丹、凡鐵劍（持有 3）'));
+ go({tab:'set'});assert(els.panel.innerHTML.includes('data-a="lang"'),'language switch');}
