@@ -36,7 +36,7 @@ console.log('craft ok');
 // 咖啡: a missed cast may hook a bean; the 坊市 recipe (needs a bean) unlocks 煮咖啡; a cup restores 3 精, drinkable back to back
 {const R=Math.random;d.S.ul.market=true;d.S.rcp={};d.S.inv={};d.S.qi=1e6;go({a:'start',sk:'gather',id:'200'});Math.random=()=>0.01;
  // 0.01: below bite (0.03) would catch a fish, so use a miss roll then a coffee roll
- {const q=[0.5,0.5,0.01];Math.random=()=>q.length?q.shift():0.5;d.advance(3700);}Math.random=R;go({a:'stop'});assert(d.S.inv.cb===1,'bean '+JSON.stringify(d.S.inv));
+ {const q=[0.5,0.5,0.005];Math.random=()=>q.length?q.shift():0.5;d.advance(3700);}Math.random=R;go({a:'stop'});assert(d.S.inv.cb===1,'bean '+JSON.stringify(d.S.inv));
  go({tab:'craft'});go({a:'sub',sk:'craft',g:'烹飪'});assert(!els.panel.innerHTML.includes('煮咖啡'),'hidden before recipe');
  d.S.stones=1000;go({tab:'market'});assert(els.panel.innerHTML.includes('食譜：咖啡'),'recipe on sale');go({a:'buyrcp'});assert(d.S.rcp.coffee&&d.S.stones===0,'bought');
  go({tab:'craft'});go({a:'sub',sk:'craft',g:'烹飪'});assert(els.panel.innerHTML.includes('煮咖啡'),'brew shown');
@@ -46,6 +46,6 @@ console.log('craft ok');
  assert(d.S.inv.cfx===1&&!d.S.inv.cf,'strong '+JSON.stringify(d.S.inv));d.S.en.j=10;go({a:'use',i:'cfx'});assert(d.S.en.j===40,'30 精');}
 // 肥宅快樂水: a missed cast may hook one; it restores 氣, 精, 神 by 1 each
 {const R=Math.random;d.S.inv={};d.S.layer=10;d.S.xp.gather=1e9;go({a:'start',sk:'gather',id:'204'});
- {const q=[0.5,0.5,0.5,0.01];Math.random=()=>q.length?q.shift():0.5;d.advance(5500);}Math.random=R;go({a:'stop'});assert(d.S.inv.cola===1,'cola '+JSON.stringify(d.S.inv));
+ {const q=[0.5,0.5,0.5,0.005];Math.random=()=>q.length?q.shift():0.5;d.advance(5500);}Math.random=R;go({a:'stop'});assert(d.S.inv.cola===1,'cola '+JSON.stringify(d.S.inv));
  d.S.en={j:10,q:10,s:10};go({a:'use',i:'cola'});assert(d.S.en.j===11&&d.S.en.q===11&&d.S.en.s===11,'all +1');
  go({a:'info',i:'ys'});assert(els.modal.innerHTML.includes('神'),'single-energy item text still works');go({a:'closeModal'});}
