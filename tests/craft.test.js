@@ -42,3 +42,5 @@ console.log('craft ok');
  go({tab:'craft'});go({a:'sub',sk:'craft',g:'烹飪'});assert(els.panel.innerHTML.includes('煮咖啡'),'brew shown');
  d.S.inv={cb:4};{const R2=Math.random;Math.random=()=>0.99;go({a:'start',sk:'craft',id:'650'});d.advance(6200);Math.random=R2;}go({a:'stop'});// 0.99: no double outputassert(d.S.inv.cf===2&&!d.S.inv.cb,'brewed '+JSON.stringify(d.S.inv));
  d.S.en.j=50;go({a:'use',i:'cf'});go({a:'use',i:'cf'});assert(d.S.en.j===56&&!d.S.inv.cf,'drank two');}
+{const R=Math.random;d.S.rcp={coffee:1};d.S.inv={cb:2};Math.random=()=>0.05;go({a:'start',sk:'craft',id:'650'});d.advance(3100);Math.random=R;go({a:'stop'});
+ assert(d.S.inv.cfx===1&&!d.S.inv.cf,'strong '+JSON.stringify(d.S.inv));d.S.en.j=10;go({a:'use',i:'cfx'});assert(d.S.en.j===40,'30 精');}
