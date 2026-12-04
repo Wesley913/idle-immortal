@@ -32,4 +32,4 @@ console.log('craft ok');
 {d.S.ul.combat=true;d.S.inv={p0:2,bg0:4};d.S.xp.vit=0;d.S.act=null;go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'煉體'});
  assert(els.panel.innerHTML.includes('淬皮功')&&els.panel.innerHTML.includes('data-sk="vit"'),'煉體 tab');
  go({a:'start',sk:'vit',id:'0'});d.advance(4100);go({a:'stop'});assert(d.S.xp.vit>0&&d.S.inv.p0===1&&d.S.inv.bg0===2,'tempered '+JSON.stringify(d.S.inv));
- go({a:'sub',sk:'meditate',g:'奇功'});assert(els.panel.innerHTML.includes('奇功尚未現世'),'奇功 placeholder');go({a:'sub',sk:'meditate',g:'修煉'});}
+ go({a:'sub',sk:'meditate',g:'奇功'});assert(els.panel.innerHTML.includes('尚未領悟任何奇功'),'奇功 not learned yet');go({a:'sub',sk:'meditate',g:'修煉'});}
