@@ -28,3 +28,8 @@ console.log('craft ok');
  const R=Math.random;Math.random=()=>0.99;d.S.inv={};d.S.col={300:19};d.S.qi=1e6;go({a:'start',sk:'gather',id:'300'});d.advance(4600);Math.random=R;go({a:'stop'});
  assert(d.S.col[300]===20&&d.S.inv.bg0===3,'colony 20 → 3 per tend '+JSON.stringify([d.S.col,d.S.inv]));
  d.S.col={300:50};d.S.inv={};Math.random=()=>0.99;go({a:'start',sk:'gather',id:'300'});d.advance(4600);Math.random=R;go({a:'stop'});assert(d.S.col[300]===50&&d.S.inv.bg0===6,'cap 50 → 6');}
+// 煉體: under 修行, uses a pill and brood goods, trains 體魄
+{d.S.ul.combat=true;d.S.inv={p0:2,bg0:4};d.S.xp.vit=0;d.S.act=null;go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'煉體'});
+ assert(els.panel.innerHTML.includes('淬皮功')&&els.panel.innerHTML.includes('data-sk="vit"'),'煉體 tab');
+ go({a:'start',sk:'vit',id:'0'});d.advance(4100);go({a:'stop'});assert(d.S.xp.vit>0&&d.S.inv.p0===1&&d.S.inv.bg0===2,'tempered '+JSON.stringify(d.S.inv));
+ go({a:'sub',sk:'meditate',g:'奇功'});assert(els.panel.innerHTML.includes('奇功尚未現世'),'奇功 placeholder');go({a:'sub',sk:'meditate',g:'修煉'});}
