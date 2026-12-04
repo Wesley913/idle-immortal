@@ -30,3 +30,8 @@ go({tab:'craft'});h=els.panel.innerHTML;assert(h.includes('回春丹')&&h.includ
 go({tab:'combat'});h=els.panel.innerHTML;assert(h.includes('後山野林')&&h.includes('幽暗山谷')&&!h.includes('天外戰場')&&!h.includes('天魔')&&h.includes('還有 7 個歷練區域未解鎖'),'zones');
 console.log('unlock ok');
 assert(els.tabs.innerHTML.includes('aria-current="page"'),'bottom bar marks current page');
+// 大境界 breakthrough that opens a feature: the result dialog stays, the unlock waits until it is closed
+{const s=d.S;s.ul={gather:true,home:true,craft:true,codex:true,market:true};s.realm=0;s.layer=10;s.qi=1e9;s.xp.meditate=1e9;s.inv={h0:99,o0:99,c0:9};els.modal.innerHTML='';
+ const R=Math.random;Math.random=()=>0;go({a:'break'});Math.random=R;assert(s.realm===1&&els.modal.innerHTML.includes('突破成功'),'result shown');
+ d.advance(500);assert(s.ul.combat&&els.modal.innerHTML.includes('突破成功')&&!els.modal.innerHTML.includes('新功能開放'),'unlock waits');
+ go({a:'closeModal'});assert(els.modal.innerHTML.includes('新功能開放')&&els.modal.innerHTML.includes('歷練'),'unlock after close');go({a:'closeModal'});}

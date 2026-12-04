@@ -164,9 +164,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.34';
+const VERSION='0.02.35';
 const PATCH_NOTES=[
-  ['0.02.34','2026-12-04',['採集新增「養殖」：九種集群生物（靈蜂、金蠶、火蠍、冰蠶、噬金蟲、血蠱、冥蝶、雷蜂、混沌蠱），等級需求同靈草','每照料一次族群 +1（上限 50），收成隨族群變多：每次得 1 ＋ 族群 / 10 份（最多 6 份）；族群會一直保留','產物（靈蜜、金蠶絲、蠍尾毒…）歸在儲物戒「材料」，可在坊市出售']],
+  ['0.02.35','2026-12-04',['修正：突破到築基期、金丹期時，「新功能開放」視窗會蓋掉天劫動畫或突破結果；現在會等突破結果關閉後才出現','新功能開放不再另外跳角落提示，避免與突破提示擠在一起']],
+ ['0.02.34','2026-12-04',['採集新增「養殖」：九種集群生物（靈蜂、金蠶、火蠍、冰蠶、噬金蟲、血蠱、冥蝶、雷蜂、混沌蠱），等級需求同靈草','每照料一次族群 +1（上限 50），收成隨族群變多：每次得 1 ＋ 族群 / 10 份（最多 6 份）；族群會一直保留','產物（靈蜜、金蠶絲、蠍尾毒…）歸在儲物戒「材料」，可在坊市出售']],
  ['0.02.33','2026-12-04',['新增語系：設定頁可切換 English（第一階段：名稱、按鈕、標籤、境界與道具名等；說明文字之後陸續翻譯）']],
  ['0.02.32','2026-12-04',['新增「賽博」主題：深色夜城底、霓虹青色行動鈕、洋紅點綴、霓虹黃進度條，背景改為淡淡的網格線，卡片有細霓虹框']],
  ['0.02.31','2026-12-04',['釣魚不再消耗精（上鉤、勾到東西都不扣）']],
@@ -1381,10 +1382,16 @@ const UNLOCK=[['gather','採集','採集靈草與礦材，是煉製的材料來�
   ['fate','仙緣','歷練累積因果，在坊市消耗因果求取機緣：修為、靈石與道具',()=>(S.yg||0)>=DRAW],
   ['farm','靈田','在洞府播種靈草，隨現實時間成熟',()=>S.realm>=2]];
 const isOpen=k=>!UNLOCK.some(u=>u[0]===k)||!!S.ul[k];
+// a 大境界 breakthrough opens features (歷練 at 築基, 靈田 at 金丹) while the 天劫 replay or its result is on screen:
+// the unlock dialog waits in ulQueue until that dialog is closed instead of drawing over it
+let ulQueue=[];
 function checkUnlocks(silent){
   const got=UNLOCK.filter(u=>!S.ul[u[0]]&&u[3]());if(!got.length)return;
-  for(const u of got){S.ul[u[0]]=true;L('新功能開放：'+u[1],'up');if(T)(T.ul||(T.ul=[])).push(u[1]);}
+  for(const u of got){S.ul[u[0]]=true;L('新功能開放：'+u[1],'good');if(T)(T.ul||(T.ul=[])).push(u[1]);}
   dirty=true;if(silent||T)return;
+  ulQueue.push(...got);if(!bkPlaying&&!$('modal').innerHTML)showUnlocks();
+}
+function showUnlocks(){const got=ulQueue;ulQueue=[];
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>新功能開放</h3><ul>'+got.map(u=>'<li><b>'+u[1]+'</b>　'+u[2]+'</li>').join('')+'</ul><button class="btn pri" data-a="closeModal">知道了</button></div>';
 }
 // view-only tabs sit as icon buttons under the sprite instead of in the tab row
@@ -1525,7 +1532,7 @@ document.addEventListener('click',function(e){
     case 'notes':notesOpen=!notesOpen;break;
     case 'brk':brkOpen=!brkOpen;break;
     case 'md':mdOpen[d.i]=!mdOpen[d.i];break;
-    case 'closeModal':clearTimeout(bkTimer);bkPlaying=false;$('modal').innerHTML='';infoId=null;break;
+    case 'closeModal':clearTimeout(bkTimer);bkPlaying=false;$('modal').innerHTML='';infoId=null;if(ulQueue.length)showUnlocks();break;
     case 'lock':{const l=S.lock||(S.lock={});if(l[d.i])delete l[d.i];else l[d.i]=1;break;}
     case 'sellTab':if(sellAllArm){sellTab(sub.bag||'all');sellAllArm=false;}else sellAllArm=true;forceP=true;render();return;
     case 'export':exportText=encode();break;
