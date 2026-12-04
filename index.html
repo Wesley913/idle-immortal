@@ -1499,7 +1499,7 @@ function renderActive(){
 }
 function renderTop(){
   $('top').innerHTML='<div class="brand"><h1>數值修仙傳</h1><span class="realm">'+realmName()+'</span></div>'
-    +'<div class="wallet"><div><small>版本</small><b class="ver">'+VERSION+'</b></div><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi">'+fmt(S.qi)+'</b><small id="qim">/ '+fmt(qiMax())+'</small></div></div>';
+    +'<div class="wallet"><div><small>版本</small><b class="ver">'+VERSION+'</b></div><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi"'+(S.qi>=qiMax()?' class="full" style="animation-delay:-'+Date.now()%2400+'ms"':S.qi>=qiMax()*0.95?' class="near"':'')+'>'+fmt(S.qi)+'</b><small id="qim">/ '+fmt(qiMax())+'</small></div></div>';
 }
 function renderLog(){
   $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map(e=>'<li class="'+e.c+'">'+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
