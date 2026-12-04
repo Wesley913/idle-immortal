@@ -749,7 +749,8 @@ function step(dt){
   S.idle=S.act?0:(S.idle||0)+dt;if(S.idle>=QG_IDLE&&learnWander())S.idle=0;
   // 精: the clock runs per non-修行 skill; switching resets it, 修行 clears it
   const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
-  if(!fk||S.act.sk==='wander'||(S.act.sk==='gather'&&isFish(getAct('gather',S.act.id))))S.fx=null;// 奇功 and 釣魚 never tire 精else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-1*dt/60000);}
+  // 奇功 and 釣魚 never tire 精
+  if(!fk||S.act.sk==='wander'||(S.act.sk==='gather'&&isFish(getAct('gather',S.act.id))))S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-1*dt/60000);}
   autoLayer();checkUnlocks();
   // back only with enough for a few actions, so a zero reserve (or 神識受損) cannot bounce between the two every step
   if(S.qb&&S.act&&S.act.sk==='meditate'&&S.qi>=Math.max(qrAmt(),Math.min(qiMax(),(S.qb.c||0)*5))){const b=S.qb;S.qb=null;S.act={t:'skill',sk:b.sk,id:b.id,prog:0};}
