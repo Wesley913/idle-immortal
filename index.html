@@ -89,8 +89,8 @@ small{color:var(--ink2)}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}@keyframes tout{to{opacity:0;transform:translateY(-4px)}}
 .hit{display:inline-block;margin-left:6px;font-weight:600;color:var(--ink2);animation:hitup .7s ease-out forwards}.hit.crit{color:var(--warn);font-size:1.25em;font-weight:800}
 @keyframes hitup{from{opacity:1;transform:translateY(0)}to{opacity:.15;transform:translateY(-10px)}}
-@media(prefers-reduced-motion:reduce){.toast,.tag.breathe,.go.on{animation:none}.hit{animation:none}}
-html[data-theme=gray] .toast,html[data-theme=gray] .tag.breathe,html[data-theme=gray] .go.on,html[data-theme=gray] .hit{animation:none}
+@media(prefers-reduced-motion:reduce){.toast,.tag.breathe,.go.on,.wallet b.full{animation:none}.hit{animation:none}}
+html[data-theme=gray] .toast,html[data-theme=gray] .wallet b.full,html[data-theme=gray] .tag.breathe,html[data-theme=gray] .go.on,html[data-theme=gray] .hit{animation:none}
 html[data-theme=gray] .toast{background:#000;color:#fff}
 .btn{background:var(--tint);border:0;border-radius:10px;padding:8px 16px;min-height:44px;color:var(--ink)}
 .btn:hover{background:var(--tint2)}
@@ -113,7 +113,9 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .card.lock{opacity:.5}
 .card.item{cursor:pointer}.card .nm{all:unset;cursor:pointer;white-space:nowrap;flex:none}
 /* qi at the cap: method gains are struck through, the header qi turns warning-colored */
-.num.full{text-decoration:line-through;opacity:.6}.wallet b.full{color:var(--warn)}.card .nm:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.num.full{text-decoration:line-through;opacity:.6}.wallet b.near,.wallet b.full{color:var(--warn)}
+/* qi 95–99%: warning color only; 100%: slow glow (no fast flashing) */
+.wallet b.full{animation:qiglow 2.4s ease-in-out infinite}@keyframes qiglow{50%{text-shadow:0 0 10px var(--warn),0 0 2px var(--warn)}}.card .nm:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .card h3{margin:0;font-size:16px;font-weight:480;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .card p{margin:0;font-size:13.5px;color:var(--ink2)}
 .card .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -167,9 +169,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.50';
+const VERSION='0.02.51';
 const PATCH_NOTES=[
-  ['0.02.50','2026-12-05',['修正修行手段卡片名稱被擠成直排','靈氣已滿不再寫在卡片文字裡：修行手段的靈氣收益改為刪除線變淡，右上角靈氣數字變成警示色']],
+  ['0.02.51','2026-12-05',['右上角靈氣提醒分兩段：95% 以上數字變警示色；全滿時再加上緩慢發光（減少動態效果與灰階主題不發光）']],
+ ['0.02.50','2026-12-05',['修正修行手段卡片名稱被擠成直排','靈氣已滿不再寫在卡片文字裡：修行手段的靈氣收益改為刪除線變淡，右上角靈氣數字變成警示色']],
  ['0.02.49','2026-12-04',['換上一整套新圖示（使用者生成）：修煉、煉體、奇功（卷軸）、靈草（三葉草）、礦材（晶簇）、釣魚（魚鉤）、養殖（蛋）、丹藥（丹丸）、武器（劍）、法寶（葫蘆）、陣圖、烹飪（鍋）、靈物（晶球）；導覽列的歷練改為山川、坊市改為牌樓']],
  ['0.02.48','2026-12-04',['修煉（打坐）與煉體換上新圖示']],
  ['0.02.47','2026-12-04',['各分組的開始鈕換上專屬圖示：礦材＝鎬、釣魚＝魚、養殖＝蜂巢、陣圖＝陣盤、烹飪＝湯碗、靈物＝晶石、煉體＝啞鈴；靈草、丹藥、修煉維持原圖示']],
@@ -1513,7 +1516,7 @@ function live(){
   const s=$('stones'),q=$('qi'),b=$('abar');
   for(const [e] of EN){const x=$('en'+e);if(x)x.style.width=S.en[e]/EN_MAX*100+'%';}
   if(s)s.textContent=fmt(S.stones);
-  if(q){q.textContent=fmt(S.qi);q.classList&&q.classList.toggle('full',S.qi>=qiMax());$('qim').textContent='/ '+fmt(qiMax());}
+  if(q){q.textContent=fmt(S.qi);if(q.classList){const f=S.qi/qiMax();q.classList.toggle('full',f>=1);q.classList.toggle('near',f>=0.95&&f<1);}$('qim').textContent='/ '+fmt(qiMax());}
   if(b)b.style.width=actPct()+'%';
   const mh=maxHp(),hp=Math.max(0,S.hp);
   const p=$('phb');if(p){p.style.width=(hp/mh*100)+'%';$('phv').textContent=Math.floor(hp)+' / '+mh;}
