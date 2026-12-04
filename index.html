@@ -165,9 +165,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.40';
+const VERSION='0.02.41';
 const PATCH_NOTES=[
-  ['0.02.40','2026-12-04',['神遊、造夢完全不累：連續進行也不會讓精下降']],
+  ['0.02.41','2026-12-04',['神遊、造夢的動畫改成與靜坐相同','領悟神遊後，靜坐（沒有任何行動）超過 3 分鐘會自動進入神遊（進化後為造夢）；神遊中照樣回復生命與氣精神，如同靜坐']],
+ ['0.02.40','2026-12-04',['神遊、造夢完全不累：連續進行也不會讓精下降']],
  ['0.02.39','2026-12-04',['奇功開放第一門「神遊」：連續三小時什麼都不做會自行領悟，或在仙緣中有機會被點化；神遊有自己的等級（1～99），每次有 15% 機率得因果 1','神遊 Lv 99 後可進化為「造夢」：每次 25% 機率得因果 3']],
  ['0.02.38','2026-12-04',['修行頁新增分組：修煉、煉體、奇功','煉體（歷練開放後出現）：九種功法（淬皮功 → 混元體），每次消耗同階丹藥 ×1 與養殖產物 ×2，提升體魄經驗（歷練的生命與防禦），等級需求看體魄；會消耗氣','奇功：尚未開放，之後補上']],
  ['0.02.37','2026-12-04',['養殖項目改為直接寫生物名稱、統一三個字：百花蜂、金絲蠶、赤火蠍、寒冰蠶、噬金蟲、血靈蠱、幽冥蝶、紫雷蜂、混沌蠱']],
@@ -375,7 +376,7 @@ const BODY=['淬皮功','煉肉訣','鍛骨法','易筋經','洗髓功','換血�
 SK.vit={n:'煉體',acts:BODY.map((n,i)=>({id:i,n,lv:LV[i],iv:4000,xp:Math.round(GX[i]*1.5),inp:{['p'+i]:1,['bg'+i]:2},grp:'煉體'}))};
 // 奇功: 神遊 is learned by staying idle for 3 h in a row (or from a 仙緣 event); each round may bring 因果.
 // At 奇功 Lv 99 it can evolve into 造夢, which brings more. S.qg = {w: learned 神遊, z: evolved to 造夢}; S.idle = idle ms in a row.
-const QG_IDLE=3*3600e3, QG_FATE_P=0.05;
+const QG_IDLE=3*3600e3, QG_AUTO=3*60e3, QG_FATE_P=0.05;
 SK.wander={n:'奇功',acts:[{id:0,n:'神遊',lv:1,iv:6000,xp:300,grp:'奇功'},{id:1,n:'造夢',lv:99,iv:6000,xp:300,grp:'奇功'}]};
 const qgYg=a=>a.id?[0.25,3]:[0.15,1];// [chance, 因果] per round
 const skIc=sk=>sk==='vit'?'meditate':sk==='wander'?'fate':sk;
@@ -743,10 +744,14 @@ function round(){
 function step(dt){
   if(ssOn()){S.ss-=dt;if(S.ss<=0){S.ss=0;L('靈石輔助時間到');}}
   // 生命 only comes back while resting (no action) or in 修行; 歷練 and other work do not heal — pills do
-  if(!S.act||S.act.sk==='meditate')S.hp=Math.min(maxHp(),S.hp+maxHp()*0.02*dt/1000);
+  // 神遊 counts as resting: hp, 氣, 精, 神 come back as if idle
+  const rest=!S.act||S.act.sk==='wander';
+  if(rest||S.act.sk==='meditate')S.hp=Math.min(maxHp(),S.hp+maxHp()*0.02*dt/1000);
   updCond();
-  gain('q',(S.act?2:5)*dt/60000*(1+gdV(0)/100));if(!S.act){gain('j',2*dt/60000);gain('s',1*dt/60000);}
+  gain('q',(rest?5:2)*dt/60000*(1+gdV(0)/100));if(rest){gain('j',2*dt/60000);gain('s',1*dt/60000);}
   S.idle=S.act?0:(S.idle||0)+dt;if(S.idle>=QG_IDLE&&learnWander())S.idle=0;
+  // once learned, sitting idle for 3 min drifts into 神遊 (造夢 after evolving)
+  if(!S.act&&(S.qg||{}).w&&S.idle>=QG_AUTO)start('wander',S.qg.z?1:0);
   // 精: the clock runs per non-修行 skill; switching resets it, 修行 clears it
   const fk=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate')?(S.act.t==='combat'?'combat':S.act.sk):null;
   // 奇功 and 釣魚 never tire 精
@@ -1025,7 +1030,8 @@ const SP={
  z:['####','..#.','.#..','####'],z2:['##.','.#.','.##']};
 let petT=0,petLast=0;
 function petScene(){
-  if(!S.act)return 'idle';
+  if(!S.act||S.act.sk==='wander')return 'idle';// 神遊 looks like sitting idle
+  if(S.act.sk==='vit')return 'meditate';
   if(S.act.t==='combat')return 'combat';
   return S.act.sk==='gather'?(S.act.id>=100?'mine':'herb'):S.act.sk==='craft'?(S.act.id>=200?'forge':'alch'):S.act.sk;
 }

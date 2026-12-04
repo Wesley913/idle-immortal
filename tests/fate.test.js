@@ -31,3 +31,7 @@ for(let k=0;k<50;k++){const m=d.fateEvent();assert(!m.includes('功法'),m);}ass
  go({a:'start',sk:'wander',id:'1'});assert(!S.act,'造夢 locked');S.xp.wander=1e9;go({a:'evolve'});assert(S.qg.z,'evolved');
  S.yg=0;Math.random=()=>0.2;go({a:'start',sk:'wander',id:'1'});d.advance(6100);Math.random=R;go({a:'stop'});assert(S.yg===3,'造夢 gives more '+S.yg);}
 {S.en={j:80,q:80,s:80};S.fx=null;go({a:'start',sk:'wander',id:'1'});d.advance(30*60000);go({a:'stop'});assert(S.en.j>=80&&S.en.q>=80,'奇功 never tires '+JSON.stringify(S.en));}
+{S.act=null;S.idle=0;S.qg={w:1};d.advance(2*60e3);assert(!S.act,'not yet');d.advance(70e3);assert(S.act&&S.act.sk==='wander'&&S.act.id===0,'auto 神遊');
+ S.act=null;S.idle=0;S.qg={w:1,z:1};d.advance(3*60e3+1000);assert(S.act&&S.act.id===1,'auto 造夢');go({a:'stop'});
+ S.qg={};S.idle=0;d.advance(5*60e3);assert(!S.act,'nothing before learning');}
+{S.qg={w:1};S.hp=1;S.en={j:50,q:50,s:50};go({a:'start',sk:'wander',id:'0'});d.advance(60e3);go({a:'stop'});assert(S.hp>1&&S.en.j>50&&S.en.s>50&&S.en.q>50,'神遊 rests '+JSON.stringify(S.en));}
