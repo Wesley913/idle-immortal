@@ -45,3 +45,13 @@ node tests/tools/sim.js <聚靈陣等級> <最多小時>        # 只修行，�
 node tests/tools/newbie.js <最多小時> <目標境界>        # 新手路線：從新存檔自動玩，列出各里程碑時間與停滯點
 node tests/tools/deaths.js index.html <區域> <境界> <層>  # 某區剛解鎖時一小時陣亡幾次
 ```
+
+## 工具（tests/tools）
+
+| 檔案 | 用途 |
+|---|---|
+| shot.js | 手機尺寸（412×915）截圖，可指定分頁與存檔欄位：`NODE_PATH=~/tools/pw/node_modules node tests/tools/shot.js out.png craft '{"realm":3}'` |
+| trace_icon.py | 黑白圖示 PNG → 遊戲用的單一 SVG path（自動裁留白）；整張多圖示先切格再逐格描 |
+| sim.js / deaths.js / newbie.js | 平衡模擬（境界耗時、各區陣亡、新手區） |
+
+全部測試約 30 秒；用 Bash 跑多輪時記得拉長逾時。
