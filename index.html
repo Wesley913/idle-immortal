@@ -111,7 +111,9 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .card{background:var(--surface);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .card.run{background:var(--card)}
 .card.lock{opacity:.5}
-.card.item{cursor:pointer}.card .nm{all:unset;cursor:pointer}.card .nm:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.card.item{cursor:pointer}.card .nm{all:unset;cursor:pointer;white-space:nowrap;flex:none}
+/* qi at the cap: method gains are struck through, the header qi turns warning-colored */
+.num.full{text-decoration:line-through;opacity:.6}.wallet b.full{color:var(--warn)}.card .nm:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .card h3{margin:0;font-size:16px;font-weight:480;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .card p{margin:0;font-size:13.5px;color:var(--ink2)}
 .card .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -165,9 +167,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.49';
+const VERSION='0.02.50';
 const PATCH_NOTES=[
-  ['0.02.49','2026-12-04',['換上一整套新圖示（使用者生成）：修煉、煉體、奇功（卷軸）、靈草（三葉草）、礦材（晶簇）、釣魚（魚鉤）、養殖（蛋）、丹藥（丹丸）、武器（劍）、法寶（葫蘆）、陣圖、烹飪（鍋）、靈物（晶球）；導覽列的歷練改為山川、坊市改為牌樓']],
+  ['0.02.50','2026-12-05',['修正修行手段卡片名稱被擠成直排','靈氣已滿不再寫在卡片文字裡：修行手段的靈氣收益改為刪除線變淡，右上角靈氣數字變成警示色']],
+ ['0.02.49','2026-12-04',['換上一整套新圖示（使用者生成）：修煉、煉體、奇功（卷軸）、靈草（三葉草）、礦材（晶簇）、釣魚（魚鉤）、養殖（蛋）、丹藥（丹丸）、武器（劍）、法寶（葫蘆）、陣圖、烹飪（鍋）、靈物（晶球）；導覽列的歷練改為山川、坊市改為牌樓']],
  ['0.02.48','2026-12-04',['修煉（打坐）與煉體換上新圖示']],
  ['0.02.47','2026-12-04',['各分組的開始鈕換上專屬圖示：礦材＝鎬、釣魚＝魚、養殖＝蜂巢、陣圖＝陣盤、烹飪＝湯碗、靈物＝晶石、煉體＝啞鈴；靈草、丹藥、修煉維持原圖示']],
  ['0.02.46','2026-12-04',['煉製的「武器」「法寶」改用鐵砧與鎚子的鍛造圖示（開始鈕與上方行動卡）；丹藥、陣圖、烹飪等仍用丹爐','煉製分組按鈕太多時改為換行排列，不再擠成直排']],
@@ -1097,7 +1100,7 @@ function actCard(sk,a){
   if(sk==='gather'&&bypOf(a)&&!locked)bits.push('伴生 '+ITEMS[bypOf(a)].n+' '+(bypChance(a)*100).toFixed(1)+'%'+(a.out[0]==='o'?'、靈石 '+(BYP_STONE*luckDrop()*100).toFixed(1)+'%':''));
   if(sk==='vit'&&!locked)bits.push('體魄經驗 +'+fmt(a.xp*XP_SCALE*xpMult()));
   if(isBrood(a)&&!locked)bits.push('族群 '+colN(a)+' / '+COL_MAX+'　每次 ×'+(1+Math.floor(colN(a)/10)));
-  if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+fmt(a.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())+(S.qi>=qiMax()?'（靈氣已滿）':''));
+  if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+fmt(a.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())+'');
   const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+(have(k)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+have(k)+'）</span>').join('　')+'</p>':'';
   const meta=(interval(sk,a)/1000).toFixed(1)+' 秒　經驗 '+Math.round(a.xp*XP_SCALE*xpMult());
   let extra='';
@@ -1113,7 +1116,7 @@ function actCard(sk,a){
   // action cards fold: title row = name, (修行: qi per action), Lv, round start/stop; tap the name for timing, quality, 功底 and 精通.
   // 採集／煉製 keep output and inputs visible while folded since they decide what to run.
   const fold=!locked,mk=sk==='meditate'?a.id:sk+a.id,open=fold&&mdOpen[mk],med=sk==='meditate';
-  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span class="num" style="flex:1;margin-left:10px;font-size:14px;color:var(--ink2);white-space:nowrap">'+(med?bits.join('　'):'')+'</span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag">Lv '+a.lv+'</span><button class="go'+(run?' on':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
+  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span class="num'+(med&&S.qi>=qiMax()?' full':'')+'" style="flex:1;min-width:0;margin-left:10px;font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"'+(med&&S.qi>=qiMax()?' title="靈氣已滿，修行不再增加"':'')+'>'+(med?bits.join('　'):'')+'</span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag">Lv '+a.lv+'</span><button class="go'+(run?' on':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
     +(fold&&med?'':'<p>'+(bits.join('　')||'')+extra+'</p>'+(fold?inp:''))+(fold&&!open?'':(fold?'':inp)+'<p class="num">'+meta+'</p>'+ql+gdl+mast)
     +(fold?'</div>':'<div class="push">'+(locked?'<small>需要 '+(a.lv>lv(sk)?SK[sk].n+' Lv '+a.lv:'')+(a.lv>lv(sk)&&sk==='meditate'&&a.id>S.realm?'、':'')+(sk==='meditate'&&a.id>S.realm?REALMS[a.id]:'')+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>');
@@ -1510,7 +1513,7 @@ function live(){
   const s=$('stones'),q=$('qi'),b=$('abar');
   for(const [e] of EN){const x=$('en'+e);if(x)x.style.width=S.en[e]/EN_MAX*100+'%';}
   if(s)s.textContent=fmt(S.stones);
-  if(q){q.textContent=fmt(S.qi);$('qim').textContent='/ '+fmt(qiMax());}
+  if(q){q.textContent=fmt(S.qi);q.classList&&q.classList.toggle('full',S.qi>=qiMax());$('qim').textContent='/ '+fmt(qiMax());}
   if(b)b.style.width=actPct()+'%';
   const mh=maxHp(),hp=Math.max(0,S.hp);
   const p=$('phb');if(p){p.style.width=(hp/mh*100)+'%';$('phv').textContent=Math.floor(hp)+' / '+mh;}
