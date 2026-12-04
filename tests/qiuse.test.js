@@ -43,7 +43,7 @@ console.log('combat qi ok');
  // gathering with no qi: switch to 修行, then come back
  S.qi=0;Math.random=()=>0.99;d.start('gather',0);d.advance(3100);
  assert(S.act.sk==='meditate'&&S.qb&&S.qb.sk==='gather'&&!S.inv.h0,'went to meditate');
- go({tab:'meditate'});assert(els.panel.innerHTML.includes('回氣中')&&els.panel.innerHTML.includes('靈氣調度'));
+ go({tab:'meditate'});assert(els.panel.innerHTML.includes('回氣中'),'folded summary shows 回氣中');
  for(let i=0;i<400&&S.act.sk==='meditate';i++)d.advance(3000);Math.random=R;
  assert(S.act.sk==='gather'&&S.act.id===0&&!S.qb,'back to gather '+JSON.stringify(S.act));
  // manual action cancels; 不保留 keeps the old failure rule

@@ -54,6 +54,7 @@ small{color:var(--ink2)}
 .active .side{display:flex;flex-direction:column;gap:4px;flex:none}.qt{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .qb{border:0;background:var(--tint0);border-radius:999px;width:100%;height:28px;color:var(--ink2);display:flex;position:relative;align-items:center;justify-content:center}@keyframes breathe{50%{background:var(--accent);color:var(--card)}}.tag.breathe{animation:breathe 2.4s ease-in-out infinite}
 .qb .ic{margin:0}
+.sub{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--tint2)}
 .go{flex:none;width:38px;height:38px;margin-left:8px;border:0;border-radius:50%;background:var(--tint0);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}.go .ic{margin:0;width:22px;height:22px}
 .go.on{background:var(--act);color:var(--on-act);animation:breathe2 2.4s ease-in-out infinite}@keyframes breathe2{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--act) 25%,transparent)}}.qb em{position:absolute;top:-4px;right:-2px;font-style:normal;font-size:10.5px;line-height:16px;min-width:16px;padding:0 3px;border-radius:999px;background:var(--accent);color:var(--card)}.qb.on{background:var(--act);color:var(--on-act)}
 .active canvas{width:80px;height:60px;flex:none;image-rendering:pixelated;background:var(--track);border-radius:8px}
@@ -164,9 +165,10 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.35';
+const VERSION='0.02.36';
 const PATCH_NOTES=[
-  ['0.02.35','2026-12-04',['修正：突破到築基期、金丹期時，「新功能開放」視窗會蓋掉天劫動畫或突破結果；現在會等突破結果關閉後才出現','新功能開放不再另外跳角落提示，避免與突破提示擠在一起']],
+  ['0.02.36','2026-12-04',['「靈氣調度」「靈石輔助修行」併入修煉／境界突破卡片：點標題展開後在下方設定；收起時有設定的話，卡片內一行小字顯示（如「保留 20%　靈石輔助 剩 25 分」）']],
+ ['0.02.35','2026-12-04',['修正：突破到築基期、金丹期時，「新功能開放」視窗會蓋掉天劫動畫或突破結果；現在會等突破結果關閉後才出現','新功能開放不再另外跳角落提示，避免與突破提示擠在一起']],
  ['0.02.34','2026-12-04',['採集新增「養殖」：九種集群生物（靈蜂、金蠶、火蠍、冰蠶、噬金蟲、血蠱、冥蝶、雷蜂、混沌蠱），等級需求同靈草','每照料一次族群 +1（上限 50），收成隨族群變多：每次得 1 ＋ 族群 / 10 份（最多 6 份）；族群會一直保留','產物（靈蜜、金蠶絲、蠍尾毒…）歸在儲物戒「材料」，可在坊市出售']],
  ['0.02.33','2026-12-04',['新增語系：設定頁可切換 English（第一階段：名稱、按鈕、標籤、境界與道具名等；說明文字之後陸續翻譯）']],
  ['0.02.32','2026-12-04',['新增「賽博」主題：深色夜城底、霓虹青色行動鈕、洋紅點綴、霓虹黃進度條，背景改為淡淡的網格線，卡片有細霓虹框']],
@@ -1074,14 +1076,16 @@ function actCard(sk,a){
     +(fold?'</div>':'<div class="push">'+(locked?'<small>需要 '+(a.lv>lv(sk)?SK[sk].n+' Lv '+a.lv:'')+(a.lv>lv(sk)&&sk==='meditate'&&a.id>S.realm?'、':'')+(sk==='meditate'&&a.id>S.realm?REALMS[a.id]:'')+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>');
 }
-function realmCard(){
-  if(S.realm>=TOP&&S.layer>=10)return '<div class="card wide"><h3><span>'+realmName()+'</span></h3><p>渡劫圓滿，已登此界之巔。繼續精進功底、洞府與各項技藝。</p></div>';
+function realmCard(ex){
+  const sum=[S.qb?'回氣中':S.qr&&'保留 '+S.qr+'%',S.ss>0&&'靈石輔助 剩 '+Math.ceil(S.ss/60000)+' 分'].filter(Boolean),
+    sumL=sum.length?'<p class="num" style="font-size:12.5px;color:var(--ink2)">'+sum.join('　')+'</p>':'';
+  if(S.realm>=TOP&&S.layer>=10)return '<div class="card wide">'+foldH('lv',realmName())+'<p>渡劫圓滿，已登此界之巔。繼續精進功底、洞府與各項技藝。</p>'+sumL+(mdOpen.lv?ex:'')+'</div>';
   const qiBar=c=>'<div class="bar qi"><i data-k="q" style="width:'+Math.min(100,S.qi/c*100)+'%"></i></div>';
   if(S.layer<10){
     const c=layerCost();
     return '<div class="card wide">'+foldH('lv','修煉：'+realmName()+' → '+layerName(S.layer+1),'<span class="tag num">'+S.layer+' / 10</span>')+qiBar(c)
       +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+(qrAmt()?'（另保留 '+fmt(qrAmt())+'，共需 '+fmt(c+qrAmt())+'）':'')+'</p>'
-      +(mdOpen.lv?'<p>靈氣足夠時自動升層。每層：全屬性 +2；突破成功：全屬性 +10。修到十層後可嘗試突破，或繼續壓境修煉。</p>':'')+'</div>';
+      +sumL+(mdOpen.lv?'<p>靈氣足夠時自動升層。每層：全屬性 +2；突破成功：全屬性 +10。修到十層後可嘗試突破，或繼續壓境修煉。</p>'+ex:'')+'</div>';
   }
   // 壓境 lives inside the 境界突破 card: one line + button, its rules only when expanded
   const lc=layerCost(),over=S.layer<LMAX?'<div class="row" style="align-items:center;gap:8px;margin-top:8px"><p class="num">壓境 '+S.layer+' / '+LMAX+'　靈氣 '+fmt(S.qi)+' / '+fmt(lc)+'</p>'
@@ -1094,19 +1098,21 @@ function realmCard(){
     +(S.layer<LMAX?'<p>壓境：十層後可再修到十三層，每層靈氣加倍：突破成功率 +5%、靈氣上限提高，不加屬性。</p>':'')
     +'<p>成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；壓境每層 +5%'+(bpItem(S.realm)?'；服用'+ITEMS[bpItem(S.realm)].n+'再 +20%':'')+'。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹）：每道雷扣生命與靈氣，靈氣夠時生命傷害減半，法寶與功底可減輕；扛過才擲成功率，扛不過修為跌落三層。突破資源不論成敗都會消耗。失敗：靈氣照扣，生命降至 30%，層數保留。任何突破失敗都會讓氣精神歸零（疲憊、恍神、神識受損）。</p>'
     +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="break" '+(ok?'':off('無法突破：'+breakMiss().join('、')))+'>'+(ok?'嘗試突破':S.qi<c?'靈氣不足（差 '+fmt(c-S.qi)+'）':lv('meditate')<req?'修行等級不足':'突破資源不足')+'</button>'
-    +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+(have(bpItem(S.realm))>0?'':off('沒有'+ITEMS[bpItem(S.realm)].n))+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div>':'')+'</div>';
+    +(bpItem(S.realm)?'<button class="btn'+(pillOn()?' pri':'')+'" data-a="bp" '+(have(bpItem(S.realm))>0?'':off('沒有'+ITEMS[bpItem(S.realm)].n))+'>'+(pillOn()?'✓ ':'')+'服用'+ITEMS[bpItem(S.realm)].n+'（持有 '+(S.inv[bpItem(S.realm)]||0)+'）</button>':'<small>此境界暫無突破丹藥</small>')+'</div>'+ex:'')+sumL+'</div>';
 }
 function skillPanel(sk){
   let h=skillHead(sk)+'<div class="grid">';
-  if(sk==='meditate'){h+=realmCard();
-    if(isOpen('gather'))h+='<div class="card wide">'+foldH('qr','靈氣調度',S.qb?'<span class="tag hi">回氣中</span>':'<span class="tag">'+(S.qr?'保留 '+S.qr+'%':'不保留')+'</span>')+(!mdOpen.qr?'</div>':'<p>'+(S.qr?'自動升層時保留 '+fmt(qrAmt())+' 靈氣（上限的 '+S.qr+'%）給採集、煉製；行動時靈氣不夠，會自動轉去修行，回到保留量再接著做'+(S.qb?'（目前回氣後續「'+getAct(S.qb.sk,S.qb.id).n+'」）':'')+'。保留越多，行動越順，升層越慢。':'不保留：靈氣一夠就自動升層。採集、煉製時靈氣不夠會常常失敗。')+'</p>'
-      +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+QR_OPT.map(v=>'<button class="btn'+(S.qr===v?' pri':'')+'" data-a="qr" data-v="'+v+'" aria-pressed="'+(S.qr===v)+'" aria-label="'+(v?'保留 '+v+'%':'不保留')+'">'+v+'%</button>').join('')+'</div></div>');
+  // 靈氣調度 and 靈石輔助 live inside the 修煉／境界突破 card's expanded part
+  if(sk==='meditate'){let ex='';
+    if(isOpen('gather'))ex+='<h4 class="sub"><span>靈氣調度</span>'+(S.qb?'<span class="tag hi">回氣中</span>':'<span class="tag">'+(S.qr?'保留 '+S.qr+'%':'不保留')+'</span>')+'</h4>'+('<p>'+(S.qr?'自動升層時保留 '+fmt(qrAmt())+' 靈氣（上限的 '+S.qr+'%）給採集、煉製；行動時靈氣不夠，會自動轉去修行，回到保留量再接著做'+(S.qb?'（目前回氣後續「'+getAct(S.qb.sk,S.qb.id).n+'」）':'')+'。保留越多，行動越順，升層越慢。':'不保留：靈氣一夠就自動升層。採集、煉製時靈氣不夠會常常失敗。')+'</p>'
+      +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+QR_OPT.map(v=>'<button class="btn'+(S.qr===v?' pri':'')+'" data-a="qr" data-v="'+v+'" aria-pressed="'+(S.qr===v)+'" aria-label="'+(v?'保留 '+v+'%':'不保留')+'">'+v+'%</button>').join('')+'</div>');
     if(isOpen('market')){const rate=ssRate(),ma=S.act&&S.act.sk==='meditate'?getAct('meditate',S.act.id):SK.meditate.acts.filter(a=>!actLocked(sk,a)).slice(-1)[0],
       qpm=ma?Math.round(ma.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())*60000/interval('meditate',ma):0;
-      h+='<div class="card wide">'+foldH('ss','靈石輔助修行',S.ss>0?'<span class="tag hi">剩 '+Math.ceil(S.ss/60000)+' 分</span>':'')+(!mdOpen.ss?'</div>':'<p>修行時靈氣加倍。開啟時一次付清，依大境界每分鐘 '+fmt(rate)+' 靈石；只在修行中、靈氣未滿時計時，再選一次可加時。</p>'
+      ex+='<h4 class="sub"><span>靈石輔助修行</span>'+(S.ss>0?'<span class="tag hi">剩 '+Math.ceil(S.ss/60000)+' 分</span>':'')+'</h4>'+('<p>修行時靈氣加倍。開啟時一次付清，依大境界每分鐘 '+fmt(rate)+' 靈石；只在修行中、靈氣未滿時計時，再選一次可加時。</p>'
       +SS_OPT.map(m=>'<p class="num">'+m+' 分鐘：靈石 −'+fmt(rate*m)+'，靈氣最多 +'+fmt(qpm*m)+(ma?'（'+ma.n+'）':'')+'</p>').join('')
       +'<div class="push" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+SS_OPT.map(m=>'<button class="btn'+(ssArm===m?' pri':'')+'" data-a="ss" data-v="'+m+'" '+(S.stones>=rate*m?'':off('靈石不足，'+m+' 分鐘需 '+fmt(rate*m)))+'>'+m+' 分</button>').join('')
-      +'</div></div>');}}
+      +'</div>');}
+    h+=realmCard(ex);}
   // grouped skills (採集, 煉製) show one group at a time; default to the running action's group
   const gs=[...new Set(SK[sk].acts.map(a=>a.grp).filter(Boolean))];
   let acts=SK[sk].acts;
