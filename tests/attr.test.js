@@ -13,11 +13,13 @@ S.realm=0;S.layer=10;const hp9=d.maxHp();S.realm=1;S.layer=1;assert(d.attr('gen'
 go({tab:'char'});assert(els.panel.innerHTML.includes('本境偏重')&&els.panel.innerHTML.includes('×1.6'),'mark');
 assert(d.maxHp()>hp9*2,'跨界: 築基一層 hp > 2× 煉氣十層 '+hp9+' → '+d.maxHp());
 S.realm=8;S.layer=10;go({tab:'char'});assert(els.panel.innerHTML.includes('×42.9'),'top ×1.6^8');
-assert(els.panel.innerHTML.includes('出手間隔')&&els.panel.innerHTML.includes('閃避率')&&els.panel.innerHTML.includes('暴擊率')&&els.panel.innerHTML.includes('福緣加成'));
-// a fresh character at 煉氣一層 beats the first zone without dying (average over many fights)
-S.realm=0;S.layer=1;S.xp.sword=0;S.xp.vit=0;S.eq={w:null,a:null};S.hp=d.maxHp();S.inv={};S.ring=6;
+assert(els.panel.innerHTML.includes('出手速度')&&els.panel.innerHTML.includes('閃避率')&&els.panel.innerHTML.includes('暴擊率')&&els.panel.innerHTML.includes('福緣加成'));
+// when 歷練 opens (築基一層) the first zone is winnable
+S.realm=1;S.layer=1;S.xp.sword=0;S.xp.vit=0;S.eq={w:null,a:null};S.hp=d.maxHp();S.inv={};S.ring=6;
 let kill0=0;for(let i=0;i<360;i++){if(!S.act||(S.act.t!=='combat'&&S.rz==null))go({a:'fight',z:'0'});const n=S.log.length&&S.log[0];d.advance(10e3);}
 assert(d.lv('sword')>5,'can win in zone 0');console.log('zone0 1h: sword lv',d.lv('sword'),'hp',Math.floor(S.hp)+'/'+d.maxHp());
-// player and monster timers are independent: player swings faster with higher 身法
-S.en={j:100,q:100,s:100};S.realm=4;S.layer=5;go({tab:'char'});const iv=els.panel.innerHTML.match(/([\d.]+) 秒/);assert(iv&&+iv[1]<1,'faster swings '+(iv&&iv[1]));
+// 時間條: the faster side strikes more often; overflow carries to the next strike
+{S.realm=4;S.layer=5;S.hp=1e12;S.qi=1e12;S.act={t:'combat',z:0,prog:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;
+ const R=Math.random;Math.random=()=>0.99;let mine=0;const h0=S.cm.hp;for(let i=0;i<20;i++){const c=S.cm.hp;d.advance(600);if(S.cm.hp<c)mine++;}Math.random=R;
+ assert(mine>=18&&S.cm.g[0]<3000,'fast side strikes most turns '+mine);go({tab:'char'});assert(els.panel.innerHTML.includes('出手速度'));}
 console.log('attr ok');

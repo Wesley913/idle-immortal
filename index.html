@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.68';
+const VERSION='0.02.69';
 const PATCH_NOTES=[
+  ['0.02.69','2026-12-06',['戰鬥改為時間條回合制：敵我時間條從 0 起，每 tick 依身法累積，先到 3000 者出手，超過的部分保留；只呈現出手的回合，每回合 0.6 秒','妖獸只剩生命、攻擊、身法，數值依「屬性成長」推估：小怪＝該區境界第 3 層、首領＝第 6 層、稀有首領＝第 9 層的修士','歷練區域與首領說明加上身法']],
   ['0.02.68','2026-12-06',['屬性成長改照新表：開局 根骨 10、靈力 10、身法 10、神識 10、悟性 100、福緣 60；每個大境界升層與突破各屬性的成長都不同（突破進入時一次給大量屬性，如築基 根骨 +400）','角色頁列出本境界每層成長與下次突破可得屬性；突破成功視窗列出得到的屬性']],
   ['0.02.67','2026-12-06',['六項屬性不再齊頭並進：每個大境界偏重不同屬性（煉氣 靈力、築基 根骨、金丹 靈力、元嬰 神識、化神 悟性、煉虛 身法、合體 根骨與靈力、大乘 悟性與福緣、渡劫 神識與身法），在該境界每升一層偏重屬性再 +3，突破進入時再 +20','境界倍率不再乘在屬性上，只乘在生命、傷害、防禦','角色頁各屬性分開顯示並標出本境偏重；圖鑑大境界列出各境界偏重']],
   ['0.02.66','2026-12-06',['圖鑑最下方新增「大境界」說明：九個境界的屬性倍率與突破所需修行等級，並說明越境規則；比下一個境界更後面的先顯示「？？？」']],
@@ -337,7 +338,7 @@ const PATCH_NOTES=[
  ['0.01.03','2026-11-30',['介面改用夜色配色：區塊靠填色深淺區分、不加外框；靛藍按鈕是唯一行動色，金色只代表靈氣，橘色代表危險（取代紅色）','進行中的行動與歷練改以靛藍「進行中」標籤標示','手機單欄、平板以上兩欄；按鈕與分頁可點範圍加大']],
  ['0.01.02','2026-11-30',['新增「精通」：每個行動各自累積精通等級（1–99），每級耗時 −0.2%、雙倍產出機率 +0.5%','修正：舊存檔缺少技能欄位時，該技能經驗會變成無效數值']],
  ['0.01.01','2026-11-30',['首個版本：打坐、採藥、採礦、煉丹、煉器、歷練、境界突破、洞府、離線收益、存檔匯出入']]];
-const XP_SCALE=3, MAX_OFFLINE=8*3600e3, ROUND=2000, KEY='wendao_dongfu_v1';
+const XP_SCALE=3, MAX_OFFLINE=8*3600e3, KEY='wendao_dongfu_v1';
 
 /* ---------- level table (Melvor-style curve) ---------- */
 const lvXp=[0,0];
@@ -548,7 +549,12 @@ const gdSt=i=>GD_ST.find(x=>gdZ(i)>=x[0]), gdF=i=>{const t=gdSt(i);return t?t[2]
 const AT_LAYER=[[3,4,2,1,0,0],[4,2,3,0,1,0],[2,4,3,1,0,0],[0,3,2,4,1,0],[0,2,1,4,3,0],[1,0,2,3,4,0],[4,3,0,2,1,0],[1,3,0,2,4,0],[4,2,0,3,1,0]];
 const AT_BREAK=[[10,10,10,10,100,60],[400,200,30,0,10,0],[200,400,30,10,0,0],[0,300,20,40,10,10],[0,200,10,40,30,0],[100,0,20,30,40,10],[400,300,0,20,10,0],[100,300,0,20,40,10],[400,200,0,30,10,0]];
 const atI=k=>ATTR.findIndex(a=>a[0]===k);
-const attrRaw=k=>{const i=atI(k);let v=0;for(let r=0;r<=S.realm;r++)v+=AT_BREAK[r][i]+AT_LAYER[r][i]*(r<S.realm?9:Math.min(S.layer,10)-1);return v;};
+// attribute i of someone at realm R, layer L
+const atAt=(i,R,L)=>{let v=0;for(let r=0;r<=R;r++)v+=AT_BREAK[r][i]+AT_LAYER[r][i]*(r<R?9:Math.min(L,10)-1);return v;};
+const attrRaw=k=>atAt(atI(k),S.realm,S.layer);
+// enemies have only 生命, 攻擊, 身法: a bare cultivator of the zone's realm at layer 3 (小怪), 6 (首領), 9 (稀有首領)
+const foeStat=(r,L)=>({hp:Math.round((20+atAt(0,r,L)*4)*rMul(r)),atk:Math.round((3+atAt(1,r,L)*0.6)*rMul(r)),spd:atAt(2,r,L)});
+ZONES.forEach(z=>{Object.assign(z,foeStat(z.rl,3));Object.assign(z.enc.mob,foeStat(z.rl,3));Object.assign(z.boss,foeStat(z.rl,6));Object.assign(z.enc.rare,foeStat(z.rl,9));});
 // a realm favours the attributes that gain most per layer there
 const focKeys=r=>{const m=Math.max(...AT_LAYER[r]);return ATTR.filter((a,i)=>AT_LAYER[r][i]===m).map(a=>a[0]);};
 const focName=r=>focKeys(r).map(k=>ATTR[atI(k)][1]).join('、');
@@ -584,7 +590,9 @@ const realmM=()=>rMul(S.realm);
 const maxHp=()=>Math.floor((20+attr('gen')*4+lv('vit')*4)*realmM()*(1+gdV(1)/100)*(1+gfV('hp')/100));
 const maxHit=()=>(3+attr('ling')*0.6+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*realmM()*(1+0.05*S.up.dojo)*(fmOn('f0')?1.3:1)*(1+gdV(6)/100)*(1+gfV('atk')/100)*(1+petV(2)/100);
 const defense=()=>(attr('gen')*0.3+lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0))*realmM()*(1+gfV('def')/100);
-const atkIv=()=>Math.round(ROUND*100/(100+attr('shen'))*(tired('combat')?TIRED:1)), dodge=()=>Math.min(0.3,attr('shen')*0.001), crit=()=>Math.min(0.5,0.05+attr('sen')*0.002);
+// 時間條: both sides fill a 3000 bar by their 身法 each tick; the first to fill strikes and keeps the overflow.
+// Ticks are not real time: only strikes are shown, one per TURN_MS.
+const ATB=3000, TURN_MS=600, mySpd=()=>Math.max(1,attr('shen')/(tired('combat')?TIRED:1)), dodge=()=>Math.min(0.3,attr('shen')*0.001), crit=()=>Math.min(0.5,0.05+attr('sen')*0.002);
 const luckDrop=()=>(1+attr('fu')*0.004)*(1+gfV('luck')/100)*(1+clV('luck')/100), luckStone=()=>1+attr('fu')*0.002, luckDbl=()=>attr('fu')*0.0004;
 // mastery: per-action level from repeats; −0.2% time and +0.5% double-output chance per level
 const mLv=(sk,id)=>levelOf((S.mx[sk]||{})[id]||0);
@@ -742,8 +750,8 @@ let ringWarn=false;
 const bsOf=i=>S.bs[i]||(S.bs[i]={});
 const foe=()=>S.cm?ZONES[S.act.z].enc[S.cm.e]:null;
 const heat=()=>(S.act&&S.act.t==='combat'&&S.act.heat)||0, heatTier=h=>h>=HEAT_MAX?2:h>=HEAT_MID?1:0;
-// a fight; both swing timers start fresh so a new monster never strikes instantly
-function encounter(e){const en=ZONES[S.act.z].enc[e];S.cm={hp:en.hp,e};S.act.prog=0;S.act.mp=0;
+// a fight; both 時間條 start at 0 so a new monster never strikes instantly
+function encounter(e){const en=ZONES[S.act.z].enc[e];S.cm={hp:en.hp,e,g:[0,0]};S.act.prog=0;
   if(e!=='mob')L((e==='rare'?'稀有首領「':'首領「')+en.m+'」現身！','up');}
 function explore(){const A=S.act;A.heat=Math.min(HEAT_MAX,(A.heat||0)+HEAT_STEP);const t=heatTier(A.heat),r=Math.random();
   if(t===2&&r<RARE_P)encounter('rare');
@@ -784,6 +792,10 @@ function round(){
     if(T)T.fled=(T.fled||0)+1;L('生命低於 '+S.ar+'%，自動撤退，轉為修行調息','bad');rest(S.act.z,false);}
   dirty=true;
 }
+// one strike: run the ticks until a bar reaches ATB (the player wins ties), that side strikes and keeps its overflow
+function turn(){const g=S.cm.g||(S.cm.g=[0,0]),ps=mySpd(),es=Math.max(1,foe().spd),
+  t=Math.max(0,Math.min(Math.ceil((ATB-g[0])/ps),Math.ceil((ATB-g[1])/es)));
+  g[0]+=t*ps;g[1]+=t*es;if(g[0]>=ATB){g[0]-=ATB;hit();}else{g[1]-=ATB;round();}}
 function step(dt){
   // 生命 only comes back while resting (no action) or in 修行; 歷練 and other work do not heal — pills do
   // 神遊 counts as resting: hp, 氣, 精, 神 come back as if idle
@@ -814,9 +826,7 @@ function step(dt){
   }else{
     const A=S.act;
     if(!S.cm){A.prog=0;A.rp=(A.rp||0)+dt;while(S.act===A&&!S.cm&&A.rp>=EXPLORE_MS){A.rp-=EXPLORE_MS;explore();}}
-    else{A.mp=(A.mp||0)+dt;
-      while(S.act===A&&S.cm&&A.prog>=atkIv()){A.prog-=atkIv();hit();}
-      while(S.act===A&&S.cm&&A.mp>=ROUND){A.mp-=ROUND;round();}}
+    else while(S.act===A&&S.cm&&A.prog>=TURN_MS){A.prog-=TURN_MS;turn();}
   }
 }
 function advance(ms){while(ms>0){const d=Math.min(ms,500);step(d);ms-=d;}}
@@ -1046,7 +1056,7 @@ function actLabel(){
 function actPct(){
   if(!S.act)return 0;
   if(S.act.t==='combat'&&!S.cm)return Math.min(100,(S.act.rp||0)/EXPLORE_MS*100);
-  const iv=S.act.t==='combat'?atkIv():interval(S.act.sk,getAct(S.act.sk,S.act.id));
+  const iv=S.act.t==='combat'?TURN_MS:interval(S.act.sk,getAct(S.act.sk,S.act.id));
   return Math.min(100,(S.act.prog+Date.now()-last)/iv*100);
 }
 /* ---------- pet screen: 32×24 one-bit LCD scene that follows the current action ---------- */
@@ -1229,12 +1239,12 @@ function combatPanel(){
     if(!locked){const k='z'+i,o=mdOpen[k],rest=S.rz===i;
       return '<div class="card '+(run?'run':'')+'"><h3><button class="nm" data-a="md" data-i="'+k+'" aria-expanded="'+!!o+'">'+z.n+(o?' ▴':' ▾')+'</button><span style="flex:1"></span>'+(rest?'<span class="tag hi">調息中</span>':'')
         +'<button class="go'+(run||rest?' on':'')+'" data-a="'+(rest?'stop':'fight')+'" data-z="'+i+'" aria-pressed="'+(run||rest)+'" aria-label="'+(rest?'取消重返':run?'撤退':'出戰')+z.n+'">'+ic('fight')+'</button></h3>'
-        +'<p class="num">'+z.m+'　生命 '+z.hp+'　攻擊 '+z.atk+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
-        +(o?'<p>掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(Math.max(1,Math.ceil(QI_USE[i]/4)))+'</p><p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'，掉落'+ITEMS['b'+i].n+'），熱度 '+HEAT_MID+' 起出現'+(bsOf(i).rf?'；稀有首領「'+z.enc.rare.m+'」':'；稀有首領')+'在熱度滿時出現</p>':'')+'</div>';}
+        +'<p class="num">'+z.m+'　生命 '+z.hp+'　攻擊 '+z.atk+'　身法 '+z.spd+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
+        +(o?'<p>掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(Math.max(1,Math.ceil(QI_USE[i]/4)))+'</p><p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'　身法 '+z.boss.spd+'，掉落'+ITEMS['b'+i].n+'），熱度 '+HEAT_MID+' 起出現'+(bsOf(i).rf?'；稀有首領「'+z.enc.rare.m+'」':'；稀有首領')+'在熱度滿時出現</p>':'')+'</div>';}
     return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':S.rz===i?'<span class="tag hi">調息中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
-      +'<p class="num">'+z.m+'　生命 '+z.hp+'　攻擊 '+z.atk+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
+      +'<p class="num">'+z.m+'　生命 '+z.hp+'　攻擊 '+z.atk+'　身法 '+z.spd+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
       +'<p>掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(Math.max(1,Math.ceil(QI_USE[i]/4)))+'</p>'
-      +(locked?'':'<p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'，掉落'+ITEMS['b'+i].n+'），熱度 '+HEAT_MID+' 起出現'+(bsOf(i).rf?'；稀有首領「'+z.enc.rare.m+'」':'；稀有首領')+'在熱度滿時出現</p>')
+      +(locked?'':'<p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'　身法 '+z.boss.spd+'，掉落'+ITEMS['b'+i].n+'），熱度 '+HEAT_MID+' 起出現'+(bsOf(i).rf?'；稀有首領「'+z.enc.rare.m+'」':'；稀有首領')+'在熱度滿時出現</p>')
       +'<div class="push">'+(locked?'<small>需要 劍道 Lv '+z.lv+(z.rl?'、'+REALMS[z.rl]:'')+'</small>'
         :S.rz===i?'<button class="btn stop" data-a="stop">取消重返</button>':'<button class="btn '+(run?'stop':'')+'" data-a="fight" data-z="'+i+'">'+(run?'撤退':'出戰')+'</button>')+'</div></div>';
   }).join('')+moreLine(zHidden,'歷練區域')+'</div>';
@@ -1336,7 +1346,7 @@ function charPanel(){
     +row('生命',Math.floor(hp)+' / '+mh,'（20 + 根骨 '+attr('gen')+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+'）× 境界 '+fmt1(realmM())+'。只在修行或閒置時回復（每秒 2%），或服用丹藥')
     +(cbt?row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+attr('ling')+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 境界 '+fmt1(realmM())+' × 演武場 +'+5*S.up.dojo+'%')
     +row('防禦',defense().toFixed(1),'（根骨 '+attr('gen')+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0)+'）× 境界 '+fmt1(realmM()))
-    +row('出手間隔',(atkIv()/1000).toFixed(2)+' 秒','2 秒 × 100 ÷（100 + 身法 '+attr('shen')+'）')
+    +row('出手速度','身法 '+Math.round(mySpd()),'時間條 '+ATB+'：敵我每 tick 依身法累積，先滿者出手，超過的部分保留'+(tired('combat')?'；疲憊時身法 ÷'+TIRED:''))
     +row('閃避率',pct(dodge()),'身法 × 0.1%（最高 30%）')
     +row('暴擊率',pct(crit()),'5% + 神識 × 0.2%（最高 50%），暴擊 1.5 倍傷害'):'')
     +row('技能經驗加成','+'+pct(xpMult()-1),'悟性 × 0.5%')

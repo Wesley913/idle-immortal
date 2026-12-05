@@ -18,7 +18,7 @@ S.en={j:100,q:100,s:100};S.inv={h0:99};S.xp.craft=0;go({a:'start',sk:'craft',id:
 // start in a fight below the cap and check right after a swing, so 氣 regen cannot hide the spend
 S.en={j:100,q:50,s:100};S.xp.sword=1e9;S.xp.vit=1e9;S.hp=d.maxHp();go({a:'fight',z:'0'});d.encounter('mob');d.advance(20000);assert(S.en.q<50+20/60*2-0.2&&S.en.j===100&&S.en.s===100,'combat '+JSON.stringify(S.en));// 20 s of regen is +0.67; any swing (-0.25) shows below that
 // 精: same skill > 10 min drains it; switching resets the clock; 修行 restores
-S.en={j:100,q:100,s:100};S.hp=d.maxHp();d.advance(9*60e3);assert(S.en.j===100,'no drain under 10 min');
+S.en={j:100,q:100,s:100};S.hp=1e9;d.advance(9*60e3);assert(S.en.j===100,'no drain under 10 min');
 S.hp=1e9;d.advance(5*60e3);assert(S.en.j<100,'drains after 10 min '+S.en.j);
 const j1=S.en.j;S.inv={h0:999};S.ring=6;go({a:'start',sk:'gather',id:'0'});d.advance(5*60e3);assert(Math.abs(S.en.j-j1)<0.01,'switch resets clock');
 // low 精 → 分心: half xp on average, shown on the action bar

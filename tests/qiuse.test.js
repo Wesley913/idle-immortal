@@ -26,9 +26,9 @@ console.log('qi use ok');
  S.act={t:'combat',z:3,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e9;
  S.qi=1000;Math.random=()=>0.5;d.advance(2000);const paid=1000-S.qi;
  assert(paid>=2&&paid%1===0,'combat pays '+paid);
- const swing=q=>{S.qi=q;S.cm.hp=1e9;S.act.mp=-1e9;S.act.prog=0;const a=S.cm.hp;for(let i=0;i<20;i++)d.advance(500);return a-S.cm.hp;};
+ const swing=q=>{S.qi=q;S.cm.hp=1e9;S.cm.g=[0,-1e12];S.act.prog=0;const a=S.cm.hp;for(let i=0;i<20;i++)d.advance(500);return a-S.cm.hp;};
  const full=swing(1e6),weak=swing(0);assert(Math.abs(weak*2-full)<=full*0.1+20,'half damage '+full+' vs '+weak);
- const blow=q=>{S.qi=q;S.hp=d.maxHp();S.act.prog=-1e9;S.act.mp=0;const a=S.hp;for(let i=0;i<8;i++)d.advance(500);return a-S.hp;};
+ const blow=q=>{S.qi=q;S.hp=d.maxHp();S.cm.g=[-1e12,0];S.act.prog=0;const a=S.hp;for(let i=0;i<8;i++)d.advance(500);return a-S.hp;};
  const b1=blow(1e6),b2=blow(0);Math.random=R;assert(b2>b1,'hurts more '+b1+' vs '+b2);
  assert(S.log.some(e=>e.m.startsWith('靈氣耗盡')));
  go({tab:'combat'});assert(els.panel.innerHTML.includes('耗靈氣'));}

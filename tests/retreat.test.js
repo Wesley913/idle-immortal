@@ -30,8 +30,8 @@ go({a:'stop'});d.advance(1000);assert(S.hp>10,'idle heals');
 S.hp=10;S.inv.p0=2;go({a:'info',i:'p0'});assert(els.modal.innerHTML.includes('data-a="eat"'));go({a:'eat',i:'p0'});assert(els.modal.innerHTML.includes('×1'),'dialog refreshed');assert(S.hp===10+25&&S.inv.p0===1,'eat '+S.hp);
 console.log('heal ok');
 // 補給: below half eat the chosen pill, then any other healing pill; out of pills logs once
-S.ar=0;S.realm=1;S.xp.vit=0;S.hp=d.maxHp()*0.4;S.inv={p0:1,p2:2};S.pill='p0';S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;
-{const R=Math.random;Math.random=()=>0.5;for(let i=0;i<4;i++)d.advance(500);Math.random=R;}
+S.ar=0;S.realm=1;S.xp.vit=0;S.hp=d.maxHp()*0.4;S.inv={p0:1,p2:2};S.pill='p0';S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;S.cm.g=[-1e12,0];// only the monster strikes
+{const R=Math.random;Math.random=()=>0.5;for(let i=0;i<2;i++)d.advance(500);Math.random=R;}
 assert(!S.inv.p0&&S.inv.p2>=1,'chosen first, then fallback '+JSON.stringify(S.inv));
 go({tab:'combat'});assert(els.panel.innerHTML.includes('補給丹藥'));
 S.inv={};S.hp=d.maxHp()*0.4;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;{const R=Math.random;Math.random=()=>0.5;for(let i=0;i<10;i++)d.advance(500);Math.random=R;}
