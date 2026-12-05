@@ -84,7 +84,7 @@ small{color:var(--ink2)}
 .tile .bd{position:absolute;left:4px;top:4px;display:flex;gap:2px}.tile .bd b{font-size:10.5px;font-weight:600;padding:0 4px;border-radius:6px;background:var(--track);color:var(--ink)}
 .tile .bd b.hot{background:var(--accent);color:var(--card)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--track);cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
-#toasts{position:fixed;right:12px;bottom:12px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(360px,86vw);pointer-events:none}
+#toasts{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(360px,86vw);pointer-events:none}
 .toast{background:var(--ink);color:var(--card);padding:8px 14px;border-radius:999px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.18);animation:tin .25s ease-out,tout .4s ease-in 3.1s forwards}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}@keyframes tout{to{opacity:0;transform:translateY(-4px)}}
 .hit{display:inline-block;margin-left:6px;font-weight:600;color:var(--ink2);animation:hitup .7s ease-out forwards}.hit.crit{color:var(--warn);font-size:1.25em;font-weight:800}
@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.62';
+const VERSION='0.02.63';
 const PATCH_NOTES=[
+  ['0.02.63','2026-12-06',['右下浮動提示上移，不再遮住底部導覽列']],
   ['0.02.62','2026-12-06',['行動卡片外層標籤加上階數（如「三階 · Rank 1」），看得出前期與後期行動']],
   ['0.02.61','2026-12-06',['行動卡片外層的「Lv N」改顯示精通 Rank（從 1 起）；需求技能等級移到展開後的說明（「需要修行 Lv N」）','丹藥圖示改為實心']],
   ['0.02.60','2026-12-06',['設定齒輪改為實心著色','圖示已全部自製，移除設定頁的「圖示來源」']],
