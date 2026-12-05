@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.61';
+const VERSION='0.02.62';
 const PATCH_NOTES=[
+  ['0.02.62','2026-12-06',['行動卡片外層標籤加上階數（如「三階 · Rank 1」），看得出前期與後期行動']],
   ['0.02.61','2026-12-06',['行動卡片外層的「Lv N」改顯示精通 Rank（從 1 起）；需求技能等級移到展開後的說明（「需要修行 Lv N」）','丹藥圖示改為實心']],
   ['0.02.60','2026-12-06',['設定齒輪改為實心著色','圖示已全部自製，移除設定頁的「圖示來源」']],
   ['0.02.59','2026-12-06',['新自製圖示：圖鑑（線裝書）、儲物戒（寶石戒）、洞府（山頂上一間房）']],
@@ -1083,6 +1084,8 @@ function skillHead(sk){
 }
 // title button that folds a card; state in mdOpen[key]
 const foldH=(key,title,tag)=>'<h3><button class="nm" data-a="md" data-i="'+key+'" aria-expanded="'+!!mdOpen[key]+'">'+title+(mdOpen[key]?' ▴':' ▾')+'</button>'+(tag||'')+'</h3>';
+// 階 = position among the same skill's same-group actions (low → high); a lone action shows none
+function tierTag(sk,a){const g=SK[sk].acts.filter(x=>x.grp===a.grp);return g.length>1?'一二三四五六七八九十'[g.indexOf(a)]+'階 · ':'';}
 function actCard(sk,a){
   const locked=actLocked(sk,a);
   // a 修行手段 not yet reached shows only its name; tapping it tells what it needs
@@ -1111,7 +1114,7 @@ function actCard(sk,a){
   // action cards fold: title row = name, (修行: qi per action), Lv, round start/stop; tap the name for timing, quality, 功底 and 精通.
   // 採集／煉製 keep output and inputs visible while folded since they decide what to run.
   const fold=!locked,mk=sk==='meditate'?a.id:sk+a.id,open=fold&&mdOpen[mk],med=sk==='meditate';
-  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span class="num'+(med&&S.qi>=qiMax()?' full':'')+'" style="flex:1;min-width:0;margin-left:10px;font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"'+(med&&S.qi>=qiMax()?' title="靈氣已滿，修行不再增加"':'')+'>'+(med?bits.join('　'):'')+'</span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag">Rank '+ml+'</span><button class="go'+(run?' on':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
+  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span class="num'+(med&&S.qi>=qiMax()?' full':'')+'" style="flex:1;min-width:0;margin-left:10px;font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"'+(med&&S.qi>=qiMax()?' title="靈氣已滿，修行不再增加"':'')+'>'+(med?bits.join('　'):'')+'</span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag">'+tierTag(sk,a)+'Rank '+ml+'</span><button class="go'+(run?' on':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
     +(fold&&med?'':'<p>'+(bits.join('　')||'')+extra+'</p>'+(fold?inp:''))+(fold&&!open?'':(fold?'':inp)+'<p class="num">需要'+SK[sk].n+' Lv '+a.lv+'　'+meta+'</p>'+ql+gdl+mast)
     +(fold?'</div>':'<div class="push">'+(locked?'<small>需要 '+(a.lv>lv(sk)?SK[sk].n+' Lv '+a.lv:'')+(a.lv>lv(sk)&&sk==='meditate'&&a.id>S.realm?'、':'')+(sk==='meditate'&&a.id>S.realm?REALMS[a.id]:'')+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>');
