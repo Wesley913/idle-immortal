@@ -18,3 +18,8 @@ store.wendao_dongfu_v1=JSON.stringify({xp:{herb:5000},t:Date.now()});
 console.log('ok');
 // header shows the current VERSION exactly once (read from the game, so releases need no test edit)
 const ver=html.match(/const VERSION='([^']+)'/)[1];assert(document.getElementById('top').innerHTML.split('>'+ver+'<').length===2,'version '+ver);
+// one gain lifts mastery at most one level; the excess is dropped
+{d.S.mx={};d.mxAdd('gather',0,1e9);assert(d.mLv('gather',0)===2,'cap +1 from 1: '+d.mLv('gather',0));
+ d.mxAdd('gather',0,1e9);assert(d.mLv('gather',0)===3,'cap +1 again');
+ d.S.mx.gather[0]=d.lvXp[98];d.mxAdd('gather',0,1e9);assert(d.mLv('gather',0)===99,'reaches 99');}
+console.log('mastery cap ok');

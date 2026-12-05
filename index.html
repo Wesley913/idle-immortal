@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.63';
+const VERSION='0.02.64';
 const PATCH_NOTES=[
+  ['0.02.64','2026-12-06',['行動的精通一次最多升一級：單次經驗超過下一級時，多出的部分不計']],
   ['0.02.63','2026-12-06',['右下浮動提示上移，不再遮住底部導覽列']],
   ['0.02.62','2026-12-06',['行動卡片外層標籤加上階數（如「三階 · Rank 1」），看得出前期與後期行動']],
   ['0.02.61','2026-12-06',['行動卡片外層的「Lv N」改顯示精通 Rank（從 1 起）；需求技能等級移到展開後的說明（「需要修行 Lv N」）','丹藥圖示改為實心']],
@@ -573,6 +574,8 @@ const atkIv=()=>Math.round(ROUND*100/(100+attr())*(tired('combat')?TIRED:1)), do
 const luckDrop=()=>(1+attr()*0.004)*(1+gfV('luck')/100)*(1+clV('luck')/100), luckStone=()=>1+attr()*0.002, luckDbl=()=>attr()*0.0004;
 // mastery: per-action level from repeats; −0.2% time and +0.5% double-output chance per level
 const mLv=(sk,id)=>levelOf((S.mx[sk]||{})[id]||0);
+// one gain raises mastery by at most one level: xp past the next level's end is dropped
+function mxAdd(sk,id,n){const mx=S.mx[sk]||(S.mx[sk]={}),x=(mx[id]||0)+n,l=levelOf(mx[id]||0);mx[id]=l+1<99?Math.min(x,lvXp[l+2]-1):x;}
 // 氣精神 (shown in spending order): max 100 each; see EN_COST below
 const EN=[['q','氣'],['j','精'],['s','神']], EN_MAX=100, TIRED=1.5;
 // 氣 (氣力): action points, spent by everything except 修行; at 0 you are 疲憊 (slower).
@@ -665,7 +668,7 @@ function complete(sk,a){
   const qc=qiUse(sk,a);
   if(qc){if(S.qi>=qc){S.qi-=qc;qiWarn=false;}
     else if(Math.random()<QI_FAIL){spend(ek(sk,a));updCond();if(T)T.fails=(T.fails||0)+1;
-      const mx=S.mx[sk]||(S.mx[sk]={});mx[a.id]=(mx[a.id]||0)+addXp(sk,a.xp/2);
+      mxAdd(sk,a.id,addXp(sk,a.xp/2));
       if(!qiWarn){qiWarn=true;L('靈氣不足，'+NAME[sk]+'常常失敗'+(a.inp?'，材料照樣耗損':''),'bad');}dirty=true;return null;}}
   const dis=sk!=='meditate'&&distracted();
   const m0=mLv(sk,a.id),dbl=!dis&&Math.random()<m0*0.005+luckDbl()?2:1;
@@ -682,7 +685,7 @@ function complete(sk,a){
     addQi(q);}
   spend(ek(sk,a));updCond();if(sk==='meditate'){gain('q',0.5*(1+gdV(0)/100));gain('j',1);if(Math.random()<SHEN_P*(1+gdV(3)/100))gain('s',0.5);
     const g=S.gd||(S.gd={}),z0=gdZ(a.id);g[a.id]=(g[a.id]||0)+1;const t=gdSt(a.id);if(gdZ(a.id)>z0&&t&&gdZ(a.id)===t[0])L(a.n+' 功底'+t[1]+'：'+GD[a.id][0]+' '+(GD[a.id][1]>0?'+':'')+gdV(a.id)+GD[a.id][2],'up');}
-  const mx=S.mx[sk]||(S.mx[sk]={});mx[a.id]=(mx[a.id]||0)+addXp(sk,dis?a.xp/2:a.xp);
+  mxAdd(sk,a.id,addXp(sk,dis?a.xp/2:a.xp));
   const m1=mLv(sk,a.id);if(m1>m0&&m1%10===0)L(a.n+' 精通升至 Lv '+m1,'up');
   dirty=true;return null;
 }
@@ -1633,7 +1636,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
