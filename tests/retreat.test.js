@@ -16,7 +16,7 @@ for(let i=0;i<20&&S.act.t==='combat';i++)d.advance(500);
 assert(S.act.sk==='meditate'&&S.rz===null&&S.log.some(e=>e.m.includes('重傷撤退')),'died → rest, no return');
 // auto retreat threshold
 go({tab:'combat'});go({a:'ar',v:'50'});assert(S.ar===50);
-S.realm=1;S.layer=10;S.qi=1e12;S.hp=d.maxHp();S.act={t:'combat',z:4,prog:0};S.rz=null;S.cm=null;d.encounter('mob');
+S.realm=1;S.layer=10;S.qi=1e12;S.hp=d.maxHp()*0.6;S.act={t:'combat',z:4,prog:0};S.rz=null;S.cm=null;d.encounter('mob');
 for(let i=0;i<200&&S.act.t==='combat';i++)d.advance(500);
 assert(S.act.sk==='meditate'&&S.rz===null&&S.hp>0&&S.log.some(e=>e.m.includes('自動撤退')),'retreat at 50% '+S.hp+' '+JSON.stringify(S.act));
 // manual action cancels the return
