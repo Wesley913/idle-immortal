@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.69';
+const VERSION='0.02.70';
 const PATCH_NOTES=[
+  ['0.02.70','2026-12-06',['歷練自動撤退後停下，不再轉為修行','歷練戰敗後生命只剩 1，並停下','修行與靜坐的生命回復大幅降低（每秒 2% → 0.1%）；生命主要靠服用丹藥回復']],
   ['0.02.69','2026-12-06',['戰鬥改為時間條回合制：敵我時間條從 0 起，每 tick 依身法累積，先到 3000 者出手，超過的部分保留；只呈現出手的回合，每回合 0.6 秒','妖獸只剩生命、攻擊、身法，數值依「屬性成長」推估：小怪＝該區境界第 3 層、首領＝第 6 層、稀有首領＝第 9 層的修士','歷練區域與首領說明加上身法']],
   ['0.02.68','2026-12-06',['屬性成長改照新表：開局 根骨 10、靈力 10、身法 10、神識 10、悟性 100、福緣 60；每個大境界升層與突破各屬性的成長都不同（突破進入時一次給大量屬性，如築基 根骨 +400）','角色頁列出本境界每層成長與下次突破可得屬性；突破成功視窗列出得到的屬性']],
   ['0.02.67','2026-12-06',['六項屬性不再齊頭並進：每個大境界偏重不同屬性（煉氣 靈力、築基 根骨、金丹 靈力、元嬰 神識、化神 悟性、煉虛 身法、合體 根骨與靈力、大乘 悟性與福緣、渡劫 神識與身法），在該境界每升一層偏重屬性再 +3，突破進入時再 +20','境界倍率不再乘在屬性上，只乘在生命、傷害、防禦','角色頁各屬性分開顯示並標出本境偏重；圖鑑大境界列出各境界偏重']],
@@ -786,21 +787,23 @@ function round(){
     if(k){S.inv[k]--;if(S.inv[k]<=0)delete S.inv[k];S.hp=Math.min(maxHp(),S.hp+ITEMS[k].heal);if(T)T.pills=(T.pills||0)+1;}
     else if(!pillOut){pillOut=true;L('補給丹藥已用完','bad');}}
   if(S.hp<=0){
-    S.hp=Math.max(1,Math.floor(maxHp()*0.3));if(T)T.died=(T.died||0)+1;
-    L('不敵'+z.m+'，重傷撤退，轉為修行調息','bad');rest(S.act.z,false);
+    S.hp=1;if(T)T.died=(T.died||0)+1;
+    L('不敵'+z.m+'，重傷撤退','bad');stop();
   }else if(S.ar&&S.hp<maxHp()*S.ar/100){
-    if(T)T.fled=(T.fled||0)+1;L('生命低於 '+S.ar+'%，自動撤退，轉為修行調息','bad');rest(S.act.z,false);}
+    if(T)T.fled=(T.fled||0)+1;L('生命低於 '+S.ar+'%，自動撤退','bad');stop();}
   dirty=true;
 }
 // one strike: run the ticks until a bar reaches ATB (the player wins ties), that side strikes and keeps its overflow
 function turn(){const g=S.cm.g||(S.cm.g=[0,0]),ps=mySpd(),es=Math.max(1,foe().spd),
   t=Math.max(0,Math.min(Math.ceil((ATB-g[0])/ps),Math.ceil((ATB-g[1])/es)));
   g[0]+=t*ps;g[1]+=t*es;if(g[0]>=ATB){g[0]-=ATB;hit();}else{g[1]-=ATB;round();}}
+// 生命 regen while resting or in 修行 is slight on purpose: healing is meant to come from pills (and a later 療傷 skill)
+const HP_REGEN=0.001;
 function step(dt){
   // 生命 only comes back while resting (no action) or in 修行; 歷練 and other work do not heal — pills do
   // 神遊 counts as resting: hp, 氣, 精, 神 come back as if idle
   const rest=!S.act||S.act.sk==='wander';
-  if(rest||S.act.sk==='meditate')S.hp=Math.min(maxHp(),S.hp+maxHp()*0.02*dt/1000);
+  if(rest||S.act.sk==='meditate')S.hp=Math.min(maxHp(),S.hp+maxHp()*HP_REGEN*dt/1000);
   updCond();
   gain('q',(rest?5:2)*dt/60000*(1+gdV(0)/100));if(rest){gain('j',2*dt/60000);gain('s',1*dt/60000);}
   S.idle=S.act?0:(S.idle||0)+dt;if(S.idle>=QG_IDLE&&learnWander())S.idle=0;
@@ -846,8 +849,8 @@ function fight(zi){
   S.act={t:'combat',z:zi,prog:0,mp:0,rp:0,heat:0};S.cm=null;S.rz=null;pillOut=false;
 }
 function stop(){S.act=null;S.cm=null;S.rz=null;dirty=true;}
-// 調息: leave the fight for the best 修行 step; only a manual 出戰 at low 生命 goes back to zone zi once full (S.rz).
-// Defeat or auto-retreat does not return, so idling in 歷練 needs enough pills.
+// 調息: a manual 出戰 at low 生命 goes to the best 修行 step and back to zone zi once full (S.rz).
+// Defeat (生命 left at 1) or auto-retreat just stops, so idling in 歷練 needs enough pills.
 const FIGHT_MIN=0.5;
 function rest(zi,back){const a=SK.meditate.acts.filter(x=>!actLocked('meditate',x)).pop();S.act={t:'skill',sk:'meditate',id:a.id,prog:0};S.cm=null;S.rz=back===false?null:zi;dirty=true;}
 // spend qi on as many layers as affordable, with one log line
@@ -1343,7 +1346,7 @@ function charPanel(){
     +'<p style="font-size:12.5px">神（神識）：'+(isOpen('craft')||S.realm>=1?[isOpen('craft')&&'煉製',S.realm>=1&&'天劫'].filter(Boolean).join('與')+'會消耗，':'')+'閒置時緩慢回復，修行有機率回復。靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
   h+='<div class="card"><h3><span>'+(cbt?'戰鬥屬性':'修為')+'</span></h3>'
     +row('靈氣',fmt(S.qi)+' / '+fmt(qiMax()),'上限隨境界與層數提高；滿了之後得到的靈氣不再增加')
-    +row('生命',Math.floor(hp)+' / '+mh,'（20 + 根骨 '+attr('gen')+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+'）× 境界 '+fmt1(realmM())+'。只在修行或閒置時回復（每秒 2%），或服用丹藥')
+    +row('生命',Math.floor(hp)+' / '+mh,'（20 + 根骨 '+attr('gen')+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+'）× 境界 '+fmt1(realmM())+'。只在修行或閒置時緩慢回復（每秒 '+HP_REGEN*100+'%），主要靠服用丹藥')
     +(cbt?row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+attr('ling')+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 境界 '+fmt1(realmM())+' × 演武場 +'+5*S.up.dojo+'%')
     +row('防禦',defense().toFixed(1),'（根骨 '+attr('gen')+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0)+'）× 境界 '+fmt1(realmM()))
     +row('出手速度','身法 '+Math.round(mySpd()),'時間條 '+ATB+'：敵我每 tick 依身法累積，先滿者出手，超過的部分保留'+(tired('combat')?'；疲憊時身法 ÷'+TIRED:''))
