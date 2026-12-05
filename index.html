@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.64';
+const VERSION='0.02.65';
 const PATCH_NOTES=[
+  ['0.02.65','2026-12-06',['行動標籤階數改為「Tier N」，與 Level、Rank 並列']],
   ['0.02.64','2026-12-06',['行動的精通一次最多升一級：單次經驗超過下一級時，多出的部分不計']],
   ['0.02.63','2026-12-06',['右下浮動提示上移，不再遮住底部導覽列']],
   ['0.02.62','2026-12-06',['行動卡片外層標籤加上階數（如「三階 · Rank 1」），看得出前期與後期行動']],
@@ -1089,7 +1090,7 @@ function skillHead(sk){
 // title button that folds a card; state in mdOpen[key]
 const foldH=(key,title,tag)=>'<h3><button class="nm" data-a="md" data-i="'+key+'" aria-expanded="'+!!mdOpen[key]+'">'+title+(mdOpen[key]?' ▴':' ▾')+'</button>'+(tag||'')+'</h3>';
 // 階 = position among the same skill's same-group actions (low → high); a lone action shows none
-function tierTag(sk,a){const g=SK[sk].acts.filter(x=>x.grp===a.grp);return g.length>1?'一二三四五六七八九十'[g.indexOf(a)]+'階 · ':'';}
+function tierTag(sk,a){const g=SK[sk].acts.filter(x=>x.grp===a.grp);return g.length>1?'Tier '+(g.indexOf(a)+1)+' · ':'';}
 function actCard(sk,a){
   const locked=actLocked(sk,a);
   // a 修行手段 not yet reached shows only its name; tapping it tells what it needs
