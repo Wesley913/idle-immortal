@@ -5,25 +5,23 @@ global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 S.ul={gather:true,home:true,craft:true,combat:true,farm:true};S.realm=1;S.xp.sword=1e9;S.bs={0:{k:0,cd:1e12},8:{k:0,cd:1e12}};
-// low hp: 出戰 turns into 調息, then fights by itself when full
-S.hp=1;go({a:'fight',z:'0'});assert(S.act.sk==='meditate'&&S.rz===0,'rest first');
-go({tab:'combat'});assert(els.panel.innerHTML.includes('取消重返'));d.advance(1001e3);assert(S.act.t==='combat'&&S.act.z===0&&S.rz===null,'resumed '+JSON.stringify(S.act));
+// low hp: 出戰 still goes straight to 歷練
+S.hp=1;go({a:'fight',z:'0'});assert(S.act.t==='combat'&&S.act.z===0,'fights at low hp');S.hp=d.maxHp();
+
 // normal kills are not logged
 const before=S.log.length;d.advance(30e3);assert(!S.log.slice(0,5).some(e=>e.m.startsWith('擊敗野狼，靈石')),'no kill spam');
-// death: 調息, no return (idling in 歷練 needs pills)
+// death: 生命 1 and stop (idling in 歷練 needs pills)
 S.xp.sword=1e9;S.xp.vit=0;S.realm=0;S.act={t:'combat',z:8,prog:0};S.cm=null;S.ul.combat=true;S.hp=5;d.encounter('mob');
 for(let i=0;i<20&&S.act&&S.act.t==='combat';i++)d.advance(500);
-assert(S.act===null&&S.hp===1&&S.rz===null&&S.log.some(e=>e.m.includes('重傷撤退')),'died → 生命 1, stopped');
+assert(S.act===null&&S.hp===1&&S.log.some(e=>e.m.includes('重傷撤退')),'died → 生命 1, stopped');
 // auto retreat threshold
 go({tab:'combat'});go({a:'ar',v:'50'});assert(S.ar===50);
-S.realm=1;S.layer=10;S.qi=1e12;S.hp=d.maxHp()*0.6;S.act={t:'combat',z:4,prog:0};S.rz=null;S.cm=null;d.encounter('mob');
+S.realm=1;S.layer=10;S.qi=1e12;S.hp=d.maxHp()*0.6;S.act={t:'combat',z:4,prog:0};S.cm=null;d.encounter('mob');
 for(let i=0;i<200&&S.act&&S.act.t==='combat';i++)d.advance(500);
-assert(S.act===null&&S.rz===null&&S.hp>0&&S.log.some(e=>e.m.includes('自動撤退')),'retreat at 50% stops '+S.hp+' '+JSON.stringify(S.act));
-// manual action cancels the return
-go({a:'start',sk:'meditate',id:'0'});go({a:'stop'});assert(S.rz===null);
+assert(S.act===null&&S.hp>0&&S.log.some(e=>e.m.includes('自動撤退')),'retreat at 50% stops '+S.hp+' '+JSON.stringify(S.act));
 console.log('retreat ok');
 // 生命 does not come back in 歷練 or other work; 修行 / idle heal; pills heal on demand
-S.ar=0;S.rz=null;S.realm=1;S.hp=10;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};S.cm=null;{const R=Math.random;Math.random=()=>0.99;d.advance(2500);Math.random=R;}
+S.ar=0;S.realm=1;S.hp=10;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};S.cm=null;{const R=Math.random;Math.random=()=>0.99;d.advance(2500);Math.random=R;}
 assert(S.hp===10,'no regen in combat '+S.hp);
 S.act={t:'skill',sk:'gather',id:0,prog:0};S.inv={};d.advance(1000);assert(S.hp===10,'no regen gathering');
 go({a:'stop'});d.advance(1000);assert(S.hp>10,'idle heals');

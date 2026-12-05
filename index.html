@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.70';
+const VERSION='0.02.71';
 const PATCH_NOTES=[
+  ['0.02.71','2026-12-06',['生命不足時照樣出戰，不再先修行調息、回滿後重返（取消此功能）','修行與靜坐的生命回復再降：從 0 回滿約 8 小時']],
   ['0.02.70','2026-12-06',['歷練自動撤退後停下，不再轉為修行','歷練戰敗後生命只剩 1，並停下','修行與靜坐的生命回復大幅降低（每秒 2% → 0.1%）；生命主要靠服用丹藥回復']],
   ['0.02.69','2026-12-06',['戰鬥改為時間條回合制：敵我時間條從 0 起，每 tick 依身法累積，先到 3000 者出手，超過的部分保留；只呈現出手的回合，每回合 0.6 秒','妖獸只剩生命、攻擊、身法，數值依「屬性成長」推估：小怪＝該區境界第 3 層、首領＝第 6 層、稀有首領＝第 9 層的修士','歷練區域與首領說明加上身法']],
   ['0.02.68','2026-12-06',['屬性成長改照新表：開局 根骨 10、靈力 10、身法 10、神識 10、悟性 100、福緣 60；每個大境界升層與突破各屬性的成長都不同（突破進入時一次給大量屬性，如築基 根骨 +400）','角色頁列出本境界每層成長與下次突破可得屬性；突破成功視窗列出得到的屬性']],
@@ -522,7 +523,7 @@ const applyTheme=()=>{document.documentElement&&(document.documentElement.datase
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
-  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},yg:0,tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,rz:null,dt:0,pet:{cur:null,h:null},rv:1,rcp:{},qg:{},idle:0,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
+  up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},yg:0,tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,dt:0,pet:{cur:null,h:null},rv:1,rcp:{},qg:{},idle:0,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={},mdOpen={};let notesOpen=false,brkOpen=false;// brkOpen: 境界突破 details fold away until the player wants to break through
 let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
@@ -798,7 +799,7 @@ function turn(){const g=S.cm.g||(S.cm.g=[0,0]),ps=mySpd(),es=Math.max(1,foe().sp
   t=Math.max(0,Math.min(Math.ceil((ATB-g[0])/ps),Math.ceil((ATB-g[1])/es)));
   g[0]+=t*ps;g[1]+=t*es;if(g[0]>=ATB){g[0]-=ATB;hit();}else{g[1]-=ATB;round();}}
 // 生命 regen while resting or in 修行 is slight on purpose: healing is meant to come from pills (and a later 療傷 skill)
-const HP_REGEN=0.001;
+const HP_REGEN=1/(8*3600);// 0 → full in 8 h
 function step(dt){
   // 生命 only comes back while resting (no action) or in 修行; 歷練 and other work do not heal — pills do
   // 神遊 counts as resting: hp, 氣, 精, 神 come back as if idle
@@ -815,7 +816,6 @@ function step(dt){
   if(!fk||S.act.sk==='wander'||(S.act.sk==='gather'&&isFish(getAct('gather',S.act.id))))S.fx=null;else{if(!S.fx||S.fx.k!==fk)S.fx={k:fk,ms:0};S.fx.ms+=dt;if(S.fx.ms>FOCUS_MS)S.en.j=Math.max(0,S.en.j-1*dt/60000);}
   checkUnlocks();
   // back only with enough for a few actions, so a zero reserve (or 神識受損) cannot bounce between the two every step
-  if(S.rz!=null&&S.act&&S.act.sk==='meditate'&&S.hp>=maxHp()){const zi=S.rz;S.rz=null;S.act={t:'combat',z:zi,prog:0,mp:0,rp:0,heat:0};S.cm=null;L('調息完畢，重返'+ZONES[zi].n);}
   if(!S.act)return;
   if(S.fm&&S.act.t==='combat'&&(S.fm.left-=dt)<=0){L(ITEMS[S.fm.i].n+'效力已盡');S.fm=null;}
   S.act.prog+=dt;
@@ -840,19 +840,14 @@ function start(sk,id){
   if(S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===id){stop();return;}
   if(!hasInputs(a)){L('材料不足','bad');return;}
   if(!outRoom(a)){L('儲物戒已滿，請先出售或擴充','bad');return;}
-  S.act={t:'skill',sk,id,prog:0};S.cm=null;S.rz=null;
+  S.act={t:'skill',sk,id,prog:0};S.cm=null;
 }
 function fight(zi){
   const z=ZONES[zi];if(lv('sword')<z.lv||S.realm<z.rl)return;
   if(S.act&&S.act.t==='combat'&&S.act.z===zi){stop();return;}
-  if(S.hp<maxHp()*Math.max(FIGHT_MIN,(S.ar||0)/100)){L('生命不足一半，先修行調息，回滿後自動出戰');rest(zi);return;}
-  S.act={t:'combat',z:zi,prog:0,mp:0,rp:0,heat:0};S.cm=null;S.rz=null;pillOut=false;
+  S.act={t:'combat',z:zi,prog:0,rp:0,heat:0};S.cm=null;pillOut=false;
 }
-function stop(){S.act=null;S.cm=null;S.rz=null;dirty=true;}
-// 調息: a manual 出戰 at low 生命 goes to the best 修行 step and back to zone zi once full (S.rz).
-// Defeat (生命 left at 1) or auto-retreat just stops, so idling in 歷練 needs enough pills.
-const FIGHT_MIN=0.5;
-function rest(zi,back){const a=SK.meditate.acts.filter(x=>!actLocked('meditate',x)).pop();S.act={t:'skill',sk:'meditate',id:a.id,prog:0};S.cm=null;S.rz=back===false?null:zi;dirty=true;}
+function stop(){S.act=null;S.cm=null;dirty=true;}
 // spend qi on as many layers as affordable, with one log line
 // 升層 is always the player's call: layers 1–10 are milestones (全屬性 +2 each), 11–13 are 壓境 (+5% breakthrough chance)
 function layerUp(){
@@ -1217,7 +1212,7 @@ function combatPanel(){
     +'<div><small>護甲</small><b>'+(S.eq.a?ITEMS[S.eq.a].n:'無')+'</b></div>'
     +'<div><small>法寶</small><b>'+(S.eq.t?ITEMS[S.eq.t].n+(tLv(S.eq.t)?' +'+tLv(S.eq.t):''):'無')+'</b></div>'
     +'<div><small>補給丹藥</small><b class="num'+(S.pill&&supplyN()?'':' short')+'">'+(S.pill?'共 '+supplyN()+' 顆':'未設定自動服用')+'</b></div></div>';
-  h+='<div class="card wide" style="margin-bottom:8px">'+foldH('ar','自動撤退',S.rz!=null?'<span class="tag hi">調息中</span>':'<span class="tag">'+(S.ar?'低於 '+S.ar+'%':'不撤退')+'</span>')+(!mdOpen.ar?'</div>':'<p>'+(S.rz!=null?'正在修行調息，生命回滿後自動重返'+ZONES[S.rz].n+'。':'生命低於設定比例時自動撤退，轉為修行調息，不會自動重返；重傷（生命歸零）也一樣。想一直掛機歷練，要備足回復丹藥（生命低於一半自動服用）。生命不足一半時不能直接出戰。')+'</p>'
+  h+='<div class="card wide" style="margin-bottom:8px">'+foldH('ar','自動撤退','<span class="tag">'+(S.ar?'低於 '+S.ar+'%':'不撤退')+'</span>')+(!mdOpen.ar?'</div>':'<p>'+(S.rz!=null?'正在修行調息，生命回滿後自動重返'+ZONES[S.rz].n+'。':'生命低於設定比例時自動撤退，轉為修行調息，不會自動重返；重傷（生命歸零）也一樣。想一直掛機歷練，要備足回復丹藥（生命低於一半自動服用）。生命不足一半時不能直接出戰。')+'</p>'
     +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+[0,20,30,50].map(v=>'<button class="btn'+((S.ar||0)===v?' pri':'')+'" data-a="ar" data-v="'+v+'" aria-pressed="'+((S.ar||0)===v)+'">'+(v?'低於 '+v+'%':'不撤退')+'</button>').join('')+'</div></div>');
   const own=Object.keys(ITEMS).filter(k=>ITEMS[k].k==='fm'&&S.inv[k]>0);
   h+='<div class="card wide" style="margin-bottom:8px">'+foldH('fm','陣圖',S.fm?'<span class="tag hi">'+ITEMS[S.fm.i].n+'　剩 '+fmtLeft(S.fm.left)+'</span>':'')+(!mdOpen.fm?'</div>':'<p>'+(S.fm?ITEMS[S.fm.i].fe+'，只在歷練時消耗時間。':'布陣後歷練 10 分鐘內有增益，同時只能布一張，新布的會取代舊的。')+'</p>'
@@ -1239,17 +1234,17 @@ function combatPanel(){
     const run=S.act&&S.act.t==='combat'&&S.act.z===i;
     const drops=z.drop.map(d=>ITEMS[d[0]].n).join('、');
     // unlocked zones fold like action cards: name ▾, state, round 出戰／撤退; foe stats stay visible
-    if(!locked){const k='z'+i,o=mdOpen[k],rest=S.rz===i;
-      return '<div class="card '+(run?'run':'')+'"><h3><button class="nm" data-a="md" data-i="'+k+'" aria-expanded="'+!!o+'">'+z.n+(o?' ▴':' ▾')+'</button><span style="flex:1"></span>'+(rest?'<span class="tag hi">調息中</span>':'')
-        +'<button class="go'+(run||rest?' on':'')+'" data-a="'+(rest?'stop':'fight')+'" data-z="'+i+'" aria-pressed="'+(run||rest)+'" aria-label="'+(rest?'取消重返':run?'撤退':'出戰')+z.n+'">'+ic('fight')+'</button></h3>'
+    if(!locked){const k='z'+i,o=mdOpen[k];
+      return '<div class="card '+(run?'run':'')+'"><h3><button class="nm" data-a="md" data-i="'+k+'" aria-expanded="'+!!o+'">'+z.n+(o?' ▴':' ▾')+'</button><span style="flex:1"></span>'
+        +'<button class="go'+(run?' on':'')+'" data-a="fight" data-z="'+i+'" aria-pressed="'+run+'" aria-label="'+(run?'撤退':'出戰')+z.n+'">'+ic('fight')+'</button></h3>'
         +'<p class="num">'+z.m+'　生命 '+z.hp+'　攻擊 '+z.atk+'　身法 '+z.spd+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
         +(o?'<p>掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(Math.max(1,Math.ceil(QI_USE[i]/4)))+'</p><p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'　身法 '+z.boss.spd+'，掉落'+ITEMS['b'+i].n+'），熱度 '+HEAT_MID+' 起出現'+(bsOf(i).rf?'；稀有首領「'+z.enc.rare.m+'」':'；稀有首領')+'在熱度滿時出現</p>':'')+'</div>';}
-    return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':S.rz===i?'<span class="tag hi">調息中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
+    return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
       +'<p class="num">'+z.m+'　生命 '+z.hp+'　攻擊 '+z.atk+'　身法 '+z.spd+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
       +'<p>掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(Math.max(1,Math.ceil(QI_USE[i]/4)))+'</p>'
       +(locked?'':'<p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'　身法 '+z.boss.spd+'，掉落'+ITEMS['b'+i].n+'），熱度 '+HEAT_MID+' 起出現'+(bsOf(i).rf?'；稀有首領「'+z.enc.rare.m+'」':'；稀有首領')+'在熱度滿時出現</p>')
       +'<div class="push">'+(locked?'<small>需要 劍道 Lv '+z.lv+(z.rl?'、'+REALMS[z.rl]:'')+'</small>'
-        :S.rz===i?'<button class="btn stop" data-a="stop">取消重返</button>':'<button class="btn '+(run?'stop':'')+'" data-a="fight" data-z="'+i+'">'+(run?'撤退':'出戰')+'</button>')+'</div></div>';
+        :'<button class="btn '+(run?'stop':'')+'" data-a="fight" data-z="'+i+'">'+(run?'撤退':'出戰')+'</button>')+'</div></div>';
   }).join('')+moreLine(zHidden,'歷練區域')+'</div>';
   return h;
 }
@@ -1346,7 +1341,7 @@ function charPanel(){
     +'<p style="font-size:12.5px">神（神識）：'+(isOpen('craft')||S.realm>=1?[isOpen('craft')&&'煉製',S.realm>=1&&'天劫'].filter(Boolean).join('與')+'會消耗，':'')+'閒置時緩慢回復，修行有機率回復。靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
   h+='<div class="card"><h3><span>'+(cbt?'戰鬥屬性':'修為')+'</span></h3>'
     +row('靈氣',fmt(S.qi)+' / '+fmt(qiMax()),'上限隨境界與層數提高；滿了之後得到的靈氣不再增加')
-    +row('生命',Math.floor(hp)+' / '+mh,'（20 + 根骨 '+attr('gen')+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+'）× 境界 '+fmt1(realmM())+'。只在修行或閒置時緩慢回復（每秒 '+HP_REGEN*100+'%），主要靠服用丹藥')
+    +row('生命',Math.floor(hp)+' / '+mh,'（20 + 根骨 '+attr('gen')+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+'）× 境界 '+fmt1(realmM())+'。只在修行或閒置時緩慢回復（從 0 回滿約 8 小時），主要靠服用丹藥')
     +(cbt?row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+attr('ling')+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 境界 '+fmt1(realmM())+' × 演武場 +'+5*S.up.dojo+'%')
     +row('防禦',defense().toFixed(1),'（根骨 '+attr('gen')+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0)+'）× 境界 '+fmt1(realmM()))
     +row('出手速度','身法 '+Math.round(mySpd()),'時間條 '+ATB+'：敵我每 tick 依身法累積，先滿者出手，超過的部分保留'+(tired('combat')?'；疲憊時身法 ÷'+TIRED:''))
@@ -1556,8 +1551,8 @@ function showOffline(t,ms){
   for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
   if(t.fails)li.push('靈氣不足，行動失敗 '+t.fails+' 次');
   if(t.pills)li.push('歷練中服用丹藥 '+t.pills+' 顆');
-  if(t.died)li.push('途中重傷撤退，之後轉為修行調息');
-  if(t.fled)li.push('生命過低自動撤退，之後轉為修行調息');
+  if(t.died)li.push('途中重傷撤退，生命只剩 1，之後停下');
+  if(t.fled)li.push('生命過低自動撤退，之後停下');
   if(t.stop)li.push('途中'+t.stop+'，行動已停止');
   if(farmReadyN())li.push('靈田有 '+farmReadyN()+' 塊可收成');
   if(!li.length)return;
