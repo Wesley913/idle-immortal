@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>圖示範本</title>
+<style>body{font-family:sans-serif;background:#f4f1e8;color:#222;padding:16px}.r{display:flex;gap:18px;align-items:end;margin:14px 0}
+svg{fill:none;stroke:currentColor;stroke-width:14;stroke-linecap:round;stroke-linejoin:round}</style>
+<h3>圖示範本（線條版，Claude 繪製）</h3>
+<svg style="position:absolute;width:0;height:0"><defs>
+<g id="codex"><!-- 圖鑑：線裝古書攤開 -->
+<path d="M128 70C100 52 62 48 28 54V200C62 194 100 198 128 216C156 198 194 194 228 200V54C194 48 156 52 128 70Z"/>
+<path d="M128 70V216"/><path d="M54 92C74 90 92 92 106 98M54 122C74 120 92 122 106 128M54 152C74 150 92 152 106 158"/>
+<path d="M150 98C164 92 182 90 202 92M150 128C164 122 182 120 202 122M150 158C164 152 182 150 202 152"/></g>
+<g id="bag"><!-- 儲物戒：戒圈加寶石 -->
+<path d="M98 102A64 64 0 1 0 158 102"/><circle cx="128" cy="160" r="40"/>
+<path d="M92 74L110 46H146L164 74L128 112Z"/><path d="M92 74H164M110 46L120 74L128 112L136 74L146 46"/></g>
+<g id="home"><!-- 洞府：山、洞口、小屋簷 -->
+<path d="M20 216L96 72L130 120L164 84L236 216Z"/>
+<path d="M98 216V176A30 30 0 0 1 158 176V216"/><path d="M84 160L128 132L172 160"/></g>
+</defs></svg>
+<div class="r" id="o"></div>
+<p>上：大圖　下：導覽列實際大小（約 22px）</p><p>圖鑑・儲物戒・洞府</p>
+<script>for(const k of['codex','bag','home'])document.getElementById('o').insertAdjacentHTML('beforeend','<div><svg viewBox="0 0 256 256" width="120" height="120"><use href="#'+k+'"/></svg><br><svg viewBox="0 0 256 256" width="22" height="22" style="stroke-width:18"><use href="#'+k+'"/></svg></div>')</script>
