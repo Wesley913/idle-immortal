@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.66';
+const VERSION='0.02.67';
 const PATCH_NOTES=[
+  ['0.02.67','2026-12-06',['六項屬性不再齊頭並進：每個大境界偏重不同屬性（煉氣 靈力、築基 根骨、金丹 靈力、元嬰 神識、化神 悟性、煉虛 身法、合體 根骨與靈力、大乘 悟性與福緣、渡劫 神識與身法），在該境界每升一層偏重屬性再 +3，突破進入時再 +20','境界倍率不再乘在屬性上，只乘在生命、傷害、防禦','角色頁各屬性分開顯示並標出本境偏重；圖鑑大境界列出各境界偏重']],
   ['0.02.66','2026-12-06',['圖鑑最下方新增「大境界」說明：九個境界的屬性倍率與突破所需修行等級，並說明越境規則；比下一個境界更後面的先顯示「？？？」']],
   ['0.02.65','2026-12-06',['行動標籤階數改為「Tier N」，與 Level、Rank 並列']],
   ['0.02.64','2026-12-06',['行動的精通一次最多升一級：單次經驗超過下一級時，多出的部分不計']],
@@ -541,7 +542,12 @@ const ATTR=[['gen','根骨','生命、防禦'],['ling','靈力','攻擊'],['shen
 const GD=[['氣力回復',50,'%'],['生命上限',15,'%'],['靈氣上限',15,'%'],['修行回復神識機率',100,'%'],['技能經驗',15,'%'],['天劫傷害',-15,'%'],['戰鬥傷害',15,'%'],['突破成功率',10,'%'],['全屬性',10,'%']];
 const GD_ST=[[81,'圓滿',1],[72,'大成',0.7],[49,'小成',0.4]], gdZ=i=>Math.floor(((S.gd||{})[i]||0)/9);
 const gdSt=i=>GD_ST.find(x=>gdZ(i)>=x[0]), gdF=i=>{const t=gdSt(i);return t?t[2]:0;}, gdV=i=>GD[i][1]*gdF(i);
-const attrBase=()=>10+2*(S.realm*9+Math.min(S.layer,10)-1)+10*S.realm, attr=()=>Math.round((attrBase()+tAt())*(1+gdV(8)/100)*(1+clV('attr')/100));
+// each 大境界 favours its own attributes: every layer climbed there gives them +3 more, breaking into it +20 more
+const RFOCUS=[['ling'],['gen'],['ling'],['sen'],['wu'],['shen'],['gen','ling'],['wu','fu'],['sen','shen']], FOC_LAYER=3, FOC_BREAK=20;
+const attrFoc=k=>{let v=0;for(let r=0;r<=S.realm;r++)if(RFOCUS[r].includes(k))v+=(r?FOC_BREAK:0)+FOC_LAYER*(r<S.realm?9:Math.min(S.layer,10)-1);return v;};
+const focName=r=>RFOCUS[r].map(k=>ATTR.find(a=>a[0]===k)[1]).join('、');
+// attr(k): one attribute; attr() alone is the shared base every attribute has
+const attrBase=()=>10+2*(S.realm*9+Math.min(S.layer,10)-1)+10*S.realm, attr=k=>Math.round((attrBase()+(k?attrFoc(k):0)+tAt())*(1+gdV(8)/100)*(1+clV('attr')/100));
 // 法寶強化 +1…+10 (per treasure kind, S.tl[id]): each level +10% of its 全屬性 and 天劫減免 (減免 capped at 75%).
 // Costs that tier's boss material, stones and 靈氣; from +4 the chance drops 10% a level; a failure only loses the cost.
 const T_MAX=10, tLv=id=>(S.tl||{})[id]||0;
@@ -564,16 +570,16 @@ const clPct=()=>{const k=''+clVer;if(clMemo.s!==S||clMemo.k!==k){const n=clN(),t
 const clV=k=>{const b=CL_BONUS.find(x=>x[1]===k);return b&&clPct()>=b[0]?b[3]:0;};
 let clLast=null;function clSeen(kind,id){const c=S.cl||(S.cl={}),o=c[kind]||(c[kind]={});if(o[id])return;o[id]=1;clVer++;
   const p=clPct();if(clLast===null)clLast=p;for(const b of CL_BONUS)if(clLast<b[0]&&p>=b[0])L('圖鑑完成度達 '+b[0]+'%：'+b[2]+' +'+b[3]+b[4],'up');clLast=p;}
-const xpMult=()=>(1+attr()*0.005)*(1+gdV(4)/100)*(1+clV('xp')/100);
+const xpMult=()=>(1+attr('wu')*0.005)*(1+gdV(4)/100)*(1+clV('xp')/100);
 // 功法 removed for now (0.02.25): kept at 0 so the formulas that read it stay unchanged
 const gfV=k=>0;
 const fmt1=v=>v<10?v.toFixed(2).replace(/0$/,''):v<100?v.toFixed(1):fmt(v);
-const realmM=()=>rMul(S.realm), attrShow=()=>Math.round(attr()*realmM());
-const maxHp=()=>Math.floor((20+attr()*4+lv('vit')*4)*realmM()*(1+gdV(1)/100)*(1+gfV('hp')/100));
-const maxHit=()=>(3+attr()*0.6+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*realmM()*(1+0.05*S.up.dojo)*(fmOn('f0')?1.3:1)*(1+gdV(6)/100)*(1+gfV('atk')/100)*(1+petV(2)/100);
-const defense=()=>(attr()*0.3+lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0))*realmM()*(1+gfV('def')/100);
-const atkIv=()=>Math.round(ROUND*100/(100+attr())*(tired('combat')?TIRED:1)), dodge=()=>Math.min(0.3,attr()*0.001), crit=()=>Math.min(0.5,0.05+attr()*0.002);
-const luckDrop=()=>(1+attr()*0.004)*(1+gfV('luck')/100)*(1+clV('luck')/100), luckStone=()=>1+attr()*0.002, luckDbl=()=>attr()*0.0004;
+const realmM=()=>rMul(S.realm), attrShow=()=>attr();
+const maxHp=()=>Math.floor((20+attr('gen')*4+lv('vit')*4)*realmM()*(1+gdV(1)/100)*(1+gfV('hp')/100));
+const maxHit=()=>(3+attr('ling')*0.6+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0))*realmM()*(1+0.05*S.up.dojo)*(fmOn('f0')?1.3:1)*(1+gdV(6)/100)*(1+gfV('atk')/100)*(1+petV(2)/100);
+const defense=()=>(attr('gen')*0.3+lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0))*realmM()*(1+gfV('def')/100);
+const atkIv=()=>Math.round(ROUND*100/(100+attr('shen'))*(tired('combat')?TIRED:1)), dodge=()=>Math.min(0.3,attr('shen')*0.001), crit=()=>Math.min(0.5,0.05+attr('sen')*0.002);
+const luckDrop=()=>(1+attr('fu')*0.004)*(1+gfV('luck')/100)*(1+clV('luck')/100), luckStone=()=>1+attr('fu')*0.002, luckDbl=()=>attr('fu')*0.0004;
 // mastery: per-action level from repeats; −0.2% time and +0.5% double-output chance per level
 const mLv=(sk,id)=>levelOf((S.mx[sk]||{})[id]||0);
 // one gain raises mastery by at most one level: xp past the next level's end is dropped
@@ -894,7 +900,7 @@ function showBreak(){
     return '生命 −'+(p.hp-c.hp)+(dq>0?'，靈氣 −'+fmt(dq)+'（靈氣護體）':'，靈氣耗盡，全額承受');};
   const row=(k,v)=>'<li>'+k+'　<b class="num">'+v+'</b></li>';
   const end=()=>{let h;const was=bkPlaying;bkPlaying=false;
-    if(b.res==='ok')h='<h3>突破成功！踏入'+REALMS[A.realm]+'</h3><ul>'+row('生命上限',B.mh+' → '+A.mh)+row('全屬性',B.attr+' → '+A.attr)+row('靈氣上限',fmt(B.qm)+' → '+fmt(A.qm))+'</ul>';
+    if(b.res==='ok')h='<h3>突破成功！踏入'+REALMS[A.realm]+'</h3><ul>'+row('生命上限',B.mh+' → '+A.mh)+row('基礎屬性',B.attr+' → '+A.attr)+row('偏重','+'+FOC_BREAK+' '+focName(A.realm))+row('靈氣上限',fmt(B.qm)+' → '+fmt(A.qm))+'</ul>';
     else if(b.res==='trib')h='<h3>天劫未過，不支倒地</h3><ul>'+row('承受天雷',b.strikes.length+' / '+n+' 道')+row('修為',REALMS[B.realm]+' '+layerName(B.layer)+' → '+layerName(A.layer))+row('氣精神','耗盡（疲憊、恍神、神識受損）')+'</ul>';
     else h='<h3>突破失敗</h3><ul>'+(n?row('天劫','已扛過 '+n+' 道'):'')+row('成功率',b.ch+'%，未能突破')+row('生命','降至 '+A.hp)+row('氣精神','耗盡（疲憊、恍神、神識受損）')+'</ul>';
     if(was){forceP=true;render();}
@@ -1306,8 +1312,8 @@ function charPanel(){
   let h='<div class="head"><h2>'+ic('char')+'角色</h2><span class="realm">'+realmName()+'</span></div><div class="grid">';
   const A=attr(),pct=v=>(v*100).toFixed(1)+'%';
   h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界倍率 ×'+fmt1(realmM())+(tr?'　法寶 +'+tAt():'')+'</span></h3>'
-    +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+fmt(attrShow())+'</b></div>').join('')+'</div>'
-    +'<p style="font-size:12.5px">基礎值 '+A+'（開局各 10 點；每升一層 +2，每次突破 +10）× 境界倍率 '+fmt1(realmM())+'（每升一個大境界 ×'+RM_STEP+'）。生命、傷害、防禦按倍率後的屬性計算；經驗、福緣、出手速度、閃避、暴擊按基礎值計算。</p></div>';
+    +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+fmt(attr(k))+'</b>'+(RFOCUS[S.realm].includes(k)?'<small>本境偏重</small>':'')+'</div>').join('')+'</div>'
+    +'<p style="font-size:12.5px">基礎值 '+A+'（開局各 10 點；每升一層 +2，每次突破 +10），再加上各大境界的偏重：在該境界每升一層偏重屬性再 +'+FOC_LAYER+'，突破進入時再 +'+FOC_BREAK+'。本境界偏重：'+focName(S.realm)+'。境界倍率 ×'+fmt1(realmM())+'（每升一個大境界 ×'+RM_STEP+'）只乘在生命、傷害、防禦上。</p></div>';
   // only what the player has reached is shown, so the page does not spoil later content
   const known=SK.meditate.acts.filter(a=>!actLocked('meditate',a)),hidden=SK.meditate.acts.length-known.length;
   const cbt=isOpen('combat'),gear=isOpen('craft')||cbt;
@@ -1321,10 +1327,10 @@ function charPanel(){
     +'<p style="font-size:12.5px">神（神識）：'+(isOpen('craft')||S.realm>=1?[isOpen('craft')&&'煉製',S.realm>=1&&'天劫'].filter(Boolean).join('與')+'會消耗，':'')+'閒置時緩慢回復，修行有機率回復。靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
   h+='<div class="card"><h3><span>'+(cbt?'戰鬥屬性':'修為')+'</span></h3>'
     +row('靈氣',fmt(S.qi)+' / '+fmt(qiMax()),'上限隨境界與層數提高；滿了之後得到的靈氣不再增加')
-    +row('生命',Math.floor(hp)+' / '+mh,'（20 + 根骨 '+A+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+'）× 境界 '+fmt1(realmM())+'。只在修行或閒置時回復（每秒 2%），或服用丹藥')
-    +(cbt?row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+A+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 境界 '+fmt1(realmM())+' × 演武場 +'+5*S.up.dojo+'%')
-    +row('防禦',defense().toFixed(1),'（根骨 '+A+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0)+'）× 境界 '+fmt1(realmM()))
-    +row('出手間隔',(atkIv()/1000).toFixed(2)+' 秒','2 秒 × 100 ÷（100 + 身法 '+A+'）')
+    +row('生命',Math.floor(hp)+' / '+mh,'（20 + 根骨 '+attr('gen')+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+'）× 境界 '+fmt1(realmM())+'。只在修行或閒置時回復（每秒 2%），或服用丹藥')
+    +(cbt?row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+attr('ling')+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 境界 '+fmt1(realmM())+' × 演武場 +'+5*S.up.dojo+'%')
+    +row('防禦',defense().toFixed(1),'（根骨 '+attr('gen')+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0)+'）× 境界 '+fmt1(realmM()))
+    +row('出手間隔',(atkIv()/1000).toFixed(2)+' 秒','2 秒 × 100 ÷（100 + 身法 '+attr('shen')+'）')
     +row('閃避率',pct(dodge()),'身法 × 0.1%（最高 30%）')
     +row('暴擊率',pct(crit()),'5% + 神識 × 0.2%（最高 50%），暴擊 1.5 倍傷害'):'')
     +row('技能經驗加成','+'+pct(xpMult()-1),'悟性 × 0.5%')
@@ -1407,8 +1413,8 @@ function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},chip=(on,txt,i
   h+='<div class="card wide"><h3><span>妖獸</span><span class="tag num">'+n.m+' / '+t.m+'</span></h3><div class="chips">'+ZONES.map((z,i)=>['mob','boss','rare'].map(e=>chip((c.m||{})[i+e],z.enc[e].m)).join('')).join('')+'</div></div>';
   h+='<div class="card"><h3><span>靈寵</span><span class="tag num">'+n.p+' / '+t.p+'</span></h3><div class="chips">'+PETS.map((p,i)=>chip((c.p||{})[i],p[0])).join('')+'</div></div></div>';
   // 大境界 explainer, at the bottom; realms beyond the next one stay hidden
-  h+='<div class="card wide"><h3><span>大境界</span><span class="tag num">'+(S.realm+1)+' / '+REALMS.length+'</span></h3><p>共九個大境界，每個大境界分十層。每升一層全屬性 +2，突破成功全屬性 +10；各境界的屬性、靈氣上限與歷練妖獸都以倍率成長。Tier N 的行動對應第 N 個大境界，行動 Tier 高於目前境界時，每高一階靈氣消耗 ×2（越境）。突破需要靈氣、天材地寶，以及足夠的修行等級。</p>'
-    +REALMS.map((r,i)=>i>S.realm+1?'<p class="num" style="color:var(--ink2)">Tier '+(i+1)+'　？？？</p>':'<p class="num">'+(i<S.realm?'✓ ':i===S.realm?'▶ ':'')+'Tier '+(i+1)+'　'+r+'　屬性 ×'+Math.round(rMul(i)*100)/100+(i<TOP?'　突破需修行 Lv '+BREQ[i]:'　最終境界')+'</p>').join('')+'</div></div>';
+  h+='<div class="card wide"><h3><span>大境界</span><span class="tag num">'+(S.realm+1)+' / '+REALMS.length+'</span></h3><p>共九個大境界，每個大境界分十層。每升一層全屬性 +2，突破成功全屬性 +10；每個大境界偏重不同屬性，在該境界升層與突破時特別成長；生命、傷害、防禦、靈氣上限與歷練妖獸則以境界倍率成長。Tier N 的行動對應第 N 個大境界，行動 Tier 高於目前境界時，每高一階靈氣消耗 ×2（越境）。突破需要靈氣、天材地寶，以及足夠的修行等級。</p>'
+    +REALMS.map((r,i)=>i>S.realm+1?'<p class="num" style="color:var(--ink2)">Tier '+(i+1)+'　？？？</p>':'<p class="num">'+(i<S.realm?'✓ ':i===S.realm?'▶ ':'')+'Tier '+(i+1)+'　'+r+'　偏重 '+focName(i)+'　倍率 ×'+Math.round(rMul(i)*100)/100+(i<TOP?'　突破需修行 Lv '+BREQ[i]:'　最終境界')+'</p>').join('')+'</div></div>';
   return h;}
 function homePanel(){
   return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+dtCard()+petCard()+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{

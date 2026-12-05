@@ -17,4 +17,8 @@ let kill0=0;for(let i=0;i<360;i++){if(!S.act||(S.act.t!=='combat'&&S.rz==null))g
 assert(d.lv('sword')>5,'can win in zone 0');console.log('zone0 1h: sword lv',d.lv('sword'),'hp',Math.floor(S.hp)+'/'+d.maxHp());
 // player and monster timers are independent: player swings faster with higher 身法
 S.en={j:100,q:100,s:100};S.realm=4;S.layer=5;go({tab:'char'});const iv=els.panel.innerHTML.match(/([\d.]+) 秒/);assert(iv&&+iv[1]<1,'faster swings '+(iv&&iv[1]));
+// each 大境界 favours its own attributes: 築基 根骨 gets +20 on entry and +3 per layer there
+S.realm=1;S.layer=1;S.eq={w:null,a:null,t:null};const base=d.attr();assert(d.attr('gen')===base+20&&d.attr('wu')===base,'築基 entry '+[base,d.attr('gen'),d.attr('wu')]);
+S.layer=4;assert(d.attr('gen')-d.attr()===20+9,'築基 layers');assert(d.attr('ling')-d.attr()===27,'煉氣 靈力 kept');
+go({tab:'char'});assert(els.panel.innerHTML.includes('本境偏重'),'mark');
 console.log('attr ok');
