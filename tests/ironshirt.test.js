@@ -5,11 +5,11 @@ global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S;
 S.ul={gather:true,combat:true};S.realm=1;S.qi=1e9;S.en={q:100,j:100,s:100};S.inv={p0:99,bg0:99};
-// 鐵布衫: 0.0185% of max 生命 at Rank 1 (≈6 h of 4 s uses), 1% less per Rank, +1 根骨 per Rank above 1
-const mh=d.maxHp(),g0=d.attr('gen');S.hp=mh;d.start('vit',0);d.advance(4100);
-assert(Math.abs((mh-S.hp)-mh*0.000185)<1e-6,'cost '+(mh-S.hp));
+// 鐵布衫: 30 min and 3% of max 生命 at Rank 1 → 10 min and 1% at Rank 99; +1 根骨 per Rank above 1
+const mh=d.maxHp(),g0=d.attr('gen');S.hp=mh;d.start('vit',0);d.advance(1801000);
+assert(Math.abs((mh-S.hp)-mh*0.03)<1e-6,'cost '+(mh-S.hp));
 S.mx.vit={0:1e9};assert(d.attr('gen')-g0>=90,'+gen per Rank '+(d.attr('gen')-g0));
-const c=mh*0.000185*(101-99)/100;S.hp=mh;d.stop();d.start('vit',0);d.advance(4100);assert((mh-S.hp)<mh*0.000185*0.05,'Rank 99 cost tiny');
+const m2=d.maxHp();S.hp=m2;d.stop();d.start('vit',0);d.advance(601000);assert(Math.abs((m2-S.hp)-m2*0.01)<m2*0.0005,'Rank 99: 10 min, 1% '+(m2-S.hp)/m2);
 // not enough 生命: stops
-S.mx.vit={0:0};S.hp=0.01;d.stop();d.start('vit',0);d.advance(4100);assert(S.act===null,'stops when 生命 is short');
+S.mx.vit={0:0};S.hp=0.01;d.stop();d.start('vit',0);d.advance(1801000);assert(S.act===null,'stops when 生命 is short');
 console.log('ironshirt ok');

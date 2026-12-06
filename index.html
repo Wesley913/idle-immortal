@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.89';
+const VERSION='0.02.90';
 const PATCH_NOTES=[
+  ['0.02.90','2026-12-06',['鐵布衫改為長時間修煉：Rank 1 每次 30 分鐘、Rank 99 縮短為 10 分鐘（不再套用一般的精通縮時）；每次扣最大生命 3%（Rank 99 為 1%），每 6 小時約扣 36%','鐵布衫每次的經驗與耗時成正比，目標是後期從 Rank 1 練到 99 約 150 小時']],
   ['0.02.89','2026-12-06',['淬皮功改名「鐵布衫」：每次修煉扣最大生命 0.0185%（Rank 1，滿血約可連做 6 小時），每升 1 Rank 少扣 1%、根骨 +1；生命不足時停下']],
   ['0.02.88','2026-12-06',['身法不再影響閃避：移除妖獸出手前的閃避判定與角色頁的閃避率；身法只管出手速度']],
   ['0.02.87','2026-12-06',['神遊進化後的名稱改為「神遊•造夢」']],
@@ -425,6 +426,10 @@ for(let i=0;i<NT;i++){ITEMS['bg'+i]={n:BROOD[i],k:'brood',p:HP_[i]*2};
 // 煉體 (修行 page): temper the body with a pill and brood goods; trains 體魄 (combat hp/defense), so it lives under the 'vit' xp key
 const BODY=['鐵布衫','煉肉訣','鍛骨法','易筋經','洗髓功','換血訣','鑄身法','雷體功','混元體'];
 SK.vit={n:'煉體',acts:BODY.map((n,i)=>({id:i,n,lv:LV[i],iv:4000,xp:Math.round(GX[i]*1.5),inp:{['p'+i]:1,['bg'+i]:2},grp:'煉體'}))};
+// 鐵布衫 is a long, costly use: 30 min at Rank 1 down to 10 min at Rank 99 (replaces the usual −0.2% time per Rank); xp per use is TB_XPS per second of that time,
+// aimed at ~150 h from Rank 1 to 99 late in the game (xp multiplier ≈ 3)
+const TB_XPS=3.1, tbSec=()=>1800-1200*(mLv('vit',0)-1)/98;
+Object.defineProperties(SK.vit.acts[0],{iv:{get:()=>tbSec()*1000},xp:{get:()=>Math.round(TB_XPS*tbSec())}});
 // 奇功: 神遊 is learned by staying idle for 3 h in a row (or from a 仙緣 event); each round may bring 因果.
 // At 奇功 Lv 99 it can evolve into 造夢, which brings more. S.qg = {w: learned 神遊, z: evolved to 造夢}; S.idle = idle ms in a row.
 const QG_IDLE=3*3600e3, QG_AUTO=3*60e3, QG_FATE_P=0.05;
@@ -622,8 +627,8 @@ const luckDrop=()=>(1+attr('fu')*0.004)*(1+gfV('luck')/100)*(1+clV('luck')/100),
 // mastery: per-action level from repeats; −0.2% time and +0.5% double-output chance per level
 const mLv=(sk,id)=>levelOf((S.mx[sk]||{})[id]||0);
 // 修煉 heals 生命 each completion: Tier × MD_HEAL_W (感悟天地 is Tier 5 → 5)
-// 鐵布衫 costs 生命 each use: TB_BASE of the max at Rank 1 (a full bar lasts ~6 h of 4 s uses), 1/100 less per Rank
-const TB_BASE=0.000185, tbCost=()=>maxHp()*TB_BASE*(101-mLv('vit',0))/100;
+// 鐵布衫 costs 生命 each use: 3% of the max at Rank 1 down to 1% at Rank 99 (~36% of the bar per 6 h at any Rank)
+const tbPct=()=>0.03-0.02*(mLv('vit',0)-1)/98, tbCost=()=>maxHp()*tbPct();
 const MD_HEAL_W=1, mdHeal=a=>tierN('meditate',a)*MD_HEAL_W;
 // one gain raises mastery by at most one level: xp past the next level's end is dropped
 function mxAdd(sk,id,n){const mx=S.mx[sk]||(S.mx[sk]={}),x=(mx[id]||0)+n,l=levelOf(mx[id]||0);mx[id]=l+1<99?Math.min(x,lvXp[l+2]-1):x;}
@@ -646,7 +651,7 @@ const distractP=()=>S.cond.j?1:S.en.j>=60?0:(60-S.en.j)/60, distracted=()=>Math.
 const shenMul=()=>0.8+0.4*S.en.s/EN_MAX;
 const spend=k=>{const c=EN_COST[k];if(c)for(const e in c)S.en[e]=Math.max(0,S.en[e]-c[e]);};
 const gain=(e,n)=>{S.en[e]=Math.min(EN_MAX,S.en[e]+n);};
-const interval=(sk,a)=>Math.max(500,a.iv*upSpeed(S.up[UPKEY[sk]]||0)*(1-0.002*(mLv(sk,a.id)-1))*(tired(ek(sk,a))?TIRED:1)*(sk==='gather'||sk==='craft'?1+gfV(sk)/100:1)*(sk==='gather'?1+petV(0)/100:1));
+const interval=(sk,a)=>Math.max(500,a.iv*upSpeed(S.up[UPKEY[sk]]||0)*(sk==='vit'&&a.id===0?1:1-0.002*(mLv(sk,a.id)-1))*(tired(ek(sk,a))?TIRED:1)*(sk==='gather'||sk==='craft'?1+gfV(sk)/100:1)*(sk==='gather'?1+petV(0)/100:1));
 const getAct=(sk,id)=>SK[sk].acts.find(a=>a.id===id);
 // storage ring: limited item types (unlimited stack), +4 slots per upgrade
 // 靈寵 (陸海空): one pet at a time. Eggs (仙緣 from 金丹期, or bought in 坊市) do not name the pet — the shell colour and
@@ -1159,11 +1164,11 @@ function actCard(sk,a){
   if(sk==='gather'&&bypOf(a)&&!locked)bits.push('伴生 '+ITEMS[bypOf(a)].n+' '+(bypChance(a)*100).toFixed(1)+'%'+(a.out[0]==='o'?'、靈石 '+(BYP_STONE*luckDrop()*100).toFixed(1)+'%':''));
   if(sk==='heal'&&!locked)bits.push('消耗 氣精神中最高者 1　回復生命 '+HL_PCT*100+'%（爆擊 ×2 機率 '+(hlCrit(a)*100).toFixed(1)+'%）');
   if(sk==='vit'&&!locked)bits.push('體魄經驗 +'+fmt(a.xp*XP_SCALE*xpMult()));
-  if(sk==='vit'&&a.id===0&&!locked)bits.push('消耗 生命 '+(TB_BASE*(101-mLv('vit',0))/100*100).toFixed(4)+'%（約 '+Math.ceil(tbCost())+'）　每升 1 Rank 根骨 +1、少扣 1%');
+  if(sk==='vit'&&a.id===0&&!locked)bits.push('消耗 生命 '+(tbPct()*100).toFixed(2)+'%（約 '+Math.ceil(tbCost())+'）　每升 1 Rank 根骨 +1；耗時 30 分鐘（Rank 1）→ 10 分鐘（Rank 99）');
   if(isBrood(a)&&!locked)bits.push('族群 '+colN(a)+' / '+COL_MAX+'　每次 ×'+(1+Math.floor(colN(a)/10)));
   if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+fmt(a.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())+'');
   const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+(have(k)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+have(k)+'）</span>').join('　')+'</p>':'';
-  const meta=(interval(sk,a)/1000).toFixed(1)+' 秒　經驗 '+Math.round(a.xp*XP_SCALE*xpMult())+(sk==='meditate'?'　回復生命 '+mdHeal(a):'');
+  const iv=interval(sk,a)/1000,meta=(iv>=120?(iv/60).toFixed(1)+' 分鐘':iv.toFixed(1)+' 秒')+'　經驗 '+Math.round(a.xp*XP_SCALE*xpMult())+(sk==='meditate'?'　回復生命 '+mdHeal(a):'');
   let extra='';
   if(a.out&&ITEMS[a.out].atk)extra=' · 攻擊 +'+ITEMS[a.out].atk;
   if(a.out&&ITEMS[a.out].def)extra=' · 防禦 +'+ITEMS[a.out].def;
@@ -1173,7 +1178,7 @@ function actCard(sk,a){
   const ml=mLv(sk,a.id),mxp=(S.mx[sk]||{})[a.id]||0,mp=ml>=99?100:(mxp-lvXp[ml])/(lvXp[ml+1]-lvXp[ml])*100;
   const ql=a.out&&hasQ(a.out)&&!locked?(()=>{const [c1,c2]=qChance(sk,a);return '<p class="num">品質機率：<span class="q1">上品</span> '+(c1*100).toFixed(1)+'%　<span class="q2">極品</span> '+(c2*100).toFixed(1)+'%</p>';})():'';
   const gdl=sk==='meditate'&&!locked?(()=>{const z=gdZ(a.id),t=gdSt(a.id),nx=GD_ST.slice().reverse().find(x=>z<x[0]);return '<p class="num">功底 '+Math.min(z,81)+' / 81 周天'+(t?'　'+t[1]:'')+'　'+GD[a.id][0]+' '+(GD[a.id][1]>0?'+':'')+GD[a.id][1]+GD[a.id][2]+'（目前 '+(GD[a.id][1]>0&&gdV(a.id)?'+':'')+Math.round(gdV(a.id)*10)/10+GD[a.id][2]+(nx?'，'+nx[0]+' 周天'+nx[1]:'')+'）</p>';})():'';
-  const mast=locked?'':'<div class="row"><p class="num">精通 Rank '+ml+'</p><p class="num">耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i data-k="m'+sk+a.id+'" style="width:'+mp+'%"></i></div>';
+  const mast=locked?'':'<div class="row"><p class="num">精通 Rank '+ml+'</p><p class="num">'+(sk==='vit'&&a.id===0?'':'耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　')+'雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i data-k="m'+sk+a.id+'" style="width:'+mp+'%"></i></div>';
   // action cards fold: title row = name, (修行: qi per action), Lv, round start/stop; tap the name for timing, quality, 功底 and 精通.
   // 採集／煉製 keep output and inputs visible while folded since they decide what to run.
   const fold=!locked,mk=sk==='meditate'?a.id:sk+a.id,open=fold&&mdOpen[mk],med=sk==='meditate';
