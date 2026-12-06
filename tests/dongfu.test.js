@@ -20,7 +20,7 @@ const cr=S.up.craft;go({a:'up',k:'craft'});assert(S.up.craft===cr+1,'others free
 S.upCd.gather=Date.now()-1;go({a:'up',k:'gather'});S.upCd.gather=Date.now()-1;go({a:'up',k:'gather'});
 assert(S.up.gather===11&&d.upCost({k:'gather',base:120})>c10,'past 10 '+S.up.gather);
 {S.up.qi=0;S.inv={o0:30};S.stones=1e9;go({a:'up',k:'qi'});assert(S.up.qi===1&&S.inv.o0===20,'ore used');S.inv={};S.upCd.qi=0;go({a:'up',k:'qi'});assert(S.up.qi===1,'no ore blocks');go({tab:'home'});assert(els.panel.innerHTML.includes('凡鐵礦 差 20'),'ore reason');}
-S.dt=8;S.up.gather=50;const a=d.SK.gather.acts[0];S.act=null;d.start('gather',0);assert(S.act,'start');
+S.dt=8;S.up.gather=50;S.qi=1e9;const a=d.SK.gather.acts[0];S.act=null;d.start('gather',0);assert(S.act,'start');
 // 修行 qi +10% per tier
 S.dt=0;S.act=null;S.realm=8;S.layer=10;S.qi=0;S.up.qi=0;S.en={j:100,q:100,s:100};S.cond={q:false,j:false,s:false};S.gf={};
 const R=Math.random;Math.random=()=>0.99;d.start('meditate',0);d.advance(3000);const q0=S.qi;

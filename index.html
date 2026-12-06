@@ -175,8 +175,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.15';
+const VERSION='0.03.16';
 const PATCH_NOTES=[
+  ['0.03.16','2026-12-06',['採集、煉製改為靈氣不足就停下（不再以 70% 失敗率硬做、白白耗掉材料）；靈氣不足也無法開始，與煉體一致']],
   ['0.03.15','2026-12-06',['煉製・武器：兵器與護甲改依階級交錯排列，同階的兵器與護甲顯示同一個 Tier（原本護甲排在全部兵器之後，Tier 變成 10～18）']],
   ['0.03.14','2026-12-06',['修煉卡的效果（靈氣 +N）移到標題下一行，不再被 Tier・Rank 擠成「⋯」']],
   ['0.03.13','2026-12-06',['活動的靈氣消耗提高：採集、煉製、煉體 ×5，歷練每次出手與挨打 ×2.5','修煉 1 小時的靈氣約夠同階活動 2 小時（原本約 5～11 小時），靈氣要在活動與突破之間取捨']],
@@ -599,7 +600,7 @@ const lv=s=>levelOf(S.xp[s]);
 // layers 1→10 rise on their own when qi suffices; 11–12 (壓境) are optional, each costs double the 9→10 step
 const LMAX=13, layerCost=()=>Math.round(BCOST[S.realm]*(S.layer<10?S.layer/45:0.4)), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
 // 靈氣 is spent by every 採集／煉製 action (about 1/12 of a same-tier 修行 gain); short of it, the action usually fails
-const QI_USE=[1,4,15,36,90,210,440,800,1300], QI_FAIL=0.7;
+const QI_USE=[1,4,15,36,90,210,440,800,1300];
 const tierOf=a=>LV.filter(l=>l<=a.lv).length-1;
 // 越境: a 採集／煉製 tier above the current realm costs ×2 per realm of gap, so a higher realm keeps skills affordable
 const overMul=a=>Math.pow(2,Math.max(0,tierOf(a)-S.realm));
@@ -757,11 +758,10 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
 /* ---------- engine ---------- */
 function hasInputs(a){if(!a.inp)return true;for(const k in a.inp)if(have(k)<a.inp[k])return false;return true;}
-let qiWarn=false;
 function complete(sk,a){
   if(sk==='heal'&&a.id===0&&S.hp>=maxHp())return '生命已滿';
   if(sk==='heal'&&a.id===1&&S.qi<glQi(a))return '靈氣不足';
-  if(sk==='vit'&&S.qi<qiUse(sk,a))return '靈氣不足';// 煉體 never runs short of 靈氣: it stops instead
+  if(qiUse(sk,a)&&S.qi<qiUse(sk,a))return '靈氣不足';// 採集、煉製、煉體 never run short of 靈氣: they stop instead
   if(!isTb(sk,a)&&!hasInputs(a))return '材料不足';
   if(!outRoom(a))return '儲物戒已滿';
   if(isTb(sk,a)&&S.hp<=tbCost(a))return '生命不足';
@@ -779,10 +779,7 @@ function complete(sk,a){
   if(isFish(a)&&Math.random()<0.5)gain('j',5);
   if(a.inp&&!isTb(sk,a))for(const k in a.inp)take(k,a.inp[k]);
   const qc=qiUse(sk,a);
-  if(qc){if(S.qi>=qc){S.qi-=qc;qiWarn=false;}
-    else if(Math.random()<QI_FAIL){spend(ek(sk,a));updCond();if(T)T.fails=(T.fails||0)+1;
-      mxAdd(sk,a.id,addXp(sk,a.xp/2));
-      if(!qiWarn){qiWarn=true;L('靈氣不足，'+NAME[sk]+'常常失敗'+(a.inp?'，材料照樣耗損':''),'bad');}dirty=true;return null;}}
+  if(qc)S.qi-=qc;
   const dis=sk!=='meditate'&&distracted();
   const m0=mLv(sk,a.id),dbl=!dis&&Math.random()<m0*0.005+luckDbl()?2:1;
   let out=a.out;
@@ -932,7 +929,7 @@ function advance(ms){while(ms>0){const d=Math.min(ms,500);step(d);ms-=d;}}
 function start(sk,id){
   const a=getAct(sk,id);if(!a||actLocked(sk,a))return;
   if(S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===id){stop();return;}
-  if(sk==='vit'&&S.qi<qiUse(sk,a)){L('靈氣不足，無法煉體','bad');return;}
+  if(qiUse(sk,a)&&S.qi<qiUse(sk,a)){L('靈氣不足，無法'+(sk==='vit'?'煉體':NAME[sk]),'bad');return;}
   if(sk==='heal'&&a.id===1&&S.qi<glQi(a)){L('靈氣不足，無法施展歸元術','bad');return;}
   // 鐵布衫 with no 藥浴 left starts one from the materials
   if(isTb(sk,a)&&tbbLeft(id)<=0&&!bath(id)){L('材料不足，無法藥浴','bad');return;}
@@ -1226,7 +1223,7 @@ function actCard(sk,a){
   const run=S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===a.id;
   const bits=[];
   if(a.out)bits.push('產出 '+ITEMS[a.out].n);
-  const qu=qiUse(sk,a);if(qu&&!locked)bits.push((S.qi>=qu?'靈氣 −'+fmt(qu):'<span class="short">靈氣 −'+fmt(qu)+'（不足，失敗率 '+QI_FAIL*100+'%）</span>')+(overMul(a)>1?'<span class="short">（越境 ×'+overMul(a)+'）</span>':''));
+  const qu=qiUse(sk,a);if(qu&&!locked)bits.push((S.qi>=qu?'靈氣 −'+fmt(qu):'<span class="short">靈氣 −'+fmt(qu)+'（不足，無法進行）</span>')+(overMul(a)>1?'<span class="short">（越境 ×'+overMul(a)+'）</span>':''));
   if(sk==='gather'&&bypOf(a)&&!locked)bits.push('伴生 '+ITEMS[bypOf(a)].n+' '+(bypChance(a)*100).toFixed(1)+'%'+(a.out[0]==='o'?'、靈石 '+(BYP_STONE*luckDrop()*100).toFixed(1)+'%':''));
   if(sk==='heal'&&a.id===1&&!locked)bits.push('消耗 靈氣 '+fmt(glQi(a))+'　回復生命 '+(+(glPct(a)*100).toFixed(2))+'%');
   else if(sk==='heal'&&!locked)bits.push('消耗 氣精神中最高者 1　回復生命 '+HL_PCT*100+'%（爆擊 ×2 機率 '+(hlCrit(a)*100).toFixed(1)+'%）');
@@ -1700,7 +1697,6 @@ function showOffline(t,ms){
   if(t.runs)li.push('完成歷練 '+t.runs+' 趟');
   if(t.kills)li.push('擊敗妖獸 '+t.kills+' 場'+(t.yg?'，因果 +'+t.yg:''));
   for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
-  if(t.fails)li.push('靈氣不足，行動失敗 '+t.fails+' 次');
   if(t.pills)li.push('歷練中服用丹藥 '+t.pills+' 顆');
   if(t.died)li.push('途中重傷撤退，生命與氣精神只剩 1（疲憊、恍神、神識受損），之後停下');
   if(t.fled)li.push('生命過低自動撤退，之後停下');

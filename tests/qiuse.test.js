@@ -8,16 +8,13 @@ S.ul={gather:true,home:true,craft:true,combat:true,farm:true};const R=Math.rando
 // with enough 靈氣: each gather costs it and succeeds (layer 10 so qi is not spent on layers)
 S.layer=10;S.qi=100;S.en={j:100,q:100,s:100};Math.random=()=>0.99;d.start('gather',0);d.advance(3100);
 assert(S.qi===95&&S.inv.h0===1,'paid '+S.qi+' '+JSON.stringify(S.inv));
-// short of 靈氣: roll under 70% fails — no output, half xp, warning once
-S.qi=0;const x0=S.xp.gather;Math.random=()=>0.1;d.advance(3000);d.advance(3000);
-assert(S.inv.h0===1&&S.xp.gather>x0&&S.log.filter(e=>e.m.startsWith('靈氣不足')).length===1,'fails');
-// roll over 70% still succeeds without paying
-Math.random=()=>0.99;d.advance(3000);assert(S.inv.h0===2&&S.qi===0,'lucky');
-// craft without 靈氣 still eats the materials on a failure
-go({a:'stop'});S.xp.craft=1e6;S.inv={h0:2};Math.random=()=>0.1;d.start('craft',0);d.advance(3100);Math.random=R;
-assert(!S.inv.h0&&!S.inv.p0,'craft fail eats inputs '+JSON.stringify(S.inv));
+// short of 靈氣: stops (no output, nothing paid) and cannot start; crafting keeps its materials
+S.qi=4;d.advance(3000);assert(S.act===null&&S.inv.h0===1&&S.qi===4&&S.log.slice(0,3).some(e=>e.m.startsWith('靈氣不足')),'stops '+JSON.stringify(S.act));
+d.start('gather',0);assert(S.act===null&&S.log[0].m==='靈氣不足，無法採集','cannot start '+S.log[0].m);
+S.xp.craft=1e6;S.inv={h0:2};S.qi=0;d.start('craft',0);assert(S.act===null&&S.inv.h0===2,'craft refused, inputs kept');
+S.qi=4;S.act={t:'skill',sk:'craft',id:0,prog:0};d.advance(3100);assert(S.act===null&&S.inv.h0===2&&!S.inv.p0,'craft stops, inputs kept '+JSON.stringify(S.inv));
 // card shows the cost and the shortage
-go({tab:'gather'});assert(els.panel.innerHTML.includes('靈氣 −5')&&els.panel.innerHTML.includes('失敗率 70%'));
+go({tab:'gather'});assert(els.panel.innerHTML.includes('靈氣 −5')&&els.panel.innerHTML.includes('不足，無法進行'));
 // meditation is free
 S.qi=0;d.start('meditate',0);d.advance(3100);assert(S.qi>0,'meditate gives');
 console.log('qi use ok');
@@ -33,8 +30,8 @@ console.log('qi use ok');
  assert(S.log.some(e=>e.m.startsWith('靈氣耗盡')));
  go({tab:'combat'});assert(els.panel.innerHTML.includes('耗靈氣'));}
 console.log('combat qi ok');
-// 靈氣調度 removed: short of qi an action stays put (and may fail); qi alone never raises a layer
+// 靈氣調度 removed: short of qi an action is refused (never switched to 修行); qi alone never raises a layer
 {go({a:'stop'});S.realm=0;S.layer=3;S.en={j:100,q:100,s:100};S.cond={q:false,j:false,s:false};S.inv={};S.xp.meditate=0;
  S.qi=1e9;d.advance(100);assert(S.layer===3,'no auto layer');
- S.qi=0;d.start('gather',0);Math.random=()=>0.1;d.advance(3100);Math.random=R;assert(S.act.sk==='gather','stays on gather');go({a:'stop'});}
+ S.qi=0;d.start('gather',0);d.advance(3100);assert(S.act===null,'refused, not switched to 修行');}
 console.log('no reserve ok');
