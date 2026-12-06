@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.75';
+const VERSION='0.02.76';
 const PATCH_NOTES=[
+  ['0.02.76','2026-12-06',['圖鑑大境界說明更新：屬性成長表、境界倍率只乘生命傷害防禦與靈氣上限、妖獸推估方式；每個境界列出進入時與每層的屬性成長']],
   ['0.02.75','2026-12-06',['歷練戰敗重傷：氣、精、神也降為 1']],
   ['0.02.74','2026-12-06',['上方角色狀態加上生命條（血），在氣精神上面']],
   ['0.02.73','2026-12-06',['修行・修煉改為每完成一次回復生命，回復量＝該修行手段的 Tier × 權重（權重暫定 1，例如感悟天地 Tier 5 每次回 5）；展開說明可看到','神遊（造夢）維持緩慢回復']],
@@ -1435,8 +1436,8 @@ function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},chip=(on,txt,i
   h+='<div class="card wide"><h3><span>妖獸</span><span class="tag num">'+n.m+' / '+t.m+'</span></h3><div class="chips">'+ZONES.map((z,i)=>['mob','boss','rare'].map(e=>chip((c.m||{})[i+e],z.enc[e].m)).join('')).join('')+'</div></div>';
   h+='<div class="card"><h3><span>靈寵</span><span class="tag num">'+n.p+' / '+t.p+'</span></h3><div class="chips">'+PETS.map((p,i)=>chip((c.p||{})[i],p[0])).join('')+'</div></div></div>';
   // 大境界 explainer, at the bottom; realms beyond the next one stay hidden
-  h+='<div class="card wide"><h3><span>大境界</span><span class="tag num">'+(S.realm+1)+' / '+REALMS.length+'</span></h3><p>共九個大境界，每個大境界分十層。每個大境界的屬性成長不同，升層時偏重的屬性成長最多，突破進入時另有一筆屬性；生命、傷害、防禦、靈氣上限與歷練妖獸則以境界倍率成長。Tier N 的行動對應第 N 個大境界，行動 Tier 高於目前境界時，每高一階靈氣消耗 ×2（越境）。突破需要靈氣、天材地寶，以及足夠的修行等級。</p>'
-    +REALMS.map((r,i)=>i>S.realm+1?'<p class="num" style="color:var(--ink2)">Tier '+(i+1)+'　？？？</p>':'<p class="num">'+(i<S.realm?'✓ ':i===S.realm?'▶ ':'')+'Tier '+(i+1)+'　'+r+'　偏重 '+focName(i)+'　倍率 ×'+Math.round(rMul(i)*100)/100+(i<TOP?'　突破需修行 Lv '+BREQ[i]:'　最終境界')+'</p>').join('')+'</div></div>';
+  h+='<div class="card wide"><h3><span>大境界</span><span class="tag num">'+(S.realm+1)+' / '+REALMS.length+'</span></h3><p>共九個大境界，每個大境界分十層。屬性依各境界的成長增加：升層時偏重的屬性長得最多，突破進入新境界時另得一大筆屬性。境界倍率只乘在生命、傷害、防禦與靈氣上限。Tier N 的行動對應第 N 個大境界；行動 Tier 高於目前境界時，每高一階靈氣消耗 ×2（越境）。歷練妖獸以該區境界的修士推估：小怪約第 3 層、首領第 6 層、稀有首領第 9 層。突破需要靈氣、足夠的修行等級，以及該境界的材料與天材地寶。</p>'
+    +REALMS.map((r,i)=>i>S.realm+1?'<p class="num" style="color:var(--ink2)">Tier '+(i+1)+'　？？？</p>':'<p class="num">'+(i<S.realm?'✓ ':i===S.realm?'▶ ':'')+'Tier '+(i+1)+'　'+r+'　偏重 '+focName(i)+'　倍率 ×'+Math.round(rMul(i)*100)/100+(i<TOP?'　突破需修行 Lv '+BREQ[i]:'　最終境界')+'<br><small>'+(i?'進入時 '+gainTxt(AT_BREAK[i])+'；':'開局 '+gainTxt(AT_BREAK[0])+'；')+'每層 '+gainTxt(AT_LAYER[i])+'</small></p>').join('')+'</div></div>';
   return h;}
 function homePanel(){
   return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+dtCard()+petCard()+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
