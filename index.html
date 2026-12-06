@@ -141,7 +141,7 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .log ul{list-style:none;margin:0;padding:4px 16px;max-height:200px;overflow:auto;background:var(--surface);border-radius:16px}
 .log li{padding:8px 0;font-size:13.5px;border-bottom:1px solid var(--track)}
 .log li:last-child{border-bottom:0}
-.log li.up{color:var(--up-ink)} .log li.bad{color:var(--warn)} .log li.good{color:var(--good)}
+.log li.up{color:var(--up-ink)} .log li.unlock{color:var(--up-ink);font-weight:700;border-left:3px solid var(--accent);padding-left:6px} .log li.bad{color:var(--warn)} .log li.good{color:var(--good)}
 textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);border:0;border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:12px}
 #modal:empty{display:none}
 #modal{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.82';
+const VERSION='0.02.83';
 const PATCH_NOTES=[
+  ['0.02.83','2026-12-06',['釣魚解鎖新功能時，修行日誌以粗體加左邊框標注「【新功能】」並跳出提示（目前：青帝印）']],
   ['0.02.82','2026-12-06',['青帝印：生命已滿時自動停下，不再扣氣精神']],
   ['0.02.81','2026-12-06',['修行・治療開放後，釣魚時有機會釣到「青帝印」，領悟治療子技能','青帝印：每次從氣精神中目前最高的一項扣 1，回復生命上限 0.3%；Rank 越高越容易爆擊（回復 ×2，每 Rank +0.5%）','角色頁技能列表加入治療']],
   ['0.02.80','2026-12-06',['角色頁的「技能」移到基本屬性下方：每個主技能顯示 Level 與經驗條、已學子技能數與最高 Rank；點技能名稱可展開各分組子技能的 Tier · Rank 與精通進度']],
@@ -666,7 +667,7 @@ function fmt(n){n=Math.floor(n);if(n<1e4)return n.toLocaleString('en-US');
   const e=Math.min(UNITS.length-1,Math.floor(Math.log10(n)/3)),v=n/Math.pow(1000,e);
   return (v>=100?Math.floor(v):v>=10?Math.floor(v*10)/10:Math.floor(v*100)/100)+UNITS[e];}
 function newT(){return{xp:{},items:{},stones:0,qi:0,kills:0,lvup:{},died:false};}
-function L(m,c){if(T)return;S.log.unshift({m,c:c||''});if(S.log.length>40)S.log.length=40;dirty=true;if(c==='up')toast(m);}
+function L(m,c){if(T)return;S.log.unshift({m,c:c||''});if(S.log.length>40)S.log.length=40;dirty=true;if(c==='up'||c==='unlock')toast(m);}
 // 爽度: every 'up' log line also pops a corner toast for TOAST_MS; repeats of the same kind (a skill's level, 修為) replace each other
 const TOAST_MS=3500,TOAST_MAX=3;let toasts=[],toastN=0;
 const toastKey=m=>{const k=m.match(/^(\S+) 升至 Lv/);return k?'lv'+k[1]:/^修為精進/.test(m)?'layer':m;};
@@ -697,7 +698,7 @@ function complete(sk,a){
   if(!hasInputs(a))return '材料不足';
   if(!outRoom(a))return '儲物戒已滿';
   // 釣魚 never costs 精; casts quietly restore it (and 神): a little on an empty cast, a lot on a catch (not shown to the player on purpose)
-  if(isFish(a)&&S.hurt&&!hlLearned(0)&&Math.random()<QD_P){(S.hl||(S.hl={}))[0]=1;L('魚線一沉，釣起一方青色古印——青帝印！修行・治療領悟「青帝印」','up');}
+  if(isFish(a)&&S.hurt&&!hlLearned(0)&&Math.random()<QD_P){(S.hl||(S.hl={}))[0]=1;L('【新功能】魚線一沉，釣起一方青色古印——青帝印！修行・治療領悟「青帝印」','unlock');}
   if(isFish(a)&&Math.random()>=BITE_P){
     // an empty cast sometimes snags a same-tier herb or ore instead; that costs 氣 and 靈氣 like a catch but gives no 採集 xp
     const jk=(Math.random()<0.5?'h':'o')+a.out.slice(2);
