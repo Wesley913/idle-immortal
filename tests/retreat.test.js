@@ -13,7 +13,7 @@ const before=S.log.length;d.advance(30e3);assert(!S.log.slice(0,5).some(e=>e.m.s
 // death: 生命 1 and stop (idling in 歷練 needs pills)
 S.xp.sword=1e9;S.xp.vit=0;S.realm=0;S.act={t:'combat',z:8,prog:0};S.cm=null;S.ul.combat=true;S.hp=5;d.encounter('mob');
 for(let i=0;i<20&&S.act&&S.act.t==='combat';i++)d.advance(500);
-assert(S.act===null&&S.hp===1&&S.en.q===1&&S.en.j===1&&S.en.s===1&&S.cond.q&&S.cond.j&&S.cond.s&&S.log.some(e=>e.m.includes('重傷撤退')),'died → 生命 氣精神 1, stopped');
+assert(S.hurt===1&&S.log.some(e=>e.m==='修行新增分類：治療')&&S.act===null&&S.hp===1&&S.en.q===1&&S.en.j===1&&S.en.s===1&&S.cond.q&&S.cond.j&&S.cond.s&&S.log.some(e=>e.m.includes('重傷撤退')),'died → 生命 氣精神 1, stopped');
 // auto retreat threshold
 go({tab:'combat'});go({a:'ar',v:'50'});assert(S.ar===50);
 S.realm=1;S.layer=10;S.qi=1e12;S.hp=d.maxHp()*0.6;S.act={t:'combat',z:4,prog:0};S.cm=null;d.encounter('mob');
@@ -35,3 +35,6 @@ go({tab:'combat'});assert(els.panel.innerHTML.includes('補給丹藥'));
 S.inv={};S.hp=d.maxHp()*0.4;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;{const R=Math.random;Math.random=()=>0.5;for(let i=0;i<10;i++)d.advance(500);Math.random=R;}
 assert(S.log.filter(e=>e.m==='補給丹藥已用完').length===1,'out of pills once');
 console.log('supply ok');
+// 修行・治療 shows after the first defeat
+go({tab:'meditate'});assert(els.panel.innerHTML.includes('data-g="治療"'),'治療 tab');go({a:'sub',sk:'meditate',g:'治療'});assert(els.panel.innerHTML.includes('尚未習得任何治療之法'),'治療 empty');
+console.log('heal tab ok');
