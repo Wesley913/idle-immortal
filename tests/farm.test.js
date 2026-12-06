@@ -29,4 +29,9 @@ S.farm.p.forEach(p=>p.t-=11*60e3);go({a:'harvestAll'});assert(S.farm.p.length===
 S.stones=1e6;for(let i=0;i<6;i++)go({a:'plot'});assert(S.farm.n===6&&S.stones===1e6-500-2000-8000-30000,'plots');
 // offline summary mentions ready plots
 S.inv={h0:3};go({a:'plant',i:'0'});S.farm.p[0].t-=60*60e3;const t=d.newT();t.qi=5;
+// 全部種下: fills free plots while seeds last (one log), remembers the herb; 全部收成 takes the ripe ones
+S.farm.p=[];S.inv={h0:10};go({tab:'home'});assert(els.panel.innerHTML.includes('全部種下（3）'),'button count');
+els.fsel={value:'0'};go({a:'plantAll'});assert(S.farm.p.length===3&&S.inv.h0===1&&S.farm.sel===0&&S.log[0].m.includes('種下靈草'.slice(0,2))&&S.log[0].m.includes('3 塊'),'plant all '+S.log[0].m);
+go({tab:'home'});assert(els.panel.innerHTML.includes('全部種下')&&els.panel.innerHTML.includes('剩 '),'rows');
+S.farm.p[0].t-=11*60e3;S.farm.p[1].t-=11*60e3;go({a:'harvestAll'});assert(S.farm.p.length===1,'ripe only '+S.farm.p.length);
 console.log('farm ok');

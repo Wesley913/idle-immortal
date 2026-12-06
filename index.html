@@ -85,6 +85,7 @@ small{color:var(--ink2)}
 .tile .bd{position:absolute;left:4px;top:4px;display:flex;gap:2px}.tile .bd b{font-size:10.5px;font-weight:600;padding:0 4px;border-radius:6px;background:var(--track);color:var(--ink)}
 .tile .bd b.hot{background:var(--accent);color:var(--card)}
 .chip.on{background:var(--act);color:#fff}button.chip{border:0;font:inherit;font-size:12.5px;color:inherit}button.chip.on{color:#fff}
+.frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--track);cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
 #toasts{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(360px,86vw);pointer-events:none}
 .toast{background:var(--ink);color:var(--card);padding:8px 14px;border-radius:999px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.18);animation:tin .25s ease-out,tout .4s ease-in 3.1s forwards}
@@ -174,8 +175,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.11';
+const VERSION='0.03.12';
 const PATCH_NOTES=[
+  ['0.03.12','2026-12-06',['靈田改成一張卡：每塊一行（靈草、進度、剩餘時間），不再一塊一張卡','新增下拉選單選靈草＋「全部種下」（把空地種滿，種子不夠就種到用完），「全部收成」一次收完成熟的；會記住上次選的靈草']],
   ['0.03.11','2026-12-06',['設定新增「道號」：輸入暱稱（最多 8 字）後，可從幾種標題挑一個，例如「數值修仙傳之某某傳說」「凡人某某修仙傳」「修仙某某：從入門到飛升」']],
   ['0.03.10','2026-12-06',['修煉卡新增十格層數條，第幾層一眼可見','突破卡與歷練區域加上風險標籤與左側色條：天劫「安全／驚險／危險」、區域依目前戰力標「輕鬆／適中／危險」','角色頁新增「名號」：首殺首領、功底小成／大成／圓滿、圖鑑完成度，以虛線徽章展示']],
   ['0.03.09','2026-12-06',['洞府設施改為建設冷卻：升級後該項冷卻 2 分鐘 × 新等級（10 級 20 分鐘，50 級 100 分鐘），照現實時間倒數（離線也算）；冷卻結束就能再升，不必先蓋別項']],
@@ -1077,6 +1079,11 @@ function harvest(k){
   const n=Math.round(rnd(10,14)*(1+0.1*(S.dt||0)));addItem('h'+p.i,n);addXp('gather',GX[p.i]*8);S.farm.p.splice(k,1);
   L('收成'+HERB[p.i]+'×'+n,'good');return true;
 }
+// 全部種下: fill every free plot with herb i while seeds last; one log line
+function plantAll(i){let n=0;while(lv('gather')>=LV[i]&&have('h'+i)>=SEED&&S.farm.p.length<S.farm.n){take('h'+i,SEED);S.farm.p.push({i,t:Date.now()});n++;}
+  S.farm.sel=i;if(n)L('在靈田種下'+HERB[i]+' '+n+' 塊，約 '+fmtLeft(farmDur(i))+'後可收成','good');return n;}
+const farmSel=()=>{const ok=i=>lv('gather')>=LV[i];if(S.farm.sel!=null&&ok(S.farm.sel))return S.farm.sel;
+  let b=0;HERB.forEach((n,i)=>{if(ok(i)&&have('h'+i)>=SEED)b=i;});return b;};
 function harvestAll(){for(let k=S.farm.p.length-1;k>=0;k--)harvest(k);}
 function buyPlot(){const c=PLOT_COST[S.farm.n-2];if(S.farm.n>=PLOT_MAX||S.stones<c)return;S.stones-=c;S.farm.n++;L('開墾新靈田，共 '+S.farm.n+' 塊','up');}
 function buyRing(){if(S.ring>=RING_MAX||S.stones<ringCost())return;S.stones-=ringCost();S.ring++;L('儲物戒擴充至 '+ringCap()+' 格','up');}
@@ -1483,21 +1490,21 @@ function skillsCard(){
     return h;}).join('')+'</div>';
 }
 function farmHtml(){
-  const ps=S.farm.p,now=Date.now(),ready=farmReadyN(),free=ps.length<S.farm.n,c=PLOT_COST[S.farm.n-2];
-  let h='<h3 class="grp" style="margin-top:12px">靈田　<span class="num" style="font-family:var(--font-b);font-size:13px;font-weight:400">'+ps.length+' / '+S.farm.n+' 塊</span></h3><div class="grid">';
+  // one card: a line per plot, then pick a herb, 全部種下 and 全部收成
+  const ps=S.farm.p,now=Date.now(),ready=farmReadyN(),free=S.farm.n-ps.length,c=PLOT_COST[S.farm.n-2],sel=farmSel(),hs=have('h'+sel);
+  let rows='';
   for(let k=0;k<S.farm.n;k++){const p=ps[k];
-    if(!p){h+='<div class="card"><h3><span>空地</span></h3><p>從下方選一種靈草種下。</p></div>';continue;}
+    if(!p){rows+='<div class="frow"><span style="color:var(--ink2)">空地</span><div class="bar" style="flex:1"></div><small></small></div>';continue;}
     const el=now-p.t,left=farmDur(p.i)-el,ok=left<=0;
-    h+='<div class="card'+(ok?' run':'')+'"><h3><span>'+HERB[p.i]+'</span>'+(ok?'<span class="tag hi">可收成</span>':'<span class="tag num">剩 '+fmtLeft(left)+'</span>')+'</h3>'
-      +'<div class="bar qi"><i style="width:'+Math.min(100,el/farmDur(p.i)*100)+'%"></i></div>'
-      +'<div class="push"><button class="btn pri" data-a="harvest" data-k="'+k+'" '+(ok?'':off('尚未成熟'))+'>收成</button></div></div>';
-  }
-  h+='<div class="card wide"><h3><span>播種</span>'+(ready>1?'<button class="btn pri" data-a="harvestAll" style="min-height:32px;padding:4px 12px">全部收成（'+ready+'）</button>':'')+'</h3>'
-    +'<p>每次用 '+SEED+' 株靈草當種子，成熟後收成 10～14 株，並獲得採集經驗。依現實時間生長，離線也會長。</p>'
-    +'<div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px">'
-    +HERB.map((n,i)=>lv('gather')<LV[i]?'':'<button class="btn" data-a="plant" data-i="'+i+'" '+(free&&have('h'+i)>=SEED?'':off(free?n+'不足，需 '+SEED+' 株':'靈田已滿'))+'>'+n+'　<small class="num">'+fmtLeft(farmDur(i))+'・持有 '+(S.inv['h'+i]||0)+'</small></button>').join('')+'</div>'
+    rows+='<div class="frow"><span>'+HERB[p.i]+'</span><div class="bar qi" style="flex:1"><i style="width:'+Math.min(100,el/farmDur(p.i)*100)+'%"></i></div>'+(ok?'<span class="tag hi">可收成</span>':'<small class="num">剩 '+fmtLeft(left)+'</small>')+'</div>';}
+  const n=Math.min(free,Math.floor(hs/SEED));
+  return '<h3 class="grp" style="margin-top:12px">靈田　<span class="num" style="font-family:var(--font-b);font-size:13px;font-weight:400">'+ps.length+' / '+S.farm.n+' 塊</span></h3><div class="grid"><div class="card wide">'+rows
+    +'<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><select id="fsel" aria-label="要種的靈草" style="flex:1 1 100%;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--track);background:var(--surface);color:var(--ink)">'
+    +HERB.map((h,i)=>lv('gather')<LV[i]?'':'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+h+'・持有 '+fmt(S.inv['h'+i]||0)+'・'+fmtLeft(farmDur(i))+'</option>').join('')+'</select>'
+    +'<button class="btn" style="flex:1" data-a="plantAll" '+(n?'':off(free?HERB[sel]+'不足，每塊需 '+SEED+' 株':'靈田已滿'))+'>全部種下'+(n?'（'+n+'）':'')+'</button>'
+    +'<button class="btn pri" style="flex:1" data-a="harvestAll" '+(ready?'':off('還沒有成熟的'))+'>全部收成'+(ready?'（'+ready+'）':'')+'</button></div>'
+    +'<p style="font-size:12.5px;margin-top:8px">每塊用 '+SEED+' 株靈草當種子，成熟後收成 10～14 株，並獲得採集經驗。依現實時間生長，離線也會長。</p>'
     +'<div class="push"><button class="btn" data-a="plot" '+(S.farm.n>=PLOT_MAX||S.stones<c?off(S.farm.n>=PLOT_MAX?'靈田已達上限':'靈石差 '+fmt(c-S.stones)):'')+'>'+(S.farm.n>=PLOT_MAX?'靈田已達上限':'開墾 +1 塊　'+fmt(c)+' 靈石')+'</button></div></div></div>';
-  return h;
 }
 function fateHtml(){
   const y=S.yg||0;
@@ -1742,6 +1749,7 @@ document.addEventListener('click',function(e){
     case 'plant':plant(+d.i);break;
     case 'harvest':harvest(+d.k);break;
     case 'harvestAll':harvestAll();break;
+    case 'plantAll':plantAll(+(($('fsel')||{}).value??farmSel()));break;
     case 'plot':buyPlot();break;
     case 'info':itemInfo(d.i);return;
     case 'sub':sub[d.sk]=d.g;break;
@@ -1803,6 +1811,8 @@ function boot(data){
   },200);
   if(window.requestAnimationFrame)requestAnimationFrame(frame);
   setInterval(save,5000);
+  // the herb picker keeps its choice across the once-a-second redraws of 洞府
+  document.addEventListener('change',function(e){if(e.target&&e.target.id==='fsel'){S.farm.sel=+e.target.value;dirty=true;}});
   document.addEventListener('visibilitychange',function(){if(document.hidden)save();});
   window.addEventListener('pagehide',save);
 }
