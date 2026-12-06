@@ -31,8 +31,8 @@ assert(els.active.innerHTML.includes('#i-char')&&!els.tabs.innerHTML.includes('d
 {const s=S();const keep=s.inv,kr=s.ring;s.ring=0;s.inv={};go({tab:'meditate'});assert(!els.active.innerHTML.includes('儲物戒，已滿'));fill(15);go({tab:'meditate'});assert(els.active.innerHTML.includes('儲物戒，已滿'),'full badge');s.inv=keep;s.ring=kr;}
 console.log('ring/char ok');
 // tiles, tabs, badges, dialog actions, lock and 整批賣出 with protection
-{const s=S();s.realm=1;s.ring=6;s.inv={h1:30,o1:10,va0:5,vb0:1,l0:3,p0:4,zj:2};s.lock={};s.ul.market=true;
- go({tab:'bag'});s.inv={h1:30,o1:10,va0:5,vb0:1,l0:3,p0:4,zj:2};go({a:'sub',sk:'bag',g:'all'});let h=els.panel.innerHTML;assert(h.includes('class="tile')&&h.includes('#k-herb')&&h.includes('財物 <span class="num">2</span>'),'tiles and tabs');
+{const s=S();s.realm=1;s.ring=6;s.inv={h1:30,o1:10,va0:5,vb0:1,l0:3,p0:4,p1:2};s.lock={};s.ul.market=true;
+ go({tab:'bag'});s.inv={h1:30,o1:10,va0:5,vb0:1,l0:3,p0:4,p1:2};go({a:'sub',sk:'bag',g:'all'});let h=els.panel.innerHTML;assert(h.includes('class="tile')&&h.includes('#k-herb')&&h.includes('財物 <span class="num">2</span>'),'tiles and tabs');
  assert(h.includes('<b>突</b>')&&!h.includes('<b>服</b>'),'badges');
  go({a:'sub',sk:'bag',g:'val'});h=els.panel.innerHTML;assert(h.includes('狼皮')&&!h.includes('凝露草'),'財物 tab');
  // dialog: lock, then sell actions refresh it
@@ -41,7 +41,7 @@ console.log('ring/char ok');
  // 整批賣出 needs two presses and skips locked / breakthrough
  const st=s.stones;go({a:'sub',sk:'bag',g:'all'});go({a:'sellTab'});assert(s.stones===st,'first press only arms');
  assert(els.panel.innerHTML.includes('再按一次'));go({a:'sellTab'});
- assert(s.inv.va0===5&&s.inv.h1===30&&s.inv.o1===10&&s.inv.zj===2&&!s.inv.vb0&&!s.inv.l0&&s.stones>st,'protected '+JSON.stringify(s.inv));
+ assert(s.inv.va0===5&&s.inv.h1===30&&s.inv.o1===10&&s.inv.p1===2&&!s.inv.vb0&&!s.inv.l0&&s.stones>st,'protected '+JSON.stringify(s.inv));
  // any other click disarms
  s.inv.l2=1;go({a:'sellTab'});go({a:'sub',sk:'bag',g:'mat'});go({a:'sellTab'});assert(s.inv.l2===1,'disarmed by another click');}
 console.log('ring tiles ok');
