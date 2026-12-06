@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.05';
+const VERSION='0.03.06';
 const PATCH_NOTES=[
+  ['0.03.06','2026-12-06',['修正：升層提示與修行頁說明仍寫「全屬性 +2」，改為顯示本境界每層實際獲得的屬性與突破成功的屬性']],
   ['0.03.05','2026-12-06',['天劫動畫播放時先不跳浮動提示，等結果出來才顯示，不再提前破題']],
   ['0.03.04','2026-12-06',['治療技能改用十字圖示']],
   ['0.03.03','2026-12-06',['煉製圖示改為煉丹爐']],
@@ -931,11 +932,11 @@ function fight(zi){
 }
 function stop(){S.act=null;S.cm=null;dirty=true;}
 // spend qi on as many layers as affordable, with one log line
-// 升層 is always the player's call: layers 1–10 are milestones (全屬性 +2 each), 11–13 are 壓境 (+5% breakthrough chance)
+// 升層 is always the player's call: layers 1–10 are milestones (AT_LAYER of the realm each), 11–13 are 壓境 (+5% breakthrough chance)
 function layerUp(){
   if(S.layer>=LMAX||S.realm>=TOP&&S.layer>=10||S.qi<layerCost())return;
   S.qi-=layerCost();S.layer++;
-  L(S.layer<=10?'修為精進，踏入'+realmName()+'：全屬性 +2':'壓境修煉，達到'+realmName()+'，突破成功率 +5%','up');
+  L(S.layer<=10?'修為精進，踏入'+realmName()+'：'+gainTxt(AT_LAYER[S.realm]):'壓境修煉，達到'+realmName()+'，突破成功率 +5%','up');
 }
 // 天劫: every breakthrough from 築基 on starts with lightning you can only endure (no dodge, no pills).
 // Each strike hits 生命 and 靈氣: while qi covers a strike's qi cost (靈氣護體) the 生命 damage is halved,
@@ -1238,7 +1239,7 @@ function realmCard(){
     const c=layerCost();
     return '<div class="card wide">'+foldH('lv','修煉：'+realmName()+' → '+layerName(S.layer+1),'<span class="tag num">'+S.layer+' / 10</span>')+qiBar(c)
       +'<div class="row" style="align-items:center;gap:8px"><p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'</p><button class="btn'+(S.qi>=c?' pri breathe" style="flex:none;animation-delay:-'+Date.now()%2400+'ms"':'" style="flex:none"')+' data-a="layer" '+(S.qi>=c?'':off('靈氣差 '+fmt(c-S.qi)))+'>升層</button></div>'
-      +(mdOpen.lv?'<p>靈氣足夠時按「升層」踏入下一層。每層：全屬性 +2；突破成功：全屬性 +10。修到十層後可嘗試突破，或繼續壓境修煉。</p>':'')+'</div>';
+      +(mdOpen.lv?'<p>靈氣足夠時按「升層」踏入下一層。本境界每層：'+gainTxt(AT_LAYER[S.realm])+(S.realm+1<AT_BREAK.length?'；突破成功：'+gainTxt(AT_BREAK[S.realm+1]):'')+'。修到十層後可嘗試突破，或繼續壓境修煉。</p>':'')+'</div>';
   }
   // 壓境 lives inside the 境界突破 card: one line + button, its rules only when expanded
   const lc=layerCost(),over=S.layer<LMAX?'<div class="row" style="align-items:center;gap:8px;margin-top:8px"><p class="num">壓境 '+S.layer+' / '+LMAX+'　靈氣 '+fmt(S.qi)+' / '+fmt(lc)+'</p>'
