@@ -176,8 +176,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.23';
+const VERSION='0.03.24';
 const PATCH_NOTES=[
+  ['0.03.24','2026-12-06',['陣圖與靈物在煉製開放時就能做第一項：殺伐陣圖、洗髓靈乳改為煉製 Lv 1（原本 Lv 10）']],
   ['0.03.23','2026-12-06',['功能開放重排：練氣期第 3／6／9 層開放採集、煉製、坊市；築基期第 3／6／9 層開放歷練、煉體、洞府；圖鑑在突破到築基期時開放','煉體改為獨立開放（原本隨歷練一起）；已開放的功能不受影響']],
   ['0.03.22','2026-12-06',['煉製改為練氣期第 9 層開放（與洞府交換）；洞府改為築基期第 3 層、坊市改為築基期第 6 層開放','練氣突破築基所需的洗髓靈乳，可用煉製・靈物自行煉出；已開放的功能不受影響']],
   ['0.03.21','2026-12-06',['採集、圖鑑、洞府改為練氣期升到第 3、6、9 層時開放（原本看修行等級）；已開放的不受影響']],
@@ -513,7 +514,7 @@ for(let i=0;i<NT;i++){ITEMS['t'+i]={n:TRS[i],k:'trs',p:LP[i]*5,at:TAT[i],tr:TRES
   trs.push({id:300+i,n:TRS[i],lv:LV[i],iv:5000,xp:Math.round(FX[i]*1.5),inp:{['l'+i]:3,['o'+i]:4},out:'t'+i,grp:'法寶'});}
 // 陣圖: combat consumables, one active at a time, burn down only while fighting (ids 400+)
 const FM_MS=10*60000;
-const FMS=[{n:'殺伐陣圖',e:'傷害 +30%',lv:10,inp:{l1:2,o1:4}},{n:'金剛陣圖',e:'受到傷害 −30%',lv:25,inp:{l2:2,o2:4}},{n:'聚寶陣圖',e:'掉落與靈石 +50%',lv:40,inp:{l3:2,h3:4}}];
+const FMS=[{n:'殺伐陣圖',e:'傷害 +30%',lv:1,inp:{l1:2,o1:4}},{n:'金剛陣圖',e:'受到傷害 −30%',lv:25,inp:{l2:2,o2:4}},{n:'聚寶陣圖',e:'掉落與靈石 +50%',lv:40,inp:{l3:2,h3:4}}];
 const fms=FMS.map((f,i)=>{ITEMS['f'+i]={n:f.n,k:'fm',p:LP[i+1]*4,fe:f.e};return {id:400+i,n:f.n,lv:f.lv,iv:6000,xp:Math.round(FX[i+1]*1.5),inp:f.inp,out:'f'+i,grp:'陣圖'};});
 SK.craft.acts=pills.concat(gear,trs,fms,FISH.map((f,i)=>({id:600+i,n:DISH[i],lv:LV[i],iv:3000,xp:Math.round(AX[i]*0.8),inp:{['fi'+i]:1,['h'+i]:2},out:'fd'+i,grp:'烹飪'})),[{id:650,n:'煮咖啡',lv:1,iv:3000,xp:AX[0],inp:{cb:2},out:'cf',grp:'烹飪',rcp:'coffee'}]);
 // 煉製品質: weapons, armor, 法寶 and healing pills can come out 上品 (×1.3) or 極品 (×1.6); stored as separate items "<id>q1"/"<id>q2"
@@ -567,7 +568,7 @@ const GRADE=['下品','中品','上品'], BYP_P=0.04, BYP_STONE=0.03;
 GRADE.forEach((g,i)=>{ITEMS['ld'+i]={n:g+'靈露',k:'byp',p:[15,120,900][i]};ITEMS['lj'+i]={n:g+'靈晶',k:'byp',p:[20,160,1200][i]};});
 const bypOf=a=>a.out&&/^[ho]\d$/.test(a.out)?(a.out[0]==='h'?'ld':'lj')+Math.floor(+a.out[1]/3):null;
 const bypChance=a=>(BYP_P+mLv('gather',a.id)*0.0004)*luckDrop();
-TC.forEach((n,r)=>{const g=Math.floor(r/3);SK.craft.acts.push({id:500+r,n,lv:[10,20,30,45,60,72,82,90][r],iv:8000,xp:Math.round(FX[r]*2),inp:{['h'+r]:10,['ld'+g]:3,['lj'+g]:3},out:'c'+r,grp:'靈物'});});
+TC.forEach((n,r)=>{const g=Math.floor(r/3);SK.craft.acts.push({id:500+r,n,lv:[1,20,30,45,60,72,82,90][r],iv:8000,xp:Math.round(FX[r]*2),inp:{['h'+r]:10,['ld'+g]:3,['lj'+g]:3},out:'c'+r,grp:'靈物'});});
 for(const k in USEIT){const u=USEIT[k];ITEMS[k]={n:u[0],k:'use',p:Math.round(u[3]/4),en:u[1],amt:u[2]};}
 SK.craft.acts.splice(SK.craft.acts.findIndex(a=>a.id===51)+1,0,{id:52,n:'渡厄丹',lv:90,iv:10000,xp:900,inp:{h7:6,b6:1},out:'dj',grp:'丹藥'});
 
