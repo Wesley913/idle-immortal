@@ -176,8 +176,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.20';
+const VERSION='0.03.21';
 const PATCH_NOTES=[
+  ['0.03.21','2026-12-06',['採集、圖鑑、洞府改為練氣期升到第 3、6、9 層時開放（原本看修行等級）；已開放的不受影響']],
   ['0.03.20','2026-12-06',['頂部「版本」改為「天道版本」','設定新增「里程碑」：記錄踏上修仙路與每個大境界的到達時間，以及從開始修仙花了多久（舊存檔之前的境界標示「早於紀錄」）']],
   ['0.03.19','2026-12-06',['坊市改成清單：貨架、收購、靈獸各一張卡，每樣一行，按鈕縮小放右側；立即換貨與倒數移到貨架標題']],
   ['0.03.18','2026-12-06',['坊市「收購」標題旁顯示換單倒數']],
@@ -1615,11 +1616,11 @@ function setPanel(){
     +'<div class="card wide"><h3><span>重新開始</span></h3><p>清除所有進度，無法復原。</p><div class="push"><button class="btn stop" data-a="reset">'+(confirmReset?'再按一次確認清除':'重置遊戲')+'</button></div></div></div>';
 }
 // features open one by one; once open they stay open (S.ul)
-const UNLOCK=[['gather','採集','採集靈草與礦材，是煉製的材料來源',()=>lv('meditate')>=3],
-  ['home','洞府','升級洞府設施，例如聚靈陣提高修行靈氣',()=>lv('meditate')>=5],
+const UNLOCK=[['gather','採集','採集靈草與礦材，是煉製的材料來源',()=>S.realm>0||S.layer>=3],
+  ['home','洞府','升級洞府設施，例如聚靈陣提高修行靈氣',()=>S.realm>0||S.layer>=9],
   ['craft','煉製','煉製丹藥、武器、法寶與陣圖',()=>lv('meditate')>=8],
   ['combat','歷練','前往歷練區域擊敗妖獸，取得戰利品與靈石',()=>S.realm>=1],
-  ['codex','圖鑑','記錄得到過的道具、擊敗過的妖獸與靈寵；收集越齊，永久加成越多',()=>lv('meditate')>=3],
+  ['codex','圖鑑','記錄得到過的道具、擊敗過的妖獸與靈寵；收集越齊，永久加成越多',()=>S.realm>0||S.layer>=6],
   ['market','坊市','用靈石購買天材地寶與各種材料；突破境界需要的資源可在此補齊',()=>lv('meditate')>=10],
   ['fate','仙緣','歷練累積因果，在坊市消耗因果求取機緣：修為、靈石與道具',()=>(S.yg||0)>=DRAW],
   ['farm','靈田','在洞府播種靈草，隨現實時間成熟',()=>S.realm>=2]];

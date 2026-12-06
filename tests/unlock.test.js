@@ -9,20 +9,22 @@ const tabs=()=>els.tabs.innerHTML+els.active.innerHTML;// char/codex/bag/home li
 go({tab:'meditate'});assert(tabs().includes('data-tab="meditate"')&&!tabs().includes('data-tab="gather"')&&!tabs().includes('data-tab="craft"')&&!tabs().includes('data-tab="combat"')&&!tabs().includes('data-tab="home"')&&tabs().includes('data-tab="char"'));
 // a locked tab falls back to 修行
 go({tab:'craft'});assert(tabs().includes('nb on" data-tab="meditate"'),'fallback');
-// 修行 Lv 3 → 採集 with popup
-for(let x=0;d.lv('meditate')<3;x+=10)S.xp.meditate=x;d.advance(500);
-assert(S.ul.gather&&!S.ul.craft&&els.modal.innerHTML.includes('新功能開放')&&els.modal.innerHTML.includes('採集'),'gather open');
+// 練氣三層 → 採集 with popup (修行 Lv alone does not open it)
+for(let x=0;d.lv('meditate')<6;x+=10)S.xp.meditate=x;S.layer=2;d.advance(500);assert(!S.ul.gather,'not by Lv');
+S.layer=3;d.advance(500);
+assert(S.ul.gather&&!S.ul.codex&&!S.ul.craft&&els.modal.innerHTML.includes('新功能開放')&&els.modal.innerHTML.includes('採集'),'gather open');
 go({a:'closeModal'});go({tab:'meditate'});assert(tabs().includes('data-tab="gather"'));
-// Lv 8 → 洞府 + 煉製 together in one popup
-for(let x=0;d.lv('meditate')<8;x+=10)S.xp.meditate=x;d.advance(500);
+// 六層 → 圖鑑; 九層 + Lv 8 → 洞府 + 煉製 together in one popup
+go({a:'closeModal'});S.layer=6;d.advance(500);assert(S.ul.codex&&!S.ul.home,'codex at 6');go({a:'closeModal'});
+for(let x=0;d.lv('meditate')<8;x+=10)S.xp.meditate=x;S.layer=9;d.advance(500);
 assert(S.ul.home&&S.ul.craft&&els.modal.innerHTML.includes('洞府')&&els.modal.innerHTML.includes('煉製'),'two at once');
 // 築基 → 歷練, 金丹 → 靈田 (home shows farm only then)
 go({tab:'home'});assert(!els.panel.innerHTML.includes('靈田'));
 S.realm=1;d.advance(500);assert(S.ul.combat&&!S.ul.farm);S.realm=2;d.advance(500);assert(S.ul.farm);go({tab:'home'});assert(els.panel.innerHTML.includes('靈田'));
 // stays open even if the condition is lost
-S.realm=0;S.xp.meditate=0;d.advance(500);go({tab:'meditate'});assert(tabs().includes('data-tab="combat"'),'sticky');
+S.realm=0;S.layer=1;S.xp.meditate=0;d.advance(500);go({tab:'meditate'});assert(tabs().includes('data-tab="combat"')&&tabs().includes('data-tab="gather"'),'sticky');
 // offline: unlocks listed in the return report, no popup
-const t=d.newT();d.setT(t);S.ul={};S.xp.meditate=1e6;d.advance(500);d.setT(null);assert(t.ul&&t.ul.includes('採集'),'offline list');
+const t=d.newT();d.setT(t);S.ul={};S.xp.meditate=1e6;S.layer=3;d.advance(500);d.setT(null);assert(t.ul&&t.ul.includes('採集'),'offline list');
 // lists show unlocked items + the next locked one only
 S.xp={meditate:0,gather:0,craft:0,sword:0,vit:0};S.act=null;S.ul={gather:true,home:true,craft:true,combat:true,farm:true};
 go({tab:'gather'});let h=els.panel.innerHTML;assert(h.includes('>靈草<')||h.includes('靈草</span>'),'herb');assert(h.includes('凝露草')&&!h.includes('赤陽花')&&!h.includes('混沌青蓮')&&h.includes('還有 7 個項目未解鎖'),'gather list');
