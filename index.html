@@ -170,7 +170,7 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 'use strict';
 const VERSION='0.02.79';
 const PATCH_NOTES=[
-  ['0.02.79','2026-12-06',['第一次在歷練戰敗後，修行頁新增分類「治療」（內容之後補上）']],
+  ['0.02.79','2026-12-06',['第一次在歷練戰敗後，修行頁新增分類「治療」（內容之後補上）','治療分類的開放訊息與說明改得幽默一點']],
   ['0.02.78','2026-12-06',['上方狀態加入生命提醒：低於 50%「輕傷」、低於 25%「重傷」（生命條閃爍）、低於 10%「命危」；只是提醒，不影響數值']],
   ['0.02.77','2026-12-06',['歷練戰敗重傷：同時進入疲憊、恍神、神識受損（氣精神各回到 20 才解除）']],
   ['0.02.76','2026-12-06',['圖鑑大境界說明更新：屬性成長表、境界倍率只乘生命傷害防禦與靈氣上限、妖獸推估方式；每個境界列出進入時與每層的屬性成長']],
@@ -798,7 +798,7 @@ function round(){
     if(k){S.inv[k]--;if(S.inv[k]<=0)delete S.inv[k];S.hp=Math.min(maxHp(),S.hp+ITEMS[k].heal);if(T)T.pills=(T.pills||0)+1;}
     else if(!pillOut){pillOut=true;L('補給丹藥已用完','bad');}}
   if(S.hp<=0){
-    S.hp=1;S.en={q:1,j:1,s:1};S.cond={q:true,j:true,s:true};if(T)T.died=(T.died||0)+1;if(!S.hurt){S.hurt=1;L('修行新增分類：治療','up');}// first defeat opens 修行・治療// 重傷: 生命 and 氣精神 left at 1, all three conditions on (they lift at COND_END)
+    S.hp=1;S.en={q:1,j:1,s:1};S.cond={q:true,j:true,s:true};if(T)T.died=(T.died||0)+1;if(!S.hurt){S.hurt=1;L('鼻青臉腫地爬回洞府，終於悟出修仙第一課：先學會不死。修行新增分類：治療','up');}// first defeat opens 修行・治療// 重傷: 生命 and 氣精神 left at 1, all three conditions on (they lift at COND_END)
     L('不敵'+z.m+'，重傷撤退：疲憊、恍神、神識受損','bad');stop();
   }else if(S.ar&&S.hp<maxHp()*S.ar/100){
     if(T)T.fled=(T.fled||0)+1;L('生命低於 '+S.ar+'%，自動撤退','bad');stop();}
@@ -1186,7 +1186,7 @@ function skillPanel(sk){
     const mg=sub.meditate||'修煉',tabs=['修煉'].concat(isOpen('combat')?['煉體']:[],['奇功'],S.hurt?['治療']:[]);
     h+='<div class="wide row" style="display:flex;gap:8px">'+tabs.map(x=>'<button class="btn'+(x===mg?' pri':'')+'" data-a="sub" data-sk="meditate" data-g="'+x+'" aria-pressed="'+(x===mg)+'">'+x+'</button>').join('')+'</div>';
     // 治療: opened by the first defeat in 歷練; its skills come later
-    if(mg==='治療')return h+'<div class="card wide"><p style="color:var(--ink2)">尚未習得任何治療之法。</p></div></div>';
+    if(mg==='治療')return h+'<div class="card wide"><p style="color:var(--ink2)">尚未習得任何治療之法。目前唯一的療法：多喝熱水，少惹妖獸。</p></div></div>';
     if(mg==='奇功'){const q=S.qg||{};if(!q.w)return h+'<div class="card wide"><p style="color:var(--ink2)">尚未領悟任何奇功。傳說靜極生悟，或福緣深厚者能得仙人點化。</p></div></div>';
       const L99=lv('wander'),a=SK.wander.acts[q.z?1:0],xpN=S.xp.wander||0,pc=L99>=99?100:(xpN-lvXp[L99])/(lvXp[L99+1]-lvXp[L99])*100,[p,n]=qgYg(a);
       return h+'<div class="card wide"><h3><span>奇功</span><span class="tag num">Lv '+L99+' / 99</span></h3><div class="bar"><i data-k="qg" style="width:'+pc+'%"></i></div>'
