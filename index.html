@@ -85,6 +85,7 @@ small{color:var(--ink2)}
 .tile .bd{position:absolute;left:4px;top:4px;display:flex;gap:2px}.tile .bd b{font-size:10.5px;font-weight:600;padding:0 4px;border-radius:6px;background:var(--track);color:var(--ink)}
 .tile .bd b.hot{background:var(--accent);color:var(--card)}
 .chip.on{background:var(--act);color:#fff}button.chip{border:0;font:inherit;font-size:12.5px;color:inherit}button.chip.on{color:#fff}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--track)}h3+.mrow{border-top:0;margin-top:4px}.mi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.mi small{color:var(--ink2);font-size:12.5px}.ma{display:flex;gap:6px;flex:none}
 .frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--track);cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
 #toasts{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(360px,86vw);pointer-events:none}
@@ -175,8 +176,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.18';
+const VERSION='0.03.19';
 const PATCH_NOTES=[
+  ['0.03.19','2026-12-06',['坊市改成清單：貨架、收購、靈獸各一張卡，每樣一行，按鈕縮小放右側；立即換貨與倒數移到貨架標題']],
   ['0.03.18','2026-12-06',['坊市「收購」標題旁顯示換單倒數']],
   ['0.03.17','2026-12-06',['歷練改為靈氣不足立刻撤退（不再攻擊減半、受傷加重）；靈氣不足也無法出戰','釣魚是特殊項目，不消耗靈氣']],
   ['0.03.16','2026-12-06',['採集、煉製改為靈氣不足就停下（不再以 70% 失敗率硬做、白白耗掉材料）；靈氣不足也無法開始，與煉體一致']],
@@ -1518,17 +1520,26 @@ function fateHtml(){
   return h;
 }
 function marketPanel(){mkCheck();
-  const tc='c'+S.realm,left=S.mk.t-Date.now(),row=(id,n,c,a)=>'<div class="card"><h3><button class="nm" data-a="info" data-i="'+id+'">'+iname(id)+'</button><span class="tag num">'+(n===null?'常備':'剩 '+n)+'</span></h3><p>'+KIND_NAME[ITEMS[id].k]+'　持有 '+fmt(S.inv[id]||0)+'</p><div class="push"><button class="btn pri" '+a+' '+(S.stones<c||n===0||!hasRoom(id)?off(n===0?'已售完':S.stones<c?'靈石差 '+fmt(c-S.stones):'儲物戒已滿'):'')+'>'+(n===0?'售罄':'購買　'+fmt(c)+' 靈石')+'</button></div></div>';
+  // one card per section, one line per good: name over a small detail line, compact buttons on the right
+  const tc='c'+S.realm,left=S.mk.t-Date.now(),sm=' style="min-height:34px;padding:4px 12px;font-size:14px"',
+    mrow=(name,sub,right)=>'<div class="mrow"><div class="mi">'+name+'<small>'+sub+'</small></div><div class="ma">'+right+'</div></div>',
+    nm=id=>'<button class="nm" data-a="info" data-i="'+id+'">'+iname(id)+'</button>',
+    buy=(id,n,c,a)=>mrow(nm(id),KIND_NAME[ITEMS[id].k]+'・持有 '+fmt(S.inv[id]||0)+'・'+(n===null?'常備':n===0?'售罄':'剩 '+n),
+      '<button class="btn pri"'+sm+' '+a+' '+(S.stones<c||n===0||!hasRoom(id)?off(n===0?'已售完':S.stones<c?'靈石差 '+fmt(c-S.stones):'儲物戒已滿'):'')+'>'+(n===0?'售罄':fmt(c)+' 靈石')+'</button>'),
+    cd='<span class="num" style="font-family:var(--font-b);font-size:13px;font-weight:400;color:var(--ink2);margin-left:8px">'+fmtLeft(left)+'後換'+'</span>';
   let h='<div class="head"><h2>'+ic('market')+'坊市</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div><div class="grid">';
-  if(ITEMS[tc])h+=row(tc,null,TC_P[S.realm],'data-a="buytc"');
-  h+=S.mk.g.map((g,i)=>row(g.i,g.n,mkPrice(g.i),'data-a="buy" data-i="'+i+'"')).join('');
-  h+='</div><h3 class="grp" style="margin-top:12px">收購　<span class="num" style="font-family:var(--font-b);font-size:13px;font-weight:400">'+fmtLeft(left)+'後換單</span></h3><div class="grid">'+(S.mk.b||[]).map((b,k)=>{const it=ITEMS[b.i],have=S.inv[b.i]||0,pr=Math.round(it.p*b.m);
-    return '<div class="card"><h3><button class="nm" data-a="info" data-i="'+b.i+'">'+it.n+'</button><span class="tag num">'+(b.n?'收 '+b.n:'已收滿')+'</span></h3><p class="num">每件 '+fmt(pr)+' 靈石（原價 ×'+b.m.toFixed(1)+'）　持有 '+fmt(have)+'</p>'
-      +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="bid" data-k="'+k+'" data-n="1" '+(have&&b.n?'':off(have?'已收滿':'沒有這項道具'))+'>賣 1</button><button class="btn" data-a="bid" data-k="'+k+'" data-n="all" '+(have&&b.n?'':off(have?'已收滿':'沒有這項道具'))+'>全賣（'+Math.min(have,b.n)+'）</button></div></div>';}).join('')+'</div><div class="grid">';
-  // eggs are only on sale from 金丹期 while no pet is kept or hatching; the sell card shows whenever there is a pet
-  if(S.realm>=2||S.pet.cur!=null){const noPet=S.pet.cur==null&&!S.pet.h;h+='</div><h3 class="grp" style="margin-top:12px">靈獸</h3><div class="grid">'+(S.realm<2||!noPet?[]:PETS).map((p,i)=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="tag">常備</span></h3><p>持有 '+(S.inv['eg'+i]||0)+'</p><div class="push"><button class="btn pri" data-a="buyegg" data-i="'+i+'" '+(S.stones>=PET_BUY&&hasRoom('eg'+i)?'':off(S.stones<PET_BUY?'靈石差 '+fmt(PET_BUY-S.stones):'儲物戒已滿'))+'>購買　'+fmt(PET_BUY)+' 靈石</button></div></div>').join('')
-    +(S.pet.cur!=null?'<div class="card"><h3><span>出售靈寵：'+PETS[S.pet.cur][0]+'</span></h3><p>賣掉後失去加成與儲物戒 '+PET_RING+' 格，才能再養新的。</p><div class="push"><button class="btn stop" data-a="sellpet">賣出　'+fmt(PET_SELL)+' 靈石</button></div></div>':'')+'</div><div class="grid">';}
-  h+='<div class="card wide"><h3><span>進貨</span></h3><p>每小時換一批貨與收購單（'+fmtLeft(left)+'後），貨色隨境界提高。'+(ITEMS[tc]?'天材地寶只常備目前境界所需的一種。':'')+'</p><div class="push"><button class="btn" data-a="mkref" '+(S.stones<mkRef()?off('靈石差 '+fmt(mkRef()-S.stones)):'')+'>立即換貨　'+fmt(mkRef())+' 靈石</button></div></div></div>';
+  h+='<div class="card wide"><h3><span>貨架'+cd.replace('後換','後換貨')+'</span><button class="btn"'+sm+' data-a="mkref" '+(S.stones<mkRef()?off('靈石差 '+fmt(mkRef()-S.stones)):'')+'>立即換貨　'+fmt(mkRef())+'</button></h3>'
+    +(ITEMS[tc]?buy(tc,null,TC_P[S.realm],'data-a="buytc"'):'')+S.mk.g.map((g,i)=>buy(g.i,g.n,mkPrice(g.i),'data-a="buy" data-i="'+i+'"')).join('')
+    +'<p style="font-size:12.5px;color:var(--ink2);margin-top:8px">每小時換一批貨與收購單，貨色隨境界提高。'+(ITEMS[tc]?'天材地寶只常備目前境界所需的一種。':'')+'</p></div>';
+  h+='<div class="card wide"><h3><span>收購'+cd.replace('後換','後換單')+'</span></h3>'+(S.mk.b||[]).map((b,k)=>{const it=ITEMS[b.i],have=S.inv[b.i]||0,pr=Math.round(it.p*b.m),no=have&&b.n?'':off(have?'已收滿':'沒有這項道具');
+    return mrow('<button class="nm" data-a="info" data-i="'+b.i+'">'+it.n+'</button>','每件 '+fmt(pr)+'（×'+b.m.toFixed(1)+'）・持有 '+fmt(have)+'・'+(b.n?'收 '+b.n:'已收滿'),
+      '<button class="btn pri"'+sm+' data-a="bid" data-k="'+k+'" data-n="1" '+no+'>賣 1</button><button class="btn"'+sm+' data-a="bid" data-k="'+k+'" data-n="all" '+no+'>全賣（'+Math.min(have,b.n)+'）</button>');}).join('')+'</div>';
+  // eggs are only on sale from 金丹期 while no pet is kept or hatching; the sell line shows whenever there is a pet
+  if(S.realm>=2||S.pet.cur!=null){const noPet=S.pet.cur==null&&!S.pet.h;
+    h+='<div class="card wide"><h3><span>靈獸</span></h3>'+(S.realm<2||!noPet?[]:PETS).map((p,i)=>mrow('<span>'+iname('eg'+i)+'</span>','常備・持有 '+(S.inv['eg'+i]||0),
+      '<button class="btn pri"'+sm+' data-a="buyegg" data-i="'+i+'" '+(S.stones>=PET_BUY&&hasRoom('eg'+i)?'':off(S.stones<PET_BUY?'靈石差 '+fmt(PET_BUY-S.stones):'儲物戒已滿'))+'>'+fmt(PET_BUY)+' 靈石</button>')).join('')
+      +(S.pet.cur!=null?mrow('<span>出售靈寵：'+PETS[S.pet.cur][0]+'</span>','賣掉後失去加成與儲物戒 '+PET_RING+' 格，才能再養新的','<button class="btn stop"'+sm+' data-a="sellpet">賣出　'+fmt(PET_SELL)+'</button>'):'')+'</div>';}
+  h+='</div>';
   if(S.mk.gl&&!hlLearned(1))h+='<h3 class="grp" style="margin-top:12px">功法</h3><div class="grid"><div class="card wide"><h3><span>功法：歸元術</span><span class="tag num">'+fmt(GL_PRICE)+' 靈石</span></h3><p>雲遊散修兜售的治療法訣，本小時限售。學會後修行・治療可施展「歸元術」：耗大量靈氣引真元歸體，生命滿了也能照常修習，Rank 越高回得越多、耗氣略少。</p><div class="push"><button class="btn pri" data-a="buygl" '+(S.stones>=GL_PRICE?'':off('靈石差 '+fmt(GL_PRICE-S.stones)))+'>購買功法</button></div></div></div>';
   if(!(S.rcp||{}).coffee&&have('cb')>0)h+='<h3 class="grp" style="margin-top:12px">食譜</h3><div class="grid"><div class="card wide"><h3><span>食譜：咖啡</span><span class="tag num">'+fmt(RCP_COST)+' 靈石</span></h3><p>學會後烹飪可「煮咖啡」：咖啡豆 ×2 煮一杯，喝下回復精 3，可連續飲用；偶爾會煮出特濃咖啡。食譜記在心裡，不佔儲物格。</p><div class="push"><button class="btn pri" data-a="buyrcp" '+(S.stones>=RCP_COST?'':off('靈石差 '+fmt(RCP_COST-S.stones)))+'>購買食譜</button></div></div></div>';
   if(isOpen('fate'))h+=fateHtml();
