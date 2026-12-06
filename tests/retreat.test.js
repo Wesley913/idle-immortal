@@ -25,15 +25,13 @@ S.ar=0;S.realm=1;S.hp=10;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};S.cm=nul
 assert(S.hp===10,'no regen in combat '+S.hp);
 S.act={t:'skill',sk:'gather',id:0,prog:0};S.inv={};d.advance(1000);assert(S.hp===10,'no regen gathering');
 go({a:'stop'});d.advance(1000);assert(S.hp===10,'idle does not heal');go({a:'start',sk:'meditate',id:'0'});const hb=S.hp;d.advance(3000);assert(S.hp===hb+1,'Tier 1 修行 heals 1 per completion '+(S.hp-hb));go({a:'stop'});S.hp=10;
-S.hp=10;S.inv.p0=2;go({a:'info',i:'p0'});assert(els.modal.innerHTML.includes('data-a="eat"'));go({a:'eat',i:'p0'});assert(els.modal.innerHTML.includes('×1'),'dialog refreshed');assert(S.hp===10+25&&S.inv.p0===1,'eat '+S.hp);
+S.hp=10;S.inv.p1=2;go({a:'info',i:'p1'});assert(els.modal.innerHTML.includes('data-a="eat"'));go({a:'eat',i:'p1'});assert(els.modal.innerHTML.includes('×1'),'dialog refreshed');assert(S.hp>10&&S.inv.p1===1,'eat '+S.hp);
 console.log('heal ok');
-// 補給: below half eat the chosen pill, then any other healing pill; out of pills logs once
-S.ar=0;S.realm=1;S.xp.vit=0;S.hp=d.maxHp()*0.4;S.inv={p0:1,p2:2};S.pill='p0';S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;S.cm.g=[-1e12,0];// only the monster strikes
+// no auto pills: 歷練 never eats from the ring on its own
+S.ar=0;S.realm=1;S.xp.vit=0;S.hp=d.maxHp()*0.4;S.inv={p1:1,p2:2};S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;S.cm.g=[-1e12,0];// only the monster strikes
 {const R=Math.random;Math.random=()=>0.5;for(let i=0;i<2;i++)d.advance(500);Math.random=R;}
-assert(!S.inv.p0&&S.inv.p2>=1,'chosen first, then fallback '+JSON.stringify(S.inv));
-go({tab:'combat'});assert(els.panel.innerHTML.includes('補給丹藥'));
-S.inv={};S.hp=d.maxHp()*0.4;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;{const R=Math.random;Math.random=()=>0.5;for(let i=0;i<10;i++)d.advance(500);Math.random=R;}
-assert(S.log.filter(e=>e.m==='補給丹藥已用完').length===1,'out of pills once');
+assert(S.inv.p1===1&&S.inv.p2===2,'no auto pill '+JSON.stringify(S.inv));
+go({tab:'combat'});assert(!els.panel.innerHTML.includes('補給丹藥'));
 console.log('supply ok');
 // 修行・治療 shows after the first defeat
 go({tab:'meditate'});assert(els.panel.innerHTML.includes('data-g="治療"'),'治療 tab');go({a:'sub',sk:'meditate',g:'治療'});assert(els.panel.innerHTML.includes('尚未習得任何治療之法'),'治療 empty');
