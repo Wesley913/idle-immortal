@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.91';
+const VERSION='0.02.92';
 const PATCH_NOTES=[
+  ['0.02.92','2026-12-06',['銅筋鐵骨每升 1 Rank 根骨 +1.2（鐵布衫維持 +1）']],
   ['0.02.91','2026-12-06',['煉肉訣改名「銅筋鐵骨」，規則同鐵布衫（30→10 分鐘、扣生命 3%→1%、每升 1 Rank 根骨 +1），改為消耗青銅礦 ×10，不再用丹藥與養殖物']],
   ['0.02.90','2026-12-06',['鐵布衫改為長時間修煉：Rank 1 每次 30 分鐘、Rank 99 縮短為 10 分鐘（不再套用一般的精通縮時）；每次扣最大生命 3%（Rank 99 為 1%），每 6 小時約扣 36%','鐵布衫每次的經驗與耗時成正比，目標是後期從 Rank 1 練到 99 約 150 小時']],
   ['0.02.89','2026-12-06',['淬皮功改名「鐵布衫」：每次修煉扣最大生命 0.0185%（Rank 1，滿血約可連做 6 小時），每升 1 Rank 少扣 1%、根骨 +1；生命不足時停下']],
@@ -584,7 +585,7 @@ const atI=k=>ATTR.findIndex(a=>a[0]===k);
 // attribute i of someone at realm R, layer L
 const atAt=(i,R,L)=>{let v=0;for(let r=0;r<=R;r++)v+=AT_BREAK[r][i]+AT_LAYER[r][i]*(r<R?9:Math.min(L,10)-1);return v;};
 // 鐵布衫 (煉體 first act): every Rank above 1 adds 1 根骨
-const attrRaw=k=>atAt(atI(k),S.realm,S.layer)+(k==='gen'?mLv('vit',0)+mLv('vit',1)-2:0);
+const attrRaw=k=>atAt(atI(k),S.realm,S.layer)+(k==='gen'?mLv('vit',0)-1+1.2*(mLv('vit',1)-1):0);
 // enemies have only 生命, 攻擊, 身法: a bare cultivator of the zone's realm at layer 3 (小怪), 6 (首領), 9 (稀有首領)
 const foeStat=(r,L)=>({hp:Math.round((20+atAt(0,r,L)*4)*rMul(r)),atk:Math.round((3+atAt(1,r,L)*0.6)*rMul(r)),spd:atAt(2,r,L)});
 ZONES.forEach(z=>{Object.assign(z,foeStat(z.rl,3));Object.assign(z.enc.mob,foeStat(z.rl,3));Object.assign(z.boss,foeStat(z.rl,6));Object.assign(z.enc.rare,foeStat(z.rl,9));});
@@ -1167,7 +1168,7 @@ function actCard(sk,a){
   if(sk==='gather'&&bypOf(a)&&!locked)bits.push('伴生 '+ITEMS[bypOf(a)].n+' '+(bypChance(a)*100).toFixed(1)+'%'+(a.out[0]==='o'?'、靈石 '+(BYP_STONE*luckDrop()*100).toFixed(1)+'%':''));
   if(sk==='heal'&&!locked)bits.push('消耗 氣精神中最高者 1　回復生命 '+HL_PCT*100+'%（爆擊 ×2 機率 '+(hlCrit(a)*100).toFixed(1)+'%）');
   if(sk==='vit'&&!locked)bits.push('體魄經驗 +'+fmt(a.xp*XP_SCALE*xpMult()));
-  if(isTb(sk,a)&&!locked)bits.push('消耗 生命 '+(tbPct(a.id)*100).toFixed(2)+'%（約 '+Math.ceil(tbCost(a.id))+'）　每升 1 Rank 根骨 +1；耗時 30 分鐘（Rank 1）→ 10 分鐘（Rank 99）');
+  if(isTb(sk,a)&&!locked)bits.push('消耗 生命 '+(tbPct(a.id)*100).toFixed(2)+'%（約 '+Math.ceil(tbCost(a.id))+'）　每升 1 Rank 根骨 +'+(a.id?1.2:1)+'；耗時 30 分鐘（Rank 1）→ 10 分鐘（Rank 99）');
   if(isBrood(a)&&!locked)bits.push('族群 '+colN(a)+' / '+COL_MAX+'　每次 ×'+(1+Math.floor(colN(a)/10)));
   if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+fmt(a.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())+'');
   const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+(have(k)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+have(k)+'）</span>').join('　')+'</p>':'';

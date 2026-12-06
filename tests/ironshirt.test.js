@@ -18,3 +18,5 @@ console.log('ironshirt ok');
  assert(S.inv.o1===15&&S.inv.p1===5&&S.inv.bg1===5,'pays ore only '+JSON.stringify(S.inv));
  S.inv={};S.act=null;d.start('vit',1);d.advance(1801000);assert(S.act===null||!S.act,'no ore, no run');
  S.mx.vit={0:0,1:1e9};assert(d.attr('gen')>0);console.log('ironshirt2 ok');}
+// 銅筋鐵骨 gives +1.2 根骨 per Rank, kept as a fraction until the final attr() rounding
+{S.mx.vit={0:0,1:0};const g=d.attr('gen');S.mx.vit={0:0,1:1e9};assert(d.attr('gen')-g===Math.round(117.6)||d.attr('gen')-g===118,'+1.2/Rank '+(d.attr('gen')-g));console.log('ironshirt3 ok');}
