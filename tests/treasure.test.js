@@ -21,7 +21,7 @@ const hit0=+els.panel.innerHTML.match(/最大傷害<\/small><b class="num">([\d.
 go({a:'fm',i:'f0'});assert(S.fm.i==='f0'&&!S.inv.f0);go({tab:'combat'});
 const hit1=+els.panel.innerHTML.match(/最大傷害<\/small><b class="num">([\d.]+)/)[1];assert(Math.abs(hit1-hit0*1.3)<0.11,hit0+'→'+hit1);
 d.advance(60000);assert(S.fm.left===600000,'idle does not tick');
-S.hp=1e9;go({a:'fight',z:'0'});d.advance(60000);assert(S.fm&&S.fm.left<=570000,'combat ticks '+S.fm.left);
+S.hp=1e9;S.qi=1e15;go({a:'fight',z:'0'});d.advance(60000);assert(S.fm&&S.fm.left<=570000,'combat ticks '+S.fm.left);
 go({a:'fm',i:'f1'});assert(S.fm.i==='f1'&&S.fm.left===600000,'replaced');
 S.hp=1e9;S.bs[0]={k:0,cd:1e12};{const n0=S.log.length;let seen=false;for(let i=0;i<22;i++){d.advance(30000);if(S.log.slice(0,8).some(e=>e.m.includes('效力已盡')))seen=true;}assert(!S.fm&&seen,'expires');}
 console.log('treasure ok');

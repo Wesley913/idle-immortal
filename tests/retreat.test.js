@@ -4,7 +4,7 @@ const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
-S.ul={gather:true,home:true,craft:true,combat:true,farm:true};S.realm=1;S.xp.sword=1e9;S.bs={0:{k:0,cd:1e12},8:{k:0,cd:1e12}};
+S.ul={gather:true,home:true,craft:true,combat:true,farm:true};S.realm=1;S.qi=1e15;S.xp.sword=1e9;S.bs={0:{k:0,cd:1e12},8:{k:0,cd:1e12}};
 // low hp: 出戰 still goes straight to 歷練
 S.hp=1;go({a:'fight',z:'0'});assert(S.act.t==='combat'&&S.act.z===0,'fights at low hp');S.hp=d.maxHp();
 

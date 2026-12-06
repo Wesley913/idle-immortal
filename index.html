@@ -175,8 +175,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.16';
+const VERSION='0.03.17';
 const PATCH_NOTES=[
+  ['0.03.17','2026-12-06',['歷練改為靈氣不足立刻撤退（不再攻擊減半、受傷加重）；靈氣不足也無法出戰','釣魚是特殊項目，不消耗靈氣']],
   ['0.03.16','2026-12-06',['採集、煉製改為靈氣不足就停下（不再以 70% 失敗率硬做、白白耗掉材料）；靈氣不足也無法開始，與煉體一致']],
   ['0.03.15','2026-12-06',['煉製・武器：兵器與護甲改依階級交錯排列，同階的兵器與護甲顯示同一個 Tier（原本護甲排在全部兵器之後，Tier 變成 10～18）']],
   ['0.03.14','2026-12-06',['修煉卡的效果（靈氣 +N）移到標題下一行，不再被 Tier・Rank 擠成「⋯」']],
@@ -606,7 +607,7 @@ const tierOf=a=>LV.filter(l=>l<=a.lv).length-1;
 const overMul=a=>Math.pow(2,Math.max(0,tierOf(a)-S.realm));
 // 煉體 also pays 靈氣, and more as its Rank rises (+VIT_QI_RK per Rank above 1)
 // ACT_QI_M / CB_QI_M: 1 hour of 修煉 pays for ~2 hours of activity at the same tier (採集、煉製、煉體 ~45%, 歷練 ~30–50% of 修煉 income)
-const ACT_QI_M=5, CB_QI_M=2.5, VIT_QI_RK=0.02, qiUse=(sk,a)=>sk==='gather'||sk==='craft'?QI_USE[tierOf(a)]*ACT_QI_M*overMul(a):sk==='vit'?Math.round(QI_USE[tierOf(a)]*ACT_QI_M*overMul(a)*(1+VIT_QI_RK*(mLv(sk,a.id)-1))):0;
+const ACT_QI_M=5, CB_QI_M=2.5, VIT_QI_RK=0.02, qiUse=(sk,a)=>(sk==='gather'&&!isFish(a))||sk==='craft'?QI_USE[tierOf(a)]*ACT_QI_M*overMul(a):sk==='vit'?Math.round(QI_USE[tierOf(a)]*ACT_QI_M*overMul(a)*(1+VIT_QI_RK*(mLv(sk,a.id)-1))):0;
 // 修行 steps are bound to the realm: step i needs realm i as well as its level
 const actLocked=(sk,a)=>a.lv>lv(sk)||(a.rcp&&!(S.rcp||{})[a.rcp])||(sk==='meditate'&&a.id>S.realm)||(sk==='wander'&&!(S.qg||{})[a.id?'z':'w'])||(sk==='heal'&&!hlLearned(a.id));
 const pillOn=()=>{const k=bpItem(S.realm);return S.bp&&!!k&&have(k)>0;};
@@ -853,14 +854,12 @@ function won(z){const zi=S.act.z,bs=bsOf(zi),f=z.e==='rare'?'rf':'f';
   if(!bs[f]){bs[f]=1;const x=z.st[1]*3;addStones(x);L('首次擊敗'+z.m+'，額外獲得 '+fmt(x)+' 靈石','up');}
   if(z.e==='rare'){S.act.heat=0;L('稀有首領伏誅，熱度歸零','up');}}
 // 歷練 靈氣: each swing and each blow taken costs 靈氣 (a quarter of the zone tier's 採集 cost); short of it you hit half as hard and take 1.5× damage
-const QI_WEAK=0.5, QI_HURT=1.5, zQi=i=>Math.max(1,Math.ceil(QI_USE[i]*CB_QI_M/4)), cQi=()=>zQi(S.act.z);
-function payQi(){const c=cQi();if(S.qi>=c){S.qi-=c;cqWarn=false;return true;}
-  if(!cqWarn){cqWarn=true;L('靈氣耗盡：攻擊減半、受到傷害 ×1.5','bad');}return false;}
-let cqWarn=false;
+// every strike, either side, costs cQi; short of it you pull out of 歷練 at once (checked before each strike in turn())
+const zQi=i=>Math.max(1,Math.ceil(QI_USE[i]*CB_QI_M/4)), cQi=()=>zQi(S.act.z), payQi=()=>{S.qi-=cQi();};
 let lastHit=null,hitN=0;
 function hit(){
   const z=foe();if(!z)return;
-  const cr=Math.random()<crit(),dm=Math.max(1,Math.ceil(Math.random()*maxHit()*(cr?1.5:1)*(payQi()?1:QI_WEAK)));
+  const cr=Math.random()<crit(),dm=Math.max(1,Math.ceil(Math.random()*maxHit()*(cr?1.5:1)));payQi();
   S.cm.hp-=dm;lastHit={v:dm,c:cr,n:++hitN};
   if(S.cm.hp<=0){kill(z);S.cm=null;won(z);}
   dirty=true;
@@ -870,7 +869,7 @@ const supply=()=>(S.inv[S.pill]||0)>0?S.pill:Object.keys(S.inv).filter(k=>ITEMS[
 const supplyN=()=>Object.keys(S.inv).filter(k=>ITEMS[k]&&ITEMS[k].heal).reduce((n,k)=>n+S.inv[k],0);
 function round(){
   const z=foe();if(!z)return;
-  const k=100*rMul(ZONES[S.act.z].rl);S.hp-=Math.floor(Math.random()*(z.atk+1)*k/(k+defense())*(fmOn('f1')?0.7:1)*(payQi()?1:QI_HURT));
+  const k=100*rMul(ZONES[S.act.z].rl);S.hp-=Math.floor(Math.random()*(z.atk+1)*k/(k+defense())*(fmOn('f1')?0.7:1));payQi();
   // 補給: below half 生命 eat the chosen pill, or any other healing pill once it runs out; no log per pill (counted for 閉關歸來)
   if(S.hp>0&&S.hp<maxHp()*0.5&&S.pill){const k=supply();
     if(k){S.inv[k]--;if(S.inv[k]<=0)delete S.inv[k];S.hp=Math.min(maxHp(),S.hp+ITEMS[k].heal);if(T)T.pills=(T.pills||0)+1;}
@@ -883,7 +882,8 @@ function round(){
   dirty=true;
 }
 // one strike: run the ticks until a bar reaches ATB (the player wins ties), that side strikes and keeps its overflow
-function turn(){const g=S.cm.g||(S.cm.g=[0,0]),ps=mySpd(),es=Math.max(1,foe().spd),
+function turn(){if(S.qi<cQi()){if(T)T.fled=(T.fled||0)+1;L('靈氣不足，撤出歷練','bad');stop();return;}
+  const g=S.cm.g||(S.cm.g=[0,0]),ps=mySpd(),es=Math.max(1,foe().spd),
   t=Math.max(0,Math.min(Math.ceil((ATB-g[0])/ps),Math.ceil((ATB-g[1])/es)));
   g[0]+=t*ps;g[1]+=t*es;if(g[0]>=ATB){g[0]-=ATB;hit();}else{g[1]-=ATB;round();}}
 // 生命 regen while resting or in 修行 is slight on purpose: healing is meant to come from pills (and a later 療傷 skill)
@@ -940,6 +940,7 @@ function start(sk,id){
 function fight(zi){
   const z=ZONES[zi];if(lv('sword')<z.lv||S.realm<z.rl)return;
   if(S.act&&S.act.t==='combat'&&S.act.z===zi){stop();return;}
+  if(S.qi<zQi(zi)){L('靈氣不足，無法歷練','bad');return;}
   S.act={t:'combat',z:zi,prog:0,rp:0,heat:0};S.cm=null;pillOut=false;
 }
 function stop(){S.act=null;S.cm=null;dirty=true;}
@@ -1336,7 +1337,7 @@ function combatPanel(){
     if(z)h+='<div class="fight"><div><small>你</small><div class="bar hp"><i id="phb" style="width:'+Math.max(0,hp/mh*100)+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
       +'<div><small>'+(z.e==='rare'?'稀有首領　':z.isBoss?'首領　':'')+z.m+'<span id="dmg"></span></small><div class="bar hp"><i id="mhb" style="width:'+Math.max(0,S.cm.hp/z.hp*100)+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(S.cm.hp))+' / '+z.hp+'</small></div></div>';
     else h+='<p class="num">探索中……</p>';
-    h+='<p class="num" style="font-size:12.5px">'+(S.qi>=cQi()?'每次出手與挨打各耗靈氣 '+fmt(cQi()):'<span class="short">靈氣不足：攻擊減半、受到傷害 ×1.5</span>')+'</p>';
+    h+='<p class="num" style="font-size:12.5px">'+(S.qi>=cQi()?'每次出手與挨打各耗靈氣 '+fmt(cQi()):'<span class="short">靈氣不足，下一擊前會撤退</span>')+'</p>';
     h+='<p style="font-size:12.5px">歷練越久熱度越高（每 '+EXPLORE_MS/1000+' 秒探索 +'+HEAT_STEP+'，擊敗小怪 +'+HEAT_KILL+'）；撤退、重傷或自動撤退，熱度歸零。</p></div>';
   }
   // per-mob 生命 cost for you now (average hits, no crit swings): <1.5% easy, <4.5% fair, else risky
