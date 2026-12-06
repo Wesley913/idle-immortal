@@ -25,3 +25,6 @@ console.log('ironshirt ok');
  S.mx.vit={0:0,1:1e9};assert(d.attr('gen')>0);console.log('ironshirt2 ok');}
 // 銅筋鐵骨 gives +1.2 根骨 per Rank, kept as a fraction until the final attr() rounding
 {S.mx.vit={0:0,1:0};const g=d.attr('gen');S.mx.vit={0:0,1:1e9};assert(d.attr('gen')-g===Math.round(117.6)||d.attr('gen')-g===118,'+1.2/Rank '+(d.attr('gen')-g));console.log('ironshirt3 ok');}
+// 煉體 pays 靈氣, more at higher Rank
+{S.mx.vit={0:0};const a=d.SK.vit.acts[0],q1=d.qiUse('vit',a);S.mx.vit={0:1e12};const q99=d.qiUse('vit',a);
+ assert(q1>0&&q99>q1*2.9,'qi grows with Rank '+q1+' → '+q99);console.log('vit qi ok');}

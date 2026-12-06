@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.94';
+const VERSION='0.02.95';
 const PATCH_NOTES=[
+  ['0.02.95','2026-12-06',['煉體每次修煉消耗靈氣（與同階採集相同），每升 1 Rank 消耗 +2%（Rank 99 約 ×3）；靈氣不足時照樣有失敗率']],
   ['0.02.94','2026-12-06',['藥浴改照現實時間倒數：付材料後 30 分鐘內有效，做別的事或離線也照樣倒數']],
   ['0.02.93','2026-12-06',['鐵布衫、銅筋鐵骨改為「藥浴」：消耗一份材料得到 30 分鐘藥浴，期間每 4 秒修煉一次、不再耗材料；再泡一次可疊加時間（卡片上「藥浴 +30 分」）','藥浴只在修煉時計時；沒有藥浴時按開始會自動用材料泡一次；藥浴用完會停下','生命消耗改為每修煉 1 小時扣最大生命 6%（分攤到每次）；精通照一般規則縮短耗時']],
   ['0.02.92','2026-12-06',['銅筋鐵骨每升 1 Rank 根骨 +1.2（鐵布衫維持 +1）']],
@@ -571,7 +572,8 @@ const QI_USE=[1,4,15,36,90,210,440,800,1300], QI_FAIL=0.7;
 const tierOf=a=>LV.filter(l=>l<=a.lv).length-1;
 // 越境: a 採集／煉製 tier above the current realm costs ×2 per realm of gap, so a higher realm keeps skills affordable
 const overMul=a=>Math.pow(2,Math.max(0,tierOf(a)-S.realm));
-const qiUse=(sk,a)=>sk==='gather'||sk==='craft'?QI_USE[tierOf(a)]*overMul(a):0;
+// 煉體 also pays 靈氣, and more as its Rank rises (+VIT_QI_RK per Rank above 1)
+const VIT_QI_RK=0.02, qiUse=(sk,a)=>sk==='gather'||sk==='craft'?QI_USE[tierOf(a)]*overMul(a):sk==='vit'?Math.round(QI_USE[tierOf(a)]*overMul(a)*(1+VIT_QI_RK*(mLv(sk,a.id)-1))):0;
 // 修行 steps are bound to the realm: step i needs realm i as well as its level
 const actLocked=(sk,a)=>a.lv>lv(sk)||(a.rcp&&!(S.rcp||{})[a.rcp])||(sk==='meditate'&&a.id>S.realm)||(sk==='wander'&&!(S.qg||{})[a.id?'z':'w'])||(sk==='heal'&&!hlLearned(a.id));
 const pillOn=()=>{const k=bpItem(S.realm);return S.bp&&!!k&&have(k)>0;};
