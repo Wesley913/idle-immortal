@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.93';
+const VERSION='0.02.94';
 const PATCH_NOTES=[
+  ['0.02.94','2026-12-06',['藥浴改照現實時間倒數：付材料後 30 分鐘內有效，做別的事或離線也照樣倒數']],
   ['0.02.93','2026-12-06',['鐵布衫、銅筋鐵骨改為「藥浴」：消耗一份材料得到 30 分鐘藥浴，期間每 4 秒修煉一次、不再耗材料；再泡一次可疊加時間（卡片上「藥浴 +30 分」）','藥浴只在修煉時計時；沒有藥浴時按開始會自動用材料泡一次；藥浴用完會停下','生命消耗改為每修煉 1 小時扣最大生命 6%（分攤到每次）；精通照一般規則縮短耗時']],
   ['0.02.92','2026-12-06',['銅筋鐵骨每升 1 Rank 根骨 +1.2（鐵布衫維持 +1）']],
   ['0.02.91','2026-12-06',['煉肉訣改名「銅筋鐵骨」，規則同鐵布衫（30→10 分鐘、扣生命 3%→1%、每升 1 Rank 根骨 +1），改為消耗青銅礦 ×10，不再用丹藥與養殖物']],
@@ -430,7 +431,7 @@ for(let i=0;i<NT;i++){ITEMS['bg'+i]={n:BROOD[i],k:'brood',p:HP_[i]*2};
 const BODY=['鐵布衫','銅筋鐵骨','鍛骨法','易筋經','洗髓功','換血訣','鑄身法','雷體功','混元體'];
 SK.vit={n:'煉體',acts:BODY.map((n,i)=>({id:i,n,lv:LV[i],iv:4000,xp:Math.round(GX[i]*1.5),inp:{['p'+i]:1,['bg'+i]:2},grp:'煉體'}))};
 // 鐵布衫／銅筋鐵骨: the materials buy a 藥浴 of TB_BATH (S.tbb[id] = ms left; another bath stacks). While it lasts the
-// action runs at its normal pace without paying materials; the bath clock only runs while training. xp keeps TB_XPS per second
+// action runs at its normal pace without paying materials; the bath clock runs on real time. xp keeps TB_XPS per second
 // (~150 h from Rank 1 to 99 late in the game, xp multiplier ≈ 3). 銅筋鐵骨 pays ore instead of a pill and brood goods.
 const TB_XPS=3.1, TB_BATH=30*60e3, isTb=(sk,a)=>sk==='vit'&&a.id<2, tbbLeft=id=>(S.tbb||{})[id]||0;
 SK.vit.acts[1].inp={o1:10};
@@ -848,6 +849,8 @@ function turn(){const g=S.cm.g||(S.cm.g=[0,0]),ps=mySpd(),es=Math.max(1,foe().sp
 // 生命 regen while resting or in 修行 is slight on purpose: healing is meant to come from pills (and a later 療傷 skill)
 const HP_REGEN=1/(8*3600);// 0 → full in 8 h
 function step(dt){
+  // 藥浴 runs on real time, whatever you are doing (offline too)
+  if(S.tbb)for(const k in S.tbb)S.tbb[k]=Math.max(0,S.tbb[k]-dt);
   // 歷練 and other work do not heal — pills do
   // 神遊 counts as resting: 氣, 精, 神 come back as if idle
   const rest=!S.act||S.act.sk==='wander';
@@ -866,7 +869,6 @@ function step(dt){
   // back only with enough for a few actions, so a zero reserve (or 神識受損) cannot bounce between the two every step
   if(!S.act)return;
   if(S.fm&&S.act.t==='combat'&&(S.fm.left-=dt)<=0){L(ITEMS[S.fm.i].n+'效力已盡');S.fm=null;}
-  if(S.act.t==='skill'&&S.act.sk==='vit'&&S.act.id<2&&S.tbb&&S.tbb[S.act.id]>0)S.tbb[S.act.id]=Math.max(0,S.tbb[S.act.id]-dt);
   S.act.prog+=dt;
   if(S.act.t==='skill'){
     const a=getAct(S.act.sk,S.act.id);

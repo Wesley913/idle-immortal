@@ -11,7 +11,7 @@ assert(S.inv.p0===98&&S.inv.bg0===97&&S.tbb[0]===1800e3,'start pays a bath '+JSO
 d.advance(60e3);assert(S.inv.p0===98&&S.tbb[0]===1740e3,'no materials while bathing, clock runs');
 assert(Math.abs((mh-S.hp)-mh*0.06/60)<mh*0.0002,'6%/h '+(mh-S.hp)/mh);
 // another bath stacks; the clock stops when not training
-d.bath(0);assert(S.tbb[0]===3540e3&&S.inv.p0===97,'stacks');d.stop();d.advance(60e3);assert(S.tbb[0]===3540e3,'paused when idle');
+d.bath(0);assert(S.tbb[0]===3540e3&&S.inv.p0===97,'stacks');d.stop();d.advance(60e3);assert(S.tbb[0]===3480e3,'real time: runs when idle too');
 S.mx.vit={0:1e9};assert(d.attr('gen')-g0>=90,'+gen per Rank '+(d.attr('gen')-g0));
 // bath runs out: stops
 S.mx.vit={0:0};S.hp=1e12;S.tbb[0]=8000;d.start('vit',0);d.advance(20e3);assert(S.act===null&&S.log.slice(0,3).some(e=>e.m.startsWith('藥浴已結束')),'stops when the bath ends');
