@@ -177,8 +177,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.34';
+const VERSION='0.03.35';
 const PATCH_NOTES=[
+  ['0.03.35','2026-12-07',['引氣丹依品質增加時間：引氣丹 5 分鐘、上品 10 分鐘、極品 30 分鐘（效果都是修煉每次 +20 靈氣）']],
   ['0.03.34','2026-12-07',['引氣丹離線也生效：離線時若仍在修煉，剩餘的引氣時間內每次修煉照樣 +20 靈氣，時間照樣倒數']],
   ['0.03.33','2026-12-07',['移除自動服藥：歷練中不再自動吃丹藥，生命偏低要自己從儲物戒服用','Tier 1 丹藥「回春丹」改為「引氣丹」：服用後 5 分鐘內，修煉每完成一次額外 +20 靈氣；連續服用時間疊加，依現實時間倒數','狀態列出現「引氣中」，點開可看剩餘時間與效果']],
   ['0.03.32','2026-12-07',['狀態列的標籤（疲憊、恍神、神識受損、分心、生命偏低）可以點，跳出成因、效果與解除方法']],
@@ -423,7 +424,8 @@ function levelOf(xp){for(let l=99;l>1;l--)if(xp>=lvXp[l])return l;return 1;}
 // 引氣丹: for YQ_MS of real time, every finished 修煉 gives +YQ_QI 靈氣; eating more adds time
 // simNow: the replayed clock while settling offline time (null = live), so 引氣 runs out on time even while away
 let simNow=null;
-const YQ_QI=20, YQ_MS=5*60000, yqLeft=()=>Math.max(0,(S.yq||0)-(simNow??Date.now()));
+const YQ_QI=20, YQ_MS=[5,10,30].map(m=>m*60000),// time added per pill: 引氣丹, 上品, 極品
+  yqLeft=()=>Math.max(0,(S.yq||0)-(simNow??Date.now()));
 const HERB=['靈草','凝露草','赤陽花','雪蓮','千年靈芝','九轉仙草','冥河蓮','紫雷竹','混沌青蓮'];
 const ORE=['凡鐵礦','青銅礦','寒鐵礦','赤銅礦','星隕鐵','玄金礦','幽冥石','紫雷晶','混沌神鐵'];
 const PILL=['引氣丹','凝露丹','赤陽丹','雪蓮丹','靈芝丹','九轉丹','冥蓮丹','紫雷丹','混沌丹'];
@@ -442,7 +444,7 @@ const ITEMS={};
 for(let i=0;i<NT;i++){
   ITEMS['h'+i]={n:HERB[i],k:'herb',p:HP_[i]};
   ITEMS['o'+i]={n:ORE[i],k:'ore',p:OP[i]};
-  ITEMS['p'+i]=i?{n:PILL[i],k:'pill',p:PP[i],heal:HEAL[i]}:{n:PILL[i],k:'pill',p:PP[i],yq:YQ_QI};// Tier 1 引氣丹 boosts 修煉 instead of healing
+  ITEMS['p'+i]=i?{n:PILL[i],k:'pill',p:PP[i],heal:HEAL[i]}:{n:PILL[i],k:'pill',p:PP[i],yq:YQ_QI,yqMs:YQ_MS[0]};// Tier 1 引氣丹 boosts 修煉 instead of healing
   ITEMS['w'+i]={n:WPN[i],k:'wpn',p:Math.round(OP[i]*9),atk:ATK[i]};
   ITEMS['a'+i]={n:ARM[i],k:'arm',p:Math.round(OP[i]*15),def:DEF[i]};
   ITEMS['l'+i]={n:LOOT[i],k:'loot',p:LP[i]};
@@ -535,7 +537,7 @@ SK.craft.acts=pills.concat(gear,trs,fms,FISH.map((f,i)=>({id:600+i,n:DISH[i],lv:
 // 煉製品質: weapons, armor, 法寶 and healing pills can come out 上品 (×1.3) or 極品 (×1.6); stored as separate items "<id>q1"/"<id>q2"
 const QN=['','上品','極品'], QM=[1,1.3,1.6], hasQ=id=>/^[watp]\d$/.test(id);
 for(const id of Object.keys(ITEMS))if(hasQ(id))for(let q=1;q<3;q++){const b=ITEMS[id],x={...b,n:QN[q]+b.n,p:b.p*(q===1?2:4),q,base:id};
-  for(const k of ['atk','def','at','heal'])if(b[k])x[k]=Math.round(b[k]*QM[q]);if(b.tr)x.tr=Math.min(60,Math.round(b.tr*QM[q]));ITEMS[id+'q'+q]=x;}
+  for(const k of ['atk','def','at','heal'])if(b[k])x[k]=Math.round(b[k]*QM[q]);if(b.tr)x.tr=Math.min(60,Math.round(b.tr*QM[q]));if(b.yqMs)x.yqMs=YQ_MS[q];ITEMS[id+'q'+q]=x;}
 // chance grows with the recipe's mastery: 上品 5%→~20%, 極品 1%→~6% at mastery 99
 const qChance=(sk,a)=>{const m=mLv(sk,a.id);return [0.05+m*0.0015,0.01+m*0.0005];};
 const iname=id=>{const it=ITEMS[id];if(it.col)return '<span style="color:'+it.col+'">●</span> '+it.n;return it.q?'<span class="q'+it.q+'">'+it.n+'</span>':it.n;};
@@ -1062,7 +1064,7 @@ const mkCheck=()=>{if(!S.mk||Date.now()>=S.mk.t)mkGen();else if(!S.mk.b)S.mk.b=b
 function buyMk(i){mkCheck();const g=S.mk.g[i];if(!g||g.n<1)return;const c=mkPrice(g.i);if(S.stones<c||!hasRoom(g.i))return;S.stones-=c;g.n--;addItem(g.i,1);L('坊市購得 '+ITEMS[g.i].n,'good');}
 function buyTc(){const id='c'+S.realm;if(!ITEMS[id])return;const c=TC_P[S.realm];if(S.stones<c||!hasRoom(id))return;S.stones-=c;addItem(id,1);L('坊市購得 '+ITEMS[id].n,'good');}
 function mkRefresh(){const c=mkRef();if(S.stones<c)return;S.stones-=c;const t=S.mk.t;mkGen();S.mk.t=t;}
-function eat(id){const it=ITEMS[id];if(it&&it.yq&&(S.inv[id]||0)>0){S.inv[id]--;if(S.inv[id]<=0)delete S.inv[id];S.yq=Date.now()+yqLeft()+YQ_MS;L('服下'+it.n+'，引氣剩 '+fmtLeft(yqLeft()),'good');return;}
+function eat(id){const it=ITEMS[id];if(it&&it.yq&&(S.inv[id]||0)>0){S.inv[id]--;if(S.inv[id]<=0)delete S.inv[id];S.yq=Date.now()+yqLeft()+it.yqMs;L('服下'+it.n+'，引氣剩 '+fmtLeft(yqLeft()),'good');return;}
   if(!it||!it.heal||(S.inv[id]||0)<1||S.hp>=maxHp())return;S.inv[id]--;if(S.inv[id]<=0)delete S.inv[id];S.hp=Math.min(maxHp(),S.hp+it.heal);L('服下'+it.n+'，生命 +'+it.heal,'good');}
 const enName=k=>k==='all'?'氣精神':EN.find(e=>e[0]===k)[1];
 function useIt(id){const u=USEIT[id];if(!u||(S.inv[id]||0)<1)return;S.inv[id]--;if(S.inv[id]<=0)delete S.inv[id];for(const [k] of EN)if(u[1]==='all'||u[1]===k)gain(k,u[2]);updCond();L('服用'+u[0]+'：'+enName(u[1])+' +'+u[2],'good');}
@@ -1445,7 +1447,7 @@ function itemInfo(id){
   if(it.k==='tc')src.push('首領「'+BN[it.r]+'」少量掉落');
   if(it.k==='egg')src.push('仙緣（金丹期起）','坊市（'+fmt(PET_BUY)+' 靈石）');
   if(it.q)src.push('煉製「'+ITEMS[it.base].n+'」時有機率煉出'+QN[it.q]+'（效果 ×'+QM[it.q]+'）');
-  const stat=(it.atk?'攻擊 +'+it.atk:'')+(it.def?'防禦 +'+it.def:'')+(it.heal?'回復生命 '+it.heal:'')+(it.yq?'修煉每次 +'+it.yq+' 靈氣，持續 '+YQ_MS/60000+' 分鐘（可疊加）':'')+(it.at?'全屬性 +'+it.at+'，天劫傷害 −'+it.tr+'%':'')+(it.fe?it.fe+'，持續歷練 10 分鐘':'')+(it.en?enName(it.en)+' +'+it.amt:'');
+  const stat=(it.atk?'攻擊 +'+it.atk:'')+(it.def?'防禦 +'+it.def:'')+(it.heal?'回復生命 '+it.heal:'')+(it.yq?'修煉每次 +'+it.yq+' 靈氣，每顆持續 '+it.yqMs/60000+' 分鐘（可疊加）':'')+(it.at?'全屬性 +'+it.at+'，天劫傷害 −'+it.tr+'%':'')+(it.fe?it.fe+'，持續歷練 10 分鐘':'')+(it.en?enName(it.en)+' +'+it.amt:'');
   const rs=it.k==='elixir'?REALMS.slice(0,TOP).map((n,r)=>[n,r]).filter(([,r])=>bpItem(r)===id):[],seen=rs.filter(([,r])=>r<=S.realm);
   const realms=rs.length?(seen.length?seen.map(x=>x[0]).join('、')+(seen.length<rs.length?' 及更高境界':''):'更高境界'):'';
   const li=[['分類',KIND_NAME[it.k]],['用途',USE[it.k]+(stat?'：'+stat:'')],realms&&['適用',realms+'突破'],
@@ -1691,7 +1693,7 @@ const COND_HELP={q:['疲憊','氣力（氣）耗盡。','行動變慢 1/3。','�
   s:['神識受損','神識（神）耗盡。','修行無法獲得靈氣。','神回到 '+COND_END+' 解除：靜坐或神遊每分鐘 +1，修行有機會 +0.5；養神丹可直接補。'],
   d:['分心','精低於 60 時，修行以外的行動有機率分心，精越低機率越高；同一個技能連做 10 分鐘後精會開始下降。','分心的那次'+DIS_FX+'。','精回到 60 以上就不會分心：修行每次 +1，靜坐或神遊每分鐘 +2；清心香可直接補。'],
   h:['生命偏低','生命低於上限的一半（輕傷 50%、重傷 25%、命危 10%）。','歷練中不會自己回血，生命歸零就重傷撤退。','從儲物戒服用回復丹藥；修行每次少量回復，神遊緩慢回復。']};
-const condInfo=k=>{const c=k==='y'?['引氣中','服用引氣丹。','修煉每完成一次，額外獲得 '+YQ_QI+' 靈氣（神識受損時沒有）。','還剩 '+fmtLeft(yqLeft())+'，依現實時間倒數，離線時照樣倒數，期間在修煉也照樣生效；再服用一顆延長 '+YQ_MS/60000+' 分鐘。']:COND_HELP[k];if(!c)return;
+const condInfo=k=>{const c=k==='y'?['引氣中','服用引氣丹。','修煉每完成一次，額外獲得 '+YQ_QI+' 靈氣（神識受損時沒有）。','還剩 '+fmtLeft(yqLeft())+'，依現實時間倒數，離線時照樣倒數，期間在修煉也照樣生效；再服用可延長：引氣丹 5 分鐘、上品 10 分鐘、極品 30 分鐘。']:COND_HELP[k];if(!c)return;
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>'+c[0]+'</h3><ul>'+(k==='y'?['來源','效果','剩餘']:['成因','效果','解除']).map((t,i)=>'<li><b>'+t+'</b>　'+c[i+1]+'</li>').join('')+'</ul><button class="btn pri" data-a="closeModal">知道了</button></div>';};
 const stLine=()=>{const warn=(t,k)=>'<button class="tag" data-a="cond" data-i="'+k+'" aria-label="'+t+'，查看說明" style="background:var(--warn-tint);color:var(--warn)">'+t+'</button>';
   const on=COND.filter(([e])=>S.cond[e]).map(([e,n,d])=>warn(n+'：'+d,e));
