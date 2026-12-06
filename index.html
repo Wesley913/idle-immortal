@@ -67,7 +67,7 @@ small{color:var(--ink2)}
 .active .lbl{font-size:15px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}.active .lbl .go{margin:0}
 .bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
 .bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--act-a),var(--act) 55%,var(--act-b));transition:width .45s cubic-bezier(.25,.8,.3,1)}
-.bar.hp>i{background:linear-gradient(90deg,var(--warn-a),var(--warn))}
+.bar.hp>i{background:linear-gradient(90deg,var(--warn-a),var(--warn))}.bar.hp.low>i{animation:hplow 1.2s ease-in-out infinite}@keyframes hplow{50%{opacity:.35}}
 .bar.qi>i{background:linear-gradient(90deg,var(--gold-a),var(--gold) 55%,var(--gold-b))}
 #abar{transition:none}
 @media(prefers-reduced-motion:reduce){.bar>i{transition:none}}
@@ -89,8 +89,8 @@ small{color:var(--ink2)}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}@keyframes tout{to{opacity:0;transform:translateY(-4px)}}
 .hit{display:inline-block;margin-left:6px;font-weight:600;color:var(--ink2);animation:hitup .7s ease-out forwards}.hit.crit{color:var(--warn);font-size:1.25em;font-weight:800}
 @keyframes hitup{from{opacity:1;transform:translateY(0)}to{opacity:.15;transform:translateY(-10px)}}
-@media(prefers-reduced-motion:reduce){.toast,.tag.breathe,.btn.breathe,.go.on,.wallet b.full{animation:none}.hit{animation:none}}
-html[data-theme=gray] .toast,html[data-theme=gray] .wallet b.full,html[data-theme=gray] .btn.breathe,html[data-theme=gray] .tag.breathe,html[data-theme=gray] .go.on,html[data-theme=gray] .hit{animation:none}
+@media(prefers-reduced-motion:reduce){.bar.hp.low>i,.toast,.tag.breathe,.btn.breathe,.go.on,.wallet b.full{animation:none}.hit{animation:none}}
+html[data-theme=gray] .bar.hp.low>i,html[data-theme=gray] .toast,html[data-theme=gray] .wallet b.full,html[data-theme=gray] .btn.breathe,html[data-theme=gray] .tag.breathe,html[data-theme=gray] .go.on,html[data-theme=gray] .hit{animation:none}
 html[data-theme=gray] .toast{background:#000;color:#fff}
 .btn{background:var(--tint);border:0;border-radius:10px;padding:8px 16px;min-height:44px;color:var(--ink)}
 .btn:hover{background:var(--tint2)}
@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.77';
+const VERSION='0.02.78';
 const PATCH_NOTES=[
+  ['0.02.78','2026-12-06',['上方狀態加入生命提醒：低於 50%「輕傷」、低於 25%「重傷」（生命條閃爍）、低於 10%「命危」；只是提醒，不影響數值']],
   ['0.02.77','2026-12-06',['歷練戰敗重傷：同時進入疲憊、恍神、神識受損（氣精神各回到 20 才解除）']],
   ['0.02.76','2026-12-06',['圖鑑大境界說明更新：屬性成長表、境界倍率只乘生命傷害防禦與靈氣上限、妖獸推估方式；每個境界列出進入時與每層的屬性成長']],
   ['0.02.75','2026-12-06',['歷練戰敗重傷：氣、精、神也降為 1']],
@@ -1505,9 +1506,12 @@ function renderPanel(){
   P.querySelectorAll('.bar>i[data-k]').forEach(i=>{const o=old[i.dataset.k],w=i.style.width;
     if(o<parseFloat(w)){i.style.transition='none';i.style.width=o+'%';void i.offsetWidth;i.style.transition='';i.style.width=w;}});
 }
-const enLine=()=>'<div class="enl"><div class="en"><small>血</small><div class="bar hp" role="img" aria-label="生命 '+Math.floor(S.hp)+' / '+maxHp()+'"><i id="enh" style="width:'+Math.min(100,S.hp/maxHp()*100)+'%"></i></div></div>'+EN.map(([e,n])=>'<div class="en"><small>'+n+'</small><div class="bar en-'+e+'" role="img" aria-label="'+n+' '+Math.floor(S.en[e])+'"><i id="en'+e+'" style="width:'+S.en[e]/EN_MAX*100+'%"></i></div></div>').join('')+'</div>';
+const enLine=()=>'<div class="enl"><div class="en"><small>血</small><div class="bar hp'+(hpWarn()&&hpWarn()[0]<=0.25?' low':'')+'" role="img" aria-label="生命 '+Math.floor(S.hp)+' / '+maxHp()+'"><i id="enh" style="width:'+Math.min(100,S.hp/maxHp()*100)+'%"></i></div></div>'+EN.map(([e,n])=>'<div class="en"><small>'+n+'</small><div class="bar en-'+e+'" role="img" aria-label="'+n+' '+Math.floor(S.en[e])+'"><i id="en'+e+'" style="width:'+S.en[e]/EN_MAX*100+'%"></i></div></div>').join('')+'</div>';
+// 生命 reminder only (no effect on numbers): below 50% 輕傷, 25% 重傷 (bar flashes), 10% 命危
+const HP_WARN=[[0.1,'命危'],[0.25,'重傷'],[0.5,'輕傷']], hpWarn=()=>HP_WARN.find(x=>S.hp<maxHp()*x[0]);
 const stLine=()=>{const warn=t=>'<span class="tag" style="background:var(--warn-tint);color:var(--warn)">'+t+'</span>';
   const on=COND.filter(([e])=>S.cond[e]).map(([e,n,d])=>warn(n+'：'+d));
+  const hw=hpWarn();if(hw)on.unshift(warn(hw[1]+' '+Math.ceil(S.hp/maxHp()*100)+'%'));
   const busy=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate');
   if(!S.cond.j&&busy&&distractP()>0)on.push(warn('分心 '+Math.round(distractP()*100)+'%'));
   return on.length?'<div class="stl"><small>狀態</small>'+on.join('')+'</div>':'';};// all well: no row
