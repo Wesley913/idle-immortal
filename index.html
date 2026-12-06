@@ -121,6 +121,10 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .card .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .card .push{margin-top:auto;padding-top:8px}
 .short{color:var(--warn)}
+.seg{display:flex;gap:4px;margin:8px 0 6px}.seg i{flex:1;height:5px;border-radius:3px;background:var(--track)}.seg i.on{background:var(--act)}
+.rk0{--rk:var(--good)}.rk1{--rk:var(--gold-a)}.rk2{--rk:var(--warn)}.card.rk0,.card.rk1,.card.rk2{box-shadow:inset 4px 0 0 var(--rk)}
+.tag.rk0,.tag.rk1,.tag.rk2{background:color-mix(in srgb,var(--rk) 14%,transparent);color:var(--rk)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.badge{border:1.5px dashed var(--gold-a);color:var(--gold-a);background:color-mix(in srgb,var(--gold) 12%,transparent);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}.badge small{font-weight:400;color:var(--ink2);font-size:12px}
 .tag{font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--tag-bg);color:var(--tag-ink);white-space:nowrap}
 .tag.hi{background:var(--act);color:var(--on-act)}
 .wide{grid-column:1/-1}
@@ -168,8 +172,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.09';
+const VERSION='0.03.10';
 const PATCH_NOTES=[
+  ['0.03.10','2026-12-06',['修煉卡新增十格層數條，第幾層一眼可見','突破卡與歷練區域加上風險標籤與左側色條：天劫「安全／驚險／危險」、區域依目前戰力標「輕鬆／適中／危險」','角色頁新增「名號」：首殺首領、功底小成／大成／圓滿、圖鑑完成度，以虛線徽章展示']],
   ['0.03.09','2026-12-06',['洞府設施改為建設冷卻：升級後該項冷卻 2 分鐘 × 新等級（10 級 20 分鐘，50 級 100 分鐘），照現實時間倒數（離線也算）；冷卻結束就能再升，不必先蓋別項']],
   ['0.03.08','2026-12-06',['洞府設施不能連續升級同一項：升級後要先建設其他設施（或擴建洞府）才能再升它；其他設施都已滿級時不受限']],
   ['0.03.07','2026-12-06',['說明文字對齊現行規則：自動撤退後只停下（不再寫轉為修行調息）、生命低也能出戰、重傷的後果','圖鑑大境界：妖獸說明改為新的平衡（前四區築基期、首領與稀有首領的強度、同級時的損血比例）','角色頁生命：開放治療後列出修行・治療的回復','角色頁氣精神：列出實際會消耗氣的行動；學會青帝印後註明它的消耗']],
@@ -1241,7 +1246,7 @@ function realmCard(){
   const qiBar=c=>'<div class="bar qi"><i data-k="q" style="width:'+Math.min(100,S.qi/c*100)+'%"></i></div>';
   if(S.layer<10){
     const c=layerCost();
-    return '<div class="card wide">'+foldH('lv','修煉：'+realmName()+' → '+layerName(S.layer+1),'<span class="tag num">'+S.layer+' / 10</span>')+qiBar(c)
+    return '<div class="card wide">'+foldH('lv','修煉：'+realmName()+' → '+layerName(S.layer+1),'<span class="tag num">'+S.layer+' / 10</span>')+'<div class="seg" role="img" aria-label="第 '+S.layer+' / 10 層">'+Array.from({length:10},(_,i)=>'<i'+(i<S.layer?' class="on"':'')+'></i>').join('')+'</div>'+qiBar(c)
       +'<div class="row" style="align-items:center;gap:8px"><p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'</p><button class="btn'+(S.qi>=c?' pri breathe" style="flex:none;animation-delay:-'+Date.now()%2400+'ms"':'" style="flex:none"')+' data-a="layer" '+(S.qi>=c?'':off('靈氣差 '+fmt(c-S.qi)))+'>升層</button></div>'
       +(mdOpen.lv?'<p>靈氣足夠時按「升層」踏入下一層。本境界每層：'+gainTxt(AT_LAYER[S.realm])+(S.realm+1<AT_BREAK.length?'；突破成功：'+gainTxt(AT_BREAK[S.realm+1]):'')+'。修到十層後可嘗試突破，或繼續壓境修煉。</p>':'')+'</div>';
   }
@@ -1249,8 +1254,10 @@ function realmCard(){
   const lc=layerCost(),over=S.layer<LMAX?'<div class="row" style="align-items:center;gap:8px;margin-top:8px"><p class="num">壓境 '+S.layer+' / '+LMAX+'　靈氣 '+fmt(S.qi)+' / '+fmt(lc)+'</p>'
     +'<button class="btn" style="flex:none;white-space:nowrap" data-a="layer" '+(S.qi>=lc?'':off('靈氣差 '+fmt(lc-S.qi)))+'>壓境修煉</button></div>':'';
   const c=breakCost(),req=BREQ[S.realm],ok=S.qi>=c&&lv('meditate')>=req&&hasMat(),ch=breakChance();
-  return '<div class="card wide"><h3><button class="nm" data-a="brk" aria-expanded="'+brkOpen+'">境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+(brkOpen?' ▴':' ▾')+'</button><span class="tag num'+(ok?' breathe" style="animation-delay:-'+Date.now()%2400+'ms':'')+'">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
-    +'<p class="num">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　修行需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'+over
+  // 天劫 risk: 0 safe (生命 ≥ 1.5× the expected loss), 1 tight, 2 likely to fall
+  const tp=S.realm>=1?tribPreview():null,rk=tp?(S.hp>=tp.hp*1.5?0:S.hp>tp.hp?1:2):-1;
+  return '<div class="card wide'+(rk>=0?' rk'+rk:'')+'"><h3><button class="nm" data-a="brk" aria-expanded="'+brkOpen+'">境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+(brkOpen?' ▴':' ▾')+'</button><span class="tag num'+(ok?' breathe" style="animation-delay:-'+Date.now()%2400+'ms':'')+'">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
+    +'<p class="num">'+(rk>=0?'<span class="tag rk'+rk+'" style="margin-right:8px">天劫・'+['安全','驚險','危險'][rk]+'</span>':'')+'靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　修行需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'+over
     +(brkOpen?'<p class="num">突破資源（每次嘗試消耗）：'+Object.entries(breakMat(S.realm)).map(([k,n])=>{const h=have(k);return '<button class="nm" data-a="info" data-i="'+k+'">'+ITEMS[k].n+'</button> '+(h>=n?fmt(h)+' / '+n:'<span class="short">'+fmt(h)+' / '+n+'</span>');}).join('、')+'</p>'
     +(S.realm>=1?(()=>{const t=tribPreview();return '<p class="num">天劫：'+t.n+' 道天雷，每道約 '+Math.round(tribHit())+' 生命、'+fmt(tribQi())+' 靈氣'+(tribRes()?'（法寶減免 '+Math.round(tribRes()*100)+'%）':'')+'；突破後剩餘靈氣可護體 '+t.sh+' 道（生命傷害減半）。預計損失生命約 '+t.hp+'，目前 '+Math.floor(S.hp)+'，'+(S.hp>t.hp?'預計扛得過':'<span class="short">可能扛不過</span>')+'</p>';})():'')
     +(S.layer<LMAX?'<p>壓境：十層後可再修到十三層，每層靈氣加倍：突破成功率 +5%、靈氣上限提高，不加屬性。</p>':'')
@@ -1322,6 +1329,9 @@ function combatPanel(){
     h+='<p class="num" style="font-size:12.5px">'+(S.qi>=cQi()?'每次出手與挨打各耗靈氣 '+fmt(cQi()):'<span class="short">靈氣不足：攻擊減半、受到傷害 ×1.5</span>')+'</p>';
     h+='<p style="font-size:12.5px">歷練越久熱度越高（每 '+EXPLORE_MS/1000+' 秒探索 +'+HEAT_STEP+'，擊敗小怪 +'+HEAT_KILL+'）；撤退、重傷或自動撤退，熱度歸零。</p></div>';
   }
+  // per-mob 生命 cost for you now (average hits, no crit swings): <1.5% easy, <4.5% fair, else risky
+  const zLoss=z=>{const f=z.enc.mob,n=Math.ceil(f.hp/Math.max(1,maxHit()/2*(1+crit()*0.5))),k=100*rMul(z.rl);return n*Math.max(1,f.spd)/mySpd()*f.atk/2*k/(k+defense())*(fmOn('f1')?0.7:1)/maxHp();},
+    zRk=z=>{const l=zLoss(z);return l<0.015?0:l<0.045?1:2;};
   const zLock=z=>lv('sword')<z.lv||S.realm<z.rl,firstLocked=ZONES.findIndex(zLock),zHidden=ZONES.filter((z,i)=>zLock(z)&&i!==firstLocked).length;
   h+='<div class="grid">'+ZONES.map((z,i)=>{
     const locked=zLock(z);if(locked&&i!==firstLocked)return '';
@@ -1329,7 +1339,7 @@ function combatPanel(){
     const drops=z.drop.map(d=>ITEMS[d[0]].n).join('、');
     // unlocked zones fold like action cards: name ▾, state, round 出戰／撤退; foe stats stay visible
     if(!locked){const k='z'+i,o=mdOpen[k];
-      return '<div class="card '+(run?'run':'')+'"><h3><button class="nm" data-a="md" data-i="'+k+'" aria-expanded="'+!!o+'">'+z.n+(o?' ▴':' ▾')+'</button><span style="flex:1"></span>'
+      const r=zRk(z);return '<div class="card rk'+r+(run?' run':'')+'"><h3><button class="nm" data-a="md" data-i="'+k+'" aria-expanded="'+!!o+'">'+z.n+(o?' ▴':' ▾')+'</button><span style="flex:1"></span><span class="tag rk'+r+'" style="margin-right:8px">'+['輕鬆','適中','危險'][r]+'</span>'
         +'<button class="go'+(run?' on':'')+'" data-a="fight" data-z="'+i+'" aria-pressed="'+run+'" aria-label="'+(run?'撤退':'出戰')+z.n+'">'+ic('fight')+'</button></h3>'
         +'<p class="num">'+z.m+'　生命 '+z.hp+'　攻擊 '+z.atk+'　身法 '+z.spd+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
         +(o?'<p>掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(Math.max(1,Math.ceil(QI_USE[i]/4)))+'</p><p>首領：'+z.boss.m+'（生命 '+z.boss.hp+'　攻擊 '+z.boss.atk+'　身法 '+z.boss.spd+'，掉落'+ITEMS['b'+i].n+'），熱度 '+HEAT_MID+' 起出現'+(bsOf(i).rf?'；稀有首領「'+z.enc.rare.m+'」':'；稀有首領')+'在熱度滿時出現</p>':'')+'</div>';}
@@ -1422,7 +1432,7 @@ function charPanel(){
   h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界倍率 ×'+fmt1(realmM())+(tr?'　法寶 +'+tAt():'')+'</span></h3>'
     +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+fmt(attr(k))+'</b>'+(focKeys(S.realm).includes(k)?'<small>本境偏重</small>':'')+'</div>').join('')+'</div>'
     +'<p style="font-size:12.5px">每個大境界的屬性成長不同。本境界每升一層：'+gainTxt(AT_LAYER[S.realm])+'。'+(S.realm<TOP?'突破進入'+REALMS[S.realm+1]+'時：'+gainTxt(AT_BREAK[S.realm+1])+'。':'')+'境界倍率 ×'+fmt1(realmM())+'（每升一個大境界 ×'+RM_STEP+'）只乘在生命、傷害、防禦上。</p></div>';
-  h+=skillsCard();
+  h+=skillsCard()+badgeCard();
   // only what the player has reached is shown, so the page does not spoil later content
   const known=SK.meditate.acts.filter(a=>!actLocked('meditate',a)),hidden=SK.meditate.acts.length-known.length;
   const cbt=isOpen('combat'),gear=isOpen('craft')||cbt;
@@ -1452,6 +1462,13 @@ function charPanel(){
 }
 // 角色・技能: every main skill (Level + xp) with a summary of its learned sub-skills; tap a skill to list them by group (Tier · Rank + progress)
 const rkPct=(sk,a)=>{const m=mLv(sk,a.id),x=(S.mx[sk]||{})[a.id]||0;return m>=99?100:(x-lvXp[m])/(lvXp[m+1]-lvXp[m])*100;};
+// 名號: existing feats shown as badges — boss first kills, 功底 stages, 圖鑑 milestones
+const CL_BADGE=[[25,'初識百物'],[50,'見多識廣'],[75,'博聞強記'],[100,'萬物通鑑']];
+function badges(){const b=[];ZONES.forEach((z,i)=>{const s=S.bs[i]||{};if(s.f)b.push([BN[i]+'剋星','首殺'+BN[i]]);if(s.rf)b.push(['血煞剋星','擊敗血煞'+BN[i]]);});
+  SK.meditate.acts.forEach(a=>{const t=gdSt(a.id);if(t)b.push([a.n+t[1],'功底 '+t[0]+' 周天']);});
+  CL_BADGE.forEach(([p,n])=>{if(clPct()>=p)b.push([n,'圖鑑 '+p+'%']);});return b;}
+function badgeCard(){const b=badges();if(!b.length)return '';const o=mdOpen.bd,show=o?b:b.slice(-4);
+  return '<div class="card wide">'+foldH('bd','名號','<span class="tag num">'+b.length+'</span>')+'<div class="badges">'+show.map(([n,d])=>'<span class="badge">'+n+' <small>・'+d+'</small></span>').join('')+'</div>'+(!o&&b.length>4?'<p style="font-size:12.5px;color:var(--ink2);margin-top:6px">展開看全部 '+b.length+' 個</p>':'')+'</div>';}
 function skillsCard(){
   return '<div class="card wide"><h3><span>技能</span></h3>'+Object.keys(NAME).filter(sk=>sk==='meditate'||(sk==='heal'?!!S.hurt:isOpen(sk==='sword'||sk==='vit'?'combat':sk))).map(sk=>{
     const acts=(SK[sk]?SK[sk].acts:[]).filter(a=>!actLocked(sk,a)),k='sk'+sk,o=mdOpen[k],top=acts.length?Math.max(...acts.map(a=>mLv(sk,a.id))):0;
