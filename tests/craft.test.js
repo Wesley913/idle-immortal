@@ -31,7 +31,7 @@ console.log('craft ok');
 // 煉體: under 修行, uses a pill and brood goods, trains 體魄
 {d.S.ul.combat=true;d.S.hp=d.maxHp();d.S.inv={p0:2,bg0:4};d.S.xp.vit=0;d.S.act=null;go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'煉體'});
  assert(els.panel.innerHTML.includes('鐵布衫')&&els.panel.innerHTML.includes('data-sk="vit"'),'煉體 tab');
- go({a:'start',sk:'vit',id:'0'});d.advance(1801000);go({a:'stop'});assert(d.S.xp.vit>0&&d.S.inv.p0===1&&d.S.inv.bg0===2,'tempered '+JSON.stringify(d.S.inv));
+ go({a:'start',sk:'vit',id:'0'});d.advance(60000);go({a:'stop'});assert(d.S.xp.vit>0&&d.S.inv.p0===1&&d.S.inv.bg0===2,'tempered '+JSON.stringify(d.S.inv));
  go({a:'sub',sk:'meditate',g:'奇功'});assert(els.panel.innerHTML.includes('尚未領悟任何奇功'),'奇功 not learned yet');go({a:'sub',sk:'meditate',g:'修煉'});}
 // 咖啡: a missed cast may hook a bean; the 坊市 recipe (needs a bean) unlocks 煮咖啡; a cup restores 3 精, drinkable back to back
 {const R=Math.random;d.S.ul.market=true;d.S.rcp={};d.S.inv={};d.S.qi=1e6;go({a:'start',sk:'gather',id:'200'});Math.random=()=>0.01;

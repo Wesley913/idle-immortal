@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.92';
+const VERSION='0.02.93';
 const PATCH_NOTES=[
+  ['0.02.93','2026-12-06',['鐵布衫、銅筋鐵骨改為「藥浴」：消耗一份材料得到 30 分鐘藥浴，期間每 4 秒修煉一次、不再耗材料；再泡一次可疊加時間（卡片上「藥浴 +30 分」）','藥浴只在修煉時計時；沒有藥浴時按開始會自動用材料泡一次；藥浴用完會停下','生命消耗改為每修煉 1 小時扣最大生命 6%（分攤到每次）；精通照一般規則縮短耗時']],
   ['0.02.92','2026-12-06',['銅筋鐵骨每升 1 Rank 根骨 +1.2（鐵布衫維持 +1）']],
   ['0.02.91','2026-12-06',['煉肉訣改名「銅筋鐵骨」，規則同鐵布衫（30→10 分鐘、扣生命 3%→1%、每升 1 Rank 根骨 +1），改為消耗青銅礦 ×10，不再用丹藥與養殖物']],
   ['0.02.90','2026-12-06',['鐵布衫改為長時間修煉：Rank 1 每次 30 分鐘、Rank 99 縮短為 10 分鐘（不再套用一般的精通縮時）；每次扣最大生命 3%（Rank 99 為 1%），每 6 小時約扣 36%','鐵布衫每次的經驗與耗時成正比，目標是後期從 Rank 1 練到 99 約 150 小時']],
@@ -428,12 +429,15 @@ for(let i=0;i<NT;i++){ITEMS['bg'+i]={n:BROOD[i],k:'brood',p:HP_[i]*2};
 // 煉體 (修行 page): temper the body with a pill and brood goods; trains 體魄 (combat hp/defense), so it lives under the 'vit' xp key
 const BODY=['鐵布衫','銅筋鐵骨','鍛骨法','易筋經','洗髓功','換血訣','鑄身法','雷體功','混元體'];
 SK.vit={n:'煉體',acts:BODY.map((n,i)=>({id:i,n,lv:LV[i],iv:4000,xp:Math.round(GX[i]*1.5),inp:{['p'+i]:1,['bg'+i]:2},grp:'煉體'}))};
-// 鐵布衫 is a long, costly use: 30 min at Rank 1 down to 10 min at Rank 99 (replaces the usual −0.2% time per Rank); xp per use is TB_XPS per second of that time,
-// aimed at ~150 h from Rank 1 to 99 late in the game (xp multiplier ≈ 3)
-// 銅筋鐵骨 (煉體 second act) follows the same rules but pays ore instead of a pill and brood goods
-const TB_XPS=3.1, isTb=(sk,a)=>sk==='vit'&&a.id<2, tbSec=id=>1800-1200*(mLv('vit',id)-1)/98;
+// 鐵布衫／銅筋鐵骨: the materials buy a 藥浴 of TB_BATH (S.tbb[id] = ms left; another bath stacks). While it lasts the
+// action runs at its normal pace without paying materials; the bath clock only runs while training. xp keeps TB_XPS per second
+// (~150 h from Rank 1 to 99 late in the game, xp multiplier ≈ 3). 銅筋鐵骨 pays ore instead of a pill and brood goods.
+const TB_XPS=3.1, TB_BATH=30*60e3, isTb=(sk,a)=>sk==='vit'&&a.id<2, tbbLeft=id=>(S.tbb||{})[id]||0;
 SK.vit.acts[1].inp={o1:10};
-SK.vit.acts.slice(0,2).forEach(a=>Object.defineProperties(a,{iv:{get:()=>tbSec(a.id)*1000},xp:{get:()=>Math.round(TB_XPS*tbSec(a.id))}}));
+SK.vit.acts.slice(0,2).forEach(a=>{a.iv=4000;a.xp=Math.round(TB_XPS*4);});
+// 藥浴: pay one set of materials for TB_BATH more
+function bath(id){const a=SK.vit.acts[id];if(!a||actLocked('vit',a)||!hasInputs(a))return false;for(const k in a.inp)take(k,a.inp[k]);
+  const b=S.tbb||(S.tbb={});b[id]=(b[id]||0)+TB_BATH;L(a.n+'：藥浴 +30 分鐘（剩 '+Math.ceil(b[id]/60000)+' 分）');dirty=true;return true;}
 // 奇功: 神遊 is learned by staying idle for 3 h in a row (or from a 仙緣 event); each round may bring 因果.
 // At 奇功 Lv 99 it can evolve into 造夢, which brings more. S.qg = {w: learned 神遊, z: evolved to 造夢}; S.idle = idle ms in a row.
 const QG_IDLE=3*3600e3, QG_AUTO=3*60e3, QG_FATE_P=0.05;
@@ -631,8 +635,8 @@ const luckDrop=()=>(1+attr('fu')*0.004)*(1+gfV('luck')/100)*(1+clV('luck')/100),
 // mastery: per-action level from repeats; −0.2% time and +0.5% double-output chance per level
 const mLv=(sk,id)=>levelOf((S.mx[sk]||{})[id]||0);
 // 修煉 heals 生命 each completion: Tier × MD_HEAL_W (感悟天地 is Tier 5 → 5)
-// 鐵布衫 costs 生命 each use: 3% of the max at Rank 1 down to 1% at Rank 99 (~36% of the bar per 6 h at any Rank)
-const tbPct=id=>0.03-0.02*(mLv('vit',id)-1)/98, tbCost=id=>maxHp()*tbPct(id);
+// 鐵布衫 costs 生命 each use: 6% of the max per hour of training (~36% per 6 h)
+const TB_HP_H=0.06, tbCost=a=>maxHp()*TB_HP_H*interval('vit',a)/3600e3;
 const MD_HEAL_W=1, mdHeal=a=>tierN('meditate',a)*MD_HEAL_W;
 // one gain raises mastery by at most one level: xp past the next level's end is dropped
 function mxAdd(sk,id,n){const mx=S.mx[sk]||(S.mx[sk]={}),x=(mx[id]||0)+n,l=levelOf(mx[id]||0);mx[id]=l+1<99?Math.min(x,lvXp[l+2]-1):x;}
@@ -655,7 +659,7 @@ const distractP=()=>S.cond.j?1:S.en.j>=60?0:(60-S.en.j)/60, distracted=()=>Math.
 const shenMul=()=>0.8+0.4*S.en.s/EN_MAX;
 const spend=k=>{const c=EN_COST[k];if(c)for(const e in c)S.en[e]=Math.max(0,S.en[e]-c[e]);};
 const gain=(e,n)=>{S.en[e]=Math.min(EN_MAX,S.en[e]+n);};
-const interval=(sk,a)=>Math.max(500,a.iv*upSpeed(S.up[UPKEY[sk]]||0)*(isTb(sk,a)?1:1-0.002*(mLv(sk,a.id)-1))*(tired(ek(sk,a))?TIRED:1)*(sk==='gather'||sk==='craft'?1+gfV(sk)/100:1)*(sk==='gather'?1+petV(0)/100:1));
+const interval=(sk,a)=>Math.max(500,a.iv*upSpeed(S.up[UPKEY[sk]]||0)*(1-0.002*(mLv(sk,a.id)-1))*(tired(ek(sk,a))?TIRED:1)*(sk==='gather'||sk==='craft'?1+gfV(sk)/100:1)*(sk==='gather'?1+petV(0)/100:1));
 const getAct=(sk,id)=>SK[sk].acts.find(a=>a.id===id);
 // storage ring: limited item types (unlimited stack), +4 slots per upgrade
 // 靈寵 (陸海空): one pet at a time. Eggs (仙緣 from 金丹期, or bought in 坊市) do not name the pet — the shell colour and
@@ -714,9 +718,10 @@ function hasInputs(a){if(!a.inp)return true;for(const k in a.inp)if(have(k)<a.in
 let qiWarn=false;
 function complete(sk,a){
   if(sk==='heal'&&S.hp>=maxHp())return '生命已滿';
-  if(!hasInputs(a))return '材料不足';
+  if(!isTb(sk,a)&&!hasInputs(a))return '材料不足';
   if(!outRoom(a))return '儲物戒已滿';
-  if(isTb(sk,a)&&S.hp<=tbCost(a.id))return '生命不足';
+  if(isTb(sk,a)&&S.hp<=tbCost(a))return '生命不足';
+  if(isTb(sk,a)&&tbbLeft(a.id)<=0)return '藥浴已結束';
   // 釣魚 never costs 精; casts quietly restore it (and 神): a little on an empty cast, a lot on a catch (not shown to the player on purpose)
   if(isFish(a)&&S.hurt&&!hlLearned(0)&&Math.random()<QD_P){(S.hl||(S.hl={}))[0]=1;L('【新功能】魚線一沉，釣起一方青色古印——青帝印！修行・治療領悟「青帝印」','unlock');}
   if(isFish(a)&&Math.random()>=BITE_P){
@@ -728,7 +733,7 @@ function complete(sk,a){
     else{if(Math.random()<SHEN_P)gain('s',0.5);if(Math.random()<SHEN_P)gain('j',0.5);}
     updCond();return null;}
   if(isFish(a)&&Math.random()<0.5)gain('j',5);
-  if(a.inp)for(const k in a.inp)take(k,a.inp[k]);
+  if(a.inp&&!isTb(sk,a))for(const k in a.inp)take(k,a.inp[k]);
   const qc=qiUse(sk,a);
   if(qc){if(S.qi>=qc){S.qi-=qc;qiWarn=false;}
     else if(Math.random()<QI_FAIL){spend(ek(sk,a));updCond();if(T)T.fails=(T.fails||0)+1;
@@ -751,7 +756,7 @@ function complete(sk,a){
     addQi(q);}
   spend(ek(sk,a));updCond();if(sk==='meditate'){S.hp=Math.min(maxHp(),S.hp+mdHeal(a));gain('q',0.5*(1+gdV(0)/100));gain('j',1);if(Math.random()<SHEN_P*(1+gdV(3)/100))gain('s',0.5);
     const g=S.gd||(S.gd={}),z0=gdZ(a.id);g[a.id]=(g[a.id]||0)+1;const t=gdSt(a.id);if(gdZ(a.id)>z0&&t&&gdZ(a.id)===t[0])L(a.n+' 功底'+t[1]+'：'+GD[a.id][0]+' '+(GD[a.id][1]>0?'+':'')+gdV(a.id)+GD[a.id][2],'up');}
-  if(isTb(sk,a))S.hp-=tbCost(a.id);
+  if(isTb(sk,a))S.hp-=tbCost(a);
   mxAdd(sk,a.id,addXp(sk,dis?a.xp/2:a.xp));
   const m1=mLv(sk,a.id);if(m1>m0&&m1%10===0)L(a.n+' 精通升至 Lv '+m1,'up');
   dirty=true;return null;
@@ -861,6 +866,7 @@ function step(dt){
   // back only with enough for a few actions, so a zero reserve (or 神識受損) cannot bounce between the two every step
   if(!S.act)return;
   if(S.fm&&S.act.t==='combat'&&(S.fm.left-=dt)<=0){L(ITEMS[S.fm.i].n+'效力已盡');S.fm=null;}
+  if(S.act.t==='skill'&&S.act.sk==='vit'&&S.act.id<2&&S.tbb&&S.tbb[S.act.id]>0)S.tbb[S.act.id]=Math.max(0,S.tbb[S.act.id]-dt);
   S.act.prog+=dt;
   if(S.act.t==='skill'){
     const a=getAct(S.act.sk,S.act.id);
@@ -881,7 +887,9 @@ function advance(ms){while(ms>0){const d=Math.min(ms,500);step(d);ms-=d;}}
 function start(sk,id){
   const a=getAct(sk,id);if(!a||actLocked(sk,a))return;
   if(S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===id){stop();return;}
-  if(!hasInputs(a)){L('材料不足','bad');return;}
+  // 鐵布衫 with no 藥浴 left starts one from the materials
+  if(isTb(sk,a)&&tbbLeft(id)<=0&&!bath(id)){L('材料不足，無法藥浴','bad');return;}
+  if(!isTb(sk,a)&&!hasInputs(a)){L('材料不足','bad');return;}
   if(!outRoom(a)){L('儲物戒已滿，請先出售或擴充','bad');return;}
   S.act={t:'skill',sk,id,prog:0};S.cm=null;
 }
@@ -1168,7 +1176,7 @@ function actCard(sk,a){
   if(sk==='gather'&&bypOf(a)&&!locked)bits.push('伴生 '+ITEMS[bypOf(a)].n+' '+(bypChance(a)*100).toFixed(1)+'%'+(a.out[0]==='o'?'、靈石 '+(BYP_STONE*luckDrop()*100).toFixed(1)+'%':''));
   if(sk==='heal'&&!locked)bits.push('消耗 氣精神中最高者 1　回復生命 '+HL_PCT*100+'%（爆擊 ×2 機率 '+(hlCrit(a)*100).toFixed(1)+'%）');
   if(sk==='vit'&&!locked)bits.push('體魄經驗 +'+fmt(a.xp*XP_SCALE*xpMult()));
-  if(isTb(sk,a)&&!locked)bits.push('消耗 生命 '+(tbPct(a.id)*100).toFixed(2)+'%（約 '+Math.ceil(tbCost(a.id))+'）　每升 1 Rank 根骨 +'+(a.id?1.2:1)+'；耗時 30 分鐘（Rank 1）→ 10 分鐘（Rank 99）');
+  if(isTb(sk,a)&&!locked)bits.push((tbbLeft(a.id)>0?'藥浴剩 '+Math.ceil(tbbLeft(a.id)/60000)+' 分':'<span class="short">未藥浴</span>')+'　每次消耗生命 '+Math.max(1,Math.round(tbCost(a)))+'　每升 1 Rank 根骨 +'+(a.id?1.2:1));
   if(isBrood(a)&&!locked)bits.push('族群 '+colN(a)+' / '+COL_MAX+'　每次 ×'+(1+Math.floor(colN(a)/10)));
   if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+fmt(a.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())+'');
   const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+(have(k)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+have(k)+'）</span>').join('　')+'</p>':'';
@@ -1182,7 +1190,7 @@ function actCard(sk,a){
   const ml=mLv(sk,a.id),mxp=(S.mx[sk]||{})[a.id]||0,mp=ml>=99?100:(mxp-lvXp[ml])/(lvXp[ml+1]-lvXp[ml])*100;
   const ql=a.out&&hasQ(a.out)&&!locked?(()=>{const [c1,c2]=qChance(sk,a);return '<p class="num">品質機率：<span class="q1">上品</span> '+(c1*100).toFixed(1)+'%　<span class="q2">極品</span> '+(c2*100).toFixed(1)+'%</p>';})():'';
   const gdl=sk==='meditate'&&!locked?(()=>{const z=gdZ(a.id),t=gdSt(a.id),nx=GD_ST.slice().reverse().find(x=>z<x[0]);return '<p class="num">功底 '+Math.min(z,81)+' / 81 周天'+(t?'　'+t[1]:'')+'　'+GD[a.id][0]+' '+(GD[a.id][1]>0?'+':'')+GD[a.id][1]+GD[a.id][2]+'（目前 '+(GD[a.id][1]>0&&gdV(a.id)?'+':'')+Math.round(gdV(a.id)*10)/10+GD[a.id][2]+(nx?'，'+nx[0]+' 周天'+nx[1]:'')+'）</p>';})():'';
-  const mast=locked?'':'<div class="row"><p class="num">精通 Rank '+ml+'</p><p class="num">'+(isTb(sk,a)?'':'耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　')+'雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i data-k="m'+sk+a.id+'" style="width:'+mp+'%"></i></div>';
+  const mast=locked?'':'<div class="row"><p class="num">精通 Rank '+ml+'</p><p class="num">耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i data-k="m'+sk+a.id+'" style="width:'+mp+'%"></i></div>'+(isTb(sk,a)?'<div class="push"><button class="btn" data-a="bath" data-id="'+a.id+'" '+(hasInputs(a)?'':off('材料不足'))+'>藥浴 +30 分</button></div>':'');
   // action cards fold: title row = name, (修行: qi per action), Lv, round start/stop; tap the name for timing, quality, 功底 and 精通.
   // 採集／煉製 keep output and inputs visible while folded since they decide what to run.
   const fold=!locked,mk=sk==='meditate'?a.id:sk+a.id,open=fold&&mdOpen[mk],med=sk==='meditate';
@@ -1632,6 +1640,7 @@ document.addEventListener('click',function(e){
   if(d.why){toast(d.why);return;}
   switch(d.a){
     case 'start':start(d.sk,+d.id);break;
+    case 'bath':bath(+d.id);break;
     case 'fight':fight(+d.z);break;
     case 'stop':stop();break;
     case 'break':{const m=breakMiss();if(m.length){toast('無法突破：'+m.join('、'));break;}breakthrough();showBreak();break;}
@@ -1726,7 +1735,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
