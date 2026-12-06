@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.87';
+const VERSION='0.02.88';
 const PATCH_NOTES=[
+  ['0.02.88','2026-12-06',['身法不再影響閃避：移除妖獸出手前的閃避判定與角色頁的閃避率；身法只管出手速度']],
   ['0.02.87','2026-12-06',['神遊進化後的名稱改為「神遊•造夢」']],
   ['0.02.86','2026-12-06',['治療（青帝印）的動畫與修行相同']],
   ['0.02.85','2026-12-06',['採集、洞府、煉製、歷練、圖鑑、坊市、仙緣、靈田開放，以及首次戰敗開放治療，日誌一律以【新功能】標注（開放視窗已有提示，不再重複跳出）']],
@@ -561,7 +562,7 @@ const actLocked=(sk,a)=>a.lv>lv(sk)||(a.rcp&&!(S.rcp||{})[a.rcp])||(sk==='medita
 const pillOn=()=>{const k=bpItem(S.realm);return S.bp&&!!k&&have(k)>0;};
 const breakChance=()=>Math.min(100,Math.min(90,50+(lv('meditate')-BREQ[S.realm]))+(pillOn()?20:0)+5*Math.max(0,S.layer-10)+gdV(7));
 // six base attributes, all grown by cultivation: start 10, +2 per layer, +10 per breakthrough
-const ATTR=[['gen','根骨','生命、防禦'],['ling','靈力','攻擊'],['shen','身法','出手速度、閃避'],['sen','神識','暴擊率'],['wu','悟性','技能經驗'],['fu','福緣','掉落、靈石、雙倍產出']];
+const ATTR=[['gen','根骨','生命、防禦'],['ling','靈力','攻擊'],['shen','身法','出手速度'],['sen','神識','暴擊率'],['wu','悟性','技能經驗'],['fu','福緣','掉落、靈石、雙倍產出']];
 // 功底: each 修行 step counts completions; 9 = one 周天. 49 周天 小成 (40%), 72 大成 (70%), 81 圓滿 (100%) of its bonus
 const GD=[['氣力回復',50,'%'],['生命上限',15,'%'],['靈氣上限',15,'%'],['修行回復神識機率',100,'%'],['技能經驗',15,'%'],['天劫傷害',-15,'%'],['戰鬥傷害',15,'%'],['突破成功率',10,'%'],['全屬性',10,'%']];
 const GD_ST=[[81,'圓滿',1],[72,'大成',0.7],[49,'小成',0.4]], gdZ=i=>Math.floor(((S.gd||{})[i]||0)/9);
@@ -614,7 +615,7 @@ const maxHit=()=>(3+attr('ling')*0.6+lv('sword')*0.6+(S.eq.w?ITEMS[S.eq.w].atk:0
 const defense=()=>(attr('gen')*0.3+lv('vit')*0.6+(S.eq.a?ITEMS[S.eq.a].def:0))*realmM()*(1+gfV('def')/100);
 // 時間條: both sides fill a 3000 bar by their 身法 each tick; the first to fill strikes and keeps the overflow.
 // Ticks are not real time: only strikes are shown, one per TURN_MS.
-const ATB=3000, TURN_MS=600, mySpd=()=>Math.max(1,attr('shen')/(tired('combat')?TIRED:1)), dodge=()=>Math.min(0.3,attr('shen')*0.001), crit=()=>Math.min(0.5,0.05+attr('sen')*0.002);
+const ATB=3000, TURN_MS=600, mySpd=()=>Math.max(1,attr('shen')/(tired('combat')?TIRED:1)), crit=()=>Math.min(0.5,0.05+attr('sen')*0.002);
 const luckDrop=()=>(1+attr('fu')*0.004)*(1+gfV('luck')/100)*(1+clV('luck')/100), luckStone=()=>1+attr('fu')*0.002, luckDbl=()=>attr('fu')*0.0004;
 // mastery: per-action level from repeats; −0.2% time and +0.5% double-output chance per level
 const mLv=(sk,id)=>levelOf((S.mx[sk]||{})[id]||0);
@@ -808,7 +809,6 @@ const supply=()=>(S.inv[S.pill]||0)>0?S.pill:Object.keys(S.inv).filter(k=>ITEMS[
 const supplyN=()=>Object.keys(S.inv).filter(k=>ITEMS[k]&&ITEMS[k].heal).reduce((n,k)=>n+S.inv[k],0);
 function round(){
   const z=foe();if(!z)return;
-  if(Math.random()<dodge())return;
   const k=100*rMul(ZONES[S.act.z].rl);S.hp-=Math.floor(Math.random()*(z.atk+1)*k/(k+defense())*(fmOn('f1')?0.7:1)*(payQi()?1:QI_HURT));
   // 補給: below half 生命 eat the chosen pill, or any other healing pill once it runs out; no log per pill (counted for 閉關歸來)
   if(S.hp>0&&S.hp<maxHp()*0.5&&S.pill){const k=supply();
@@ -1379,7 +1379,6 @@ function charPanel(){
     +(cbt?row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+attr('ling')+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 境界 '+fmt1(realmM())+' × 演武場 +'+5*S.up.dojo+'%')
     +row('防禦',defense().toFixed(1),'（根骨 '+attr('gen')+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0)+'）× 境界 '+fmt1(realmM()))
     +row('出手速度','身法 '+Math.round(mySpd()),'時間條 '+ATB+'：敵我每 tick 依身法累積，先滿者出手，超過的部分保留'+(tired('combat')?'；疲憊時身法 ÷'+TIRED:''))
-    +row('閃避率',pct(dodge()),'身法 × 0.1%（最高 30%）')
     +row('暴擊率',pct(crit()),'5% + 神識 × 0.2%（最高 50%），暴擊 1.5 倍傷害'):'')
     +row('技能經驗加成','+'+pct(xpMult()-1),'悟性 × 0.5%')
     +row('福緣加成','掉落 ×'+luckDrop().toFixed(2),'靈石 ×'+luckStone().toFixed(2)+'，雙倍產出 +'+pct(luckDbl())+(gfV('luck')?'；掉落含天機訣 +'+gfV('luck')+'%':''))+'</div>';

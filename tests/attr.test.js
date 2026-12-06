@@ -13,7 +13,7 @@ S.realm=0;S.layer=10;const hp9=d.maxHp();S.realm=1;S.layer=1;assert(d.attr('gen'
 go({tab:'char'});assert(els.panel.innerHTML.includes('本境偏重')&&els.panel.innerHTML.includes('×1.6'),'mark');
 assert(d.maxHp()>hp9*2,'跨界: 築基一層 hp > 2× 煉氣十層 '+hp9+' → '+d.maxHp());
 S.realm=8;S.layer=10;go({tab:'char'});assert(els.panel.innerHTML.includes('×42.9'),'top ×1.6^8');
-assert(els.panel.innerHTML.includes('出手速度')&&els.panel.innerHTML.includes('閃避率')&&els.panel.innerHTML.includes('暴擊率')&&els.panel.innerHTML.includes('福緣加成'));
+assert(els.panel.innerHTML.includes('出手速度')&&!els.panel.innerHTML.includes('閃避率')&&els.panel.innerHTML.includes('暴擊率')&&els.panel.innerHTML.includes('福緣加成'));
 // when 歷練 opens (築基一層) the first zone is winnable
 S.realm=1;S.layer=1;S.xp.sword=0;S.xp.vit=0;S.eq={w:null,a:null};S.hp=d.maxHp();S.inv={};S.ring=6;
 let kill0=0;for(let i=0;i<360;i++){if(!S.act||S.act.t!=='combat')go({a:'fight',z:'0'});const n=S.log.length&&S.log[0];d.advance(10e3);}
