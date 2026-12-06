@@ -13,3 +13,8 @@ const m2=d.maxHp();S.hp=m2;d.stop();d.start('vit',0);d.advance(601000);assert(Ma
 // not enough 生命: stops
 S.mx.vit={0:0};S.hp=0.01;d.stop();d.start('vit',0);d.advance(1801000);assert(S.act===null,'stops when 生命 is short');
 console.log('ironshirt ok');
+// 銅筋鐵骨: same rules, pays 10 青銅礦 instead of a pill and brood goods
+{S.mx.vit={0:0,1:0};S.hp=d.maxHp();S.inv={o1:25,p1:5,bg1:5};S.act=null;d.start('vit',1);d.advance(1801000);
+ assert(S.inv.o1===15&&S.inv.p1===5&&S.inv.bg1===5,'pays ore only '+JSON.stringify(S.inv));
+ S.inv={};S.act=null;d.start('vit',1);d.advance(1801000);assert(S.act===null||!S.act,'no ore, no run');
+ S.mx.vit={0:0,1:1e9};assert(d.attr('gen')>0);console.log('ironshirt2 ok');}
