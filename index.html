@@ -176,8 +176,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.19';
+const VERSION='0.03.20';
 const PATCH_NOTES=[
+  ['0.03.20','2026-12-06',['頂部「版本」改為「天道版本」','設定新增「里程碑」：記錄踏上修仙路與每個大境界的到達時間，以及從開始修仙花了多久（舊存檔之前的境界標示「早於紀錄」）']],
   ['0.03.19','2026-12-06',['坊市改成清單：貨架、收購、靈獸各一張卡，每樣一行，按鈕縮小放右側；立即換貨與倒數移到貨架標題']],
   ['0.03.18','2026-12-06',['坊市「收購」標題旁顯示換單倒數']],
   ['0.03.17','2026-12-06',['歷練改為靈氣不足立刻撤退（不再攻擊減半、受傷加重）；靈氣不足也無法出戰','釣魚是特殊項目，不消耗靈氣']],
@@ -594,7 +595,7 @@ if(LANG==='en'&&typeof Element!=='undefined'){const D=Object.getOwnPropertyDescr
 let theme=(()=>{try{return localStorage.getItem(TKEY)}catch(e){}})();if(!THEMES.some(t=>t[0]===theme))theme='shan';
 const applyTheme=()=>{document.documentElement&&(document.documentElement.dataset.theme=theme);};applyTheme();
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
-function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,
+function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,ms:{0:Date.now()},
   xp:{meditate:0,gather:0,craft:0,sword:0,vit:0,heal:0},inv:{},eq:{w:null,a:null,t:null},fm:null,pill:null,
   up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},yg:0,tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,dt:0,pet:{cur:null,h:null},rv:1,rcp:{},qg:{},idle:0,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={},mdOpen={};let notesOpen=false,brkOpen=false;// brkOpen: 境界突破 details fold away until the player wants to break through
@@ -996,7 +997,7 @@ function breakthrough(){
   bk={before:snap(),n:S.realm>=1?tribN():0,strikes:[],ch,res:''};
   if(S.realm>=1&&!tribulation()){bk.res='trib';bk.after=snap();return;}
   if(Math.random()*100<ch){
-    S.realm++;S.layer=1;S.hp=maxHp();L('突破成功，踏入'+REALMS[S.realm]+'！','up');bk.res='ok';}
+    S.realm++;S.layer=1;S.hp=maxHp();(S.ms||(S.ms={}))[S.realm]=Date.now();L('突破成功，踏入'+REALMS[S.realm]+'！','up');bk.res='ok';}
   else{S.hp=Math.max(1,Math.floor(maxHp()*0.3));L('突破失敗，靈氣潰散，身受重傷','bad');drainAll();bk.res='roll';}
   bk.after=snap();
 }
@@ -1101,6 +1102,8 @@ function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=upMax()||upCdLeft
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function normalize(o){
   const f=fresh();const r=Object.assign(f,o);
+  // 里程碑 (S.ms[realm] = time reached): saves from before it keep their realms as 0 = 早於紀錄
+  if(!o.ms){r.ms={};for(let i=0;i<=(o.realm||0);i++)r.ms[i]=0;}
   r.xp=Object.assign(fresh().xp,o.xp||{});r.up=Object.assign(fresh().up,o.up||{});
   r.eq=Object.assign({w:null,a:null,t:null},o.eq||{});r.farm=Object.assign({n:2,p:[]},o.farm||{});r.en=Object.assign({j:100,q:100,s:100},o.en||{});r.cond=Object.assign({q:false,j:false,s:false},o.cond||{});r.mx=o.mx||{};r.inv=o.inv||{};r.log=o.log||[];delete r.ss;// 0.02.04: 倉庫 removed — its items go back to the ring; ring now 8 + 8/level, never fewer slots than the old 15 + 5/level
   if(!o.rv){for(const k in (o.wh||{}).i||{})r.inv[k]=(r.inv[k]||0)+o.wh.i[k];r.ring=Math.max(r.ring||0,Math.ceil((7+5*(r.ring||0))/8));r.rv=1;}delete r.wh;
@@ -1589,12 +1592,19 @@ const NICK_MAX=8, TTL=['數值修仙傳','數值修仙傳之{n}傳說','{n}修�
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const gameTitle=()=>S.nick&&S.ttl?TTL[S.ttl].replace('{n}',S.nick):TTL[0];
 function setNick(v){S.nick=String(v||'').trim().slice(0,NICK_MAX);if(!S.nick)S.ttl=0;else if(!S.ttl)S.ttl=1;}
+const fmtDate=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'/'+z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());};
+const fmtDur=ms=>{const m=Math.floor(ms/60e3),h=Math.floor(m/60),d=Math.floor(h/24);return d?d+' 天 '+(h%24)+' 小時':h?h+' 小時 '+(m%60)+' 分':m+' 分';};
+function msCard(){const m=S.ms||{},t0=m[0];
+  return '<div class="card wide"><h3><span>里程碑</span><span class="tag num">'+REALMS.filter((r,i)=>m[i]!=null).length+' / '+REALMS.length+'</span></h3>'
+    +REALMS.map((r,i)=>m[i]==null?'':'<div class="mrow"><div class="mi"><span>'+(i?'踏入'+r:'踏上修仙路・'+r)+'</span><small>'+(m[i]?fmtDate(m[i]):'早於紀錄')+'</small></div>'
+      +'<div class="ma"><small class="num" style="color:var(--ink2)">'+(i&&m[i]&&t0?'修仙 '+fmtDur(m[i]-t0):'')+'</small></div></div>').join('')+'</div>';}
 function setPanel(){
   return '<div class="head"><h2>'+ic('set')+'設定</h2><span class="num">v'+VERSION+'　Idle Immortal</span></div><div class="grid">'
     +'<div class="card wide"><h3><span>語言 Language</span><span class="tag">'+(LANG==='en'?'English':'中文')+'</span></h3><p>English 目前先翻譯名稱、按鈕與標籤，說明文字之後陸續補上。</p><div class="push"><button class="btn" data-a="lang">'+(LANG==='en'?'切換為中文':'Switch to English')+'</button></div></div>'
     +'<div class="card wide"><h3><span>道號</span><span class="tag">'+(S.nick?esc(S.nick):'未取')+'</span></h3><p>取個道號，遊戲標題就會寫進你的名字（最多 '+NICK_MAX+' 字）。</p>'
     +'<div class="row" style="gap:8px;margin-top:8px"><input id="nick" maxlength="'+NICK_MAX+'" value="'+esc(S.nick||'')+'" placeholder="輸入道號" aria-label="道號" style="flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--track);background:var(--surface);color:var(--ink)"><button class="btn pri" style="flex:none" data-a="nick">確定</button></div>'
     +(S.nick?'<div class="badges" style="margin-top:10px">'+TTL.map((t,i)=>'<button class="chip'+(S.ttl===i?' on':'')+'" data-a="ttl" data-v="'+i+'" aria-pressed="'+(S.ttl===i)+'">'+esc(t.replace('{n}',S.nick))+'</button>').join('')+'</div>':'')+'</div>'
+    +msCard()
     +'<div class="card wide"><h3><span>主題</span><span class="tag">'+THEMES.find(t=>t[0]===theme)[1]+'</span></h3><p>山水、童話、賽博（深色霓虹）、灰階（色盲與電子書）輪流切換。</p><div class="push"><button class="btn" data-a="theme">切換主題</button></div></div>'
     +'<div class="card wide"><h3><span>匯出存檔</span></h3><p>進度存在本機瀏覽器。換裝置時複製下方文字，在另一邊匯入。</p><textarea id="exp" readonly>'+exportText+'</textarea><div class="push row" style="justify-content:flex-start"><button class="btn" data-a="export">產生存檔文字</button><button class="btn" data-a="copy">複製</button></div></div>'
     +'<div class="card wide"><h3><span>匯入存檔</span></h3><textarea id="imp" placeholder="貼上存檔文字"></textarea><div class="push"><button class="btn" data-a="import">匯入並覆蓋目前進度</button></div></div>'
@@ -1672,7 +1682,7 @@ function renderActive(){
 }
 function renderTop(){
   $('top').innerHTML='<div class="brand"><h1'+(gameTitle().length>13?' class="xl"':gameTitle().length>8?' class="long"':'')+'>'+esc(gameTitle())+'</h1><span class="realm">'+realmName()+'</span></div>'
-    +'<div class="wallet"><div><small>版本</small><b class="ver">'+VERSION+'</b></div><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi"'+(S.qi>=qiMax()?' class="full" style="animation-delay:-'+Date.now()%2400+'ms"':S.qi>=qiMax()*0.95?' class="near"':'')+'>'+fmt(S.qi)+'</b><small id="qim">/ '+fmt(qiMax())+'</small></div></div>';
+    +'<div class="wallet"><div><small>天道版本</small><b class="ver">'+VERSION+'</b></div><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi"'+(S.qi>=qiMax()?' class="full" style="animation-delay:-'+Date.now()%2400+'ms"':S.qi>=qiMax()*0.95?' class="near"':'')+'>'+fmt(S.qi)+'</b><small id="qim">/ '+fmt(qiMax())+'</small></div></div>';
 }
 function renderLog(){
   $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map(e=>'<li class="'+e.c+'">'+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
