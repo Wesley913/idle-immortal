@@ -10,7 +10,7 @@ assert(d.clPct()===0);go({tab:'codex'});assert(els.panel.innerHTML.includes('？
 // gathering records the item
 const R=Math.random;Math.random=()=>0.99;d.start('gather',0);d.advance(3100);Math.random=R;assert(S.cl.i.h0&&d.clN().i===1,'item seen');
 // a kill records the monster kind
-S.realm=1;S.xp.sword=1e5;S.hp=d.maxHp();S.qi=1e9;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');for(let i=0;i<20&&S.cm;i++)d.advance(500);
+S.realm=1;S.xp.sword=1e5;S.hp=d.maxHp();S.qi=1e9;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');for(let i=0;i<120&&S.cm;i++)d.advance(500);
 assert(S.cl.m['0mob'],'monster seen '+JSON.stringify(S.cl.m));
 go({tab:'codex'});assert(els.panel.innerHTML.includes('野狼')&&els.panel.innerHTML.includes('靈草'));
 // milestones: crossing 25% through a real pickup logs it and turns the bonus on

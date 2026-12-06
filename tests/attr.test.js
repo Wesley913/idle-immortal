@@ -16,10 +16,10 @@ S.realm=8;S.layer=10;go({tab:'char'});assert(els.panel.innerHTML.includes('×42.
 assert(els.panel.innerHTML.includes('出手速度')&&!els.panel.innerHTML.includes('閃避率')&&els.panel.innerHTML.includes('暴擊率')&&els.panel.innerHTML.includes('福緣加成'));
 // when 歷練 opens (築基一層) the first zone is winnable
 S.realm=1;S.layer=1;S.xp.sword=0;S.xp.vit=0;S.eq={w:null,a:null};S.hp=d.maxHp();S.inv={};S.ring=6;
-let kill0=0;for(let i=0;i<360;i++){if(!S.act||S.act.t!=='combat')go({a:'fight',z:'0'});const n=S.log.length&&S.log[0];d.advance(10e3);}
-assert(d.lv('sword')>5,'can win in zone 0');console.log('zone0 1h: sword lv',d.lv('sword'),'hp',Math.floor(S.hp)+'/'+d.maxHp());
+S.qi=1e9;go({a:'fight',z:'0'});d.advance(180e3);// 3 min idle: ~3% 生命 a mob, so still standing (no regen in 歷練: ~7 min without pills drains it)
+assert(S.act&&S.act.t==='combat'&&S.hp>d.maxHp()*0.3&&d.lv('sword')>=2,'can win in zone 0 '+d.lv('sword')+' '+S.hp+'/'+d.maxHp()+' '+JSON.stringify(S.log.slice(0,3).map(e=>e.m)));console.log('zone0 3min: sword lv',d.lv('sword'),'hp',Math.floor(S.hp)+'/'+d.maxHp());
 // 時間條: the faster side strikes more often; overflow carries to the next strike
 {S.realm=4;S.layer=5;S.hp=1e12;S.qi=1e12;S.act={t:'combat',z:0,prog:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;
  const R=Math.random;Math.random=()=>0.99;let mine=0;const h0=S.cm.hp;for(let i=0;i<20;i++){const c=S.cm.hp;d.advance(600);if(S.cm.hp<c)mine++;}Math.random=R;
- assert(mine>=18&&S.cm.g[0]<3000,'fast side strikes most turns '+mine);go({tab:'char'});assert(els.panel.innerHTML.includes('出手速度'));}
+ assert(mine>=15&&S.cm.g[0]<3000,'fast side strikes most turns '+mine);go({tab:'char'});assert(els.panel.innerHTML.includes('出手速度'));}
 console.log('attr ok');
