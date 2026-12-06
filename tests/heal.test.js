@@ -21,14 +21,14 @@ S.en={q:0.5,j:0.5,s:0.5};S.hp=10;d.advance(3000);assert(S.hp===10,'no 氣精神,
 S.en={q:50,j:50,s:50};S.hp=d.maxHp();d.stop();d.start('heal',0);d.advance(3000);assert(S.act===null&&S.en.j>=50&&S.log.slice(0,3).some(e=>e.m.startsWith('生命已滿')),'stops when full '+JSON.stringify(S.log.slice(0,6)));
 go({tab:'char'});assert(els.panel.innerHTML.includes('治療'),'char skills');
 console.log('heal ok');
-// 甘霖咒: offered in 坊市 by chance after 治療 opens; bought → learned, offer gone
+// 歸元術: offered in 坊市 by chance after 治療 opens; bought → learned, offer gone
 S.ul.market=true;S.stones=5000;Math.random=()=>0;S.mk={t:0,g:[]};go({tab:'market'});Math.random=R;
-assert(S.mk.gl&&els.panel.innerHTML.includes('甘霖咒'),'offered');go({a:'buygl'});
+assert(S.mk.gl&&els.panel.innerHTML.includes('歸元術'),'offered');go({a:'buygl'});
 assert(S.hl[1]===1&&S.stones===2000&&!els.panel.innerHTML.includes('購買功法'),'bought');
 // each use: −10 氣, +5% 生命上限; stops when 氣 is short and cannot start without it
 S.en={q:45,j:90,s:90};S.hp=10;d.stop();d.start('heal',1);d.advance(3000);
 assert(S.en.q>=25&&S.en.q<25.2&&S.en.j===90&&S.hp>=10+d.maxHp()*0.05-1e-6&&S.hp<10+d.maxHp()*0.0502,'gl heal '+JSON.stringify(S.en)+' '+S.hp);
 d.advance(3000);assert(S.en.q>=5&&S.en.q<5.3,'2nd '+S.en.q);d.advance(3000);assert(S.act===null&&S.log.slice(0,3).some(e=>e.m.startsWith('氣不足')),'stops on 氣');
-d.start('heal',1);assert(S.act===null&&S.log[0].m.includes('無法施展甘霖咒'),'cannot start');
+d.start('heal',1);assert(S.act===null&&S.log[0].m.includes('無法施展歸元術'),'cannot start');
 // Rank raises heal, trims cost
 console.log('ganlin ok');

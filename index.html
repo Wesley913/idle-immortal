@@ -168,10 +168,11 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.98';
+const VERSION='0.02.99';
 const PATCH_NOTES=[
-  ['0.02.98','2026-12-06',['甘霖咒改為「快但貴」：每次耗氣 20（每 Rank −0.2%），回復 5%（每 Rank +0.4%）；每點氣的回復量低於青帝印，青帝印是慢但省的調養']],
-  ['0.02.97','2026-12-06',['新治療功法「甘霖咒」：開放治療後，坊市每小時換貨有 20% 機會兜售（3000 靈石）','甘霖咒每次消耗氣 10、回復生命 5%；每升 1 Rank 回復 +1%（相對值）、耗氣 −0.4%；氣不足就停下']],
+  ['0.02.99','2026-12-06',['甘霖咒改名為「歸元術」']],
+  ['0.02.98','2026-12-06',['歸元術改為「快但貴」：每次耗氣 20（每 Rank −0.2%），回復 5%（每 Rank +0.4%）；每點氣的回復量低於青帝印，青帝印是慢但省的調養']],
+  ['0.02.97','2026-12-06',['新治療功法「歸元術」：開放治療後，坊市每小時換貨有 20% 機會兜售（3000 靈石）','歸元術每次消耗氣 10、回復生命 5%；每升 1 Rank 回復 +1%（相對值）、耗氣 −0.4%；氣不足就停下']],
   ['0.02.96','2026-12-06',['煉體靈氣不足時直接停下（不再以失敗率硬做）；靈氣不足也無法開始']],
   ['0.02.95','2026-12-06',['煉體每次修煉消耗靈氣（與同階採集相同），每升 1 Rank 消耗 +2%（Rank 99 約 ×3）；靈氣不足時照樣有失敗率']],
   ['0.02.94','2026-12-06',['藥浴改照現實時間倒數：付材料後 30 分鐘內有效，做別的事或離線也照樣倒數']],
@@ -448,8 +449,8 @@ function bath(id){const a=SK.vit.acts[id];if(!a||actLocked('vit',a)||!hasInputs(
 const QG_IDLE=3*3600e3, QG_AUTO=3*60e3, QG_FATE_P=0.05;
 // 修行・治療 (opened by the first defeat). 青帝印 is hooked while fishing (QD_P per cast once 治療 is open);
 // each use takes 1 from whichever of 氣精神 is highest and heals 0.3% of 生命上限; Rank raises the chance of a double heal
-SK.heal={n:'治療',acts:[{id:0,n:'青帝印',lv:1,iv:3000,xp:30,grp:'治療'},{id:1,n:'甘霖咒',lv:1,iv:3000,xp:30,grp:'治療'}]};
-// 甘霖咒: sometimes stocked in 坊市 (GL_P per hourly restock) once 治療 is open; each use pays a lot of 氣 for a big heal,
+SK.heal={n:'治療',acts:[{id:0,n:'青帝印',lv:1,iv:3000,xp:30,grp:'治療'},{id:1,n:'歸元術',lv:1,iv:3000,xp:30,grp:'治療'}]};
+// 歸元術: sometimes stocked in 坊市 (GL_P per hourly restock) once 治療 is open; each use pays a lot of 氣 for a big heal,
 // Rank raises the heal (+0.4% of base per Rank) and trims the cost a little (−0.2% per Rank, Rank 99 ≈ 16 氣).
 // Fast but dear: per point it stays below 青帝印 (0.25%→0.43% vs 0.3%, ~0.45% with Rank 99 crits)
 const GL_P=0.2, GL_PRICE=3000, GL_Q=20, GL_PCT=0.05, glQ=a=>GL_Q*(1-0.002*(mLv('heal',a.id)-1)), glPct=a=>GL_PCT*(1+0.004*(mLv('heal',a.id)-1));
@@ -902,7 +903,7 @@ function start(sk,id){
   const a=getAct(sk,id);if(!a||actLocked(sk,a))return;
   if(S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===id){stop();return;}
   if(sk==='vit'&&S.qi<qiUse(sk,a)){L('靈氣不足，無法煉體','bad');return;}
-  if(sk==='heal'&&a.id===1&&S.en.q<glQ(a)){L('氣不足，無法施展甘霖咒','bad');return;}
+  if(sk==='heal'&&a.id===1&&S.en.q<glQ(a)){L('氣不足，無法施展歸元術','bad');return;}
   // 鐵布衫 with no 藥浴 left starts one from the materials
   if(isTb(sk,a)&&tbbLeft(id)<=0&&!bath(id)){L('材料不足，無法藥浴','bad');return;}
   if(!isTb(sk,a)&&!hasInputs(a)){L('材料不足','bad');return;}
@@ -1480,7 +1481,7 @@ function marketPanel(){mkCheck();
   if(S.realm>=2||S.pet.cur!=null){const noPet=S.pet.cur==null&&!S.pet.h;h+='</div><h3 class="grp" style="margin-top:12px">靈獸</h3><div class="grid">'+(S.realm<2||!noPet?[]:PETS).map((p,i)=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="tag">常備</span></h3><p>持有 '+(S.inv['eg'+i]||0)+'</p><div class="push"><button class="btn pri" data-a="buyegg" data-i="'+i+'" '+(S.stones>=PET_BUY&&hasRoom('eg'+i)?'':off(S.stones<PET_BUY?'靈石差 '+fmt(PET_BUY-S.stones):'儲物戒已滿'))+'>購買　'+fmt(PET_BUY)+' 靈石</button></div></div>').join('')
     +(S.pet.cur!=null?'<div class="card"><h3><span>出售靈寵：'+PETS[S.pet.cur][0]+'</span></h3><p>賣掉後失去加成與儲物戒 '+PET_RING+' 格，才能再養新的。</p><div class="push"><button class="btn stop" data-a="sellpet">賣出　'+fmt(PET_SELL)+' 靈石</button></div></div>':'')+'</div><div class="grid">';}
   h+='<div class="card wide"><h3><span>進貨</span></h3><p>每小時換一批貨與收購單（'+fmtLeft(left)+'後），貨色隨境界提高。'+(ITEMS[tc]?'天材地寶只常備目前境界所需的一種。':'')+'</p><div class="push"><button class="btn" data-a="mkref" '+(S.stones<mkRef()?off('靈石差 '+fmt(mkRef()-S.stones)):'')+'>立即換貨　'+fmt(mkRef())+' 靈石</button></div></div></div>';
-  if(S.mk.gl&&!hlLearned(1))h+='<h3 class="grp" style="margin-top:12px">功法</h3><div class="grid"><div class="card wide"><h3><span>功法：甘霖咒</span><span class="tag num">'+fmt(GL_PRICE)+' 靈石</span></h3><p>雲遊散修兜售的治療法訣，本小時限售。學會後修行・治療可施展「甘霖咒」：耗大量的氣換一場及時雨，Rank 越高回得越多、耗氣略少。</p><div class="push"><button class="btn pri" data-a="buygl" '+(S.stones>=GL_PRICE?'':off('靈石差 '+fmt(GL_PRICE-S.stones)))+'>購買功法</button></div></div></div>';
+  if(S.mk.gl&&!hlLearned(1))h+='<h3 class="grp" style="margin-top:12px">功法</h3><div class="grid"><div class="card wide"><h3><span>功法：歸元術</span><span class="tag num">'+fmt(GL_PRICE)+' 靈石</span></h3><p>雲遊散修兜售的治療法訣，本小時限售。學會後修行・治療可施展「歸元術」：耗大量的氣引真元歸體，Rank 越高回得越多、耗氣略少。</p><div class="push"><button class="btn pri" data-a="buygl" '+(S.stones>=GL_PRICE?'':off('靈石差 '+fmt(GL_PRICE-S.stones)))+'>購買功法</button></div></div></div>';
   if(!(S.rcp||{}).coffee&&have('cb')>0)h+='<h3 class="grp" style="margin-top:12px">食譜</h3><div class="grid"><div class="card wide"><h3><span>食譜：咖啡</span><span class="tag num">'+fmt(RCP_COST)+' 靈石</span></h3><p>學會後烹飪可「煮咖啡」：咖啡豆 ×2 煮一杯，喝下回復精 3，可連續飲用；偶爾會煮出特濃咖啡。食譜記在心裡，不佔儲物格。</p><div class="push"><button class="btn pri" data-a="buyrcp" '+(S.stones>=RCP_COST?'':off('靈石差 '+fmt(RCP_COST-S.stones)))+'>購買食譜</button></div></div></div>';
   if(isOpen('fate'))h+=fateHtml();
   return h;
@@ -1695,7 +1696,7 @@ document.addEventListener('click',function(e){
     case 'sub':sub[d.sk]=d.g;break;
     case 'fm':useFm(d.i);break;
     case 'notes':notesOpen=!notesOpen;break;
-    case 'buygl':if(S.mk.gl&&!hlLearned(1)&&S.stones>=GL_PRICE){S.stones-=GL_PRICE;(S.hl||(S.hl={}))[1]=1;L('【新功能】學會「甘霖咒」：修行・治療可施展','unlock');}break;
+    case 'buygl':if(S.mk.gl&&!hlLearned(1)&&S.stones>=GL_PRICE){S.stones-=GL_PRICE;(S.hl||(S.hl={}))[1]=1;L('【新功能】學會「歸元術」：修行・治療可施展','unlock');}break;
     case 'buyrcp':if(!(S.rcp||{}).coffee&&have('cb')>0&&S.stones>=RCP_COST){S.stones-=RCP_COST;(S.rcp||(S.rcp={})).coffee=1;L('學會食譜「咖啡」：烹飪可煮咖啡','up');}break;
     case 'evolve':if(lv('wander')>=99&&S.qg&&S.qg.w&&!S.qg.z){S.qg.z=1;if(S.act&&S.act.sk==='wander')S.act.id=1;L('【新功能】奇功・神遊進化為「神遊•造夢」','unlock');}break;
     case 'brk':brkOpen=!brkOpen;break;
