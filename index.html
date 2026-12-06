@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.00';
+const VERSION='0.03.01';
 const PATCH_NOTES=[
+  ['0.03.01','2026-12-06',['歸元術改耗靈氣：每次約等於 5 次當前境界的修煉產量（每 Rank −0.2%），回復生命 5%（每 Rank +0.4%）','歸元術生命滿了也照常修習（照樣耗靈氣、得經驗，只是不回血），可以掛機練；靈氣不足才停下','歸元術每次經驗回到 30']],
   ['0.03.00','2026-12-06',['歸元術每次經驗 30 → 600：每花 1 點氣得到的經驗與青帝印相同，不再因為氣耗得快而練不起來']],
   ['0.02.99','2026-12-06',['甘霖咒改名為「歸元術」']],
   ['0.02.98','2026-12-06',['歸元術改為「快但貴」：每次耗氣 20（每 Rank −0.2%），回復 5%（每 Rank +0.4%）；每點氣的回復量低於青帝印，青帝印是慢但省的調養']],
@@ -450,12 +451,12 @@ function bath(id){const a=SK.vit.acts[id];if(!a||actLocked('vit',a)||!hasInputs(
 const QG_IDLE=3*3600e3, QG_AUTO=3*60e3, QG_FATE_P=0.05;
 // 修行・治療 (opened by the first defeat). 青帝印 is hooked while fishing (QD_P per cast once 治療 is open);
 // each use takes 1 from whichever of 氣精神 is highest and heals 0.3% of 生命上限; Rank raises the chance of a double heal
-SK.heal={n:'治療',acts:[{id:0,n:'青帝印',lv:1,iv:3000,xp:30,grp:'治療'},{id:1,n:'歸元術',lv:1,iv:3000,xp:600,grp:'治療'}]};
-// 歸元術: sometimes stocked in 坊市 (GL_P per hourly restock) once 治療 is open; each use pays a lot of 氣 for a big heal,
-// Rank raises the heal (+0.4% of base per Rank) and trims the cost a little (−0.2% per Rank, Rank 99 ≈ 16 氣).
-// xp 600 = 20× 青帝印, the same xp per point of 氣 spent, so its Rank keeps pace though 氣 runs out fast.
-// Fast but dear: per point it stays below 青帝印 (0.25%→0.43% vs 0.3%, ~0.45% with Rank 99 crits)
-const GL_P=0.2, GL_PRICE=3000, GL_Q=20, GL_PCT=0.05, glQ=a=>GL_Q*(1-0.002*(mLv('heal',a.id)-1)), glPct=a=>GL_PCT*(1+0.004*(mLv('heal',a.id)-1));
+SK.heal={n:'治療',acts:[{id:0,n:'青帝印',lv:1,iv:3000,xp:30,grp:'治療'},{id:1,n:'歸元術',lv:1,iv:3000,xp:30,grp:'治療'}]};
+// 歸元術: sometimes stocked in 坊市 (GL_P per hourly restock) once 治療 is open; each use burns a lot of 靈氣
+// (GL_QI_K × one 修煉 of the current realm) for a big heal. It keeps training at full 生命 (pays, no heal) so it can be idled.
+// Rank raises the heal (+0.4% of base per Rank) and trims the cost a little (−0.2% per Rank).
+const GL_P=0.2, GL_PRICE=3000, GL_QI_K=5, GL_PCT=0.05, MDA=SK.meditate.acts,
+  glQi=a=>Math.round(GL_QI_K*MDA[Math.min(S.realm,MDA.length-1)].qi*(1-0.002*(mLv('heal',a.id)-1))), glPct=a=>GL_PCT*(1+0.004*(mLv('heal',a.id)-1));
 const QD_P=0.01, HL_PCT=0.003, hlCrit=a=>mLv('heal',a.id)*0.005, hlLearned=id=>!!(S.hl||{})[id];
 SK.wander={n:'奇功',acts:[{id:0,n:'神遊',lv:1,iv:6000,xp:300,grp:'奇功'},{id:1,n:'神遊•造夢',lv:99,iv:6000,xp:300,grp:'奇功'}]};
 const qgYg=a=>a.id?[0.25,3]:[0.15,1];// [chance, 因果] per round
@@ -730,8 +731,8 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function hasInputs(a){if(!a.inp)return true;for(const k in a.inp)if(have(k)<a.inp[k])return false;return true;}
 let qiWarn=false;
 function complete(sk,a){
-  if(sk==='heal'&&S.hp>=maxHp())return '生命已滿';
-  if(sk==='heal'&&a.id===1&&S.en.q<glQ(a))return '氣不足';
+  if(sk==='heal'&&a.id===0&&S.hp>=maxHp())return '生命已滿';
+  if(sk==='heal'&&a.id===1&&S.qi<glQi(a))return '靈氣不足';
   if(sk==='vit'&&S.qi<qiUse(sk,a))return '靈氣不足';// 煉體 never runs short of 靈氣: it stops instead
   if(!isTb(sk,a)&&!hasInputs(a))return '材料不足';
   if(!outRoom(a))return '儲物戒已滿';
@@ -760,7 +761,7 @@ function complete(sk,a){
   if(out==='cf'&&Math.random()<STRONG_P&&hasRoom('cfx')){out='cfx';L('煮出一杯特濃咖啡！','up');}
   if(out&&hasQ(out)&&!dis){const [c1,c2]=qChance(sk,a),r=Math.random(),q=r<c2?2:r<c2+c1?1:0;
     if(q&&hasRoom(out+'q'+q)){out=out+'q'+q;L('煉出'+QN[q]+'：'+ITEMS[out].n+(dbl>1?' ×2':'')+'！','up');}}
-  if(sk==='heal'&&a.id===1){S.en.q-=glQ(a);updCond();S.hp=Math.min(maxHp(),S.hp+maxHp()*glPct(a));}
+  if(sk==='heal'&&a.id===1){S.qi-=glQi(a);S.hp=Math.min(maxHp(),S.hp+maxHp()*glPct(a));}
   else if(sk==='heal'){const e=EN.map(x=>x[0]).reduce((m,k)=>S.en[k]>S.en[m]?k:m);
     if(S.en[e]>=1){S.en[e]-=1;S.hp=Math.min(maxHp(),S.hp+maxHp()*HL_PCT*(Math.random()<hlCrit(a)?2:1));}}
   if(sk==='wander'){const [p,n]=qgYg(a);if(Math.random()<p)S.yg=(S.yg||0)+n;}
@@ -905,7 +906,7 @@ function start(sk,id){
   const a=getAct(sk,id);if(!a||actLocked(sk,a))return;
   if(S.act&&S.act.t==='skill'&&S.act.sk===sk&&S.act.id===id){stop();return;}
   if(sk==='vit'&&S.qi<qiUse(sk,a)){L('靈氣不足，無法煉體','bad');return;}
-  if(sk==='heal'&&a.id===1&&S.en.q<glQ(a)){L('氣不足，無法施展歸元術','bad');return;}
+  if(sk==='heal'&&a.id===1&&S.qi<glQi(a)){L('靈氣不足，無法施展歸元術','bad');return;}
   // 鐵布衫 with no 藥浴 left starts one from the materials
   if(isTb(sk,a)&&tbbLeft(id)<=0&&!bath(id)){L('材料不足，無法藥浴','bad');return;}
   if(!isTb(sk,a)&&!hasInputs(a)){L('材料不足','bad');return;}
@@ -1193,7 +1194,7 @@ function actCard(sk,a){
   if(a.out)bits.push('產出 '+ITEMS[a.out].n);
   const qu=qiUse(sk,a);if(qu&&!locked)bits.push((S.qi>=qu?'靈氣 −'+fmt(qu):'<span class="short">靈氣 −'+fmt(qu)+'（不足，失敗率 '+QI_FAIL*100+'%）</span>')+(overMul(a)>1?'<span class="short">（越境 ×'+overMul(a)+'）</span>':''));
   if(sk==='gather'&&bypOf(a)&&!locked)bits.push('伴生 '+ITEMS[bypOf(a)].n+' '+(bypChance(a)*100).toFixed(1)+'%'+(a.out[0]==='o'?'、靈石 '+(BYP_STONE*luckDrop()*100).toFixed(1)+'%':''));
-  if(sk==='heal'&&a.id===1&&!locked)bits.push('消耗 氣 '+(+glQ(a).toFixed(2))+'　回復生命 '+(+(glPct(a)*100).toFixed(2))+'%');
+  if(sk==='heal'&&a.id===1&&!locked)bits.push('消耗 靈氣 '+fmt(glQi(a))+'　回復生命 '+(+(glPct(a)*100).toFixed(2))+'%');
   else if(sk==='heal'&&!locked)bits.push('消耗 氣精神中最高者 1　回復生命 '+HL_PCT*100+'%（爆擊 ×2 機率 '+(hlCrit(a)*100).toFixed(1)+'%）');
   if(sk==='vit'&&!locked)bits.push('體魄經驗 +'+fmt(a.xp*XP_SCALE*xpMult()));
   if(isTb(sk,a)&&!locked)bits.push((tbbLeft(a.id)>0?'藥浴剩 '+Math.ceil(tbbLeft(a.id)/60000)+' 分':'<span class="short">未藥浴</span>')+'　每次消耗生命 '+Math.max(1,Math.round(tbCost(a)))+'　每升 1 Rank 根骨 +'+(a.id?1.2:1));
@@ -1483,7 +1484,7 @@ function marketPanel(){mkCheck();
   if(S.realm>=2||S.pet.cur!=null){const noPet=S.pet.cur==null&&!S.pet.h;h+='</div><h3 class="grp" style="margin-top:12px">靈獸</h3><div class="grid">'+(S.realm<2||!noPet?[]:PETS).map((p,i)=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="tag">常備</span></h3><p>持有 '+(S.inv['eg'+i]||0)+'</p><div class="push"><button class="btn pri" data-a="buyegg" data-i="'+i+'" '+(S.stones>=PET_BUY&&hasRoom('eg'+i)?'':off(S.stones<PET_BUY?'靈石差 '+fmt(PET_BUY-S.stones):'儲物戒已滿'))+'>購買　'+fmt(PET_BUY)+' 靈石</button></div></div>').join('')
     +(S.pet.cur!=null?'<div class="card"><h3><span>出售靈寵：'+PETS[S.pet.cur][0]+'</span></h3><p>賣掉後失去加成與儲物戒 '+PET_RING+' 格，才能再養新的。</p><div class="push"><button class="btn stop" data-a="sellpet">賣出　'+fmt(PET_SELL)+' 靈石</button></div></div>':'')+'</div><div class="grid">';}
   h+='<div class="card wide"><h3><span>進貨</span></h3><p>每小時換一批貨與收購單（'+fmtLeft(left)+'後），貨色隨境界提高。'+(ITEMS[tc]?'天材地寶只常備目前境界所需的一種。':'')+'</p><div class="push"><button class="btn" data-a="mkref" '+(S.stones<mkRef()?off('靈石差 '+fmt(mkRef()-S.stones)):'')+'>立即換貨　'+fmt(mkRef())+' 靈石</button></div></div></div>';
-  if(S.mk.gl&&!hlLearned(1))h+='<h3 class="grp" style="margin-top:12px">功法</h3><div class="grid"><div class="card wide"><h3><span>功法：歸元術</span><span class="tag num">'+fmt(GL_PRICE)+' 靈石</span></h3><p>雲遊散修兜售的治療法訣，本小時限售。學會後修行・治療可施展「歸元術」：耗大量的氣引真元歸體，Rank 越高回得越多、耗氣略少。</p><div class="push"><button class="btn pri" data-a="buygl" '+(S.stones>=GL_PRICE?'':off('靈石差 '+fmt(GL_PRICE-S.stones)))+'>購買功法</button></div></div></div>';
+  if(S.mk.gl&&!hlLearned(1))h+='<h3 class="grp" style="margin-top:12px">功法</h3><div class="grid"><div class="card wide"><h3><span>功法：歸元術</span><span class="tag num">'+fmt(GL_PRICE)+' 靈石</span></h3><p>雲遊散修兜售的治療法訣，本小時限售。學會後修行・治療可施展「歸元術」：耗大量靈氣引真元歸體，生命滿了也能照常修習，Rank 越高回得越多、耗氣略少。</p><div class="push"><button class="btn pri" data-a="buygl" '+(S.stones>=GL_PRICE?'':off('靈石差 '+fmt(GL_PRICE-S.stones)))+'>購買功法</button></div></div></div>';
   if(!(S.rcp||{}).coffee&&have('cb')>0)h+='<h3 class="grp" style="margin-top:12px">食譜</h3><div class="grid"><div class="card wide"><h3><span>食譜：咖啡</span><span class="tag num">'+fmt(RCP_COST)+' 靈石</span></h3><p>學會後烹飪可「煮咖啡」：咖啡豆 ×2 煮一杯，喝下回復精 3，可連續飲用；偶爾會煮出特濃咖啡。食譜記在心裡，不佔儲物格。</p><div class="push"><button class="btn pri" data-a="buyrcp" '+(S.stones>=RCP_COST?'':off('靈石差 '+fmt(RCP_COST-S.stones)))+'>購買食譜</button></div></div></div>';
   if(isOpen('fate'))h+=fateHtml();
   return h;
