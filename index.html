@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.79';
+const VERSION='0.02.80';
 const PATCH_NOTES=[
+  ['0.02.80','2026-12-06',['角色頁的「技能」移到基本屬性下方：每個主技能顯示 Level 與經驗條、已學子技能數與最高 Rank；點技能名稱可展開各分組子技能的 Tier · Rank 與精通進度']],
   ['0.02.79','2026-12-06',['第一次在歷練戰敗後，修行頁新增分類「治療」（內容之後補上）','治療分類的開放訊息與說明改得幽默一點']],
   ['0.02.78','2026-12-06',['上方狀態加入生命提醒：低於 50%「輕傷」、低於 25%「重傷」（生命條閃爍）、低於 10%「命危」；只是提醒，不影響數值']],
   ['0.02.77','2026-12-06',['歷練戰敗重傷：同時進入疲憊、恍神、神識受損（氣精神各回到 20 才解除）']],
@@ -1342,6 +1343,7 @@ function charPanel(){
   h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界倍率 ×'+fmt1(realmM())+(tr?'　法寶 +'+tAt():'')+'</span></h3>'
     +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+fmt(attr(k))+'</b>'+(focKeys(S.realm).includes(k)?'<small>本境偏重</small>':'')+'</div>').join('')+'</div>'
     +'<p style="font-size:12.5px">每個大境界的屬性成長不同。本境界每升一層：'+gainTxt(AT_LAYER[S.realm])+'。'+(S.realm<TOP?'突破進入'+REALMS[S.realm+1]+'時：'+gainTxt(AT_BREAK[S.realm+1])+'。':'')+'境界倍率 ×'+fmt1(realmM())+'（每升一個大境界 ×'+RM_STEP+'）只乘在生命、傷害、防禦上。</p></div>';
+  h+=skillsCard();
   // only what the player has reached is shown, so the page does not spoil later content
   const known=SK.meditate.acts.filter(a=>!actLocked('meditate',a)),hidden=SK.meditate.acts.length-known.length;
   const cbt=isOpen('combat'),gear=isOpen('craft')||cbt;
@@ -1367,8 +1369,20 @@ function charPanel(){
     +row('兵器',w?iname(S.eq.w)+'　攻擊 +'+w.atk:'無')+row('護甲',ar?iname(S.eq.a)+'　防禦 +'+ar.def:'無')+row('法寶',tr?iname(S.eq.t)+(tLv(S.eq.t)?' +'+tLv(S.eq.t):'')+'　全屬性 +'+tAt()+'　天劫減免 '+tTr()+'%':'無')
     +row('自動服用',S.pill?ITEMS[S.pill].n+'（'+(S.inv[S.pill]||0)+'）':'未設定')
     +'<p style="font-size:12.5px">在儲物戒中裝備兵器、護甲、法寶，或設定自動服用的丹藥。</p></div>';
-  h+='<div class="card wide"><h3><span>技能</span></h3>'+Object.keys(NAME).filter(sk=>sk==='meditate'||isOpen(sk==='sword'||sk==='vit'?'combat':sk)).map(sk=>'<div class="row" style="margin-top:8px"><p style="color:var(--ink)">'+NAME[sk]+'</p><p class="num">Lv '+lv(sk)+' / 99</p></div>'+xpBar(sk)).join('')+'</div></div>';
+  h+='</div>';
   return h;
+}
+// 角色・技能: every main skill (Level + xp) with a summary of its learned sub-skills; tap a skill to list them by group (Tier · Rank + progress)
+const rkPct=(sk,a)=>{const m=mLv(sk,a.id),x=(S.mx[sk]||{})[a.id]||0;return m>=99?100:(x-lvXp[m])/(lvXp[m+1]-lvXp[m])*100;};
+function skillsCard(){
+  return '<div class="card wide"><h3><span>技能</span></h3>'+Object.keys(NAME).filter(sk=>sk==='meditate'||isOpen(sk==='sword'||sk==='vit'?'combat':sk)).map(sk=>{
+    const acts=(SK[sk]?SK[sk].acts:[]).filter(a=>!actLocked(sk,a)),k='sk'+sk,o=mdOpen[k],top=acts.length?Math.max(...acts.map(a=>mLv(sk,a.id))):0;
+    const head=acts.length?'<button class="nm" data-a="md" data-i="'+k+'" aria-expanded="'+!!o+'" style="color:var(--ink)">'+NAME[sk]+(o?' ▴':' ▾')+'</button>':'<p style="color:var(--ink)">'+NAME[sk]+'</p>';
+    let h='<div class="row" style="margin-top:10px">'+head+'<p class="num">Lv '+lv(sk)+' / 99</p></div>'+xpBar(sk)
+      +(acts.length?'<p class="num" style="font-size:12.5px;color:var(--ink2)">子技能 '+acts.length+' 項　最高 Rank '+top+'</p>':'');
+    if(o)[...new Set(acts.map(a=>a.grp))].forEach(g=>{h+='<p style="margin-top:6px;font-size:13px"><b>'+(g||NAME[sk])+'</b></p>'
+      +acts.filter(a=>a.grp===g).map(a=>'<div class="row" style="font-size:13px"><p>'+a.n+'</p><p class="num">'+tierTag(sk,a)+'Rank '+mLv(sk,a.id)+'</p></div><div class="bar qi" style="height:4px"><i style="width:'+rkPct(sk,a)+'%"></i></div>').join('');});
+    return h;}).join('')+'</div>';
 }
 function farmHtml(){
   const ps=S.farm.p,now=Date.now(),ready=farmReadyN(),free=ps.length<S.farm.n,c=PLOT_COST[S.farm.n-2];
