@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.86';
+const VERSION='0.02.87';
 const PATCH_NOTES=[
+  ['0.02.87','2026-12-06',['神遊進化後的名稱改為「神遊•造夢」']],
   ['0.02.86','2026-12-06',['治療（青帝印）的動畫與修行相同']],
   ['0.02.85','2026-12-06',['採集、洞府、煉製、歷練、圖鑑、坊市、仙緣、靈田開放，以及首次戰敗開放治療，日誌一律以【新功能】標注（開放視窗已有提示，不再重複跳出）']],
   ['0.02.84','2026-12-06',['領悟神遊、神遊進化為造夢時，日誌同樣以【新功能】標注並跳出提示','神遊升到 Lv 99 時日誌提醒可進化為造夢']],
@@ -429,7 +430,7 @@ const QG_IDLE=3*3600e3, QG_AUTO=3*60e3, QG_FATE_P=0.05;
 // each use takes 1 from whichever of 氣精神 is highest and heals 0.3% of 生命上限; Rank raises the chance of a double heal
 SK.heal={n:'治療',acts:[{id:0,n:'青帝印',lv:1,iv:3000,xp:30,grp:'治療'}]};
 const QD_P=0.01, HL_PCT=0.003, hlCrit=a=>mLv('heal',a.id)*0.005, hlLearned=id=>!!(S.hl||{})[id];
-SK.wander={n:'奇功',acts:[{id:0,n:'神遊',lv:1,iv:6000,xp:300,grp:'奇功'},{id:1,n:'造夢',lv:99,iv:6000,xp:300,grp:'奇功'}]};
+SK.wander={n:'奇功',acts:[{id:0,n:'神遊',lv:1,iv:6000,xp:300,grp:'奇功'},{id:1,n:'神遊•造夢',lv:99,iv:6000,xp:300,grp:'奇功'}]};
 const qgYg=a=>a.id?[0.25,3]:[0.15,1];// [chance, 因果] per round
 // each action group gets its own round-button icon (anvil for forged gear, rod for fishing …); groups not listed use the skill's icon
 const GRP_IC={'礦材':'pick','釣魚':'fish','養殖':'hive','丹藥':'pill','武器':'sword','法寶':'gourd','陣圖':'array','烹飪':'cook','靈物':'gem','煉體':'body'};
@@ -689,7 +690,7 @@ function addXp(sk,base){
   if(T)T.xp[sk]=(T.xp[sk]||0)+n;
   const after=lv(sk);
   if(after>before){L(NAME[sk]+' 升至 Lv '+after,'up');if(T)T.lvup[sk]=after;
-    if(sk==='wander'&&after>=99&&before<99&&S.qg&&S.qg.w&&!S.qg.z)L('【新功能】神遊已達 Lv 99：可在奇功頁進化為「造夢」','unlock');}
+    if(sk==='wander'&&after>=99&&before<99&&S.qg&&S.qg.w&&!S.qg.z)L('【新功能】神遊已達 Lv 99：可在奇功頁進化為「神遊•造夢」','unlock');}
   return n;
 }
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1208,8 +1209,8 @@ function skillPanel(sk){
     if(mg==='奇功'){const q=S.qg||{};if(!q.w)return h+'<div class="card wide"><p style="color:var(--ink2)">尚未領悟任何奇功。傳說靜極生悟，或福緣深厚者能得仙人點化。</p></div></div>';
       const L99=lv('wander'),a=SK.wander.acts[q.z?1:0],xpN=S.xp.wander||0,pc=L99>=99?100:(xpN-lvXp[L99])/(lvXp[L99+1]-lvXp[L99])*100,[p,n]=qgYg(a);
       return h+'<div class="card wide"><h3><span>奇功</span><span class="tag num">Lv '+L99+' / 99</span></h3><div class="bar"><i data-k="qg" style="width:'+pc+'%"></i></div>'
-        +'<p style="font-size:13px;color:var(--ink2)">'+(q.z?'造夢：心造幻境，因果紛至。':'神遊：神魂出竅，遊歷四方，偶結因果。')+'每次 '+Math.round(p*100)+'% 機率得因果 '+n+'。</p>'
-        +(!q.z&&L99>=99?'<div class="push"><button class="btn pri" data-a="evolve">神遊圓滿：進化為造夢</button></div>':'')+'</div>'+actCard('wander',a)+'</div>';}
+        +'<p style="font-size:13px;color:var(--ink2)">'+(q.z?'神遊•造夢：心造幻境，因果紛至。':'神遊：神魂出竅，遊歷四方，偶結因果。')+'每次 '+Math.round(p*100)+'% 機率得因果 '+n+'。</p>'
+        +(!q.z&&L99>=99?'<div class="push"><button class="btn pri" data-a="evolve">神遊圓滿：進化為神遊•造夢</button></div>':'')+'</div>'+actCard('wander',a)+'</div>';}
     if(mg==='煉體'&&isOpen('combat')){const A=SK.vit.acts,o=A.filter(a=>a.lv<=lv('vit')),l=A.filter(a=>a.lv>lv('vit'));
       return h+'<p class="wide" style="font-size:13px;color:var(--ink2)">以丹藥配合養殖產物淬鍊肉身，提升體魄（歷練的生命與防禦）。</p>'+o.concat(l.slice(0,1)).map(a=>actCard('vit',a)).join('')+moreLine(l.length-1,'項目')+'</div>';}}
   // grouped skills (採集, 煉製) show one group at a time; default to the running action's group
@@ -1653,7 +1654,7 @@ document.addEventListener('click',function(e){
     case 'fm':useFm(d.i);break;
     case 'notes':notesOpen=!notesOpen;break;
     case 'buyrcp':if(!(S.rcp||{}).coffee&&have('cb')>0&&S.stones>=RCP_COST){S.stones-=RCP_COST;(S.rcp||(S.rcp={})).coffee=1;L('學會食譜「咖啡」：烹飪可煮咖啡','up');}break;
-    case 'evolve':if(lv('wander')>=99&&S.qg&&S.qg.w&&!S.qg.z){S.qg.z=1;if(S.act&&S.act.sk==='wander')S.act.id=1;L('【新功能】奇功・神遊進化為「造夢」','unlock');}break;
+    case 'evolve':if(lv('wander')>=99&&S.qg&&S.qg.w&&!S.qg.z){S.qg.z=1;if(S.act&&S.act.sk==='wander')S.act.id=1;L('【新功能】奇功・神遊進化為「神遊•造夢」','unlock');}break;
     case 'brk':brkOpen=!brkOpen;break;
     case 'md':mdOpen[d.i]=!mdOpen[d.i];break;
     case 'closeModal':clearTimeout(bkTimer);bkPlaying=false;$('modal').innerHTML='';infoId=null;if(ulQueue.length)showUnlocks();break;
