@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.76';
+const VERSION='0.02.77';
 const PATCH_NOTES=[
+  ['0.02.77','2026-12-06',['歷練戰敗重傷：同時進入疲憊、恍神、神識受損（氣精神各回到 20 才解除）']],
   ['0.02.76','2026-12-06',['圖鑑大境界說明更新：屬性成長表、境界倍率只乘生命傷害防禦與靈氣上限、妖獸推估方式；每個境界列出進入時與每層的屬性成長']],
   ['0.02.75','2026-12-06',['歷練戰敗重傷：氣、精、神也降為 1']],
   ['0.02.74','2026-12-06',['上方角色狀態加上生命條（血），在氣精神上面']],
@@ -795,8 +796,8 @@ function round(){
     if(k){S.inv[k]--;if(S.inv[k]<=0)delete S.inv[k];S.hp=Math.min(maxHp(),S.hp+ITEMS[k].heal);if(T)T.pills=(T.pills||0)+1;}
     else if(!pillOut){pillOut=true;L('補給丹藥已用完','bad');}}
   if(S.hp<=0){
-    S.hp=1;S.en={q:1,j:1,s:1};if(T)T.died=(T.died||0)+1;// 重傷: 生命 and 氣精神 all left at 1
-    L('不敵'+z.m+'，重傷撤退','bad');stop();
+    S.hp=1;S.en={q:1,j:1,s:1};S.cond={q:true,j:true,s:true};if(T)T.died=(T.died||0)+1;// 重傷: 生命 and 氣精神 left at 1, all three conditions on (they lift at COND_END)
+    L('不敵'+z.m+'，重傷撤退：疲憊、恍神、神識受損','bad');stop();
   }else if(S.ar&&S.hp<maxHp()*S.ar/100){
     if(T)T.fled=(T.fled||0)+1;L('生命低於 '+S.ar+'%，自動撤退','bad');stop();}
   dirty=true;
@@ -1561,7 +1562,7 @@ function showOffline(t,ms){
   for(const id in t.items)li.push(ITEMS[id].n+' ×'+fmt(t.items[id]));
   if(t.fails)li.push('靈氣不足，行動失敗 '+t.fails+' 次');
   if(t.pills)li.push('歷練中服用丹藥 '+t.pills+' 顆');
-  if(t.died)li.push('途中重傷撤退，生命與氣精神只剩 1，之後停下');
+  if(t.died)li.push('途中重傷撤退，生命與氣精神只剩 1（疲憊、恍神、神識受損），之後停下');
   if(t.fled)li.push('生命過低自動撤退，之後停下');
   if(t.stop)li.push('途中'+t.stop+'，行動已停止');
   if(farmReadyN())li.push('靈田有 '+farmReadyN()+' 塊可收成');
