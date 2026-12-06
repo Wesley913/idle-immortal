@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.04';
+const VERSION='0.03.05';
 const PATCH_NOTES=[
+  ['0.03.05','2026-12-06',['天劫動畫播放時先不跳浮動提示，等結果出來才顯示，不再提前破題']],
   ['0.03.04','2026-12-06',['治療技能改用十字圖示']],
   ['0.03.03','2026-12-06',['煉製圖示改為煉丹爐']],
   ['0.03.02','2026-12-06',['妖獸重新平衡（歷練也要能掛機）：同級時小怪每場約掉 3% 生命、首領約 10%、稀有首領約 30%','前四區妖獸改為築基期（一、三、六、九層），不再是一碰就倒的練氣期；每隻約打 10 秒','首領比小怪高 3 層、稀有首領高 6 層，再加強血量與攻擊']],
@@ -717,8 +718,9 @@ function L(m,c){if(T)return;S.log.unshift({m,c:c||''});if(S.log.length>40)S.log.
 const TOAST_MS=3500,TOAST_MAX=3;let toasts=[],toastN=0;
 const toastKey=m=>{const k=m.match(/^(\S+) 升至 Lv/);return k?'lv'+k[1]:/^修為精進/.test(m)?'layer':m;};
 function toast(m){const k=toastKey(m);toasts=toasts.filter(x=>x.k!==k);toasts.push({m,k,t:Date.now(),n:++toastN});if(toasts.length>TOAST_MAX)toasts.shift();drawToasts();}
-function drawToasts(){const el=$('toasts');if(!el)return;el.innerHTML=toasts.map(x=>'<div class="toast">'+x.m+'</div>').join('');}
-function expireToasts(){const n=toasts.length;toasts=toasts.filter(x=>Date.now()-x.t<TOAST_MS);if(toasts.length!==n)drawToasts();}
+// while 天劫 plays, toasts wait (hidden, clock held) so they do not give the outcome away
+function drawToasts(){const el=$('toasts');if(!el)return;el.innerHTML=bkPlaying?'':toasts.map(x=>'<div class="toast">'+x.m+'</div>').join('');}
+function expireToasts(){if(bkPlaying)return;const n=toasts.length;toasts=toasts.filter(x=>Date.now()-x.t<TOAST_MS);if(toasts.length!==n)drawToasts();}
 function addItem(id,n){clSeen('i',id);S.inv[id]=(S.inv[id]||0)+n;if(T)T.items[id]=(T.items[id]||0)+n;}
 function addStones(n){S.stones+=n;if(T)T.stones+=n;}
 // 靈氣上限 grows with realm and layer: always enough for this layer's cost and, at layer 10, the breakthrough
@@ -993,7 +995,7 @@ function showBreak(){
   const hitLine=k=>{if(!k)return '天雷將至⋯⋯';const p=at(k-1),c=at(k),dq=p.qi-c.qi;
     return '生命 −'+(p.hp-c.hp)+(dq>0?'，靈氣 −'+fmt(dq)+'（靈氣護體）':'，靈氣耗盡，全額承受');};
   const row=(k,v)=>'<li>'+k+'　<b class="num">'+v+'</b></li>';
-  const end=()=>{let h;const was=bkPlaying;bkPlaying=false;
+  const end=()=>{let h;const was=bkPlaying;bkPlaying=false;if(was){toasts.forEach(x=>x.t=Date.now());drawToasts();}
     if(b.res==='ok')h='<h3>突破成功！踏入'+REALMS[A.realm]+'</h3><ul>'+row('生命上限',B.mh+' → '+A.mh)+row('屬性',gainTxt(AT_BREAK[A.realm]))+row('靈氣上限',fmt(B.qm)+' → '+fmt(A.qm))+'</ul>';
     else if(b.res==='trib')h='<h3>天劫未過，不支倒地</h3><ul>'+row('承受天雷',b.strikes.length+' / '+n+' 道')+row('修為',REALMS[B.realm]+' '+layerName(B.layer)+' → '+layerName(A.layer))+row('氣精神','耗盡（疲憊、恍神、神識受損）')+'</ul>';
     else h='<h3>突破失敗</h3><ul>'+(n?row('天劫','已扛過 '+n+' 道'):'')+row('成功率',b.ch+'%，未能突破')+row('生命','降至 '+A.hp)+row('氣精神','耗盡（疲憊、恍神、神識受損）')+'</ul>';
@@ -1005,7 +1007,7 @@ function showBreak(){
   showBreak.end=end;
   if(still||!n){end();return;}
   // hold page redraws until the result shows, so the header does not give the outcome away
-  bkPlaying=true;frame(0);
+  bkPlaying=true;drawToasts();frame(0);
 }
 // 坊市: the current realm's 天材地寶 is always stocked; 4 other goods rotate every hour (or refresh for stones)
 const MK_MS=3600e3, mkRef=()=>Math.round(50*Math.pow(4,S.realm)), mkPrice=id=>USEIT[id]?Math.round(USEIT[id][3]*Math.pow(3,S.realm)):ITEMS[id].p*3;
