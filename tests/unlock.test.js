@@ -14,10 +14,12 @@ for(let x=0;d.lv('meditate')<6;x+=10)S.xp.meditate=x;S.layer=2;d.advance(500);as
 S.layer=3;d.advance(500);
 assert(S.ul.gather&&!S.ul.codex&&!S.ul.craft&&els.modal.innerHTML.includes('新功能開放')&&els.modal.innerHTML.includes('採集'),'gather open');
 go({a:'closeModal'});go({tab:'meditate'});assert(tabs().includes('data-tab="gather"'));
-// 六層 → 圖鑑; 九層 + Lv 8 → 洞府 + 煉製 together in one popup
-go({a:'closeModal'});S.layer=6;d.advance(500);assert(S.ul.codex&&!S.ul.home,'codex at 6');go({a:'closeModal'});
-for(let x=0;d.lv('meditate')<8;x+=10)S.xp.meditate=x;S.layer=9;d.advance(500);
-assert(S.ul.home&&S.ul.craft&&els.modal.innerHTML.includes('洞府')&&els.modal.innerHTML.includes('煉製'),'two at once');
+// 六層 → 圖鑑; 九層 → 煉製; 築基 → 歷練, 三層 洞府, 六層 坊市
+go({a:'closeModal'});S.layer=6;d.advance(500);assert(S.ul.codex&&!S.ul.craft,'codex at 6');go({a:'closeModal'});
+S.layer=9;d.advance(500);assert(S.ul.craft&&!S.ul.home&&!S.ul.market&&els.modal.innerHTML.includes('煉製'),'craft at 9');go({a:'closeModal'});
+S.realm=1;S.layer=1;d.advance(500);assert(S.ul.combat&&!S.ul.home,'combat at 築基');go({a:'closeModal'});
+S.layer=3;d.advance(500);assert(S.ul.home&&!S.ul.market,'home at 築基三層');go({a:'closeModal'});
+S.layer=6;d.advance(500);assert(S.ul.market,'market at 築基六層');go({a:'closeModal'});S.realm=0;
 // 築基 → 歷練, 金丹 → 靈田 (home shows farm only then)
 go({tab:'home'});assert(!els.panel.innerHTML.includes('靈田'));
 S.realm=1;d.advance(500);assert(S.ul.combat&&!S.ul.farm);S.realm=2;d.advance(500);assert(S.ul.farm);go({tab:'home'});assert(els.panel.innerHTML.includes('靈田'));
