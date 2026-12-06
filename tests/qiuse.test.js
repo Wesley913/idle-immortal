@@ -27,6 +27,10 @@ console.log('qi use ok');
  S.qi=1;S.act.prog=0;d.advance(1000);Math.random=R;assert(S.act===null&&S.log[0].m==='靈氣不足，撤出歷練'&&S.qi===1,'retreat '+JSON.stringify(S.act));
  S.qi=0;d.fight(0);assert(S.act===null&&S.log[0].m==='靈氣不足，無法歷練','cannot set out');
  go({tab:'combat'});assert(els.panel.innerHTML.includes('耗靈氣'));}
+// 探索 with no monster also costs 靈氣; short of it, pull out
+{S.hp=d.maxHp();S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};S.cm=null;S.qi=1000;Math.random=()=>0.99;d.advance(3000);
+ assert(S.qi<1000,'explore pays '+S.qi);S.cm=null;S.act.rp=0;S.qi=0;d.advance(3000);Math.random=R;
+ assert(S.act===null&&S.log[0].m==='靈氣不足，撤出歷練','explore retreat '+JSON.stringify(S.act));}
 console.log('combat qi ok');
 // 靈氣調度 removed: short of qi an action is refused (never switched to 修行); qi alone never raises a layer
 {go({a:'stop'});S.realm=0;S.layer=3;S.en={j:100,q:100,s:100};S.cond={q:false,j:false,s:false};S.inv={};S.xp.meditate=0;

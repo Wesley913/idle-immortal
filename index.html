@@ -176,8 +176,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.29';
+const VERSION='0.03.30';
 const PATCH_NOTES=[
+  ['0.03.30','2026-12-06',['歷練的普通探索（每 3 秒一次，沒遇到妖獸時）也消耗靈氣，金額與出手一次相同；靈氣不足就撤出歷練']],
   ['0.03.29','2026-12-06',['妖獸森林妖獸加強，拉開與幽暗山谷的差距：生命 115→166、攻擊 9→12（前三區生命約 25→84→166，攻擊 3→7→12）']],
   ['0.03.28','2026-12-06',['幽暗山谷妖獸強度 ×1.2：生命 70→84、攻擊 6→7.2']],
   ['0.03.27','2026-12-06',['英文第二階段（日誌）：修行日誌與角落提示的訊息全部有英文，例如升級、突破、天劫、歷練掉落、坊市買賣、靈田、靈寵']],
@@ -858,7 +859,7 @@ const heat=()=>(S.act&&S.act.t==='combat'&&S.act.heat)||0, heatTier=h=>h>=HEAT_M
 // a fight; both 時間條 start at 0 so a new monster never strikes instantly
 function encounter(e){const en=ZONES[S.act.z].enc[e];S.cm={hp:en.hp,e,g:[0,0]};S.act.prog=0;
   if(e!=='mob')L((e==='rare'?'稀有首領「':'首領「')+en.m+'」現身！','up');}
-function explore(){const A=S.act;A.heat=Math.min(HEAT_MAX,(A.heat||0)+HEAT_STEP);const t=heatTier(A.heat),r=Math.random();
+function explore(){const A=S.act;if(S.qi<cQi()){if(T)T.fled=(T.fled||0)+1;L('靈氣不足，撤出歷練','bad');stop();return;}payQi();A.heat=Math.min(HEAT_MAX,(A.heat||0)+HEAT_STEP);const t=heatTier(A.heat),r=Math.random();
   if(t===2&&r<RARE_P)encounter('rare');
   else if(t>=1&&r<(t===2?RARE_P:0)+BOSS_P)encounter('boss');
   else if(Math.random()<MOB_P)encounter('mob');}
@@ -1354,7 +1355,7 @@ function combatPanel(){
     if(z)h+='<div class="fight"><div><small>你</small><div class="bar hp"><i id="phb" style="width:'+Math.max(0,hp/mh*100)+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
       +'<div><small>'+(z.e==='rare'?'稀有首領　':z.isBoss?'首領　':'')+z.m+'<span id="dmg"></span></small><div class="bar hp"><i id="mhb" style="width:'+Math.max(0,S.cm.hp/z.hp*100)+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(S.cm.hp))+' / '+z.hp+'</small></div></div>';
     else h+='<p class="num">探索中……</p>';
-    h+='<p class="num" style="font-size:12.5px">'+(S.qi>=cQi()?'每次出手與挨打各耗靈氣 '+fmt(cQi()):'<span class="short">靈氣不足，下一擊前會撤退</span>')+'</p>';
+    h+='<p class="num" style="font-size:12.5px">'+(S.qi>=cQi()?'每次探索、出手與挨打各耗靈氣 '+fmt(cQi()):'<span class="short">靈氣不足，下一擊前會撤退</span>')+'</p>';
     h+='<p style="font-size:12.5px">歷練越久熱度越高（每 '+EXPLORE_MS/1000+' 秒探索 +'+HEAT_STEP+'，擊敗小怪 +'+HEAT_KILL+'）；撤退、重傷或自動撤退，熱度歸零。</p></div>';
   }
   // per-mob 生命 cost for you now (average hits, no crit swings): <1.5% easy, <4.5% fair, else risky
