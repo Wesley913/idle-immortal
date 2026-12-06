@@ -8,7 +8,7 @@ d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
 // four craft groups
 go({tab:'craft'});const h=els.panel.innerHTML;['丹藥','武器','法寶','陣圖'].forEach(g=>assert(h.includes('data-g="'+g+'"'),g));
 // 法寶: craft from loot + ore, equip raises every attribute
-S.inv={l0:3,o0:4};S.en={j:100,q:100,s:100};go({a:'start',sk:'craft',id:'300'});{const R=Math.random;Math.random=()=>0.99;d.advance(5000);Math.random=R;}assert(S.inv.t0>=1&&!(S.inv.l0>0),'crafted '+JSON.stringify(S.inv));
+S.inv={lj0:3,o0:4};S.en={j:100,q:100,s:100};go({a:'start',sk:'craft',id:'300'});{const R=Math.random;Math.random=()=>0.99;d.advance(5000);Math.random=R;}assert(S.inv.t0>=1&&!(S.inv.lj0>0),'crafted '+JSON.stringify(S.inv));
 go({tab:'char'});const base=+els.panel.innerHTML.match(/根骨・[^<]*<\/small><b class="num">(\d+)/)[1];const hp0=d.maxHp();
 go({a:'equip',i:'t0'});assert(S.eq.t==='t0','equipped');
 go({tab:'char'});const after=+els.panel.innerHTML.match(/根骨・[^<]*<\/small><b class="num">(\d+)/)[1];

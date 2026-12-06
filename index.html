@@ -176,8 +176,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.24';
+const VERSION='0.03.25';
 const PATCH_NOTES=[
+  ['0.03.25','2026-12-06',['護身玉佩（Tier 1 法寶）材料改為下品靈晶 ×3、凡鐵礦 ×4（原本要歷練的狼牙），練氣期就能煉製']],
   ['0.03.24','2026-12-06',['陣圖與靈物在煉製開放時就能做第一項：殺伐陣圖、洗髓靈乳改為煉製 Lv 1（原本 Lv 10）']],
   ['0.03.23','2026-12-06',['功能開放重排：練氣期第 3／6／9 層開放採集、煉製、坊市；築基期第 3／6／9 層開放歷練、煉體、洞府；圖鑑在突破到築基期時開放','煉體改為獨立開放（原本隨歷練一起）；已開放的功能不受影響']],
   ['0.03.22','2026-12-06',['煉製改為練氣期第 9 層開放（與洞府交換）；洞府改為築基期第 3 層、坊市改為築基期第 6 層開放','練氣突破築基所需的洗髓靈乳，可用煉製・靈物自行煉出；已開放的功能不受影響']],
@@ -511,7 +512,7 @@ pills.push({id:51,n:'破境丹',lv:45,iv:8000,xp:240,inp:{h3:6,h4:3},out:'pj',gr
 const TRS=['護身玉佩','青銅鈴','寒玉珠','赤焰葫蘆','星辰鏡','玄金印','幽冥幡','紫雷鐘','混沌珠'], TAT=[3,6,10,15,22,30,40,52,66], TRES=[5,8,12,16,20,25,30,35,40];
 const trs=[];
 for(let i=0;i<NT;i++){ITEMS['t'+i]={n:TRS[i],k:'trs',p:LP[i]*5,at:TAT[i],tr:TRES[i]};
-  trs.push({id:300+i,n:TRS[i],lv:LV[i],iv:5000,xp:Math.round(FX[i]*1.5),inp:{['l'+i]:3,['o'+i]:4},out:'t'+i,grp:'法寶'});}
+  trs.push({id:300+i,n:TRS[i],lv:LV[i],iv:5000,xp:Math.round(FX[i]*1.5),inp:{[i?'l'+i:'lj0']:3,['o'+i]:4},out:'t'+i,grp:'法寶'});}// Tier 1 uses 下品靈晶 (ore byproduct) so it can be made in 練氣
 // 陣圖: combat consumables, one active at a time, burn down only while fighting (ids 400+)
 const FM_MS=10*60000;
 const FMS=[{n:'殺伐陣圖',e:'傷害 +30%',lv:1,inp:{l1:2,o1:4}},{n:'金剛陣圖',e:'受到傷害 −30%',lv:25,inp:{l2:2,o2:4}},{n:'聚寶陣圖',e:'掉落與靈石 +50%',lv:40,inp:{l3:2,h3:4}}];
