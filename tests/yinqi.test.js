@@ -15,3 +15,12 @@ go({tab:'char'});assert($('active').innerHTML.includes('data-i="y"')&&$('active'
 go({a:'cond',i:'y'});assert($('modal').innerHTML.includes('剩餘')&&$('modal').innerHTML.includes('還剩')&&$('modal').innerHTML.includes('20 靈氣'),'info');
 S.yq=Date.now()-1;assert(run()===base,'expired');go({tab:'char'});assert(!$('active').innerHTML.includes('引氣中'),'tag gone');
 Math.random=R;console.log('yinqi ok');
+// offline: 引氣 left when you leave keeps working for 修煉 replayed while away, and runs out on time
+{const away=(yqMin)=>{const s=JSON.parse(JSON.stringify(d.S)),now=Date.now();
+   Object.assign(s,{t:now-20*60000,qi:0,realm:8,layer:10,yq:now-20*60000+yqMin*60000,en:{j:100,q:100,s:100},cond:{q:false,j:false,s:false},act:{t:'skill',sk:'meditate',id:0,prog:0}});
+   Math.random=()=>0.99;d.boot(s);Math.random=R;return d.S.qi;};
+ const none=away(0),five=away(5);
+ assert(five>none,'offline bonus '+none+' -> '+five);
+ const yqEnd=d.S.yq,full=away(20);assert(five-none<(full-none)/3,'only the first 5 of 20 min '+(five-none)+' / '+(full-none));d.S.yq=yqEnd;
+ assert(d.S.yq<Date.now(),'ran out while away');}
+console.log('yinqi offline ok');

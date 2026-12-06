@@ -177,8 +177,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.33';
+const VERSION='0.03.34';
 const PATCH_NOTES=[
+  ['0.03.34','2026-12-07',['引氣丹離線也生效：離線時若仍在修煉，剩餘的引氣時間內每次修煉照樣 +20 靈氣，時間照樣倒數']],
   ['0.03.33','2026-12-07',['移除自動服藥：歷練中不再自動吃丹藥，生命偏低要自己從儲物戒服用','Tier 1 丹藥「回春丹」改為「引氣丹」：服用後 5 分鐘內，修煉每完成一次額外 +20 靈氣；連續服用時間疊加，依現實時間倒數','狀態列出現「引氣中」，點開可看剩餘時間與效果']],
   ['0.03.32','2026-12-07',['狀態列的標籤（疲憊、恍神、神識受損、分心、生命偏低）可以點，跳出成因、效果與解除方法']],
   ['0.03.31','2026-12-06',['釣魚沒上鉤也累積精通：每次拋竿都加精通經驗，Rank 速度與採集相近（原本只有 3% 上鉤時才加，約慢 40 倍）；採集經驗與魚獲仍只在上鉤時給']],
@@ -420,7 +421,9 @@ function levelOf(xp){for(let l=99;l>1;l--)if(xp>=lvXp[l])return l;return 1;}
 
 /* ---------- data ---------- */
 // 引氣丹: for YQ_MS of real time, every finished 修煉 gives +YQ_QI 靈氣; eating more adds time
-const YQ_QI=20, YQ_MS=5*60000, yqLeft=()=>Math.max(0,(S.yq||0)-Date.now());
+// simNow: the replayed clock while settling offline time (null = live), so 引氣 runs out on time even while away
+let simNow=null;
+const YQ_QI=20, YQ_MS=5*60000, yqLeft=()=>Math.max(0,(S.yq||0)-(simNow??Date.now()));
 const HERB=['靈草','凝露草','赤陽花','雪蓮','千年靈芝','九轉仙草','冥河蓮','紫雷竹','混沌青蓮'];
 const ORE=['凡鐵礦','青銅礦','寒鐵礦','赤銅礦','星隕鐵','玄金礦','幽冥石','紫雷晶','混沌神鐵'];
 const PILL=['引氣丹','凝露丹','赤陽丹','雪蓮丹','靈芝丹','九轉丹','冥蓮丹','紫雷丹','混沌丹'];
@@ -820,7 +823,7 @@ function complete(sk,a){
     if(a.out[0]==='o'&&Math.random()<BYP_STONE*luckDrop())addStones(Math.round(ITEMS[a.out].p*5*luckStone()));}
   if(a.qi&&!S.cond.s){let q=Math.round(a.qi*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100))*dbl;
     addQi(q);}
-  spend(ek(sk,a));updCond();if(sk==='meditate'){S.hp=Math.min(maxHp(),S.hp+mdHeal(a));if(yqLeft()&&!S.cond.s)addQi(YQ_QI);// shortcut: offline replay runs at today's clock, so 引氣 time that passed while away gives nothing; store per-step time if that matters
+  spend(ek(sk,a));updCond();if(sk==='meditate'){S.hp=Math.min(maxHp(),S.hp+mdHeal(a));if(yqLeft()&&!S.cond.s)addQi(YQ_QI);
     gain('q',0.5*(1+gdV(0)/100));gain('j',1);if(Math.random()<SHEN_P*(1+gdV(3)/100))gain('s',0.5);
     const g=S.gd||(S.gd={}),z0=gdZ(a.id);g[a.id]=(g[a.id]||0)+1;const t=gdSt(a.id);if(gdZ(a.id)>z0&&t&&gdZ(a.id)===t[0])L(a.n+' 功底'+t[1]+'：'+GD[a.id][0]+' '+(GD[a.id][1]>0?'+':'')+gdV(a.id)+GD[a.id][2],'up');}
   if(isTb(sk,a))S.hp-=tbCost(a);
@@ -940,7 +943,7 @@ function step(dt){
     else while(S.act===A&&S.cm&&A.prog>=TURN_MS){A.prog-=TURN_MS;turn();}
   }
 }
-function advance(ms){while(ms>0){const d=Math.min(ms,500);step(d);ms-=d;}}
+function advance(ms){while(ms>0){const d=Math.min(ms,500);step(d);ms-=d;if(simNow!==null)simNow+=d;}}
 
 /* ---------- actions ---------- */
 function start(sk,id){
@@ -1688,7 +1691,7 @@ const COND_HELP={q:['疲憊','氣力（氣）耗盡。','行動變慢 1/3。','�
   s:['神識受損','神識（神）耗盡。','修行無法獲得靈氣。','神回到 '+COND_END+' 解除：靜坐或神遊每分鐘 +1，修行有機會 +0.5；養神丹可直接補。'],
   d:['分心','精低於 60 時，修行以外的行動有機率分心，精越低機率越高；同一個技能連做 10 分鐘後精會開始下降。','分心的那次'+DIS_FX+'。','精回到 60 以上就不會分心：修行每次 +1，靜坐或神遊每分鐘 +2；清心香可直接補。'],
   h:['生命偏低','生命低於上限的一半（輕傷 50%、重傷 25%、命危 10%）。','歷練中不會自己回血，生命歸零就重傷撤退。','從儲物戒服用回復丹藥；修行每次少量回復，神遊緩慢回復。']};
-const condInfo=k=>{const c=k==='y'?['引氣中','服用引氣丹。','修煉每完成一次，額外獲得 '+YQ_QI+' 靈氣（神識受損時沒有）。','還剩 '+fmtLeft(yqLeft())+'，依現實時間倒數，離線也會流逝；再服用一顆延長 '+YQ_MS/60000+' 分鐘。']:COND_HELP[k];if(!c)return;
+const condInfo=k=>{const c=k==='y'?['引氣中','服用引氣丹。','修煉每完成一次，額外獲得 '+YQ_QI+' 靈氣（神識受損時沒有）。','還剩 '+fmtLeft(yqLeft())+'，依現實時間倒數，離線時照樣倒數，期間在修煉也照樣生效；再服用一顆延長 '+YQ_MS/60000+' 分鐘。']:COND_HELP[k];if(!c)return;
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>'+c[0]+'</h3><ul>'+(k==='y'?['來源','效果','剩餘']:['成因','效果','解除']).map((t,i)=>'<li><b>'+t+'</b>　'+c[i+1]+'</li>').join('')+'</ul><button class="btn pri" data-a="closeModal">知道了</button></div>';};
 const stLine=()=>{const warn=(t,k)=>'<button class="tag" data-a="cond" data-i="'+k+'" aria-label="'+t+'，查看說明" style="background:var(--warn-tint);color:var(--warn)">'+t+'</button>';
   const on=COND.filter(([e])=>S.cond[e]).map(([e,n,d])=>warn(n+'：'+d,e));
@@ -1840,7 +1843,7 @@ function boot(data){
   if(!o)S.hp=maxHp();
   const el=Date.now()-(S.t||Date.now());
   if(el>0){
-    if(el>60000){T=newT();advance(Math.min(el,MAX_OFFLINE));const t=T;T=null;S.t=Date.now();render();showOffline(t,el);}
+    if(el>60000){T=newT();simNow=Date.now()-el;advance(Math.min(el,MAX_OFFLINE));simNow=null;const t=T;T=null;S.t=Date.now();render();showOffline(t,el);}
     else advance(el);
   }
   last=Date.now();
@@ -1849,7 +1852,7 @@ function boot(data){
   render();
   setInterval(function(){
     const now=Date.now();let dt=now-last;last=now;if(dt<0)dt=0;
-    if(dt>60000){T=newT();advance(Math.min(dt,MAX_OFFLINE));const t=T;T=null;showOffline(t,dt);}
+    if(dt>60000){T=newT();simNow=Date.now()-dt;advance(Math.min(dt,MAX_OFFLINE));simNow=null;const t=T;T=null;showOffline(t,dt);}
     else advance(dt);
     S.t=now;
     // farm timers: refresh the home tab each second, elsewhere only when the ready count changes (tab badge)
@@ -1864,7 +1867,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
