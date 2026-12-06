@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.81';
+const VERSION='0.02.82';
 const PATCH_NOTES=[
+  ['0.02.82','2026-12-06',['青帝印：生命已滿時自動停下，不再扣氣精神']],
   ['0.02.81','2026-12-06',['修行・治療開放後，釣魚時有機會釣到「青帝印」，領悟治療子技能','青帝印：每次從氣精神中目前最高的一項扣 1，回復生命上限 0.3%；Rank 越高越容易爆擊（回復 ×2，每 Rank +0.5%）','角色頁技能列表加入治療']],
   ['0.02.80','2026-12-06',['角色頁的「技能」移到基本屬性下方：每個主技能顯示 Level 與經驗條、已學子技能數與最高 Rank；點技能名稱可展開各分組子技能的 Tier · Rank 與精通進度']],
   ['0.02.79','2026-12-06',['第一次在歷練戰敗後，修行頁新增分類「治療」（內容之後補上）','治療分類的開放訊息與說明改得幽默一點']],
@@ -692,6 +693,7 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function hasInputs(a){if(!a.inp)return true;for(const k in a.inp)if(have(k)<a.inp[k])return false;return true;}
 let qiWarn=false;
 function complete(sk,a){
+  if(sk==='heal'&&S.hp>=maxHp())return '生命已滿';
   if(!hasInputs(a))return '材料不足';
   if(!outRoom(a))return '儲物戒已滿';
   // 釣魚 never costs 精; casts quietly restore it (and 神): a little on an empty cast, a lot on a catch (not shown to the player on purpose)

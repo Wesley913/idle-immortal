@@ -18,5 +18,6 @@ assert(Math.abs(S.hp-(10+d.maxHp()*0.003))<1e-6,'heals 0.3% '+S.hp);
 S.hp=10;Math.random=()=>0;d.advance(3000);Math.random=R;assert(Math.abs(S.hp-(10+d.maxHp()*0.006))<1e-6,'crit ×2 '+S.hp);
 // nothing left to pay: no heal
 S.en={q:0.5,j:0.5,s:0.5};S.hp=10;d.advance(3000);assert(S.hp===10,'no 氣精神, no heal');
+S.en={q:50,j:50,s:50};S.hp=d.maxHp();d.start('heal',0);d.advance(3000);assert(S.act===null&&S.en.j>=50&&S.log.slice(0,3).some(e=>e.m.startsWith('生命已滿')),'stops when full '+JSON.stringify([S.act,S.en,S.log[0]]));
 go({tab:'char'});assert(els.panel.innerHTML.includes('治療'),'char skills');
 console.log('heal ok');
