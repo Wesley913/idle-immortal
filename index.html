@@ -175,8 +175,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.17';
+const VERSION='0.03.18';
 const PATCH_NOTES=[
+  ['0.03.18','2026-12-06',['坊市「收購」標題旁顯示換單倒數']],
   ['0.03.17','2026-12-06',['歷練改為靈氣不足立刻撤退（不再攻擊減半、受傷加重）；靈氣不足也無法出戰','釣魚是特殊項目，不消耗靈氣']],
   ['0.03.16','2026-12-06',['採集、煉製改為靈氣不足就停下（不再以 70% 失敗率硬做、白白耗掉材料）；靈氣不足也無法開始，與煉體一致']],
   ['0.03.15','2026-12-06',['煉製・武器：兵器與護甲改依階級交錯排列，同階的兵器與護甲顯示同一個 Tier（原本護甲排在全部兵器之後，Tier 變成 10～18）']],
@@ -1521,7 +1522,7 @@ function marketPanel(){mkCheck();
   let h='<div class="head"><h2>'+ic('market')+'坊市</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div><div class="grid">';
   if(ITEMS[tc])h+=row(tc,null,TC_P[S.realm],'data-a="buytc"');
   h+=S.mk.g.map((g,i)=>row(g.i,g.n,mkPrice(g.i),'data-a="buy" data-i="'+i+'"')).join('');
-  h+='</div><h3 class="grp" style="margin-top:12px">收購</h3><div class="grid">'+(S.mk.b||[]).map((b,k)=>{const it=ITEMS[b.i],have=S.inv[b.i]||0,pr=Math.round(it.p*b.m);
+  h+='</div><h3 class="grp" style="margin-top:12px">收購　<span class="num" style="font-family:var(--font-b);font-size:13px;font-weight:400">'+fmtLeft(left)+'後換單</span></h3><div class="grid">'+(S.mk.b||[]).map((b,k)=>{const it=ITEMS[b.i],have=S.inv[b.i]||0,pr=Math.round(it.p*b.m);
     return '<div class="card"><h3><button class="nm" data-a="info" data-i="'+b.i+'">'+it.n+'</button><span class="tag num">'+(b.n?'收 '+b.n:'已收滿')+'</span></h3><p class="num">每件 '+fmt(pr)+' 靈石（原價 ×'+b.m.toFixed(1)+'）　持有 '+fmt(have)+'</p>'
       +'<div class="push row" style="justify-content:flex-start;gap:8px"><button class="btn pri" data-a="bid" data-k="'+k+'" data-n="1" '+(have&&b.n?'':off(have?'已收滿':'沒有這項道具'))+'>賣 1</button><button class="btn" data-a="bid" data-k="'+k+'" data-n="all" '+(have&&b.n?'':off(have?'已收滿':'沒有這項道具'))+'>全賣（'+Math.min(have,b.n)+'）</button></div></div>';}).join('')+'</div><div class="grid">';
   // eggs are only on sale from 金丹期 while no pet is kept or hatching; the sell card shows whenever there is a pet
@@ -1806,7 +1807,7 @@ function boot(data){
     else advance(dt);
     S.t=now;
     // farm timers: refresh the home tab each second, elsewhere only when the ready count changes (tab badge)
-    if(now-lastFarm>=1000){lastFarm=now;const r=farmReadyN();if(r!==lastReady||(tab==='home'&&(S.farm.p.length||upCdOn())))dirty=true;lastReady=r;}
+    if(now-lastFarm>=1000){lastFarm=now;const r=farmReadyN();if(r!==lastReady||(tab==='home'&&(S.farm.p.length||upCdOn()))||tab==='market')dirty=true;lastReady=r;}
     if(dirty)render();else live();
   },200);
   if(window.requestAnimationFrame)requestAnimationFrame(frame);
