@@ -129,6 +129,7 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .rk0{--rk:var(--good)}.rk1{--rk:var(--gold-a)}.rk2{--rk:var(--warn)}.card.rk0,.card.rk1,.card.rk2{box-shadow:inset 4px 0 0 var(--rk)}
 .tag.rk0,.tag.rk1,.tag.rk2{background:color-mix(in srgb,var(--rk) 14%,transparent);color:var(--rk)}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.badge{border:1.5px dashed var(--gold-a);color:var(--gold-a);background:color-mix(in srgb,var(--gold) 12%,transparent);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}.badge small{font-weight:400;color:var(--ink2);font-size:12px}
+.stl button.tag{border:0;font-family:inherit;cursor:pointer}
 .tag{font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--tag-bg);color:var(--tag-ink);white-space:nowrap}
 .tag.hi{background:var(--act);color:var(--on-act)}
 .wide{grid-column:1/-1}
@@ -176,8 +177,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.31';
+const VERSION='0.03.32';
 const PATCH_NOTES=[
+  ['0.03.32','2026-12-07',['狀態列的標籤（疲憊、恍神、神識受損、分心、生命偏低）可以點，跳出成因、效果與解除方法']],
   ['0.03.31','2026-12-06',['釣魚沒上鉤也累積精通：每次拋竿都加精通經驗，Rank 速度與採集相近（原本只有 3% 上鉤時才加，約慢 40 倍）；採集經驗與魚獲仍只在上鉤時給']],
   ['0.03.30','2026-12-06',['歷練的普通探索（每 3 秒一次，沒遇到妖獸時）也消耗靈氣，金額與出手一次相同；靈氣不足就撤出歷練']],
   ['0.03.29','2026-12-06',['妖獸森林妖獸加強，拉開與幽暗山谷的差距：生命 115→166、攻擊 9→12（前三區生命約 25→84→166，攻擊 3→7→12）']],
@@ -1682,11 +1684,20 @@ function renderPanel(){
 const enLine=()=>'<div class="enl"><div class="en"><small>血</small><div class="bar hp'+(hpWarn()&&hpWarn()[0]<=0.25?' low':'')+'" role="img" aria-label="生命 '+Math.floor(S.hp)+' / '+maxHp()+'"><i id="enh" style="width:'+Math.min(100,S.hp/maxHp()*100)+'%"></i></div></div>'+EN.map(([e,n])=>'<div class="en"><small>'+n+'</small><div class="bar en-'+e+'" role="img" aria-label="'+n+' '+Math.floor(S.en[e])+'"><i id="en'+e+'" style="width:'+S.en[e]/EN_MAX*100+'%"></i></div></div>').join('')+'</div>';
 // 生命 reminder only (no effect on numbers): below 50% 輕傷, 25% 重傷 (bar flashes), 10% 命危
 const HP_WARN=[[0.1,'命危'],[0.25,'重傷'],[0.5,'輕傷']], hpWarn=()=>HP_WARN.find(x=>S.hp<maxHp()*x[0]);
-const stLine=()=>{const warn=t=>'<span class="tag" style="background:var(--warn-tint);color:var(--warn)">'+t+'</span>';
-  const on=COND.filter(([e])=>S.cond[e]).map(([e,n,d])=>warn(n+'：'+d));
-  const hw=hpWarn();if(hw)on.unshift(warn(hw[1]+' '+Math.ceil(S.hp/maxHp()*100)+'%'));
+// tap a 狀態 tag for its cause, effect and cure: [title, cause, effect, cure]
+const DIS_FX='經驗減半、不會雙倍、掉落減半';
+const COND_HELP={q:['疲憊','氣力（氣）耗盡。','行動變慢 1/3。','氣回到 '+COND_END+' 解除：靜坐或神遊每分鐘 +5，其他時候每分鐘 +2；回氣丹可直接補。'],
+  j:['恍神','精神（精）耗盡。','每次行動都分心：'+DIS_FX+'。','精回到 '+COND_END+' 解除：修行每次 +1，靜坐或神遊每分鐘 +2；清心香可直接補。'],
+  s:['神識受損','神識（神）耗盡。','修行無法獲得靈氣。','神回到 '+COND_END+' 解除：靜坐或神遊每分鐘 +1，修行有機會 +0.5；養神丹可直接補。'],
+  d:['分心','精低於 60 時，修行以外的行動有機率分心，精越低機率越高；同一個技能連做 10 分鐘後精會開始下降。','分心的那次'+DIS_FX+'。','精回到 60 以上就不會分心：修行每次 +1，靜坐或神遊每分鐘 +2；清心香可直接補。'],
+  h:['生命偏低','生命低於上限的一半（輕傷 50%、重傷 25%、命危 10%）。','歷練中不會自己回血，生命歸零就重傷撤退。','服用回復丹藥（歷練中生命低於一半會自動服用）；修行每次少量回復，神遊緩慢回復。']};
+const condInfo=k=>{const c=COND_HELP[k];if(!c)return;
+  $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>'+c[0]+'</h3><ul><li><b>成因</b>　'+c[1]+'</li><li><b>效果</b>　'+c[2]+'</li><li><b>解除</b>　'+c[3]+'</li></ul><button class="btn pri" data-a="closeModal">知道了</button></div>';};
+const stLine=()=>{const warn=(t,k)=>'<button class="tag" data-a="cond" data-i="'+k+'" aria-label="'+t+'，查看說明" style="background:var(--warn-tint);color:var(--warn)">'+t+'</button>';
+  const on=COND.filter(([e])=>S.cond[e]).map(([e,n,d])=>warn(n+'：'+d,e));
+  const hw=hpWarn();if(hw)on.unshift(warn(hw[1]+' '+Math.ceil(S.hp/maxHp()*100)+'%','h'));
   const busy=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate');
-  if(!S.cond.j&&busy&&distractP()>0)on.push(warn('分心 '+Math.round(distractP()*100)+'%'));
+  if(!S.cond.j&&busy&&distractP()>0)on.push(warn('分心 '+Math.round(distractP()*100)+'%','d'));
   return on.length?'<div class="stl"><small>狀態</small>'+on.join('')+'</div>':'';};// all well: no row
 function renderActive(){
   const lbl=actLabel();
@@ -1791,6 +1802,7 @@ document.addEventListener('click',function(e){
     case 'plantAll':plantAll(+(($('fsel')||{}).value??farmSel()));break;
     case 'plot':buyPlot();break;
     case 'info':itemInfo(d.i);return;
+    case 'cond':condInfo(d.i);return;
     case 'sub':sub[d.sk]=d.g;break;
     case 'fm':useFm(d.i);break;
     case 'notes':notesOpen=!notesOpen;break;
