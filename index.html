@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.97';
+const VERSION='0.02.98';
 const PATCH_NOTES=[
+  ['0.02.98','2026-12-06',['甘霖咒改為「快但貴」：每次耗氣 20（每 Rank −0.2%），回復 5%（每 Rank +0.4%）；每點氣的回復量低於青帝印，青帝印是慢但省的調養']],
   ['0.02.97','2026-12-06',['新治療功法「甘霖咒」：開放治療後，坊市每小時換貨有 20% 機會兜售（3000 靈石）','甘霖咒每次消耗氣 10、回復生命 5%；每升 1 Rank 回復 +1%（相對值）、耗氣 −0.4%；氣不足就停下']],
   ['0.02.96','2026-12-06',['煉體靈氣不足時直接停下（不再以失敗率硬做）；靈氣不足也無法開始']],
   ['0.02.95','2026-12-06',['煉體每次修煉消耗靈氣（與同階採集相同），每升 1 Rank 消耗 +2%（Rank 99 約 ×3）；靈氣不足時照樣有失敗率']],
@@ -449,8 +450,9 @@ const QG_IDLE=3*3600e3, QG_AUTO=3*60e3, QG_FATE_P=0.05;
 // each use takes 1 from whichever of 氣精神 is highest and heals 0.3% of 生命上限; Rank raises the chance of a double heal
 SK.heal={n:'治療',acts:[{id:0,n:'青帝印',lv:1,iv:3000,xp:30,grp:'治療'},{id:1,n:'甘霖咒',lv:1,iv:3000,xp:30,grp:'治療'}]};
 // 甘霖咒: sometimes stocked in 坊市 (GL_P per hourly restock) once 治療 is open; each use pays a lot of 氣 for a big heal,
-// Rank raises the heal (+1% of base per Rank) and trims the cost a little (−0.4% per Rank, Rank 99 ≈ 6 氣)
-const GL_P=0.2, GL_PRICE=3000, GL_Q=10, GL_PCT=0.05, glQ=a=>GL_Q*(1-0.004*(mLv('heal',a.id)-1)), glPct=a=>GL_PCT*(1+0.01*(mLv('heal',a.id)-1));
+// Rank raises the heal (+0.4% of base per Rank) and trims the cost a little (−0.2% per Rank, Rank 99 ≈ 16 氣).
+// Fast but dear: per point it stays below 青帝印 (0.25%→0.43% vs 0.3%, ~0.45% with Rank 99 crits)
+const GL_P=0.2, GL_PRICE=3000, GL_Q=20, GL_PCT=0.05, glQ=a=>GL_Q*(1-0.002*(mLv('heal',a.id)-1)), glPct=a=>GL_PCT*(1+0.004*(mLv('heal',a.id)-1));
 const QD_P=0.01, HL_PCT=0.003, hlCrit=a=>mLv('heal',a.id)*0.005, hlLearned=id=>!!(S.hl||{})[id];
 SK.wander={n:'奇功',acts:[{id:0,n:'神遊',lv:1,iv:6000,xp:300,grp:'奇功'},{id:1,n:'神遊•造夢',lv:99,iv:6000,xp:300,grp:'奇功'}]};
 const qgYg=a=>a.id?[0.25,3]:[0.15,1];// [chance, 因果] per round

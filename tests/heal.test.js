@@ -26,9 +26,9 @@ S.ul.market=true;S.stones=5000;Math.random=()=>0;S.mk={t:0,g:[]};go({tab:'market
 assert(S.mk.gl&&els.panel.innerHTML.includes('甘霖咒'),'offered');go({a:'buygl'});
 assert(S.hl[1]===1&&S.stones===2000&&!els.panel.innerHTML.includes('購買功法'),'bought');
 // each use: −10 氣, +5% 生命上限; stops when 氣 is short and cannot start without it
-S.en={q:25,j:90,s:90};S.hp=10;d.stop();d.start('heal',1);d.advance(3000);
-assert(S.en.q>=15&&S.en.q<15.2&&S.en.j===90&&S.hp>=10+d.maxHp()*0.05-1e-6&&S.hp<10+d.maxHp()*0.0502,'gl heal '+JSON.stringify(S.en)+' '+S.hp);
-d.advance(3000);assert(S.en.q>=5&&S.en.q<5.5,'2nd '+S.en.q);d.advance(3000);assert(S.act===null&&S.log.slice(0,3).some(e=>e.m.startsWith('氣不足')),'stops on 氣');
+S.en={q:45,j:90,s:90};S.hp=10;d.stop();d.start('heal',1);d.advance(3000);
+assert(S.en.q>=25&&S.en.q<25.2&&S.en.j===90&&S.hp>=10+d.maxHp()*0.05-1e-6&&S.hp<10+d.maxHp()*0.0502,'gl heal '+JSON.stringify(S.en)+' '+S.hp);
+d.advance(3000);assert(S.en.q>=5&&S.en.q<5.3,'2nd '+S.en.q);d.advance(3000);assert(S.act===null&&S.log.slice(0,3).some(e=>e.m.startsWith('氣不足')),'stops on 氣');
 d.start('heal',1);assert(S.act===null&&S.log[0].m.includes('無法施展甘霖咒'),'cannot start');
 // Rank raises heal, trims cost
 console.log('ganlin ok');
