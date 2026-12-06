@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.02.99';
+const VERSION='0.03.00';
 const PATCH_NOTES=[
+  ['0.03.00','2026-12-06',['歸元術每次經驗 30 → 600：每花 1 點氣得到的經驗與青帝印相同，不再因為氣耗得快而練不起來']],
   ['0.02.99','2026-12-06',['甘霖咒改名為「歸元術」']],
   ['0.02.98','2026-12-06',['歸元術改為「快但貴」：每次耗氣 20（每 Rank −0.2%），回復 5%（每 Rank +0.4%）；每點氣的回復量低於青帝印，青帝印是慢但省的調養']],
   ['0.02.97','2026-12-06',['新治療功法「歸元術」：開放治療後，坊市每小時換貨有 20% 機會兜售（3000 靈石）','歸元術每次消耗氣 10、回復生命 5%；每升 1 Rank 回復 +1%（相對值）、耗氣 −0.4%；氣不足就停下']],
@@ -449,9 +450,10 @@ function bath(id){const a=SK.vit.acts[id];if(!a||actLocked('vit',a)||!hasInputs(
 const QG_IDLE=3*3600e3, QG_AUTO=3*60e3, QG_FATE_P=0.05;
 // 修行・治療 (opened by the first defeat). 青帝印 is hooked while fishing (QD_P per cast once 治療 is open);
 // each use takes 1 from whichever of 氣精神 is highest and heals 0.3% of 生命上限; Rank raises the chance of a double heal
-SK.heal={n:'治療',acts:[{id:0,n:'青帝印',lv:1,iv:3000,xp:30,grp:'治療'},{id:1,n:'歸元術',lv:1,iv:3000,xp:30,grp:'治療'}]};
+SK.heal={n:'治療',acts:[{id:0,n:'青帝印',lv:1,iv:3000,xp:30,grp:'治療'},{id:1,n:'歸元術',lv:1,iv:3000,xp:600,grp:'治療'}]};
 // 歸元術: sometimes stocked in 坊市 (GL_P per hourly restock) once 治療 is open; each use pays a lot of 氣 for a big heal,
 // Rank raises the heal (+0.4% of base per Rank) and trims the cost a little (−0.2% per Rank, Rank 99 ≈ 16 氣).
+// xp 600 = 20× 青帝印, the same xp per point of 氣 spent, so its Rank keeps pace though 氣 runs out fast.
 // Fast but dear: per point it stays below 青帝印 (0.25%→0.43% vs 0.3%, ~0.45% with Rank 99 crits)
 const GL_P=0.2, GL_PRICE=3000, GL_Q=20, GL_PCT=0.05, glQ=a=>GL_Q*(1-0.002*(mLv('heal',a.id)-1)), glPct=a=>GL_PCT*(1+0.004*(mLv('heal',a.id)-1));
 const QD_P=0.01, HL_PCT=0.003, hlCrit=a=>mLv('heal',a.id)*0.005, hlLearned=id=>!!(S.hl||{})[id];
