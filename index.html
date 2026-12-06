@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.07';
+const VERSION='0.03.08';
 const PATCH_NOTES=[
+  ['0.03.08','2026-12-06',['洞府設施不能連續升級同一項：升級後要先建設其他設施（或擴建洞府）才能再升它；其他設施都已滿級時不受限']],
   ['0.03.07','2026-12-06',['說明文字對齊現行規則：自動撤退後只停下（不再寫轉為修行調息）、生命低也能出戰、重傷的後果','圖鑑大境界：妖獸說明改為新的平衡（前四區築基期、首領與稀有首領的強度、同級時的損血比例）','角色頁生命：開放治療後列出修行・治療的回復','角色頁氣精神：列出實際會消耗氣的行動；學會青帝印後註明它的消耗']],
   ['0.03.06','2026-12-06',['修正：升層提示與修行頁說明仍寫「全屬性 +2」，改為顯示本境界每層實際獲得的屬性與突破成功的屬性']],
   ['0.03.05','2026-12-06',['天劫動畫播放時先不跳浮動提示，等結果出來才顯示，不再提前破題']],
@@ -1055,7 +1056,7 @@ const canExpand=()=>(S.dt||0)<DT.length-1&&upPct()>=DT_GATE;
 const upCost=u=>{const l=S.up[u.k];return Math.round(u.base*Math.pow(1.7,Math.min(l,10))*Math.pow(1.25,Math.max(0,l-10)));};
 // 靈脈／丹房: −5% per level up to 10, then ×0.97 per level (never reaches 0)
 const upSpeed=l=>l<=10?1-0.05*l:0.5*Math.pow(0.97,l-10);
-function expand(){if(!canExpand())return;const c=DT_COST[S.dt||0];if(S.stones<c)return;S.stones-=c;S.dt=(S.dt||0)+1;L('洞府擴建為「'+DT[S.dt]+'」：設施上限 '+upMax()+' 級，修行靈氣 +'+S.dt*10+'%、靈氣上限 +'+S.dt*5+'%、靈田收成 +'+S.dt*10+'%','up');}
+function expand(){if(!canExpand())return;const c=DT_COST[S.dt||0];if(S.stones<c)return;S.stones-=c;S.dt=(S.dt||0)+1;S.lastUp='dt';L('洞府擴建為「'+DT[S.dt]+'」：設施上限 '+upMax()+' 級，修行靈氣 +'+S.dt*10+'%、靈氣上限 +'+S.dt*5+'%、靈田收成 +'+S.dt*10+'%','up');}
 function plant(i){
   if(lv('gather')<LV[i]||have('h'+i)<SEED||S.farm.p.length>=S.farm.n)return;
   take('h'+i,SEED);
@@ -1072,7 +1073,9 @@ function buyPlot(){const c=PLOT_COST[S.farm.n-2];if(S.farm.n>=PLOT_MAX||S.stones
 function buyRing(){if(S.ring>=RING_MAX||S.stones<ringCost())return;S.stones-=ringCost();S.ring++;L('儲物戒擴充至 '+ringCap()+' 格','up');}
 // facilities also take ore: every 5 levels moves up one ore tier, 10–50 pieces within the tier
 const upMat=u=>{const l=S.up[u.k];return {id:'o'+Math.min(NT-1,Math.floor(l/5)),n:10*(1+l%5)};};
-function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=upMax())return;const c=upCost(u),m=upMat(u);if(S.stones<c||have(m.id)<m.n)return;S.stones-=c;take(m.id,m.n);S.up[k]++;L(u.n+' 升至 '+S.up[k]+' 級','up');}
+// no building the same thing twice in a row (S.lastUp = last facility key, or 'dt' after 擴建), unless nothing else can be built
+const upRest=k=>S.lastUp===k&&UPG.some(u=>u.k!==k&&S.up[u.k]<upMax());
+function buyUp(k){const u=UPG.find(x=>x.k===k);if(!u||S.up[k]>=upMax()||upRest(k))return;const c=upCost(u),m=upMat(u);if(S.stones<c||have(m.id)<m.n)return;S.stones-=c;take(m.id,m.n);S.up[k]++;S.lastUp=k;L(u.n+' 升至 '+S.up[k]+' 級','up');}
 
 /* ---------- save / load ---------- */
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -1537,7 +1540,7 @@ function homePanel(){
   return '<div class="head"><h2>'+ic('home')+'洞府</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div>'+dtCard()+petCard()+(isOpen('farm')?farmHtml():'')+'<h3 class="grp" style="margin-top:12px">洞府設施</h3><div class="grid">'+UPG.map(u=>{
     const l=S.up[u.k],c=upCost(u),max=l>=upMax(),m=upMat(u),mh=have(m.id),miss=[S.stones<c&&'靈石差 '+fmt(c-S.stones),mh<m.n&&ITEMS[m.id].n+' 差 '+(m.n-mh)].filter(Boolean);
     return '<div class="card"><h3><span>'+u.n+'</span><span class="tag num">'+l+' / '+upMax()+'</span></h3><p>'+u.d+'</p><div class="bar"><i data-k="u'+u.k+'" style="width:'+l/upMax()*100+'%"></i></div>'
-      +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||miss.length?off(max?'已滿級':'無法升級：'+miss.join('、')):'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button>'+(max?'':'<small class="num"'+(mh<m.n?' style="color:var(--accent)"':'')+'>＋'+ITEMS[m.id].n+' ×'+m.n+'（持有 '+fmt(mh)+'）</small>')+'</div></div>';
+      +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||miss.length||upRest(u.k)?off(max?'已滿級':upRest(u.k)?'剛建設過，先建設其他設施':'無法升級：'+miss.join('、')):'')+'>'+(max?'已滿級':'升級　'+fmt(c)+' 靈石')+'</button>'+(max?'':'<small class="num"'+(mh<m.n?' style="color:var(--accent)"':'')+'>＋'+ITEMS[m.id].n+' ×'+m.n+'（持有 '+fmt(mh)+'）</small>')+'</div></div>';
   }).join('')+'</div>';
 }
 function setPanel(){
