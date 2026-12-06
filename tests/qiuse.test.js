@@ -39,4 +39,8 @@ console.log('combat qi ok');
 // 釣魚 is special: no 靈氣, so it starts and keeps going at 0
 {const a=d.SK.gather.acts.find(x=>x.id===200);assert(d.qiUse('gather',a)===0,'fishing free');
  go({a:'stop'});S.qi=0;S.en={j:100,q:100,s:100};d.start('gather',200);d.advance(9000);assert(S.act&&S.act.id===200&&S.qi>=0,'fishing at 0 qi');go({a:'stop'});}
+// a cast with no bite still trains mastery (Rank), but gives no 採集 xp
+{go({a:'stop'});S.en={j:100,q:100,s:100};S.mx.gather={};const x0=S.xp.gather;Math.random=()=>0.99;
+ d.start('gather',200);d.advance(4000);Math.random=R;go({a:'stop'});
+ assert(S.mx.gather[200]>0&&S.xp.gather===x0,'miss mastery '+JSON.stringify(S.mx.gather)+' xp '+S.xp.gather+'/'+x0);}
 console.log('no reserve ok');
