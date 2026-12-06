@@ -168,8 +168,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.06';
+const VERSION='0.03.07';
 const PATCH_NOTES=[
+  ['0.03.07','2026-12-06',['說明文字對齊現行規則：自動撤退後只停下（不再寫轉為修行調息）、生命低也能出戰、重傷的後果','圖鑑大境界：妖獸說明改為新的平衡（前四區築基期、首領與稀有首領的強度、同級時的損血比例）','角色頁生命：開放治療後列出修行・治療的回復','角色頁氣精神：列出實際會消耗氣的行動；學會青帝印後註明它的消耗']],
   ['0.03.06','2026-12-06',['修正：升層提示與修行頁說明仍寫「全屬性 +2」，改為顯示本境界每層實際獲得的屬性與突破成功的屬性']],
   ['0.03.05','2026-12-06',['天劫動畫播放時先不跳浮動提示，等結果出來才顯示，不再提前破題']],
   ['0.03.04','2026-12-06',['治療技能改用十字圖示']],
@@ -825,7 +826,6 @@ function kill(z){
   if(lost.length&&!ringWarn){ringWarn=true;L('儲物戒已滿，歷練掉落無法收取（'+lost.join('、')+'）','bad');}else if(got.length)ringWarn=false;
 }
 let ringWarn=false;
-// player and monster swing on separate timers so 身法 speeds up only the player
 const bsOf=i=>S.bs[i]||(S.bs[i]={});
 const foe=()=>S.cm?ZONES[S.act.z].enc[S.cm.e]:null;
 const heat=()=>(S.act&&S.act.t==='combat'&&S.act.heat)||0, heatTier=h=>h>=HEAT_MAX?2:h>=HEAT_MID?1:0;
@@ -1302,7 +1302,7 @@ function combatPanel(){
     +'<div><small>護甲</small><b>'+(S.eq.a?ITEMS[S.eq.a].n:'無')+'</b></div>'
     +'<div><small>法寶</small><b>'+(S.eq.t?ITEMS[S.eq.t].n+(tLv(S.eq.t)?' +'+tLv(S.eq.t):''):'無')+'</b></div>'
     +'<div><small>補給丹藥</small><b class="num'+(S.pill&&supplyN()?'':' short')+'">'+(S.pill?'共 '+supplyN()+' 顆':'未設定自動服用')+'</b></div></div>';
-  h+='<div class="card wide" style="margin-bottom:8px">'+foldH('ar','自動撤退','<span class="tag">'+(S.ar?'低於 '+S.ar+'%':'不撤退')+'</span>')+(!mdOpen.ar?'</div>':'<p>'+(S.rz!=null?'正在修行調息，生命回滿後自動重返'+ZONES[S.rz].n+'。':'生命低於設定比例時自動撤退，轉為修行調息，不會自動重返；重傷（生命歸零）也一樣。想一直掛機歷練，要備足回復丹藥（生命低於一半自動服用）。生命不足一半時不能直接出戰。')+'</p>'
+  h+='<div class="card wide" style="margin-bottom:8px">'+foldH('ar','自動撤退','<span class="tag">'+(S.ar?'低於 '+S.ar+'%':'不撤退')+'</span>')+(!mdOpen.ar?'</div>':'<p>生命低於設定比例時自動撤退並停下，不會自動重返。重傷（生命歸零）也會停下，生命與氣精神只剩 1，還會疲憊、恍神、神識受損。歷練中不會回血，想一直掛機要備足回復丹藥（生命低於一半自動服用）。生命再低也能出戰。</p>'
     +'<div class="push row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+[0,20,30,50].map(v=>'<button class="btn'+((S.ar||0)===v?' pri':'')+'" data-a="ar" data-v="'+v+'" aria-pressed="'+((S.ar||0)===v)+'">'+(v?'低於 '+v+'%':'不撤退')+'</button>').join('')+'</div></div>');
   const own=Object.keys(ITEMS).filter(k=>ITEMS[k].k==='fm'&&S.inv[k]>0);
   h+='<div class="card wide" style="margin-bottom:8px">'+foldH('fm','陣圖',S.fm?'<span class="tag hi">'+ITEMS[S.fm.i].n+'　剩 '+fmtLeft(S.fm.left)+'</span>':'')+(!mdOpen.fm?'</div>':'<p>'+(S.fm?ITEMS[S.fm.i].fe+'，只在歷練時消耗時間。':'布陣後歷練 10 分鐘內有增益，同時只能布一張，新布的會取代舊的。')+'</p>'
@@ -1427,12 +1427,12 @@ function charPanel(){
     +'<p style="font-size:12.5px">每修行 9 次為一周天。49 周天小成（效果 40%）、72 周天大成（70%）、81 周天圓滿（100%）。低階手段練滿，根基更深厚。</p></div>';
   h+='<div class="card"><h3><span>氣精神</span></h3>'+EN.map(([e,n])=>'<div class="row"><p>'+n+'</p><p class="num" style="color:var(--ink)">'+Math.floor(S.en[e])+' / '+EN_MAX+'</p></div><div class="bar en-'+e+'"><i style="width:'+S.en[e]/EN_MAX*100+'%"></i></div>').join('')
     +stLine()+'<p style="font-size:12.5px">耗盡時進入狀態，回到 '+COND_END+' 才解除：氣力耗盡「疲憊」、精神耗盡「恍神」、神識耗盡「神識受損」。</p>'
-    +'<p style="font-size:12.5px">氣（氣力）：修行以外的行動都會消耗，用完「疲憊」速度變慢 1/3；修行與自然回復（每分鐘 2，閒置 5）。</p>'
+    +'<p style="font-size:12.5px">氣（氣力）：'+([isOpen('gather')&&'採集',isOpen('craft')&&'煉製',cbt&&'煉體、歷練'].filter(Boolean).join('、')||'各種行動')+'會消耗，用完「疲憊」速度變慢 1/3；修行與自然回復（每分鐘 2，閒置 5）。</p>'
     +'<p style="font-size:12.5px">精（精神）：同一件事連續做超過 10 分鐘開始下降；低於 60 時可能「分心」（目前 '+Math.round(distractP()*100)+'%）：經驗減半、不會雙倍'+(cbt?'、歷練掉落減半':'')+'。修行與閒置回復。</p>'
-    +'<p style="font-size:12.5px">神（神識）：'+(isOpen('craft')||S.realm>=1?[isOpen('craft')&&'煉製',S.realm>=1&&'天劫'].filter(Boolean).join('與')+'會消耗，':'')+'閒置時緩慢回復，修行有機率回復。靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
+    +'<p style="font-size:12.5px">神（神識）：'+(isOpen('craft')||S.realm>=1?[isOpen('craft')&&'煉製',S.realm>=1&&'天劫'].filter(Boolean).join('與')+'會消耗，':'')+'閒置時緩慢回復，修行有機率回復。'+(hlLearned(0)?'青帝印每次扣氣、精、神中最高的 1 點。':'')+'靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
   h+='<div class="card"><h3><span>'+(cbt?'戰鬥屬性':'修為')+'</span></h3>'
     +row('靈氣',fmt(S.qi)+' / '+fmt(qiMax()),'上限隨境界與層數提高；滿了之後得到的靈氣不再增加')
-    +row('生命',Math.floor(hp)+' / '+mh,'（20 + 根骨 '+attr('gen')+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+'）× 境界 '+fmt1(realmM())+'。修行每完成一次回復（該手段 Tier × '+MD_HEAL_W+'）、神遊時緩慢回復（從 0 回滿約 8 小時），主要靠服用丹藥')
+    +row('生命',Math.floor(hp)+' / '+mh,'（20 + 根骨 '+attr('gen')+' × 4'+(cbt?' + 體魄 Lv '+lv('vit')+' × 4':'')+'）× 境界 '+fmt1(realmM())+'。修行每完成一次回復（該手段 Tier × '+MD_HEAL_W+'）、神遊時緩慢回復（從 0 回滿約 8 小時）'+(S.hurt?'、修行・治療':'')+'，主要靠服用丹藥')
     +(cbt?row('最大傷害',maxHit().toFixed(1),'（3 + 靈力 '+attr('ling')+' × 0.6 + 劍道 Lv '+lv('sword')+' × 0.6 + 兵器 '+(w?w.atk:0)+'）× 境界 '+fmt1(realmM())+' × 演武場 +'+5*S.up.dojo+'%')
     +row('防禦',defense().toFixed(1),'（根骨 '+attr('gen')+' × 0.3 + 體魄 Lv '+lv('vit')+' × 0.6 + 護甲 '+(ar?ar.def:0)+'）× 境界 '+fmt1(realmM()))
     +row('出手速度','身法 '+Math.round(mySpd()),'時間條 '+ATB+'：敵我每 tick 依身法累積，先滿者出手，超過的部分保留'+(tired('combat')?'；疲憊時身法 ÷'+TIRED:''))
@@ -1530,7 +1530,7 @@ function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},chip=(on,txt,i
   h+='<div class="card wide"><h3><span>妖獸</span><span class="tag num">'+n.m+' / '+t.m+'</span></h3><div class="chips">'+ZONES.map((z,i)=>['mob','boss','rare'].map(e=>chip((c.m||{})[i+e],z.enc[e].m)).join('')).join('')+'</div></div>';
   h+='<div class="card"><h3><span>靈寵</span><span class="tag num">'+n.p+' / '+t.p+'</span></h3><div class="chips">'+PETS.map((p,i)=>chip((c.p||{})[i],p[0])).join('')+'</div></div></div>';
   // 大境界 explainer, at the bottom; realms beyond the next one stay hidden
-  h+='<div class="card wide"><h3><span>大境界</span><span class="tag num">'+(S.realm+1)+' / '+REALMS.length+'</span></h3><p>共九個大境界，每個大境界分十層。屬性依各境界的成長增加：升層時偏重的屬性長得最多，突破進入新境界時另得一大筆屬性。境界倍率只乘在生命、傷害、防禦與靈氣上限。Tier N 的行動對應第 N 個大境界；行動 Tier 高於目前境界時，每高一階靈氣消耗 ×2（越境）。歷練妖獸以該區境界的修士推估：小怪約第 3 層、首領第 6 層、稀有首領第 9 層。突破需要靈氣、足夠的修行等級，以及該境界的材料與天材地寶。</p>'
+  h+='<div class="card wide"><h3><span>大境界</span><span class="tag num">'+(S.realm+1)+' / '+REALMS.length+'</span></h3><p>共九個大境界，每個大境界分十層。屬性依各境界的成長增加：升層時偏重的屬性長得最多，突破進入新境界時另得一大筆屬性。境界倍率只乘在生命、傷害、防禦與靈氣上限。Tier N 的行動對應第 N 個大境界；行動 Tier 高於目前境界時，每高一階靈氣消耗 ×2（越境）。歷練妖獸依各區設定的境界與層數推估（前四區為築基期），首領高 3 層、稀有首領高 6 層，並加強血量與攻擊；同級時打一隻小怪約掉 3% 生命，首領約 10%，稀有首領約 30%。突破需要靈氣、足夠的修行等級，以及該境界的材料與天材地寶。</p>'
     +REALMS.map((r,i)=>i>S.realm+1?'<p class="num" style="color:var(--ink2)">Tier '+(i+1)+'　？？？</p>':'<p class="num">'+(i<S.realm?'✓ ':i===S.realm?'▶ ':'')+'Tier '+(i+1)+'　'+r+'　偏重 '+focName(i)+'　倍率 ×'+Math.round(rMul(i)*100)/100+(i<TOP?'　突破需修行 Lv '+BREQ[i]:'　最終境界')+'<br><small>'+(i?'進入時 '+gainTxt(AT_BREAK[i])+'；':'開局 '+gainTxt(AT_BREAK[0])+'；')+'每層 '+gainTxt(AT_LAYER[i])+'</small></p>').join('')+'</div></div>';
   return h;}
 function homePanel(){
