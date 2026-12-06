@@ -45,7 +45,8 @@ small{color:var(--ink2)}
 .wallet b.ver{font-size:13px;color:var(--ink2)}
 .brand h1{font-weight:480;font-size:21px;margin:0;letter-spacing:.3px}
 .realm{display:inline-block;margin-top:4px;font-size:12px;font-weight:500;padding:1px 8px;border-radius:3px;background:var(--seal-bg);color:var(--seal-ink);letter-spacing:.15em}
-.wallet{display:flex;flex-direction:column;gap:1px;text-align:right}
+.wallet{display:flex;flex-direction:column;gap:1px;text-align:right;flex:none}.wallet>div{white-space:nowrap}
+.brand h1.long{font-size:17px}.brand h1.xl{font-size:15px}
 .wallet>div{display:flex;justify-content:flex-end;align-items:baseline;gap:8px}#qim{margin-left:-4px}
 .wallet small{font-size:12px}
 .wallet b{white-space:nowrap;font-size:17px;font-weight:420;font-variant-numeric:tabular-nums}
@@ -83,6 +84,7 @@ small{color:var(--ink2)}
 .tile .tc{position:absolute;right:6px;top:4px;font-size:11.5px;color:var(--ink2)}
 .tile .bd{position:absolute;left:4px;top:4px;display:flex;gap:2px}.tile .bd b{font-size:10.5px;font-weight:600;padding:0 4px;border-radius:6px;background:var(--track);color:var(--ink)}
 .tile .bd b.hot{background:var(--accent);color:var(--card)}
+.chip.on{background:var(--act);color:#fff}button.chip{border:0;font:inherit;font-size:12.5px;color:inherit}button.chip.on{color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--track);cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
 #toasts{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(360px,86vw);pointer-events:none}
 .toast{background:var(--ink);color:var(--card);padding:8px 14px;border-radius:999px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.18);animation:tin .25s ease-out,tout .4s ease-in 3.1s forwards}
@@ -172,8 +174,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.10';
+const VERSION='0.03.11';
 const PATCH_NOTES=[
+  ['0.03.11','2026-12-06',['設定新增「道號」：輸入暱稱（最多 8 字）後，可從幾種標題挑一個，例如「數值修仙傳之某某傳說」「凡人某某修仙傳」「修仙某某：從入門到飛升」']],
   ['0.03.10','2026-12-06',['修煉卡新增十格層數條，第幾層一眼可見','突破卡與歷練區域加上風險標籤與左側色條：天劫「安全／驚險／危險」、區域依目前戰力標「輕鬆／適中／危險」','角色頁新增「名號」：首殺首領、功底小成／大成／圓滿、圖鑑完成度，以虛線徽章展示']],
   ['0.03.09','2026-12-06',['洞府設施改為建設冷卻：升級後該項冷卻 2 分鐘 × 新等級（10 級 20 分鐘，50 級 100 分鐘），照現實時間倒數（離線也算）；冷卻結束就能再升，不必先蓋別項']],
   ['0.03.08','2026-12-06',['洞府設施不能連續升級同一項：升級後要先建設其他設施（或擴建洞府）才能再升它；其他設施都已滿級時不受限']],
@@ -1561,9 +1564,17 @@ function homePanel(){
       +'<div class="push"><button class="btn pri" data-a="up" data-k="'+u.k+'" '+(max||miss.length||upCdLeft(u.k)?off(max?'已滿級':upCdLeft(u.k)?'建設冷卻中，還要 '+fmtLeft(upCdLeft(u.k)):'無法升級：'+miss.join('、')):'')+'>'+(max?'已滿級':upCdLeft(u.k)?'冷卻中　剩 '+fmtLeft(upCdLeft(u.k)):'升級　'+fmt(c)+' 靈石')+'</button>'+(max?'':'<small class="num"'+(mh<m.n?' style="color:var(--accent)"':'')+'>＋'+ITEMS[m.id].n+' ×'+m.n+'（持有 '+fmt(mh)+'）</small>')+'</div></div>';
   }).join('')+'</div>';
 }
+// 暱稱 and title style: S.nick (≤ 8 chars, shown escaped), S.ttl picks a template; no nick → the plain title
+const NICK_MAX=8, TTL=['數值修仙傳','數值修仙傳之{n}傳說','{n}修仙記','凡人{n}修仙傳','{n}的逆天之路','修仙{n}：從入門到飛升'];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const gameTitle=()=>S.nick&&S.ttl?TTL[S.ttl].replace('{n}',S.nick):TTL[0];
+function setNick(v){S.nick=String(v||'').trim().slice(0,NICK_MAX);if(!S.nick)S.ttl=0;else if(!S.ttl)S.ttl=1;}
 function setPanel(){
   return '<div class="head"><h2>'+ic('set')+'設定</h2><span class="num">v'+VERSION+'　Idle Immortal</span></div><div class="grid">'
     +'<div class="card wide"><h3><span>語言 Language</span><span class="tag">'+(LANG==='en'?'English':'中文')+'</span></h3><p>English 目前先翻譯名稱、按鈕與標籤，說明文字之後陸續補上。</p><div class="push"><button class="btn" data-a="lang">'+(LANG==='en'?'切換為中文':'Switch to English')+'</button></div></div>'
+    +'<div class="card wide"><h3><span>道號</span><span class="tag">'+(S.nick?esc(S.nick):'未取')+'</span></h3><p>取個道號，遊戲標題就會寫進你的名字（最多 '+NICK_MAX+' 字）。</p>'
+    +'<div class="row" style="gap:8px;margin-top:8px"><input id="nick" maxlength="'+NICK_MAX+'" value="'+esc(S.nick||'')+'" placeholder="輸入道號" aria-label="道號" style="flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--track);background:var(--surface);color:var(--ink)"><button class="btn pri" style="flex:none" data-a="nick">確定</button></div>'
+    +(S.nick?'<div class="badges" style="margin-top:10px">'+TTL.map((t,i)=>'<button class="chip'+(S.ttl===i?' on':'')+'" data-a="ttl" data-v="'+i+'" aria-pressed="'+(S.ttl===i)+'">'+esc(t.replace('{n}',S.nick))+'</button>').join('')+'</div>':'')+'</div>'
     +'<div class="card wide"><h3><span>主題</span><span class="tag">'+THEMES.find(t=>t[0]===theme)[1]+'</span></h3><p>山水、童話、賽博（深色霓虹）、灰階（色盲與電子書）輪流切換。</p><div class="push"><button class="btn" data-a="theme">切換主題</button></div></div>'
     +'<div class="card wide"><h3><span>匯出存檔</span></h3><p>進度存在本機瀏覽器。換裝置時複製下方文字，在另一邊匯入。</p><textarea id="exp" readonly>'+exportText+'</textarea><div class="push row" style="justify-content:flex-start"><button class="btn" data-a="export">產生存檔文字</button><button class="btn" data-a="copy">複製</button></div></div>'
     +'<div class="card wide"><h3><span>匯入存檔</span></h3><textarea id="imp" placeholder="貼上存檔文字"></textarea><div class="push"><button class="btn" data-a="import">匯入並覆蓋目前進度</button></div></div>'
@@ -1615,7 +1626,9 @@ function renderPanel(){
   // keep each keyed bar's previous width so growth animates instead of jumping; drops (level-up) snap
   const P=$('panel'),old={};
   P.querySelectorAll('.bar>i[data-k]').forEach(i=>{old[i.dataset.k]=parseFloat(i.style.width);});
+  const nk=P.querySelector&&P.querySelector('#nick'),nkv=nk&&{v:nk.value,f:document.activeElement===nk,c:nk.selectionStart};
   P.innerHTML=h;
+  if(nkv){const n=P.querySelector('#nick');if(n){n.value=nkv.v;if(nkv.f){n.focus();try{n.setSelectionRange(nkv.c,nkv.c);}catch(e){}}}}
   P.querySelectorAll('.bar>i[data-k]').forEach(i=>{const o=old[i.dataset.k],w=i.style.width;
     if(o<parseFloat(w)){i.style.transition='none';i.style.width=o+'%';void i.offsetWidth;i.style.transition='';i.style.width=w;}});
 }
@@ -1638,7 +1651,7 @@ function renderActive(){
   drawPet();
 }
 function renderTop(){
-  $('top').innerHTML='<div class="brand"><h1>數值修仙傳</h1><span class="realm">'+realmName()+'</span></div>'
+  $('top').innerHTML='<div class="brand"><h1'+(gameTitle().length>13?' class="xl"':gameTitle().length>8?' class="long"':'')+'>'+esc(gameTitle())+'</h1><span class="realm">'+realmName()+'</span></div>'
     +'<div class="wallet"><div><small>版本</small><b class="ver">'+VERSION+'</b></div><div><small>靈石</small><b id="stones">'+fmt(S.stones)+'</b></div><div><small>靈氣</small><b id="qi"'+(S.qi>=qiMax()?' class="full" style="animation-delay:-'+Date.now()%2400+'ms"':S.qi>=qiMax()*0.95?' class="near"':'')+'>'+fmt(S.qi)+'</b><small id="qim">/ '+fmt(qiMax())+'</small></div></div>';
 }
 function renderLog(){
@@ -1721,6 +1734,8 @@ document.addEventListener('click',function(e){
     case 'unequip':unequip(d.s);break;
     case 'pill':S.pill=S.pill===d.i?null:d.i;break;
     case 'up':buyUp(d.k);break;
+    case 'nick':setNick(($('nick')||{}).value);document.title=gameTitle()+' Idle Immortal';break;
+    case 'ttl':if(S.nick){S.ttl=+d.v;document.title=gameTitle()+' Idle Immortal';}break;
     case 'lang':try{localStorage.setItem(LKEY,LANG==='en'?'zh':'en');}catch(e){}save();location.reload();return;
     case 'theme':{const i=THEMES.findIndex(t=>t[0]===theme);theme=THEMES[(i+1)%THEMES.length][0];applyTheme();try{localStorage.setItem(TKEY,theme);}catch(e){}break;}
     case 'ring':buyRing();break;
@@ -1775,6 +1790,7 @@ function boot(data){
   }
   last=Date.now();
   if(!o)L('你踏入洞府，從吐納引氣開始修行。');
+  document.title=gameTitle()+' Idle Immortal';
   render();
   setInterval(function(){
     const now=Date.now();let dt=now-last;last=now;if(dt<0)dt=0;
