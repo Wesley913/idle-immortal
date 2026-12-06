@@ -10,19 +10,24 @@ go({tab:'meditate'});assert(tabs().includes('data-tab="meditate"')&&!tabs().incl
 // a locked tab falls back to 修行
 go({tab:'craft'});assert(tabs().includes('nb on" data-tab="meditate"'),'fallback');
 // 練氣三層 → 採集 with popup (修行 Lv alone does not open it)
-for(let x=0;d.lv('meditate')<6;x+=10)S.xp.meditate=x;S.layer=2;d.advance(500);assert(!S.ul.gather,'not by Lv');
+for(let x=0;d.lv('meditate')<12;x+=10)S.xp.meditate=x;S.layer=2;d.advance(500);assert(!S.ul.gather,'not by Lv');
 S.layer=3;d.advance(500);
-assert(S.ul.gather&&!S.ul.codex&&!S.ul.craft&&els.modal.innerHTML.includes('新功能開放')&&els.modal.innerHTML.includes('採集'),'gather open');
+assert(S.ul.gather&&!S.ul.craft&&els.modal.innerHTML.includes('新功能開放')&&els.modal.innerHTML.includes('採集'),'gather open');
 go({a:'closeModal'});go({tab:'meditate'});assert(tabs().includes('data-tab="gather"'));
-// 六層 → 圖鑑; 九層 → 煉製; 築基 → 歷練, 三層 洞府, 六層 坊市
-go({a:'closeModal'});S.layer=6;d.advance(500);assert(S.ul.codex&&!S.ul.craft,'codex at 6');go({a:'closeModal'});
-S.layer=9;d.advance(500);assert(S.ul.craft&&!S.ul.home&&!S.ul.market&&els.modal.innerHTML.includes('煉製'),'craft at 9');go({a:'closeModal'});
-S.realm=1;S.layer=1;d.advance(500);assert(S.ul.combat&&!S.ul.home,'combat at 築基');go({a:'closeModal'});
-S.layer=3;d.advance(500);assert(S.ul.home&&!S.ul.market,'home at 築基三層');go({a:'closeModal'});
-S.layer=6;d.advance(500);assert(S.ul.market,'market at 築基六層');go({a:'closeModal'});S.realm=0;
-// 築基 → 歷練, 金丹 → 靈田 (home shows farm only then)
+// 練氣 六層 煉製, 九層 坊市
+S.layer=6;d.advance(500);assert(S.ul.craft&&!S.ul.market,'craft at 6');go({a:'closeModal'});
+S.layer=9;d.advance(500);assert(S.ul.market&&!S.ul.codex&&!S.ul.combat,'market at 9');go({a:'closeModal'});
+// 築基 → 圖鑑; 三層 歷練, 六層 煉體, 九層 洞府
+S.realm=1;S.layer=1;d.advance(500);assert(S.ul.codex&&!S.ul.combat,'codex at 築基');go({a:'closeModal'});
+S.layer=3;d.advance(500);assert(S.ul.combat&&!S.ul.vit,'combat at 築基三層');go({a:'closeModal'});
+go({tab:'meditate'});assert(!els.panel.innerHTML.includes('>煉體<'),'no 煉體 tab yet');
+S.layer=6;d.advance(500);assert(S.ul.vit&&!S.ul.home,'vit at 六層');go({a:'closeModal'});go({tab:'meditate'});assert(els.panel.innerHTML.includes('煉體'),'煉體 tab');
+S.layer=9;d.advance(500);assert(S.ul.home,'home at 九層');go({a:'closeModal'});
+// 金丹 → 靈田 (home shows farm only then)
 go({tab:'home'});assert(!els.panel.innerHTML.includes('靈田'));
-S.realm=1;d.advance(500);assert(S.ul.combat&&!S.ul.farm);S.realm=2;d.advance(500);assert(S.ul.farm);go({tab:'home'});assert(els.panel.innerHTML.includes('靈田'));
+S.realm=2;d.advance(500);assert(S.ul.farm);go({tab:'home'});assert(els.panel.innerHTML.includes('靈田'));
+// old saves that had 歷練 keep 煉體
+{const o=d.normalize({ul:{combat:true},realm:1,layer:1});assert(o.ul.vit===true,'migrate vit');}
 // stays open even if the condition is lost
 S.realm=0;S.layer=1;S.xp.meditate=0;d.advance(500);go({tab:'meditate'});assert(tabs().includes('data-tab="combat"')&&tabs().includes('data-tab="gather"'),'sticky');
 // offline: unlocks listed in the return report, no popup
@@ -35,7 +40,7 @@ go({tab:'combat'});h=els.panel.innerHTML;assert(h.includes('後山野林')&&h.in
 console.log('unlock ok');
 assert(els.tabs.innerHTML.includes('aria-current="page"'),'bottom bar marks current page');
 // 大境界 breakthrough that opens a feature: the result dialog stays, the unlock waits until it is closed
-{const s=d.S;s.ul={gather:true,home:true,craft:true,codex:true,market:true};s.realm=0;s.layer=10;s.qi=1e9;s.xp.meditate=1e9;s.inv={h0:99,o0:99,c0:9};els.modal.innerHTML='';
+{const s=d.S;s.ul={gather:true,craft:true,market:true};s.realm=0;s.layer=10;s.qi=1e9;s.xp.meditate=1e9;s.inv={h0:99,o0:99,c0:9};els.modal.innerHTML='';
  const R=Math.random;Math.random=()=>0;go({a:'break'});Math.random=R;assert(s.realm===1&&els.modal.innerHTML.includes('突破成功'),'result shown');
- d.advance(500);assert(s.ul.combat&&els.modal.innerHTML.includes('突破成功')&&!els.modal.innerHTML.includes('新功能開放'),'unlock waits');
- go({a:'closeModal'});assert(els.modal.innerHTML.includes('新功能開放')&&els.modal.innerHTML.includes('歷練'),'unlock after close');go({a:'closeModal'});}
+ d.advance(500);assert(s.ul.codex&&els.modal.innerHTML.includes('突破成功')&&!els.modal.innerHTML.includes('新功能開放'),'unlock waits');
+ go({a:'closeModal'});assert(els.modal.innerHTML.includes('新功能開放')&&els.modal.innerHTML.includes('圖鑑'),'unlock after close');go({a:'closeModal'});}

@@ -176,8 +176,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.22';
+const VERSION='0.03.23';
 const PATCH_NOTES=[
+  ['0.03.23','2026-12-06',['功能開放重排：練氣期第 3／6／9 層開放採集、煉製、坊市；築基期第 3／6／9 層開放歷練、煉體、洞府；圖鑑在突破到築基期時開放','煉體改為獨立開放（原本隨歷練一起）；已開放的功能不受影響']],
   ['0.03.22','2026-12-06',['煉製改為練氣期第 9 層開放（與洞府交換）；洞府改為築基期第 3 層、坊市改為築基期第 6 層開放','練氣突破築基所需的洗髓靈乳，可用煉製・靈物自行煉出；已開放的功能不受影響']],
   ['0.03.21','2026-12-06',['採集、圖鑑、洞府改為練氣期升到第 3、6、9 層時開放（原本看修行等級）；已開放的不受影響']],
   ['0.03.20','2026-12-06',['頂部「版本」改為「天道版本」','設定新增「里程碑」：記錄踏上修仙路與每個大境界的到達時間，以及從開始修仙花了多久（舊存檔之前的境界標示「早於紀錄」）']],
@@ -822,7 +823,7 @@ function fateEvent(){
   let w=Math.random()*100,e=EVENTS.find(x=>(w-=x[0])<0)[1];
   if(e==='頓悟'){const q0=S.qi;addQi(Math.round(qiMax()*0.25));addXp('meditate',SK.meditate.acts[r].xp*20);return '頓悟：靜坐中豁然開朗，'+(S.qi>q0?'靈氣 +'+fmt(S.qi-q0)+'、':'')+'修行經驗大增';}
   if(e==='靈石'){const n=Math.round(TC_P[t]*rnd(10,30)/100);addStones(n);return '偶遇前人洞府遺跡，得靈石 '+fmt(n);}
-  if(e==='指點'){const ks=['gather','craft','sword','vit'].filter(k=>k==='gather'||k==='craft'?isOpen(k):isOpen('combat')),k=ks[rnd(0,ks.length-1)];addXp(k,ZONES[r].xp*30);return '前輩指點：'+NAME[k]+'經驗大增';}
+  if(e==='指點'){const ks=['gather','craft','sword','vit'].filter(k=>isOpen(k==='sword'?'combat':k)),k=ks[rnd(0,ks.length-1)];addXp(k,ZONES[r].xp*30);return '前輩指點：'+NAME[k]+'經驗大增';}
   const pool=[];for(let i=0;i<=r;i++)pool.push(['h'+i,3,8],['o'+i,3,8],['l'+i,2,5]);
   for(let i=0;i<=Math.floor(r/3);i++)pool.push(['ld'+i,1,3],['lj'+i,1,3]);
   pool.push(['yq',1,2],['qx',1,2],['ys',1,1]);if(ITEMS['c'+r])pool.push(['c'+r,1,1]);
@@ -1132,6 +1133,8 @@ function normalize(o){
     if(r.act&&r.act.t==='skill'&&(r.act.sk==='alch'||r.act.sk==='forge'))r.act={t:'skill',sk:'craft',id:r.act.sk==='forge'?200+r.act.id:r.act.id,prog:r.act.prog||0};
     r.log.unshift({m:'煉丹與煉器已合併為「煉製」，等級取較高者',c:'up'});
   }
+  // 0.03.23: 煉體 got its own unlock; saves that already had 歷練 keep it
+  if(o.ul&&o.ul.combat&&o.ul.vit==null)r.ul.vit=true;
   // 0.01.42: saves from before feature unlocking keep every feature they already reached or used
   if(!o.ul){r.ul={};const used={gather:r.xp.gather>0,craft:r.xp.craft>0,combat:r.xp.sword>0,farm:(r.farm.p||[]).length>0||r.farm.n>2,home:Object.values(r.up).some(v=>v>0)};
     const was=S;S=r;for(const u of UNLOCK)if(used[u[0]]||u[3]())r.ul[u[0]]=true;S=was;}
@@ -1288,7 +1291,7 @@ function skillPanel(sk){
   let h=skillHead(sk)+'<div class="grid">';
   if(sk==='meditate'){
     h+=realmCard();
-    const mg=sub.meditate||'修煉',tabs=['修煉'].concat(isOpen('combat')?['煉體']:[],['奇功'],S.hurt?['治療']:[]);
+    const mg=sub.meditate||'修煉',tabs=['修煉'].concat(isOpen('vit')?['煉體']:[],['奇功'],S.hurt?['治療']:[]);
     h+='<div class="wide row" style="display:flex;gap:8px">'+tabs.map(x=>'<button class="btn'+(x===mg?' pri':'')+'" data-a="sub" data-sk="meditate" data-g="'+x+'" aria-pressed="'+(x===mg)+'">'+x+'</button>').join('')+'</div>';
     // 治療: opened by the first defeat in 歷練; its skills come later
     if(mg==='治療'){const A=SK.heal.acts.filter(a=>hlLearned(a.id));if(!A.length)return h+'<div class="card wide"><p style="color:var(--ink2)">尚未習得任何治療之法。目前唯一的療法：多喝熱水，少惹妖獸。</p></div></div>';
@@ -1298,7 +1301,7 @@ function skillPanel(sk){
       return h+'<div class="card wide"><h3><span>奇功</span><span class="tag num">Lv '+L99+' / 99</span></h3><div class="bar"><i data-k="qg" style="width:'+pc+'%"></i></div>'
         +'<p style="font-size:13px;color:var(--ink2)">'+(q.z?'神遊•造夢：心造幻境，因果紛至。':'神遊：神魂出竅，遊歷四方，偶結因果。')+'每次 '+Math.round(p*100)+'% 機率得因果 '+n+'。</p>'
         +(!q.z&&L99>=99?'<div class="push"><button class="btn pri" data-a="evolve">神遊圓滿：進化為神遊•造夢</button></div>':'')+'</div>'+actCard('wander',a)+'</div>';}
-    if(mg==='煉體'&&isOpen('combat')){const A=SK.vit.acts,o=A.filter(a=>a.lv<=lv('vit')),l=A.filter(a=>a.lv>lv('vit'));
+    if(mg==='煉體'&&isOpen('vit')){const A=SK.vit.acts,o=A.filter(a=>a.lv<=lv('vit')),l=A.filter(a=>a.lv>lv('vit'));
       return h+'<p class="wide" style="font-size:13px;color:var(--ink2)">以丹藥配合養殖產物淬鍊肉身，提升體魄（歷練的生命與防禦）。</p>'+o.concat(l.slice(0,1)).map(a=>actCard('vit',a)).join('')+moreLine(l.length-1,'項目')+'</div>';}}
   // grouped skills (採集, 煉製) show one group at a time; default to the running action's group
   const gs=[...new Set(SK[sk].acts.map(a=>a.grp).filter(Boolean))];
@@ -1460,7 +1463,7 @@ function charPanel(){
     +'<p style="font-size:12.5px">每修行 9 次為一周天。49 周天小成（效果 40%）、72 周天大成（70%）、81 周天圓滿（100%）。低階手段練滿，根基更深厚。</p></div>';
   h+='<div class="card"><h3><span>氣精神</span></h3>'+EN.map(([e,n])=>'<div class="row"><p>'+n+'</p><p class="num" style="color:var(--ink)">'+Math.floor(S.en[e])+' / '+EN_MAX+'</p></div><div class="bar en-'+e+'"><i style="width:'+S.en[e]/EN_MAX*100+'%"></i></div>').join('')
     +stLine()+'<p style="font-size:12.5px">耗盡時進入狀態，回到 '+COND_END+' 才解除：氣力耗盡「疲憊」、精神耗盡「恍神」、神識耗盡「神識受損」。</p>'
-    +'<p style="font-size:12.5px">氣（氣力）：'+([isOpen('gather')&&'採集',isOpen('craft')&&'煉製',cbt&&'煉體、歷練'].filter(Boolean).join('、')||'各種行動')+'會消耗，用完「疲憊」速度變慢 1/3；修行與自然回復（每分鐘 2，閒置 5）。</p>'
+    +'<p style="font-size:12.5px">氣（氣力）：'+([isOpen('gather')&&'採集',isOpen('craft')&&'煉製',isOpen('vit')&&'煉體',cbt&&'歷練'].filter(Boolean).join('、')||'各種行動')+'會消耗，用完「疲憊」速度變慢 1/3；修行與自然回復（每分鐘 2，閒置 5）。</p>'
     +'<p style="font-size:12.5px">精（精神）：同一件事連續做超過 10 分鐘開始下降；低於 60 時可能「分心」（目前 '+Math.round(distractP()*100)+'%）：經驗減半、不會雙倍'+(cbt?'、歷練掉落減半':'')+'。修行與閒置回復。</p>'
     +'<p style="font-size:12.5px">神（神識）：'+(isOpen('craft')||S.realm>=1?[isOpen('craft')&&'煉製',S.realm>=1&&'天劫'].filter(Boolean).join('與')+'會消耗，':'')+'閒置時緩慢回復，修行有機率回復。'+(hlLearned(0)?'青帝印每次扣氣、精、神中最高的 1 點。':'')+'靈氣獲得與上限 ×'+shenMul().toFixed(2)+'。</p></div>';
   h+='<div class="card"><h3><span>'+(cbt?'戰鬥屬性':'修為')+'</span></h3>'
@@ -1489,7 +1492,7 @@ function badges(){const b=[];ZONES.forEach((z,i)=>{const s=S.bs[i]||{};if(s.f)b.
 function badgeCard(){const b=badges();if(!b.length)return '';const o=mdOpen.bd,show=o?b:b.slice(-4);
   return '<div class="card wide">'+foldH('bd','名號','<span class="tag num">'+b.length+'</span>')+'<div class="badges">'+show.map(([n,d])=>'<span class="badge">'+n+' <small>・'+d+'</small></span>').join('')+'</div>'+(!o&&b.length>4?'<p style="font-size:12.5px;color:var(--ink2);margin-top:6px">展開看全部 '+b.length+' 個</p>':'')+'</div>';}
 function skillsCard(){
-  return '<div class="card wide"><h3><span>技能</span></h3>'+Object.keys(NAME).filter(sk=>sk==='meditate'||(sk==='heal'?!!S.hurt:isOpen(sk==='sword'||sk==='vit'?'combat':sk))).map(sk=>{
+  return '<div class="card wide"><h3><span>技能</span></h3>'+Object.keys(NAME).filter(sk=>sk==='meditate'||(sk==='heal'?!!S.hurt:isOpen(sk==='sword'?'combat':sk))).map(sk=>{
     const acts=(SK[sk]?SK[sk].acts:[]).filter(a=>!actLocked(sk,a)),k='sk'+sk,o=mdOpen[k],top=acts.length?Math.max(...acts.map(a=>mLv(sk,a.id))):0;
     const head=acts.length?'<button class="nm" data-a="md" data-i="'+k+'" aria-expanded="'+!!o+'" style="color:var(--ink)">'+NAME[sk]+(o?' ▴':' ▾')+'</button>':'<p style="color:var(--ink)">'+NAME[sk]+'</p>';
     let h='<div class="row" style="margin-top:10px">'+head+'<p class="num">Lv '+lv(sk)+' / 99</p></div>'+xpBar(sk)
@@ -1618,15 +1621,16 @@ function setPanel(){
 }
 // features open one by one; once open they stay open (S.ul)
 const UNLOCK=[['gather','採集','採集靈草與礦材，是煉製的材料來源',()=>S.realm>0||S.layer>=3],
-  ['home','洞府','升級洞府設施，例如聚靈陣提高修行靈氣',()=>S.realm>1||S.realm===1&&S.layer>=3],
-  ['craft','煉製','煉製丹藥、武器、法寶與陣圖',()=>S.realm>0||S.layer>=9],
-  ['combat','歷練','前往歷練區域擊敗妖獸，取得戰利品與靈石',()=>S.realm>=1],
-  ['codex','圖鑑','記錄得到過的道具、擊敗過的妖獸與靈寵；收集越齊，永久加成越多',()=>S.realm>0||S.layer>=6],
-  ['market','坊市','用靈石購買天材地寶與各種材料；突破境界需要的資源可在此補齊',()=>S.realm>1||S.realm===1&&S.layer>=6],
+  ['home','洞府','升級洞府設施，例如聚靈陣提高修行靈氣',()=>S.realm>1||S.realm===1&&S.layer>=9],
+  ['craft','煉製','煉製丹藥、武器、法寶與陣圖',()=>S.realm>0||S.layer>=6],
+  ['combat','歷練','前往歷練區域擊敗妖獸，取得戰利品與靈石',()=>S.realm>1||S.realm===1&&S.layer>=3],
+  ['vit','煉體','修行新增「煉體」分頁：以丹藥與養殖產物淬鍊肉身，提高生命與防禦',()=>S.realm>1||S.realm===1&&S.layer>=6],
+  ['codex','圖鑑','記錄得到過的道具、擊敗過的妖獸與靈寵；收集越齊，永久加成越多',()=>S.realm>=1],
+  ['market','坊市','用靈石購買天材地寶與各種材料；突破境界需要的資源可在此補齊',()=>S.realm>0||S.layer>=9],
   ['fate','仙緣','歷練累積因果，在坊市消耗因果求取機緣：修為、靈石與道具',()=>(S.yg||0)>=DRAW],
   ['farm','靈田','在洞府播種靈草，隨現實時間成熟',()=>S.realm>=2]];
 const isOpen=k=>!UNLOCK.some(u=>u[0]===k)||!!S.ul[k];
-// a 大境界 breakthrough opens features (歷練 at 築基, 靈田 at 金丹) while the 天劫 replay or its result is on screen:
+// a 大境界 breakthrough opens features (圖鑑 at 築基, 靈田 at 金丹) while the 天劫 replay or its result is on screen:
 // the unlock dialog waits in ulQueue until that dialog is closed instead of drawing over it
 let ulQueue=[];
 function checkUnlocks(silent){
