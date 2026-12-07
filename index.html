@@ -103,7 +103,7 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.4;cursor:not-allowed}
 
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;background:var(--surface);box-shadow:0 -2px 10px rgba(0,0,0,.08);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
-.nb{position:relative}.nb .ndot{position:absolute;top:4px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.nb{position:relative}.qb .ndot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--warn)}.nb .ndot{position:absolute;top:4px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--warn)}
 .nb{flex:1;min-width:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;min-height:52px}
 .nb .ic{margin:0;width:22px;height:22px}.nb.on{background:var(--act);color:var(--on-act)}
 .ic{width:18px;height:18px;fill:currentColor;vertical-align:-3px;margin-right:6px;flex:none}
@@ -183,8 +183,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.54';
+const VERSION='0.03.55';
 const PATCH_NOTES=[
+  ['0.03.55','2026-12-07',['新功能開放後，所在頁面的按鈕（下方導覽列或角色旁的小按鈕）會亮小紅點，點開看過就消失；煉體在修行、靈田與靈寵在洞府、仙緣在坊市']],
   ['0.03.54','2026-12-07',['坊市收購數量約 ×3：一般道具 10～30 件、法寶與陣圖 2～6 件','在儲物戒賣出（含整批賣出）收購中的道具，會先照收購價賣到收滿，剩下的才照原價','收購單的全賣按鈕標出可得靈石；手上有收購要的道具時，導覽列的坊市會亮起小紅點']],
   ['0.03.53','2026-12-07',['歷練頁裝備列改用圖示：有裝備時亮起並寫名稱，沒裝備只留淡色圖示']],
   ['0.03.52','2026-12-07',['歷練頁角色資訊精簡：生命、最大傷害、防禦固定排成一列，兵器、護甲、法寶改為下方一行小字']],
@@ -1690,9 +1691,11 @@ const isOpen=k=>!UNLOCK.some(u=>u[0]===k)||!!S.ul[k];
 // a 大境界 breakthrough opens features (e.g. 圖鑑 at 築基) while the 天劫 replay or its result is on screen:
 // the unlock dialog waits in ulQueue until that dialog is closed instead of drawing over it
 let ulQueue=[];
+// 新功能 dot: the tab a feature lives on keeps a dot (S.nw) until that tab is opened
+const NW_TAB={vit:'meditate',farm:'home',pet:'home',fate:'market'},nwOn=k=>!!(S.nw&&S.nw[k]);
 function checkUnlocks(silent){
   const got=UNLOCK.filter(u=>!S.ul[u[0]]&&u[3]());if(!got.length)return;
-  for(const u of got){S.ul[u[0]]=true;L('【新功能】開放：'+u[1],'unlk');if(T)(T.ul||(T.ul=[])).push(u[1]);}
+  for(const u of got){S.ul[u[0]]=true;(S.nw||(S.nw={}))[NW_TAB[u[0]]||u[0]]=1;L('【新功能】開放：'+u[1],'unlk');if(T)(T.ul||(T.ul=[])).push(u[1]);}
   dirty=true;if(silent||T)return;
   ulQueue.push(...got);if(!bkPlaying&&!$('modal').innerHTML)showUnlocks();
 }
@@ -1704,7 +1707,7 @@ const INFO_TABS=['char','codex','bag','home'];
 const TABS=[['meditate','修行'],['gather','採集'],['craft','煉製'],['combat','歷練'],['char','角色'],['codex','圖鑑'],['bag','儲物戒'],['market','坊市'],['home','洞府'],['set','設定']];
 // pages sit in a bar fixed to the bottom of the screen, one tap each, within thumb reach on a phone
 function renderTabs(){
-  $('tabs').innerHTML=TABS.filter(t=>isOpen(t[0])&&!INFO_TABS.includes(t[0])).map(t=>'<button class="nb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-current="'+(tab===t[0]?'page':'false')+'">'+ic(t[0])+t[1]+(t[0]==='market'&&bidReady()?'<i class="ndot" aria-label="有可交的收購"></i>':'')+'</button>').join('');
+  $('tabs').innerHTML=TABS.filter(t=>isOpen(t[0])&&!INFO_TABS.includes(t[0])).map(t=>'<button class="nb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-current="'+(tab===t[0]?'page':'false')+'">'+ic(t[0])+t[1]+(nwOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':t[0]==='market'&&bidReady()?'<i class="ndot" aria-label="有可交的收購"></i>':'')+'</button>').join('');
 }
 function renderPanel(){
   let h='';
@@ -1747,7 +1750,7 @@ const stLine=()=>{const warn=(t,k)=>'<button class="tag" data-a="cond" data-i="'
 function renderActive(){
   const lbl=actLabel();
   $('active').innerHTML='<div class="side"><canvas id="pet" width="32" height="24" aria-hidden="true"></canvas><div class="qt">'+TABS.filter(t=>INFO_TABS.includes(t[0])&&isOpen(t[0])).map(t=>{const b=t[0]==='home'&&farmReadyN()?[farmReadyN(),'靈田可收成 '+farmReadyN()]:t[0]==='bag'&&ringUsed()>=ringCap()?['滿','已滿']:null;
-    return '<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-label="'+t[1]+(b?'，'+b[1]:'')+'" title="'+t[1]+'">'+ic(t[0])+(b?'<em class="num" aria-hidden="true">'+b[0]+'</em>':'')+'</button>';}).join('')+'</div></div>'// 氣精神 on top and an always-present progress bar keep the card the same height whether or not something runs
+    return '<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-label="'+t[1]+(b?'，'+b[1]:'')+'" title="'+t[1]+'">'+ic(t[0])+(b?'<em class="num" aria-hidden="true">'+b[0]+'</em>':nwOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':'')+'</button>';}).join('')+'</div></div>'// 氣精神 on top and an always-present progress bar keep the card the same height whether or not something runs
     +'<div class="grow">'+enLine()+(lbl
     ?'<div class="lbl"><span>'+lbl+'</span><button class="go on" data-a="stop" aria-label="停止目前行動">'+ic(S.act.t==='combat'?'combat':skIc(S.act.sk,getAct(S.act.sk,S.act.id)))+'</button></div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'
     :'<div class="lbl" style="color:var(--ink2)">靜坐中，尚未選擇行動</div><div class="bar" aria-hidden="true"><i style="width:0"></i></div>')+stLine()+'</div>';
@@ -1760,7 +1763,7 @@ function renderTop(){
 function renderLog(){
   $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map(e=>'<li class="'+e.c+'">'+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
 }
-function render(){if(bkPlaying)return;updCond();if(!isOpen(tab))tab="meditate";
+function render(){if(bkPlaying)return;updCond();if(!isOpen(tab))tab="meditate";if(nwOn(tab))delete S.nw[tab];
   renderTop();renderActive();renderTabs();
   if(tab!=='set'||forceP)renderPanel();
   renderLog();

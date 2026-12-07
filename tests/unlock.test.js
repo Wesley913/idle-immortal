@@ -20,6 +20,7 @@ S.layer=9;d.advance(500);assert(S.ul.market&&!S.ul.codex&&!S.ul.combat,'market a
 // 築基 → 圖鑑; 三層 歷練, 六層 煉體, 九層 洞府
 S.realm=1;S.layer=1;d.advance(500);assert(S.ul.codex&&!S.ul.combat,'codex at 築基');go({a:'closeModal'});
 S.layer=3;d.advance(500);assert(S.ul.combat&&!S.ul.vit,'combat at 築基三層');go({a:'closeModal'});
+assert(S.nw.combat&&els.tabs.innerHTML.includes('aria-label="新功能"'),'new-feature dot');go({tab:'combat'});assert(!S.nw.combat&&!/data-tab="combat"[^]*?<\/button>/.exec(els.tabs.innerHTML)[0].includes('ndot'),'dot cleared on visit');
 go({tab:'meditate'});assert(!els.panel.innerHTML.includes('>煉體<'),'no 煉體 tab yet');
 S.layer=6;d.advance(500);assert(S.ul.vit&&!S.ul.home,'vit at 六層');go({a:'closeModal'});go({tab:'meditate'});assert(els.panel.innerHTML.includes('煉體'),'煉體 tab');
 S.layer=9;d.advance(500);assert(S.ul.home,'home at 九層');go({a:'closeModal'});
