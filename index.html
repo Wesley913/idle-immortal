@@ -177,8 +177,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.39';
+const VERSION='0.03.40';
 const PATCH_NOTES=[
+  ['0.03.40','2026-12-07',['突破卡精簡：修行等級已達標時不再列出需求，未達標才以紅字顯示「修行 Lv 目前 / 需求」，避免換行擠版']],
   ['0.03.39','2026-12-07',['煉製的丹藥依開放等級排序；還靈丹、破境丹、渡厄丹的 Tier 改依開放等級標示（Tier 2／5／8），不再排在最後顯示 Tier 10 以後']],
   ['0.03.38','2026-12-07',['釣魚每次拋竿讀完條，沒上鉤也至少 +1 採集經驗（上鉤照舊給完整經驗）']],
   ['0.03.37','2026-12-07',['靈氣足夠時，「壓境修煉」按鈕和「升層」一樣會呼吸提示']],
@@ -1307,7 +1308,7 @@ function realmCard(){
   // 天劫 risk: 0 safe (生命 ≥ 1.5× the expected loss), 1 tight, 2 likely to fall
   const tp=S.realm>=1?tribPreview():null,rk=tp?(S.hp>=tp.hp*1.5?0:S.hp>tp.hp?1:2):-1;
   return '<div class="card wide'+(rk>=0?' rk'+rk:'')+'"><h3><button class="nm" data-a="brk" aria-expanded="'+brkOpen+'">境界突破：'+REALMS[S.realm]+' → '+REALMS[S.realm+1]+(brkOpen?' ▴':' ▾')+'</button><span class="tag num'+(ok?' breathe" style="animation-delay:-'+Date.now()%2400+'ms':'')+'">成功率 '+Math.max(0,ch)+'%</span></h3>'+qiBar(c)
-    +'<p class="num">'+(rk>=0?'<span class="tag rk'+rk+'" style="margin-right:8px">天劫・'+['安全','驚險','危險'][rk]+'</span>':'')+'靈氣 '+fmt(S.qi)+' / '+fmt(c)+'　修行需 Lv '+req+'（目前 '+lv('meditate')+'）</p>'+over
+    +'<p class="num">'+(rk>=0?'<span class="tag rk'+rk+'" style="margin-right:8px">天劫・'+['安全','驚險','危險'][rk]+'</span>':'')+'靈氣 '+fmt(S.qi)+' / '+fmt(c)+(lv('meditate')<req?'　<span class="short">修行 Lv '+lv('meditate')+' / '+req+'</span>':'')+'</p>'+over
     +(brkOpen?'<p class="num">突破資源（每次嘗試消耗）：'+Object.entries(breakMat(S.realm)).map(([k,n])=>{const h=have(k);return '<button class="nm" data-a="info" data-i="'+k+'">'+ITEMS[k].n+'</button> '+(h>=n?fmt(h)+' / '+n:'<span class="short">'+fmt(h)+' / '+n+'</span>');}).join('、')+'</p>'
     +(S.realm>=1?(()=>{const t=tribPreview();return '<p class="num">天劫：'+t.n+' 道天雷，每道約 '+Math.round(tribHit())+' 生命、'+fmt(tribQi())+' 靈氣'+(tribRes()?'（法寶減免 '+Math.round(tribRes()*100)+'%）':'')+'；突破後剩餘靈氣可護體 '+t.sh+' 道（生命傷害減半）。預計損失生命約 '+t.hp+'，目前 '+Math.floor(S.hp)+'，'+(S.hp>t.hp?'預計扛得過':'<span class="short">可能扛不過</span>')+'</p>';})():'')
     +(S.layer<LMAX?'<p>壓境：十層後可再修到十三層，每層靈氣加倍：突破成功率 +5%、靈氣上限提高，不加屬性。</p>':'')
