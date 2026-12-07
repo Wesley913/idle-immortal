@@ -47,5 +47,5 @@ console.log('pill tiers ok');
 // 丹藥 list in unlock order, Tier from unlock level (還靈丹 sits with Tier 2, not at the end as Tier 10)
 {const P=d.SK.craft.acts.filter(a=>a.grp==='丹藥'),T=n=>P.find(a=>a.n===n).t+1;
  assert(P.every((a,i)=>!i||P[i-1].lv<=a.lv),'sorted by lv');
- assert(T('還靈丹')===2&&T('赤陽丹')===3&&T('破境丹')===5&&T('渡厄丹')===8&&T('混沌丹')===9,'tiers');}
+ assert(T('還靈丹')===2&&T('凝神丹')===3&&T('破境丹')===5&&T('渡厄丹')===8&&T('混沌丹')===9,'tiers');}
 console.log('pill order ok');

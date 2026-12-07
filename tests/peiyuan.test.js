@@ -15,4 +15,9 @@ go({a:'eat',i:'p4'});assert(!S.inv.p4&&S.py>Date.now()+5.9*60000,'stacks');
 {const v=run();assert(v===base2+Math.round(200*d.shenMul()),'培元 bonus '+base2+' -> '+v);}
 go({tab:'char'});assert($('active').innerHTML.includes('data-i="py"')&&$('active').innerHTML.includes('培元 '),'status tag');
 S.inv.p4q2=1;go({a:'eat',i:'p4q2'});assert(S.py>Date.now()+23.9*60000,'極品 adds 18 min');
+// 凝神丹 (p2): 15 min a pill, 歷練 explore heat +2 on top of +1
+S.inv.p2=2;go({a:'eat',i:'p2'});go({a:'eat',i:'p2'});assert(!S.inv.p2&&S.ns>Date.now()+29.9*60000,'凝神 stacks');
+go({tab:'char'});assert($('active').innerHTML.includes('凝神 '),'凝神 tag');
+{S.realm=4;S.xp.sword=1e9;S.qi=1e9;S.hp=d.maxHp();Math.random=()=>0.99;d.fight(0);d.advance(3000*5+100);assert(S.act.heat===15,'heat +3 an explore '+S.act.heat);
+ go({a:'stop'});S.ns=0;d.fight(0);d.advance(3000*5+100);assert(S.act.heat===5,'heat +1 without '+S.act.heat);go({a:'stop'});}
 Math.random=R;console.log('peiyuan ok');
