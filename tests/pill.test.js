@@ -44,3 +44,8 @@ assert(!('dj' in S.inv),'two dj consumed');
 S.inv={h3:6,h4:3};S.xp.craft=0;go({a:'start',sk:'craft',id:'51'});assert(!S.act||S.act.id!==51,'locked below 45');
 for(let x=0;d.lv('craft')<45;x+=2000)S.xp.craft=x;S.en={j:100,q:100,s:100};go({a:'start',sk:'craft',id:'51'});d.advance(8000);assert(S.inv.pj>=1&&!(S.inv.h3>0),'pj crafted '+JSON.stringify(S.inv));
 console.log('pill tiers ok');
+// 丹藥 list in unlock order, Tier from unlock level (還靈丹 sits with Tier 2, not at the end as Tier 10)
+{const P=d.SK.craft.acts.filter(a=>a.grp==='丹藥'),T=n=>P.find(a=>a.n===n).t+1;
+ assert(P.every((a,i)=>!i||P[i-1].lv<=a.lv),'sorted by lv');
+ assert(T('還靈丹')===2&&T('赤陽丹')===3&&T('破境丹')===5&&T('渡厄丹')===8&&T('混沌丹')===9,'tiers');}
+console.log('pill order ok');

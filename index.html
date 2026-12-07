@@ -177,8 +177,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.38';
+const VERSION='0.03.39';
 const PATCH_NOTES=[
+  ['0.03.39','2026-12-07',['煉製的丹藥依開放等級排序；還靈丹、破境丹、渡厄丹的 Tier 改依開放等級標示（Tier 2／5／8），不再排在最後顯示 Tier 10 以後']],
   ['0.03.38','2026-12-07',['釣魚每次拋竿讀完條，沒上鉤也至少 +1 採集經驗（上鉤照舊給完整經驗）']],
   ['0.03.37','2026-12-07',['靈氣足夠時，「壓境修煉」按鈕和「升層」一樣會呼吸提示']],
   ['0.03.36','2026-12-07',['築基丹改為丹藥 Tier 2（取代凝露丹，煉製 Lv 8、凝露草 ×2，有上品／極品）：平常服用立刻回復 60 生命與 60 靈氣，突破（練氣～金丹）時服用仍是成功率 +20%','舊築基丹改名「還靈丹」（配方不變）：效果類似引氣丹，服用後 10 分鐘內修煉每次額外 +40 靈氣，狀態顯示「還靈中」，可與引氣同時生效','舊存檔：凝露丹變成築基丹，舊築基丹變成還靈丹']],
@@ -594,6 +595,9 @@ const bypChance=a=>(BYP_P+mLv('gather',a.id)*0.0004)*luckDrop();
 TC.forEach((n,r)=>{const g=Math.floor(r/3);SK.craft.acts.push({id:500+r,n,lv:[1,20,30,45,60,72,82,90][r],iv:8000,xp:Math.round(FX[r]*2),inp:{['h'+r]:10,['ld'+g]:3,['lj'+g]:3},out:'c'+r,grp:'靈物'});});
 for(const k in USEIT){const u=USEIT[k];ITEMS[k]={n:u[0],k:'use',p:Math.round(u[3]/4),en:u[1],amt:u[2]};}
 SK.craft.acts.splice(SK.craft.acts.findIndex(a=>a.id===51)+1,0,{id:52,n:'渡厄丹',lv:90,iv:10000,xp:900,inp:{h7:6,b6:1},out:'dj',grp:'丹藥'});
+// 丹藥 list in unlock order; every pill shows the Tier of its unlock level, so the extras (還靈丹, 破境丹, 渡厄丹) do not shift the rest
+{const A=SK.craft.acts,i=A.findIndex(a=>a.grp==='丹藥'),P=A.filter(a=>a.grp==='丹藥').sort((a,b)=>a.lv-b.lv);
+  for(const a of P)a.t=LV.filter(l=>l<=a.lv).length-1;A.splice(i,P.length,...P);}
 
 const REALMS=['煉氣期','築基期','金丹期','元嬰期','化神期','煉虛期','合體期','大乘期','渡劫期'], TOP=REALMS.length-1;
 // BCOST[r]: total qi for layers 1→10 of realm r (layer L→L+1 costs L/45 of it); a breakthrough attempt costs 30% more
