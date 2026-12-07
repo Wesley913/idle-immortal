@@ -1,0 +1,19 @@
+// 神通・貪狼: toggle only; every 10 min +1% 靈石, stops once 靈石 reaches 靈氣上限; works offline
+const fs=require('fs'),assert=require('assert');
+const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const els={};global.window={__TEST:1,addEventListener(){}};let clk;
+global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
+global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});const $=i=>document.getElementById(i);
+go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});assert($('main').innerHTML.includes('貪狼')||Object.values(els).some(e=>e.innerHTML.includes('貪狼')),'tab shows 貪狼');
+const cap=d.qiMax();S.stones=Math.floor(cap/2);
+d.advance(600000);assert(S.stones===Math.floor(cap/2),'off: no gain');
+go({a:'tl'});assert(S.sh.tl===1,'on');
+let s0=S.stones;d.advance(599000);assert(S.stones===s0,'not yet');d.advance(1000);assert(S.stones===s0+Math.floor(s0*0.01),'+1% '+s0+' -> '+S.stones);
+S.stones=cap-1;d.advance(600000);assert(S.stones===cap,'clamped to cap '+S.stones);
+S.stones=cap*3;d.advance(600000);assert(S.stones===cap*3,'above cap: no gain');
+go({a:'tl'});assert(S.sh.tl===0,'off');
+// offline: 60 min away = 6 settlements
+{const s=JSON.parse(JSON.stringify(d.S)),now=Date.now();Object.assign(s,{t:now-3600000,stones:500,realm:3,sh:{tl:1,ms:0},act:null});
+ d.boot(s);let e=500;assert(d.qiMax()>600,"cap "+d.qiMax());for(let i=0;i<6;i++)e+=Math.min(Math.floor(e*0.01),d.qiMax()-e);assert(d.S.stones===e,'offline '+d.S.stones+' vs '+e);}
+console.log('tanlang ok');
