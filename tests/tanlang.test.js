@@ -37,3 +37,9 @@ console.log('tanlang ok');
  go({a:'pip',i:'wq'});assert(S.sh.wq===0&&S.hp===d.maxHp()&&S.en.j===100&&S.en.q===100&&S.en.s===100,'wq fills');
  d.advance(3600000);go({a:'pip',i:'wq'});go({a:'pip',i:'wq'});assert(S.sh.wq===1,'all full: kept');
  console.log('wenqu ok');}
+// 廉貞 (Tier 5): gives 靈石 = total price of everything in the 儲物戒 (items stay)
+{const S=d.S;S.act=null;S.sh.lz=1;S.inv={};go({a:'pip',i:'lz'});go({a:'pip',i:'lz'});assert(S.sh.lz===1,'empty ring: kept');
+ S.inv={p0:3,h0:5};const v=d.ITEMS.p0.p*3+d.ITEMS.h0.p*5,s0=S.stones;assert(v>0,'v '+v);
+ go({a:'pip',i:'lz'});assert(S.stones===s0,'first tap arms');go({a:'pip',i:'lz'});
+ assert(S.sh.lz===0&&S.stones===s0+v&&S.inv.p0===3&&S.inv.h0===5,'lz gives '+(S.stones-s0)+' vs '+v);
+ console.log('lianzhen ok');}
