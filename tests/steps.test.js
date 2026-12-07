@@ -12,6 +12,6 @@ console.log('steps migration ok');
 // 修行 steps are bound to the realm; 採集／煉製 above the realm cost ×2 per realm of gap
 {const D=window.__dbg;D.S.realm=0;D.S.xp.meditate=1e9;D.S.act=null;D.start('meditate',1);assert(!D.S.act,'液化淬體 needs 築基');
  D.start('meditate',0);assert(D.S.act&&D.S.act.id===0);D.S.realm=1;D.start('meditate',1);assert(D.S.act.id===1,'築基 ok');
- D.S.realm=0;const a=D.SK.gather.acts.find(x=>x.id===2);assert(D.qiUse('gather',a)===D.QI_USE[2]*5*4,'越境 ×4');
+ D.S.realm=0;const a=D.SK.gather.acts.find(x=>x.id===2);assert(D.qiUse('gather',a)===D.QI_USE[2]*5*1.7,'越境 ×1.7');
  D.S.realm=2;assert(D.qiUse('gather',a)===D.QI_USE[2]*5,'same realm ×1');D.S.realm=5;assert(D.qiUse('gather',a)===D.QI_USE[2]*5,'lower tier ×1');}
 console.log('realm-bound steps ok');
