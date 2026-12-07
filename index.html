@@ -103,6 +103,7 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.4;cursor:not-allowed}
 
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;background:var(--surface);box-shadow:0 -2px 10px rgba(0,0,0,.08);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.nb{position:relative}.nb .ndot{position:absolute;top:4px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--warn)}
 .nb{flex:1;min-width:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;min-height:52px}
 .nb .ic{margin:0;width:22px;height:22px}.nb.on{background:var(--act);color:var(--on-act)}
 .ic{width:18px;height:18px;fill:currentColor;vertical-align:-3px;margin-right:6px;flex:none}
@@ -160,6 +161,7 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 .dlg ul{margin:8px 0 16px;padding-left:18px}
 .dlg .hd{display:flex;align-items:center;gap:6px}.dlg .x{margin-left:auto;background:none;padding:0;min-width:44px;font-size:20px;color:var(--ink2)}
 .dlg .info{max-height:40vh;overflow:auto;margin:8px 0 12px}
+.btn>small.num{display:block;font-size:11px;opacity:.75;line-height:1.1}
 .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.acts .btn{padding:4px;line-height:1.15;white-space:nowrap}.acts small{display:block;font-size:11px;color:inherit;opacity:.75}
 @media(prefers-reduced-motion:no-preference){.card,.btn{transition:background .2s}}
 </style>
@@ -181,8 +183,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.53';
+const VERSION='0.03.54';
 const PATCH_NOTES=[
+  ['0.03.54','2026-12-07',['坊市收購數量約 ×3：一般道具 10～30 件、法寶與陣圖 2～6 件','在儲物戒賣出（含整批賣出）收購中的道具，會先照收購價賣到收滿，剩下的才照原價','收購單的全賣按鈕標出可得靈石；手上有收購要的道具時，導覽列的坊市會亮起小紅點']],
   ['0.03.53','2026-12-07',['歷練頁裝備列改用圖示：有裝備時亮起並寫名稱，沒裝備只留淡色圖示']],
   ['0.03.52','2026-12-07',['歷練頁角色資訊精簡：生命、最大傷害、防禦固定排成一列，兵器、護甲、法寶改為下方一行小字']],
   ['0.03.51','2026-12-07',['試玩版：裝備「階位壓制」。武器階位高於歷練區域時傷害大增、護甲階位高時受傷大減，低於區域則打折','妖獸重新校準（同級剛進該區、劍道與體魄剛達標）：不穿裝備每隻小怪約掉 15% 生命，穿同階武器與護甲約 8%，高一階約 3%；首領、稀有首領同比例加強','區域卡的輕鬆／適中／危險改為每隻 4% 以下、10% 以下、以上']],
@@ -1088,9 +1091,13 @@ function mkGen(){const t=Math.min(TOP,S.realm+1),pool=Object.keys(USEIT).filter(
 // 收購: 3 crafted goods (or loot, valuables) of reachable tiers wanted at ×1.5–2.5 of the normal price, limited quantity; sold by hand only
 function bidGen(){const t=Math.min(TOP,S.realm+1),pool=['f0','f1','f2'].slice(0,Math.min(3,t));
   for(let i=0;i<=t;i++)pool.push('p'+i,'w'+i,'a'+i,'t'+i,'l'+i,'va'+i,'vb'+i);
-  const b=[];while(b.length<3&&pool.length){const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];b.push({i:id,m:rnd(15,25)/10,n:/^[tf]/.test(id)?rnd(1,3):rnd(3,10)});}
+  const b=[];while(b.length<3&&pool.length){const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];b.push({i:id,m:rnd(15,25)/10,n:/^[tf]/.test(id)?rnd(2,6):rnd(10,30)});}
   return b;}
 const bidOf=id=>{mkCheck();return (S.mk.b||[]).find(x=>x.i===id&&x.n>0);};
+// any sale (道具視窗、整批賣出) fills an open 收購 first at its price, the rest goes at the normal price
+const saleSplit=(id,c)=>{const b=isOpen('market')&&bidOf(id),k=b?Math.min(c,b.n):0;return {b,k,v:k*Math.round(ITEMS[id].p*(b?b.m:1))+(c-k)*ITEMS[id].p};};
+function sellOut(id,c){const x=saleSplit(id,c);if(x.b)x.b.n-=x.k;S.inv[id]-=c;if(S.inv[id]<=0)delete S.inv[id];S.stones+=x.v;return x;}
+const bidReady=()=>{mkCheck();return (S.mk.b||[]).some(b=>b.n>0&&S.inv[b.i]>0);};
 function sellBid(k,n){mkCheck();const b=(S.mk.b||[])[k];if(!b)return;const have=S.inv[b.i]||0,c=Math.min(have,b.n,n==='all'?Infinity:+n);if(c<=0)return;
   const v=Math.round(ITEMS[b.i].p*b.m)*c;S.inv[b.i]-=c;if(S.inv[b.i]<=0)delete S.inv[b.i];b.n-=c;S.stones+=v;
   L('坊市收購 '+ITEMS[b.i].n+'×'+c+'，靈石 +'+fmt(v),'good');}
@@ -1106,9 +1113,8 @@ const enName=k=>k==='all'?'氣精神':EN.find(e=>e[0]===k)[1];
 function useIt(id){const u=USEIT[id];if(!u||(S.inv[id]||0)<1)return;S.inv[id]--;if(S.inv[id]<=0)delete S.inv[id];for(const [k] of EN)if(u[1]==='all'||u[1]===k)gain(k,u[2]);updCond();L('服用'+u[0]+'：'+enName(u[1])+' +'+u[2],'good');}
 function sell(id,n){
   const have=S.inv[id]||0;const c=n==='all'?have:Math.min(have,+n);if(c<=0)return;
-  S.inv[id]-=c;S.stones+=c*ITEMS[id].p;
-  if(S.inv[id]<=0)delete S.inv[id];
-  L('售出'+ITEMS[id].n+'×'+c+'，靈石 +'+c*ITEMS[id].p);
+  const x=sellOut(id,c);
+  L('售出'+ITEMS[id].n+'×'+c+(x.k?'（坊市收購 '+x.k+'）':'')+'，靈石 +'+fmt(x.v));
 }
 function equip(id){
   if((S.inv[id]||0)<1)return;const slot={wpn:'w',arm:'a',trs:'t'}[ITEMS[id].k];
@@ -1443,7 +1449,7 @@ let sellAllArm=false;
 function bagIds(t,src=S.inv){const ks=(BAG_TABS.find(x=>x[0]===t)||BAG_TABS[0])[2];
   return Object.keys(ITEMS).filter(id=>(src[id]||0)>0&&(!ks||ks.includes(ITEMS[id].k)))
     .sort((a,b)=>(bidOf(b)?1:0)-(bidOf(a)?1:0)||KORD.indexOf(ITEMS[a].k)-KORD.indexOf(ITEMS[b].k)||tierOfId(a)-tierOfId(b)||(ITEMS[a].q||0)-(ITEMS[b].q||0));}
-function sellTab(t){const ids=bagIds(t).filter(id=>!keepId(id));let v=0;for(const id of ids){v+=S.inv[id]*ITEMS[id].p;S.stones+=S.inv[id]*ITEMS[id].p;delete S.inv[id];}
+function sellTab(t){const ids=bagIds(t).filter(id=>!keepId(id));let v=0;for(const id of ids)v+=sellOut(id,S.inv[id]).v;
   if(ids.length)L('整批售出 '+ids.length+' 種道具，靈石 +'+fmt(v),'good');}
 function tile(id){const it=ITEMS[id],t=tierOfId(id),bd=[],n=S.inv[id];
   if(isOpen('market')&&bidOf(id))bd.push('<b class="hot">收</b>');if(S.realm<TOP&&(breakMat(S.realm)[id]||id===bpItem(S.realm)))bd.push('<b>突</b>');if((S.lock||{})[id])bd.push('<b>鎖</b>');
@@ -1457,9 +1463,9 @@ function bagPanel(){
   h+='<div class="wide row" style="display:flex;gap:6px;flex-wrap:wrap">'+BAG_TABS.map(x=>{const n=bagIds(x[0]).length;return (x[0]==='all'||n)?'<button class="btn'+(x[0]===t?' pri':'')+'" data-a="sub" data-sk="bag" data-g="'+x[0]+'" aria-pressed="'+(x[0]===t)+'">'+x[1]+' <span class="num">'+n+'</span></button>':'';}).join('')+'</div>';
   // 全部 view pads with dashed empty slots up to the cap
   if(!ids.length&&t!=='all')h+='<div class="card wide"><p>這個分類沒有道具。</p></div>';
-  else{const sellable=ids.filter(id=>!keepId(id)),v=sellable.reduce((n,id)=>n+S.inv[id]*ITEMS[id].p,0);
+  else{const sellable=ids.filter(id=>!keepId(id)),v=sellable.reduce((n,id)=>n+saleSplit(id,S.inv[id]).v,0);
     h+='<div class="wide tiles">'+ids.map(id=>tile(id)).join('')+(t==='all'?'<div class="tile empty" aria-hidden="true"></div>'.repeat(Math.max(0,cap-used)):'')+'</div>';
-    h+='<div class="wide row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><small>標記：收＝坊市收購中、突＝突破要用、鎖＝已鎖定（整批賣出會略過突、鎖）</small>'
+    h+='<div class="wide row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><small>標記：收＝坊市收購中（賣出時先照收購價）、突＝突破要用、鎖＝已鎖定（整批賣出會略過突、鎖）</small>'
       +'<button class="btn'+(sellAllArm?' stop':'')+'" data-a="sellTab" '+(sellable.length?'':off('沒有可賣的道具（突、服、鎖會略過）'))+'>'+(sellAllArm?'再按一次：賣出 '+sellable.length+' 種，共 '+fmt(v)+' 靈石':'整批賣出（'+sellable.length+' 種，'+fmt(v)+' 靈石）')+'</button></div>';}
   h+='</div>';
   const eqs=[['w','兵器'],['a','護甲'],['t','法寶']].filter(e=>S.eq[e[0]]);
@@ -1493,7 +1499,7 @@ function itemInfo(id){
     if(it.k==='pill')A.push('<button class="btn pri" data-a="eat" data-i="'+id+'" '+(S.hp>=maxHp()&&!it.buff&&!it.qiNow?off('生命已滿'):'')+'>服用</button>');
     if(it.k==='use')A.push('<button class="btn pri" data-a="use" data-i="'+id+'">服用</button>');
     if(it.k==='fm')A.push('<button class="btn pri" data-a="fm" data-i="'+id+'">布陣</button>');
-    A.push('<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button>','<button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售<small class="num">'+fmt(n*it.p)+' 靈石</small></button>','<button class="btn" data-a="lock" data-i="'+id+'">'+((S.lock||{})[id]?'解鎖':'鎖定')+'</button>');}
+    A.push('<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button>','<button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售<small class="num">'+fmt(saleSplit(id,n).v)+' 靈石</small></button>','<button class="btn" data-a="lock" data-i="'+id+'">'+((S.lock||{})[id]?'解鎖':'鎖定')+'</button>');}
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3 class="hd"><svg class="ic" aria-hidden="true"'+(it.col?' style="fill:'+it.col+'"':'')+'><use href="#k-'+it.k+'"/></svg>'+iname(id)+(n?'　<span class="num">×'+fmt(n)+'</span>':'')+'<button class="btn x" data-a="closeModal" aria-label="關閉">✕</button></h3>'+(bd?'<p class="num" style="color:var(--accent)">坊市收購中：每件 '+fmt(Math.round(it.p*bd.m))+'（×'+bd.m.toFixed(1)+'）</p>':'')
     +'<ul class="info">'+li.map(x=>'<li><b>'+x[0]+'</b>　'+x[1]+'</li>').join('')+'</ul>'+(A.length?'<div class="acts">'+A.join('')+'</div>':'')+'</div>';
 }
@@ -1591,7 +1597,7 @@ function marketPanel(){mkCheck();
     +'<p style="font-size:12.5px;color:var(--ink2);margin-top:8px">每小時換一批貨與收購單，貨色隨境界提高。'+(ITEMS[tc]?'天材地寶只常備目前境界所需的一種。':'')+'</p></div>';
   h+='<div class="card wide"><h3><span>收購'+cd.replace('後換','後換單')+'</span></h3>'+(S.mk.b||[]).map((b,k)=>{const it=ITEMS[b.i],have=S.inv[b.i]||0,pr=Math.round(it.p*b.m),no=have&&b.n?'':off(have?'已收滿':'沒有這項道具');
     return mrow('<button class="nm" data-a="info" data-i="'+b.i+'">'+it.n+'</button>','每件 '+fmt(pr)+'（×'+b.m.toFixed(1)+'）・持有 '+fmt(have)+'・'+(b.n?'收 '+b.n:'已收滿'),
-      '<button class="btn pri"'+sm+' data-a="bid" data-k="'+k+'" data-n="1" '+no+'>賣 1</button><button class="btn"'+sm+' data-a="bid" data-k="'+k+'" data-n="all" '+no+'>全賣（'+Math.min(have,b.n)+'）</button>');}).join('')+'</div>';
+      '<button class="btn pri"'+sm+' data-a="bid" data-k="'+k+'" data-n="1" '+no+'>賣 1</button><button class="btn"'+sm+' data-a="bid" data-k="'+k+'" data-n="all" '+no+'>全賣 '+Math.min(have,b.n)+'<small class="num">+'+fmt(Math.min(have,b.n)*pr)+'</small></button>');}).join('')+'</div>';
   // eggs are only on sale once 靈寵 is open while no pet is kept or hatching; the sell line shows whenever there is a pet
   if(isOpen('pet')||S.pet.cur!=null){const noPet=S.pet.cur==null&&!S.pet.h;
     h+='<div class="card wide"><h3><span>靈獸</span></h3>'+(S.realm<2||!noPet?[]:PETS).map((p,i)=>mrow('<span>'+iname('eg'+i)+'</span>','常備・持有 '+(S.inv['eg'+i]||0),
@@ -1698,7 +1704,7 @@ const INFO_TABS=['char','codex','bag','home'];
 const TABS=[['meditate','修行'],['gather','採集'],['craft','煉製'],['combat','歷練'],['char','角色'],['codex','圖鑑'],['bag','儲物戒'],['market','坊市'],['home','洞府'],['set','設定']];
 // pages sit in a bar fixed to the bottom of the screen, one tap each, within thumb reach on a phone
 function renderTabs(){
-  $('tabs').innerHTML=TABS.filter(t=>isOpen(t[0])&&!INFO_TABS.includes(t[0])).map(t=>'<button class="nb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-current="'+(tab===t[0]?'page':'false')+'">'+ic(t[0])+t[1]+'</button>').join('');
+  $('tabs').innerHTML=TABS.filter(t=>isOpen(t[0])&&!INFO_TABS.includes(t[0])).map(t=>'<button class="nb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-current="'+(tab===t[0]?'page':'false')+'">'+ic(t[0])+t[1]+(t[0]==='market'&&bidReady()?'<i class="ndot" aria-label="有可交的收購"></i>':'')+'</button>').join('');
 }
 function renderPanel(){
   let h='';

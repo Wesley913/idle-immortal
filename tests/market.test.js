@@ -31,6 +31,8 @@ S.inv.qx=1;S.en.j=10;go({a:'use',i:'qx'});assert(S.en.j===60&&!S.inv.qx,'qx');
  go({a:'bid',k:'0',n:'all'});assert(S.inv[o.i]===5,'order filled');
  go({tab:'market'});assert(els.panel.innerHTML.includes('收購')&&els.panel.innerHTML.includes('已收滿')&&/收購<span[^>]*>\d+ 分後換單/.test(els.panel.innerHTML),'bid countdown');
  const o2=b[1];go({tab:'bag'});S.inv[o2.i]=1;go({a:'sub',sk:'bag',g:'all'});assert(els.panel.innerHTML.includes('坊市收購中'),'ring hint');
+ // nav dot while an order can be filled; selling from the ring fills the order first
+ assert(els.tabs.innerHTML.includes('ndot'),'market dot');S.inv[o2.i]=o2.n+2;const want=o2.n;go({a:'sell',i:o2.i,n:'all'});assert(o2.n===0&&!S.inv[o2.i]&&S.log[0].m.includes('坊市收購 '+want),'ring sale fills bid '+S.log[0].m);
  // old save without orders gets them
  delete S.mk.b;d.mkCheck();assert(S.mk.b.length===3);}
 console.log('bids ok');
