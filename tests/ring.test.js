@@ -37,7 +37,7 @@ console.log('ring/char ok');
  go({a:'sub',sk:'bag',g:'val'});h=els.panel.innerHTML;assert(h.includes('狼皮')&&!h.includes('凝露草'),'財物 tab');
  // dialog: lock, then sell actions refresh it
  go({a:'info',i:'va0'});assert(els.modal.innerHTML.includes('全售')&&els.modal.innerHTML.includes('鎖定'));
- go({a:'lock',i:'va0'});assert(s.lock.va0&&els.modal.innerHTML.includes('解除鎖定'),'locked');go({a:'closeModal'});
+ go({a:'lock',i:'va0'});assert(s.lock.va0&&els.modal.innerHTML.includes('解鎖'),'locked');go({a:'closeModal'});
  // 整批賣出 needs two presses and skips locked / breakthrough
  const st=s.stones;go({a:'sub',sk:'bag',g:'all'});go({a:'sellTab'});assert(s.stones===st,'first press only arms');
  assert(els.panel.innerHTML.includes('再按一次'));go({a:'sellTab'});
