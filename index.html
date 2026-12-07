@@ -177,8 +177,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.37';
+const VERSION='0.03.38';
 const PATCH_NOTES=[
+  ['0.03.38','2026-12-07',['釣魚每次拋竿讀完條，沒上鉤也至少 +1 採集經驗（上鉤照舊給完整經驗）']],
   ['0.03.37','2026-12-07',['靈氣足夠時，「壓境修煉」按鈕和「升層」一樣會呼吸提示']],
   ['0.03.36','2026-12-07',['築基丹改為丹藥 Tier 2（取代凝露丹，煉製 Lv 8、凝露草 ×2，有上品／極品）：平常服用立刻回復 60 生命與 60 靈氣，突破（練氣～金丹）時服用仍是成功率 +20%','舊築基丹改名「還靈丹」（配方不變）：效果類似引氣丹，服用後 10 分鐘內修煉每次額外 +40 靈氣，狀態顯示「還靈中」，可與引氣同時生效','舊存檔：凝露丹變成築基丹，舊築基丹變成還靈丹']],
   ['0.03.35','2026-12-07',['引氣丹依品質增加時間：引氣丹 5 分鐘、上品 10 分鐘、極品 30 分鐘（效果都是修煉每次 +20 靈氣）']],
@@ -801,9 +802,9 @@ function complete(sk,a){
   // 釣魚 never costs 精; casts quietly restore it (and 神): a little on an empty cast, a lot on a catch (not shown to the player on purpose)
   if(isFish(a)&&S.hurt&&!hlLearned(0)&&Math.random()<QD_P){(S.hl||(S.hl={}))[0]=1;L('【新功能】魚線一沉，釣起一方青色古印——青帝印！修行・治療領悟「青帝印」','unlock');}
   if(isFish(a)&&Math.random()>=BITE_P){
-    // every cast trains the action's mastery (Rank); 採集 xp and fish still need a bite
-    mxAdd(sk,a.id,xpN(a.xp));
-    // an empty cast sometimes snags a same-tier herb or ore instead; that costs 氣 and 靈氣 like a catch but gives no 採集 xp
+    // every cast trains the action's mastery (Rank) and gives at least 1 採集 xp (addXp floors at 1); full xp and fish need a bite
+    mxAdd(sk,a.id,xpN(a.xp));addXp(sk,0);
+    // an empty cast sometimes snags a same-tier herb or ore instead; that costs 氣 and 靈氣 like a catch but only the 1 採集 xp
     const jk=(Math.random()<0.5?'h':'o')+a.out.slice(2);
     // a missed cast may hook, in order: 咖啡豆, 肥宅快樂水, then a same-tier herb or ore
     const got=Math.random()<COFFEE_P&&hasRoom('cb')?'cb':Math.random()<COLA_P&&hasRoom('cola')?'cola':Math.random()<SNAG_P&&hasRoom(jk)?jk:null;
