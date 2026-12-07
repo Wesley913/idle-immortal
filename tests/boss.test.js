@@ -32,7 +32,7 @@ assert(n.bs[0].f===1&&!('k' in n.bs[0])&&n.cm===null,'migrate');
  const R2=Math.random;Math.random=()=>0.01;for(let t=0;t<40&&S.cm;t++)d.advance(500);Math.random=R2;
  assert(S.stones===0&&S.inv.va0===1&&S.inv.vb0===1,'valuables, no stones '+S.stones+' '+JSON.stringify(S.inv));
  assert(d.ITEMS.va0.n==='狼皮'&&d.ITEMS.va0.k==='val'&&d.ITEMS.vb0.p>d.ITEMS.va0.p*5);
- go({a:'sell',i:'vb0',n:'all'});assert(S.stones===d.ITEMS.vb0.p,'sold');
+ d.mkCheck();S.mk.b=[];go({a:'sell',i:'vb0',n:'all'});assert(S.stones===d.ITEMS.vb0.p,'sold');
  go({a:'stop'});go({tab:'combat'});assert(els.panel.innerHTML.includes('狼皮')&&!els.panel.innerHTML.includes('靈石 3–8'));}
 // 渡厄丹 recipe uses the 鬼王 material
 const a=d.SK.craft.acts.find(x=>x.id===52);assert(a.out==='dj'&&a.inp.b6===1&&a.lv===90);

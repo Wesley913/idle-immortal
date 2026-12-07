@@ -185,8 +185,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.57';
+const VERSION='0.03.58';
 const PATCH_NOTES=[
+  ['0.03.58','2026-12-07',['物價改看產地境界：同一大境界內的物品價格相近（每階 ×1.2）；大境界之間的價差，照「碾壓低一境界的區域，收入只有同境界區域約 30%」反推（約 ×5～×7），以金丹期物品為基準。築基區掉落變便宜，元嬰以後變貴','天材地寶的賣價改照掉落區域計（該區首領材料的 3 倍），坊市買來突破的價格不變']],
   ['0.03.57','2026-12-07',['取消裝備的「階位壓制」，改為「境界壓制」：只看大境界，你比區域妖獸每高一個大境界，造成傷害 ×1.5、受到傷害 ×0.6；低一個則反過來','武器攻擊、護甲防禦大幅提高，回到單純數值：同級剛進該區時，不穿裝備每隻小怪約掉 15% 生命，穿同階武器與護甲約 8%']],
   ['0.03.56','2026-12-07',['修行、採集、煉製與儲物戒的分類頁籤固定一行，放不下時可左右滑動']],
   ['0.03.55','2026-12-07',['新功能開放後，所在頁面的按鈕（下方導覽列或角色旁的小按鈕）會亮小紅點，點開看過就消失；煉體在修行、靈田與靈寵在洞府、仙緣在坊市']],
@@ -620,6 +621,18 @@ const bypOf=a=>a.out&&/^[ho]\d$/.test(a.out)?(a.out[0]==='h'?'ld':'lj')+Math.flo
 const bypChance=a=>(BYP_P+mLv('gather',a.id)*0.0004)*luckDrop();
 TC.forEach((n,r)=>{const g=Math.floor(r/3);SK.craft.acts.push({id:500+r,n,lv:[1,20,30,45,60,72,82,90][r],iv:8000,xp:Math.round(FX[r]*2),inp:{['h'+r]:10,['ld'+g]:3,['lj'+g]:3},out:'c'+r,grp:'靈物'});});
 for(const k in USEIT){const u=USEIT[k];ITEMS[k]={n:u[0],k:'use',p:Math.round(u[3]/4),en:u[1],amt:u[2]};}
+// 物價看產地境界: tier 0 is 練氣, tiers 1–3 築基, then one 大境界 per tier. Within a realm prices step ×1.2;
+// between 大境界 they step so that farming the top zone one realm below (碾壓) earns ~30% of the zone at your realm
+// (fitted with 1 h engine sims at layer 13, no gear, HP kept full; 練氣→築基 has no zone pair, set to ×5). Anchored on tier 4 = 金丹.
+// 天材地寶 sell by where they drop (3× that zone's boss material); buying one for a breakthrough still costs TC_P.
+// Each family (h, o, w, …) keeps its tier-4 price and follows PRICE_C from there, so a higher tier is never cheaper.
+const TIER_R=[0,1,1,1,2,3,4,5,6], R_STEP=[1,5,7.14,6.41,5.44,6.52,6.89],
+  realmPF=r=>r>=2?R_STEP.slice(3,r+1).reduce((a,b)=>a*b,1):1/R_STEP.slice(r+1,3).reduce((a,b)=>a*b,1),
+  PRICE_C=TIER_R.map((r,i)=>realmPF(r)/Math.pow(1.2,TIER_R.lastIndexOf(r)-i));
+{const fam=k=>{const m=/^([a-z]+)(\d)$/.exec(k);return m&&['herb','ore','loot','val','boss','pill','wpn','arm','trs','fish','food','brood'].includes(ITEMS[k].k)?[m[1],+m[2]]:null;},
+  base={};for(const k in ITEMS){const f=fam(k);if(f&&ITEMS[f[0]+4])base[f[0]]=ITEMS[f[0]+4].p;}
+  for(const k in ITEMS){const f=fam(k);if(f&&base[f[0]])ITEMS[k].p=Math.max(1,Math.round(base[f[0]]*PRICE_C[f[1]]));}}
+TC.forEach((n,r)=>{ITEMS['c'+r].p=ITEMS['b'+r].p*3;});
 SK.craft.acts.splice(SK.craft.acts.findIndex(a=>a.id===51)+1,0,{id:52,n:'渡厄丹',lv:90,iv:10000,xp:900,inp:{h7:6,b6:1},out:'dj',grp:'丹藥'});
 // 丹藥 list in unlock order; every pill shows the Tier of its unlock level, so the extras (還靈丹, 破境丹, 渡厄丹) do not shift the rest
 {const A=SK.craft.acts,i=A.findIndex(a=>a.grp==='丹藥'),P=A.filter(a=>a.grp==='丹藥').sort((a,b)=>a.lv-b.lv);
