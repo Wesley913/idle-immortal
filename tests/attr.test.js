@@ -14,7 +14,7 @@ go({tab:'char'});assert(els.panel.innerHTML.includes('本境偏重')&&els.panel.
 assert(d.maxHp()>hp9*2,'跨界: 築基一層 hp > 2× 煉氣十層 '+hp9+' → '+d.maxHp());
 S.realm=8;S.layer=10;go({tab:'char'});assert(els.panel.innerHTML.includes('×42.9'),'top ×1.6^8');
 assert(els.panel.innerHTML.includes('出手速度')&&!els.panel.innerHTML.includes('閃避率')&&els.panel.innerHTML.includes('暴擊率')&&els.panel.innerHTML.includes('福緣加成'));
-// when 歷練 opens (築基一層) the first zone is winnable in same-tier gear (階位壓制: ~8% 生命 a mob)
+// when 歷練 opens (築基一層) the first zone is winnable in same-tier gear (~8% 生命 a mob)
 S.realm=1;S.layer=1;S.xp.sword=0;S.xp.vit=0;S.eq={w:'w0',a:'a0'};S.hp=d.maxHp();S.inv={};S.ring=6;
 S.qi=1e9;go({a:'fight',z:'0'});d.advance(60e3);// 1 min in same-tier gear: still standing (no regen in 歷練)
 assert(S.act&&S.act.t==='combat'&&S.hp>d.maxHp()*0.3&&d.lv('sword')>=2,'can win in zone 0 in tier-0 gear '+d.lv('sword')+' '+S.hp+'/'+d.maxHp()+' '+JSON.stringify(S.log.slice(0,3).map(e=>e.m)));console.log('zone0 3min: sword lv',d.lv('sword'),'hp',Math.floor(S.hp)+'/'+d.maxHp());
