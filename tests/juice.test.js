@@ -16,7 +16,9 @@ const n=d.toasts.map(x=>x.n).join();S.stones=1e6;go({a:'ring'});assert(d.toasts.
 // combat: each swing records the damage, crits flagged
 S.realm=1;S.xp.sword=1e4;S.hp=d.maxHp();S.qi=1e9;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e9;
 const R=Math.random;Math.random=()=>0;d.advance(3000);Math.random=R;assert(d.lastHit&&d.lastHit.c&&d.lastHit.v>0,'crit hit '+JSON.stringify(d.lastHit));
-go({tab:'combat'});assert(els.panel.innerHTML.includes('id="dmg"'));
+go({tab:'combat'});assert(els.panel.innerHTML.includes('id="dmg"')&&els.panel.innerHTML.includes('id="pdmg"'),'both sides show damage');
+// 玄冰淵 tweak (ZADJ) lands after FOE: its 小怪 hits harder relative to its 首領 than in other zones
+{const Z=d.ZONES,q=i=>Z[i].enc.mob.atk/Z[i].boss.atk;assert(q(4)>q(5)*1.3&&Z[4].atk===Z[4].enc.mob.atk,'玄冰淵 mob atk '+q(4)+' vs '+q(5));}
 // end-game text no longer promises 飛升
 S.realm=8;S.layer=10;go({tab:'meditate'});assert(!els.panel.innerHTML.includes('飛升'));
 console.log('juice ok');

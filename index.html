@@ -180,8 +180,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.48';
+const VERSION='0.03.49';
 const PATCH_NOTES=[
+  ['0.03.49','2026-12-07',['玄冰淵修正：上一版的生命 −20%、攻擊 +20% 其實沒有生效，這版補上（首領、稀有首領也套用）；另外小怪冰蛟攻擊再 ×1.5','歷練時「你」旁邊也會跳出挨打扣血的數字，跟妖獸那邊一樣']],
   ['0.03.48','2026-12-07',['玄冰淵妖獸調整：生命 −20%（715→572）、攻擊 +20%（34→40.8）']],
   ['0.03.47','2026-12-07',['剛領悟神遊時，若手上沒有其他行動，直接開始神遊（不用再等 3 分鐘）']],
   ['0.03.46','2026-12-07',['奇功「神遊」領悟條件：連續什麼都不做由 3 小時縮短為 1 小時']],
@@ -569,7 +570,7 @@ const ZONES=[
  {n:'幽暗山谷',m:'山魈',hp:84,atk:7.2,xp:20,st:[10,22],lv:8,rl:0},
  {n:'妖獸森林',m:'妖虎',hp:166,atk:12,xp:45,st:[25,50],lv:20,rl:0},
  {n:'赤炎洞',m:'火蜥',hp:330,atk:21,xp:90,st:[60,110],lv:32,rl:1},
- {n:'玄冰淵',m:'冰蛟',hp:572,atk:40.8,xp:170,st:[120,220],lv:45,rl:2},
+ {n:'玄冰淵',m:'冰蛟',hp:715,atk:34,xp:170,st:[120,220],lv:45,rl:2},
  {n:'魔域邊境',m:'魔將',hp:1310,atk:50,xp:320,st:[250,450],lv:60,rl:3},
  {n:'九幽冥河',m:'鬼將',hp:2370,atk:64,xp:550,st:[450,800],lv:75,rl:4},
  {n:'雷澤',m:'雷鵬',hp:4005,atk:75,xp:900,st:[800,1400],lv:85,rl:5},
@@ -679,10 +680,13 @@ const foeStat=(r,L)=>({hp:Math.round((20+atAt(0,r,L)*4)*rMul(r)),atk:Math.round(
 // 歷練 is idled too: at par (realm/layer of FOE, 劍道/煉體 at the zone's Lv, no gear) a mob costs ~3% 生命, a boss ~10%, a rare ~30%.
 // FOE = [realm, layer, f] of each zone's mobs (combat opens at 築基); bosses are 3 layers up, rares 6, then scaled by BOSS_M / RARE_M.
 // f < 1 shortens fights (to ~10 s like later zones) in zones whose 劍道 Lv is still low: 血量 ×f, 攻擊 ÷f so the 生命 cost holds.
+// per-zone tweaks on top of FOE: hp/atk for every foe there, ma = extra 攻擊 for 小怪 only
+const ZADJ={4:{hp:.8,atk:1.2,ma:1.5}};
 const FOE=[[1,1,.4],[1,3,.4],[1,6,.4],[1,9,.4],[2,3,1],[3,3,1],[4,3,1],[5,3,1],[6,3,1]], MOB_M={hp:1,atk:0.125}, BOSS_M={hp:2,atk:0.19}, RARE_M={hp:3,atk:0.35};
 const foeX=(o,m,f)=>({hp:Math.round(o.hp*m.hp*f),atk:Math.max(1,Math.round(o.atk*m.atk/f)),spd:o.spd});
 ZONES.forEach((z,i)=>{const [r,L,f]=FOE[i],mob=foeX(foeStat(r,L),MOB_M,f);Object.assign(z,mob);Object.assign(z.enc.mob,mob);
-  Object.assign(z.boss,foeX(foeStat(r,Math.min(10,L+3)),BOSS_M,f));Object.assign(z.enc.rare,foeX(foeStat(r,Math.min(10,L+6)),RARE_M,f));});
+  Object.assign(z.boss,foeX(foeStat(r,Math.min(10,L+3)),BOSS_M,f));Object.assign(z.enc.rare,foeX(foeStat(r,Math.min(10,L+6)),RARE_M,f));
+  const a=ZADJ[i];if(a){for(const e of [z.enc.mob,z.boss,z.enc.rare]){e.hp=Math.round(e.hp*a.hp);e.atk=Math.round(e.atk*a.atk*(e===z.enc.mob?a.ma:1));}z.hp=z.enc.mob.hp;z.atk=z.enc.mob.atk;}});
 // a realm favours the attributes that gain most per layer there
 const focKeys=r=>{const m=Math.max(...AT_LAYER[r]);return ATTR.filter((a,i)=>AT_LAYER[r][i]===m).map(a=>a[0]);};
 const focName=r=>focKeys(r).map(k=>ATTR[atI(k)][1]).join('、');
@@ -907,7 +911,7 @@ function won(z){const zi=S.act.z,bs=bsOf(zi),f=z.e==='rare'?'rf':'f';
 // 歷練 靈氣: each swing and each blow taken costs 靈氣 (a quarter of the zone tier's 採集 cost); short of it you hit half as hard and take 1.5× damage
 // every strike, either side, costs cQi; short of it you pull out of 歷練 at once (checked before each strike in turn())
 const zQi=i=>Math.max(1,Math.ceil(QI_USE[i]*CB_QI_M/4)), cQi=()=>zQi(S.act.z), payQi=()=>{S.qi-=cQi();};
-let lastHit=null,hitN=0;
+let lastHit=null,hitN=0,lastTaken=null;
 function hit(){
   const z=foe();if(!z)return;
   const cr=Math.random()<crit(),dm=Math.max(1,Math.ceil(Math.random()*maxHit()*(cr?1.5:1)));payQi();
@@ -917,7 +921,7 @@ function hit(){
 }
 function round(){
   const z=foe();if(!z)return;
-  const k=100*rMul(ZONES[S.act.z].rl);S.hp-=Math.floor(Math.random()*(z.atk+1)*k/(k+defense())*(fmOn('f1')?0.7:1));payQi();
+  const k=100*rMul(ZONES[S.act.z].rl);const tk=Math.floor(Math.random()*(z.atk+1)*k/(k+defense())*(fmOn('f1')?0.7:1));S.hp-=tk;lastTaken={v:tk,n:++hitN};payQi();
   if(S.hp<=0){
     S.hp=1;S.en={q:1,j:1,s:1};S.cond={q:true,j:true,s:true};if(T)T.died=(T.died||0)+1;if(!S.hurt){S.hurt=1;L('鼻青臉腫地爬回洞府，終於悟出修仙第一課：先學會不死。【新功能】修行新增分類：治療','unlock');}// first defeat opens 修行・治療// 重傷: 生命 and 氣精神 left at 1, all three conditions on (they lift at COND_END)
     L('不敵'+z.m+'，重傷撤退：疲憊、恍神、神識受損','bad');stop();
@@ -1385,7 +1389,7 @@ function combatPanel(){
     h+='<div class="card wide run" style="margin-top:12px"><h3><span>'+zz.n+'　熱度 '+Math.floor(h0)+' / '+HEAT_MAX+'</span><span class="tag hi">'+['初級','中級','熱度已滿'][t]+'</span></h3>'
       +'<div class="bar qi"><i id="runb" style="width:'+h0/HEAT_MAX*100+'%"></i></div>'
       +'<p style="font-size:12.5px">'+['初級：只會遇到小怪，或一路無事。熱度 '+HEAT_MID+' 起可能遇到首領。','中級：每次探索有 '+BOSS_P*100+'% 機率遇到首領「'+zz.boss.m+'」。熱度滿時可能遇到稀有首領。','熱度已滿：每次探索有 '+RARE_P*100+'% 機率遇到稀有首領，'+BOSS_P*100+'% 機率遇到首領；擊敗稀有首領後熱度歸零。'][t]+'</p>';
-    if(z)h+='<div class="fight"><div><small>你</small><div class="bar hp"><i id="phb" style="width:'+Math.max(0,hp/mh*100)+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
+    if(z)h+='<div class="fight"><div><small>你<span id="pdmg"></span></small><div class="bar hp"><i id="phb" style="width:'+Math.max(0,hp/mh*100)+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
       +'<div><small>'+(z.e==='rare'?'稀有首領　':z.isBoss?'首領　':'')+z.m+'<span id="dmg"></span></small><div class="bar hp"><i id="mhb" style="width:'+Math.max(0,S.cm.hp/z.hp*100)+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(S.cm.hp))+' / '+z.hp+'</small></div></div>';
     else h+='<p class="num">探索中……</p>';
     h+='<p class="num" style="font-size:12.5px">'+(S.qi>=cQi()?'每次探索、出手與挨打各耗靈氣 '+fmt(cQi()):'<span class="short">靈氣不足，下一擊前會撤退</span>')+'</p>';
@@ -1751,6 +1755,7 @@ function render(){if(bkPlaying)return;updCond();if(!isOpen(tab))tab="meditate";
 function live(){
   expireToasts();
   {const dg=$('dmg');if(dg&&dg.dataset&&lastHit&&dg.dataset.n!=lastHit.n){dg.dataset.n=lastHit.n;dg.innerHTML='<span class="hit'+(lastHit.c?' crit':'')+'">'+(lastHit.c?'暴擊 ':'')+'−'+fmt(lastHit.v)+'</span>';}}
+  {const dg=$('pdmg');if(dg&&dg.dataset&&lastTaken&&dg.dataset.n!=lastTaken.n){dg.dataset.n=lastTaken.n;dg.innerHTML='<span class="hit">−'+fmt(lastTaken.v)+'</span>';}}
   const s=$('stones'),q=$('qi'),b=$('abar');
   for(const [e] of EN){const x=$('en'+e);if(x)x.style.width=S.en[e]/EN_MAX*100+'%';}
   {const x=$('enh');if(x)x.style.width=Math.min(100,S.hp/maxHp()*100)+'%';}
