@@ -101,7 +101,7 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .btn.pri{background:var(--act);color:var(--on-act);font-weight:500}
 .btn.stop{background:var(--warn-tint);color:var(--warn)}
 .sw{flex:none;position:relative;width:46px;height:26px;border:0;border-radius:13px;padding:0;cursor:pointer;background:color-mix(in srgb,var(--ink2) 30%,transparent);transition:background .2s}.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.sw[aria-checked=true]{background:var(--act)}.sw[aria-checked=true]::after{transform:translateX(20px)}.sw[aria-disabled=true]{opacity:.4;cursor:not-allowed}html[data-theme=gray] .sw{box-shadow:inset 0 0 0 1px #000}html[data-theme=gray] .sw::after{background:#000}html[data-theme=gray] .sw[aria-checked=true]{background:#fff}
-.pips{flex:none;display:flex;gap:4px;padding:4px;border:0;background:none;cursor:pointer}.pips i{width:10px;height:20px;border-radius:3px;background:color-mix(in srgb,var(--ink2) 25%,transparent)}.pips i.on{background:var(--act)}.pips[aria-disabled=true]{cursor:not-allowed}html[data-theme=gray] .pips i{box-shadow:inset 0 0 0 1px #000;background:#fff}html[data-theme=gray] .pips i.on{background:#000}
+.pips{flex:none;display:flex;gap:4px;padding:4px;border:0;background:none;cursor:pointer}.pips i{width:10px;height:20px;border-radius:3px;background:color-mix(in srgb,var(--ink2) 25%,transparent)}.pips i.on{background:var(--act)}.pips.arm{border-radius:8px;box-shadow:0 0 0 2px var(--act);background:color-mix(in srgb,var(--act) 12%,transparent)}.pips[aria-disabled=true]{cursor:not-allowed}html[data-theme=gray] .pips i{box-shadow:inset 0 0 0 1px #000;background:#fff}html[data-theme=gray] .pips i.on{background:#000}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.4;cursor:not-allowed}
 
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;background:var(--surface);box-shadow:0 -2px 10px rgba(0,0,0,.08);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
@@ -187,8 +187,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.70';
+const VERSION='0.03.71';
 const PATCH_NOTES=[
+  ['0.03.71','2026-12-07',['祿存防誤觸：第一下計量表反白，再點一次才取用；點其他地方取消']],
   ['0.03.70','2026-12-07',['神通新增 Tier 3「祿存」：七格計量表，每小時積一顆（離線也算），最多七顆；點計量表取用一顆，靈氣立刻回滿']],
   ['0.03.69','2026-12-07',['神通改用開關切換，放在卡片標題右側；坊市未開時巨門開關變灰並註明原因']],
   ['0.03.68','2026-12-07',['神通新增 Tier 2「巨門」，只有開關：開啟後每 10 分鐘得因果 10（離線也算）；坊市開放後才能開啟']],
@@ -698,7 +699,7 @@ function fresh(){return{v:2,t:Date.now(),stones:0,qi:0,realm:0,ms:{0:Date.now()}
   up:{qi:0,gather:0,craft:0,dojo:0},mx:{},ring:0,bs:{},gd:{},ul:{},fx:null,cond:{q:false,j:false,s:false},farm:{n:2,p:[]},bp:false,mk:{t:0,g:[]},yg:0,tl:{},lock:{},cl:{i:{},m:{},p:{}},ar:0,dt:0,pet:{cur:null,h:null},rv:1,rcp:{},qg:{},idle:0,en:{j:100,q:100,s:100},layer:1,hp:0,act:null,cm:null,log:[]};}
 const sub={},mdOpen={};let notesOpen=false,brkOpen=false;// brkOpen: 境界突破 details fold away until the player wants to break through
 let lastFarm=0,lastReady=0;
-let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='';
+let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='', lcArm=false;
 const lv=s=>levelOf(S.xp[s]);
 // layers 1→10 rise on their own when qi suffices; 11–12 (壓境) are optional, each costs double the 9→10 step
 const LMAX=13, layerCost=()=>Math.round(BCOST[S.realm]*(S.layer<10?S.layer/45:0.4)), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
@@ -1419,8 +1420,8 @@ function skillPanel(sk){
       return h+card('tl','ms','貪狼',1,'貪狼星照命，財氣自來。開啟後每 10 分鐘靈石增加 1%（離線也算）；靈石超過靈氣上限就不再增加。')
         +card('jm','jms','巨門',2,'巨門星主是非，因果自生。開啟後每 10 分鐘得因果 10（離線也算）。',isOpen('market')?'':'坊市尚未開放')
         +(()=>{const n=S.sh.lc||0,why=!n?'祿存尚未積滿一顆':S.qi>=qiMax()?'靈氣已滿':'';
-          return '<div class="card wide"><h3><span>祿存 <span class="tag num">Tier 3</span></span><button class="pips" data-a="lc" aria-label="祿存 '+n+' / '+LC_MAX+'，點擊取用" '+(why?off(why):'')+'>'+Array.from({length:LC_MAX},(_,i)=>'<i'+(i<n?' class="on"':'')+'></i>').join('')+'</button></h3>'
-            +'<p>祿存星主財祿，福澤自積。每小時積一顆（離線也算），最多七顆；點計量表取用一顆，靈氣立刻回滿。</p><p class="num">'+n+' / '+LC_MAX+(n<LC_MAX?'　'+Math.ceil((LC_MS-(S.sh.lcs||0))/60000)+' 分後再積一顆':'　已積滿')+'</p></div>';})()+'</div>';}
+          return '<div class="card wide"><h3><span>祿存 <span class="tag num">Tier 3</span></span><button class="pips'+(lcArm?' arm':'')+'" data-a="lc" aria-label="祿存 '+n+' / '+LC_MAX+'，點擊取用" '+(why?off(why):'')+'>'+Array.from({length:LC_MAX},(_,i)=>'<i'+(i<n?' class="on"':'')+'></i>').join('')+'</button></h3>'
+            +'<p>祿存星主財祿，福澤自積。每小時積一顆（離線也算），最多七顆；點兩下計量表取用一顆，靈氣立刻回滿。</p><p class="num">'+(lcArm?'<b>再點一次計量表取用一顆</b>　':'')+n+' / '+LC_MAX+(n<LC_MAX?'　'+Math.ceil((LC_MS-(S.sh.lcs||0))/60000)+' 分後再積一顆':'　已積滿')+'</p></div>';})()+'</div>';}
     if(mg==='奇功'){const q=S.qg||{};if(!q.w)return h+'<div class="card wide"><p style="color:var(--ink2)">尚未領悟任何奇功。傳說靜極生悟，或福緣深厚者能得仙人點化。</p></div></div>';
       const L99=lv('wander'),a=SK.wander.acts[q.z?1:0],xpN=S.xp.wander||0,pc=L99>=99?100:(xpN-lvXp[L99])/(lvXp[L99+1]-lvXp[L99])*100,[p,n]=qgYg(a);
       return h+'<div class="card wide"><h3><span>奇功</span><span class="tag num">Lv '+L99+' / 99</span></h3><div class="bar"><i data-k="qg" style="width:'+pc+'%"></i></div>'
@@ -1877,7 +1878,7 @@ function showOffline(t,ms){
 
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
-  const el=e.target.closest('[data-a],[data-tab]');if(!el)return;
+  const el=e.target.closest('[data-a],[data-tab]'),arm=lcArm;lcArm=false;if(!el){if(arm)render();return;}
   if(el.dataset.tab){tab=el.dataset.tab;confirmReset=false;forceP=true;render();return;}
   const d=el.dataset;
   if(d.why){toast(d.why);return;}
@@ -1927,7 +1928,7 @@ document.addEventListener('click',function(e){
     case 'buyrcp':if(!(S.rcp||{}).coffee&&have('cb')>0&&S.stones>=RCP_COST){S.stones-=RCP_COST;(S.rcp||(S.rcp={})).coffee=1;L('學會食譜「咖啡」：烹飪可煮咖啡','up');}break;
     case 'evolve':if(lv('wander')>=99&&S.qg&&S.qg.w&&!S.qg.z){S.qg.z=1;if(S.act&&S.act.sk==='wander')S.act.id=1;L('【新功能】奇功・神遊進化為「神遊•造夢」','unlock');}break;
     case 'sh':{const k=d.i,mk=k==='tl'?'ms':'jms';if(k==='jm'&&!S.sh.jm&&!isOpen('market'))break;S.sh[k]=S.sh[k]?0:1;S.sh[mk]=0;}break;
-    case 'lc':if((S.sh.lc||0)>0&&S.qi<qiMax()){if(S.sh.lc>=LC_MAX)S.sh.lcs=0;S.sh.lc--;S.qi=qiMax();L('取用祿存，靈氣回滿','good');}break;
+    case 'lc':if(!arm){lcArm=true;break;}if((S.sh.lc||0)>0&&S.qi<qiMax()){if(S.sh.lc>=LC_MAX)S.sh.lcs=0;S.sh.lc--;S.qi=qiMax();L('取用祿存，靈氣回滿','good');}break;
     case 'brk':brkOpen=!brkOpen;break;
     case 'md':mdOpen[d.i]=!mdOpen[d.i];break;
     case 'closeModal':clearTimeout(bkTimer);bkPlaying=false;$('modal').innerHTML='';infoId=null;if(ulQueue.length)showUnlocks();break;

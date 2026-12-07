@@ -23,10 +23,10 @@ go({a:'sh',i:'tl'});assert(S.sh.tl===0,'off');
 console.log('tanlang ok');
 // 祿存 (Tier 3): one charge per hour (max 7, offline too); tapping uses one and fills 靈氣
 {const S=d.S;S.sh.lc=0;S.sh.lcs=0;d.advance(3600000);assert(S.sh.lc===1,'1 charge');
- S.qi=0;go({a:'lc'});assert(S.sh.lc===0&&S.qi===d.qiMax(),'use fills qi');
- go({a:'lc'});assert(S.sh.lc===0,'no charge, no use');
+ S.qi=0;go({a:'lc'});assert(S.sh.lc===1&&S.qi===0,'first tap only arms');go({a:'stop'});go({a:'lc'});assert(S.sh.lc===1,'other click cancels');go({a:'lc'});assert(S.sh.lc===0&&S.qi===d.qiMax(),'use fills qi');
+ go({a:'lc'});go({a:'lc'});assert(S.sh.lc===0,'no charge, no use');
  d.advance(9*3600000);assert(S.sh.lc===7,'max 7 '+S.sh.lc);
- go({a:'lc'});assert(S.sh.lc===7,'qi full: kept');
- S.qi=0;go({a:'lc'});assert(S.sh.lc===6&&S.sh.lcs===0,'timer restarts from full');
+ go({a:'lc'});go({a:'lc'});assert(S.sh.lc===7,'qi full: kept');
+ S.qi=0;go({a:'lc'});go({a:'lc'});assert(S.sh.lc===6&&S.sh.lcs===0,'timer restarts from full');
  const s=JSON.parse(JSON.stringify(S));Object.assign(s,{t:Date.now()-3*3600000,sh:Object.assign(s.sh,{lc:2,lcs:0}),act:null});d.boot(s);assert(d.S.sh.lc===5,'offline '+d.S.sh.lc);
  console.log('lucun ok');}
