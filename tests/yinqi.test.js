@@ -11,9 +11,9 @@ const base=run();
 S.inv.p0=2;S.hp=d.maxHp();go({a:'eat',i:'p0'});assert(S.inv.p0===1&&S.yq>Date.now()+4.9*60000,'eat at full hp '+S.yq);
 go({a:'eat',i:'p0'});assert(!S.inv.p0&&S.yq>Date.now()+9.9*60000,'stacks');
 {const v=run();assert(v===base+Math.round(20*d.shenMul()),'bonus per 修煉 '+base+' -> '+v);}
-go({tab:'char'});assert($('active').innerHTML.includes('data-i="yq"')&&$('active').innerHTML.includes('引氣中'),'status tag');
+go({tab:'char'});assert($('active').innerHTML.includes('data-i="yq"')&&$('active').innerHTML.includes('引氣 '),'status tag');
 go({a:'cond',i:'yq'});assert($('modal').innerHTML.includes('剩餘')&&$('modal').innerHTML.includes('還剩')&&$('modal').innerHTML.includes('20 靈氣'),'info');
-S.yq=Date.now()-1;assert(run()===base,'expired');go({tab:'char'});assert(!$('active').innerHTML.includes('引氣中'),'tag gone');
+S.yq=Date.now()-1;assert(run()===base,'expired');go({tab:'char'});assert(!$('active').innerHTML.includes('引氣 '),'tag gone');
 // quality adds more time: 上品 10 min, 極品 30 min
 S.yq=0;S.inv.p0q1=1;S.inv.p0q2=1;go({a:'eat',i:'p0q1'});const t1=S.yq-Date.now();go({a:'eat',i:'p0q2'});const t2=S.yq-Date.now();
 assert(t1>9.9*60000&&t1<=10*60000&&t2>39.9*60000&&t2<=40*60000,'quality time '+t1+' '+t2);
@@ -23,7 +23,7 @@ S.inv.p1=1;S.hp=d.maxHp();S.qi=0;S.realm=8;go({a:'eat',i:'p1'});assert(!S.inv.p1
 S.yq=0;S.hq=0;S.inv.zj=1;go({a:'eat',i:'zj'});assert(S.hq>Date.now()+9.9*60000,'hq time');
 {const v=run();assert(v===base+Math.round(40*d.shenMul()),'hq bonus '+v);}
 S.inv.p0=1;go({a:'eat',i:'p0'});{const v=run();assert(v===base+Math.round(40*d.shenMul())+Math.round(20*d.shenMul()),'both '+v);}
-go({tab:'char'});assert($('active').innerHTML.includes('還靈中')&&$('active').innerHTML.includes('引氣中'),'both tags');
+go({tab:'char'});assert($('active').innerHTML.includes('還靈 ')&&$('active').innerHTML.includes('引氣 '),'both tags');
 S.yq=0;S.hq=0;
 Math.random=R;console.log('yinqi ok');
 // offline: 引氣 left when you leave keeps working for 修煉 replayed while away, and runs out on time
