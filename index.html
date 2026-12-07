@@ -177,8 +177,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.36';
+const VERSION='0.03.37';
 const PATCH_NOTES=[
+  ['0.03.37','2026-12-07',['靈氣足夠時，「壓境修煉」按鈕和「升層」一樣會呼吸提示']],
   ['0.03.36','2026-12-07',['築基丹改為丹藥 Tier 2（取代凝露丹，煉製 Lv 8、凝露草 ×2，有上品／極品）：平常服用立刻回復 60 生命與 60 靈氣，突破（練氣～金丹）時服用仍是成功率 +20%','舊築基丹改名「還靈丹」（配方不變）：效果類似引氣丹，服用後 10 分鐘內修煉每次額外 +40 靈氣，狀態顯示「還靈中」，可與引氣同時生效','舊存檔：凝露丹變成築基丹，舊築基丹變成還靈丹']],
   ['0.03.35','2026-12-07',['引氣丹依品質增加時間：引氣丹 5 分鐘、上品 10 分鐘、極品 30 分鐘（效果都是修煉每次 +20 靈氣）']],
   ['0.03.34','2026-12-07',['引氣丹離線也生效：離線時若仍在修煉，剩餘的引氣時間內每次修煉照樣 +20 靈氣，時間照樣倒數']],
@@ -1296,7 +1297,7 @@ function realmCard(){
   }
   // 壓境 lives inside the 境界突破 card: one line + button, its rules only when expanded
   const lc=layerCost(),over=S.layer<LMAX?'<div class="row" style="align-items:center;gap:8px;margin-top:8px"><p class="num">壓境 '+S.layer+' / '+LMAX+'　靈氣 '+fmt(S.qi)+' / '+fmt(lc)+'</p>'
-    +'<button class="btn" style="flex:none;white-space:nowrap" data-a="layer" '+(S.qi>=lc?'':off('靈氣差 '+fmt(lc-S.qi)))+'>壓境修煉</button></div>':'';
+    +'<button class="btn'+(S.qi>=lc?' pri breathe" style="flex:none;white-space:nowrap;animation-delay:-'+Date.now()%2400+'ms"':'" style="flex:none;white-space:nowrap"')+' data-a="layer" '+(S.qi>=lc?'':off('靈氣差 '+fmt(lc-S.qi)))+'>壓境修煉</button></div>':'';
   const c=breakCost(),req=BREQ[S.realm],ok=S.qi>=c&&lv('meditate')>=req&&hasMat(),ch=breakChance();
   // 天劫 risk: 0 safe (生命 ≥ 1.5× the expected loss), 1 tight, 2 likely to fall
   const tp=S.realm>=1?tribPreview():null,rk=tp?(S.hp>=tp.hp*1.5?0:S.hp>tp.hp?1:2):-1;
