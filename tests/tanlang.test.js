@@ -8,12 +8,16 @@ const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});const
 go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});assert($('main').innerHTML.includes('貪狼')||Object.values(els).some(e=>e.innerHTML.includes('貪狼')),'tab shows 貪狼');
 const cap=d.qiMax();S.stones=Math.floor(cap/2);
 d.advance(600000);assert(S.stones===Math.floor(cap/2),'off: no gain');
-go({a:'tl'});assert(S.sh.tl===1,'on');
+go({a:'sh',i:'tl'});assert(S.sh.tl===1,'on');
 let s0=S.stones;d.advance(599000);assert(S.stones===s0,'not yet');d.advance(1000);assert(S.stones===s0+Math.floor(s0*0.01),'+1% '+s0+' -> '+S.stones);
 S.stones=cap-1;d.advance(600000);assert(S.stones===cap,'clamped to cap '+S.stones);
 S.stones=cap*3;d.advance(600000);assert(S.stones===cap*3,'above cap: no gain');
-go({a:'tl'});assert(S.sh.tl===0,'off');
+go({a:'sh',i:'tl'});assert(S.sh.tl===0,'off');
 // offline: 60 min away = 6 settlements
 {const s=JSON.parse(JSON.stringify(d.S)),now=Date.now();Object.assign(s,{t:now-3600000,stones:500,realm:3,sh:{tl:1,ms:0},act:null});
  d.boot(s);let e=500;assert(d.qiMax()>600,"cap "+d.qiMax());for(let i=0;i<6;i++)e+=Math.min(Math.floor(e*0.01),d.qiMax()-e);assert(d.S.stones===e,'offline '+d.S.stones+' vs '+e);}
+// 巨門 (Tier 2): +10 因果 per 10 min, can only be turned on once 坊市 is open
+{const S=d.S,R=Math.random;Math.random=()=>0.999;S.act=null;S.ul={};S.realm=0;S.sh.tl=0;S.yg=0;go({a:'sh',i:'jm'});
+ assert(!S.sh.jm,'closed market blocks');S.ul.market=1;go({a:'sh',i:'jm'});
+ assert(S.sh.jm===1,'jm on');d.advance(600000);assert(S.yg===10,'yg '+S.yg);go({a:'sh',i:'jm'});d.advance(600000);assert(S.yg===10&&!S.sh.jm,'off');Math.random=R;}
 console.log('tanlang ok');
