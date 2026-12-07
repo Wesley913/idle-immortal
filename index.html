@@ -185,8 +185,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.61';
+const VERSION='0.03.62';
 const PATCH_NOTES=[
+  ['0.03.62','2026-12-07',['煉製品售價再加上材料處理時間：每件材料多算 1 秒的時間價值，材料越多的配方加價越多']],
   ['0.03.61','2026-12-07',['採集品與煉製品改用「時間計價」：採集品照採集所花的時間定價，煉製品＝原料價＋製作時間的價值；同階的採集、煉製每小時約等於同級歷練的一半（歷練有風險，賺得多）','養殖品照滿族群（每次 ×6）計價','上品、極品的賣價改為一般品 ×1.3、×1.6（跟效果倍率一致；原本 ×2、×4，且沒跟著上次改價）']],
   ['0.03.60','2026-12-07',['坊市天材地寶（突破用）的價格跟著新物價調整：金丹期以前不變，元嬰起依該境界物品漲價幅度放大；仙緣「前人遺跡」給的靈石同步']],
   ['0.03.59','2026-12-07',['洞府設施升級與擴建的花費跟著新物價調整：金丹期以前不變，之後依該階物品漲價的幅度放大（元嬰約 ×2.4、化神 ×4.8、煉虛 ×11、合體 ×29）']],
@@ -639,11 +640,13 @@ TC.forEach((n,r)=>{ITEMS['c'+r].p=ITEMS['b'+r].p*3;});
 SK.craft.acts.splice(SK.craft.acts.findIndex(a=>a.id===51)+1,0,{id:52,n:'渡厄丹',lv:90,iv:10000,xp:900,inp:{h7:6,b6:1},out:'dj',grp:'丹藥'});
 // 時間計價: gathered and crafted goods are priced by the time they take. TIME_R = 靈石 per hour of a safe activity at each
 // tier, half of a par 歷練 hour there (1 h engine sim, HP kept full; 歷練 pays more for its risk). A gathered item is worth
-// its action time at that rate; a crafted one is its inputs plus its own action time; 養殖 at a full colony (×6 a tend). 上品／極品 = base × their effect (×1.3／×1.6).
-const TIME_R=[10604,35438,41663,52008,332095,2670163,18000933,91059960,499344304].map(v=>v*0.5);
+// its action time at that rate; a crafted one is its inputs plus its own action time and MAT_MS per material; 養殖 at a full colony (×6 a tend). 上品／極品 = base × their effect (×1.3／×1.6).
+// MAT_MS: each input also costs this much handling time, so recipes with more materials add more value
+const MAT_MS=1000, TIME_R=[10604,35438,41663,52008,332095,2670163,18000933,91059960,499344304].map(v=>v*0.5);
 {const tr=a=>TIME_R[LV.filter(l=>l<=a.lv).length-1], inV=a=>Object.entries(a.inp||{}).reduce((n,[k,c])=>n+ITEMS[k].p*c,0);
   for(const a of SK.gather.acts)if(a.out)ITEMS[a.out].p=Math.max(1,Math.round(tr(a)*a.iv/3600e3/(isBrood(a)?1+COL_MAX/10:1)));
-  for(let pass=0;pass<2;pass++)for(const a of SK.craft.acts)if(a.out&&ITEMS[a.out]&&a.inp)ITEMS[a.out].p=Math.max(1,Math.round(inV(a)+tr(a)*a.iv/3600e3));
+  const nIn=a=>Object.values(a.inp||{}).reduce((n,c)=>n+c,0);
+  for(let pass=0;pass<2;pass++)for(const a of SK.craft.acts)if(a.out&&ITEMS[a.out]&&a.inp)ITEMS[a.out].p=Math.max(1,Math.round(inV(a)+tr(a)*(a.iv+MAT_MS*nIn(a))/3600e3));
   for(const id in ITEMS){const it=ITEMS[id];if(it.q&&it.base)it.p=Math.round(ITEMS[it.base].p*QM[it.q]);}}
 // 丹藥 list in unlock order; every pill shows the Tier of its unlock level, so the extras (還靈丹, 破境丹, 渡厄丹) do not shift the rest
 {const A=SK.craft.acts,i=A.findIndex(a=>a.grp==='丹藥'),P=A.filter(a=>a.grp==='丹藥').sort((a,b)=>a.lv-b.lv);
