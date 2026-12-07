@@ -180,8 +180,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.46';
+const VERSION='0.03.47';
 const PATCH_NOTES=[
+  ['0.03.47','2026-12-07',['剛領悟神遊時，若手上沒有其他行動，直接開始神遊（不用再等 3 分鐘）']],
   ['0.03.46','2026-12-07',['奇功「神遊」領悟條件：連續什麼都不做由 3 小時縮短為 1 小時']],
   ['0.03.45','2026-12-07',['歷練靈氣不足時，出戰按鈕變淡，點下去會跳出「靈氣不足」提示（寫明每次出手要多少靈氣）']],
   ['0.03.44','2026-12-07',['靈寵改為金丹期六層才開放（原本一進金丹期就開放）：開放前仙緣不出靈獸蛋、坊市不賣蛋；已經有靈寵或靈獸蛋的存檔照常可用']],
@@ -527,7 +528,7 @@ const qgYg=a=>a.id?[0.25,3]:[0.15,1];// [chance, 因果] per round
 // each action group gets its own round-button icon (anvil for forged gear, rod for fishing …); groups not listed use the skill's icon
 const GRP_IC={'礦材':'pick','釣魚':'fish','養殖':'hive','丹藥':'pill','武器':'sword','法寶':'gourd','陣圖':'array','烹飪':'cook','靈物':'gem','煉體':'body'};
 const skIc=(sk,a)=>sk==='wander'?'qigong':sk==='heal'?'heal':(a&&GRP_IC[a.grp])||(sk==='vit'?'body':sk);
-function learnWander(){if((S.qg||(S.qg={})).w)return false;S.qg.w=1;L('【新功能】奇功・領悟「神遊」','unlock');return true;}
+function learnWander(){if((S.qg||(S.qg={})).w)return false;S.qg.w=1;L('【新功能】奇功・領悟「神遊」','unlock');if(!S.act)start('wander',0);return true;}
 // 咖啡: any 釣魚 cast that misses may hook a 咖啡豆; holding one lets the 坊市 sell the 咖啡 食譜 (kept as a flag, no ring slot),
 // which adds 煮咖啡 to 烹飪. A cup restores 3 精 and can be drunk back to back.
 ITEMS.cb={n:'咖啡豆',k:'byp',p:20};const COFFEE_P=0.01, COLA_P=0.01, RCP_COST=1000, STRONG_P=0.1;// 煮咖啡 sometimes turns out a 特濃咖啡 (30 精)
