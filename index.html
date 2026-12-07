@@ -180,8 +180,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.45';
+const VERSION='0.03.46';
 const PATCH_NOTES=[
+  ['0.03.46','2026-12-07',['奇功「神遊」領悟條件：連續什麼都不做由 3 小時縮短為 1 小時']],
   ['0.03.45','2026-12-07',['歷練靈氣不足時，出戰按鈕變淡，點下去會跳出「靈氣不足」提示（寫明每次出手要多少靈氣）']],
   ['0.03.44','2026-12-07',['靈寵改為金丹期六層才開放（原本一進金丹期就開放）：開放前仙緣不出靈獸蛋、坊市不賣蛋；已經有靈寵或靈獸蛋的存檔照常可用']],
   ['0.03.43','2026-12-07',['狀態標籤「引氣中」「還靈中」改為「引氣」「還靈」']],
@@ -509,9 +510,9 @@ SK.vit.acts.slice(0,2).forEach(a=>{a.iv=4000;a.xp=Math.round(TB_XPS*4);});
 // 藥浴: pay one set of materials for TB_BATH more
 function bath(id){const a=SK.vit.acts[id];if(!a||actLocked('vit',a)||!hasInputs(a))return false;for(const k in a.inp)take(k,a.inp[k]);
   const b=S.tbb||(S.tbb={});b[id]=(b[id]||0)+TB_BATH;L(a.n+'：藥浴 +30 分鐘（剩 '+Math.ceil(b[id]/60000)+' 分）');dirty=true;return true;}
-// 奇功: 神遊 is learned by staying idle for 3 h in a row (or from a 仙緣 event); each round may bring 因果.
+// 奇功: 神遊 is learned by staying idle for 1 h in a row (or from a 仙緣 event); each round may bring 因果.
 // At 奇功 Lv 99 it can evolve into 造夢, which brings more. S.qg = {w: learned 神遊, z: evolved to 造夢}; S.idle = idle ms in a row.
-const QG_IDLE=3*3600e3, QG_AUTO=3*60e3, QG_FATE_P=0.05;
+const QG_IDLE=3600e3, QG_AUTO=3*60e3, QG_FATE_P=0.05;
 // 修行・治療 (opened by the first defeat). 青帝印 is hooked while fishing (QD_P per cast once 治療 is open);
 // each use takes 1 from whichever of 氣精神 is highest and heals 0.3% of 生命上限; Rank raises the chance of a double heal
 SK.heal={n:'治療',acts:[{id:0,n:'青帝印',lv:1,iv:3000,xp:30,grp:'治療'},{id:1,n:'歸元術',lv:1,iv:3000,xp:30,grp:'治療'}]};

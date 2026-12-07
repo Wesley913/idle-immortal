@@ -24,9 +24,9 @@ S.yg=450;go({a:'draw',n:'10'});assert(S.yg===0&&S.log.slice(0,30).filter(e=>e.m.
 go({tab:'market'});assert(els.panel.innerHTML.includes('此番機緣')&&!els.panel.innerHTML.includes('功法'));
 console.log('fate ok');
 for(let k=0;k<50;k++){const m=d.fateEvent();assert(!m.includes('功法'),m);}assert(d.gfV('hp')===0,'功法 off');
-// 奇功: 仙緣 can teach 神遊; 3 h idle in a row also does; rounds bring 因果; Lv 99 evolves to 造夢
+// 奇功: 仙緣 can teach 神遊; 1 h idle in a row also does; rounds bring 因果; Lv 99 evolves to 造夢
 {S.qg={};Math.random=()=>0;const m=d.fateEvent();Math.random=R;assert(S.qg.w&&m.includes('神遊'),'fate teaches 神遊');
- S.qg={};S.act=null;S.idle=0;d.advance(3*3600e3+1000);assert(S.qg.w,'idle 3h teaches 神遊');
+ S.qg={};S.act=null;S.idle=0;d.advance(3600e3-1000);assert(!S.qg.w,'not yet');d.advance(2000);assert(S.qg.w,'idle 1h teaches 神遊');
  S.yg=0;S.xp.wander=0;Math.random=()=>0.1;go({a:'start',sk:'wander',id:'0'});d.advance(6100);Math.random=R;go({a:'stop'});assert(S.yg===1&&S.xp.wander>0,'神遊 gives 因果 '+S.yg);
  go({a:'start',sk:'wander',id:'1'});assert(!S.act,'造夢 locked');S.xp.wander=1e9;go({a:'evolve'});assert(S.qg.z,'evolved');
  S.yg=0;Math.random=()=>0.2;go({a:'start',sk:'wander',id:'1'});d.advance(6100);Math.random=R;go({a:'stop'});assert(S.yg===3,'造夢 gives more '+S.yg);}
