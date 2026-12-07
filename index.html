@@ -180,8 +180,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.49';
+const VERSION='0.03.50';
 const PATCH_NOTES=[
+  ['0.03.50','2026-12-07',['補上 v0.03.28、v0.03.29 沒生效的妖獸加強，前四區改為依序遞增：幽暗山谷 ×1.2、妖獸森林 ×1.44、赤炎洞 ×1.73（生命與攻擊，首領、稀有首領一併套用；後山野林不變）']],
   ['0.03.49','2026-12-07',['玄冰淵修正：上一版的生命 −20%、攻擊 +20% 其實沒有生效，這版補上（首領、稀有首領也套用）；另外小怪冰蛟攻擊再 ×1.5','歷練時「你」旁邊也會跳出挨打扣血的數字，跟妖獸那邊一樣']],
   ['0.03.48','2026-12-07',['玄冰淵妖獸調整：生命 −20%（715→572）、攻擊 +20%（34→40.8）']],
   ['0.03.47','2026-12-07',['剛領悟神遊時，若手上沒有其他行動，直接開始神遊（不用再等 3 分鐘）']],
@@ -681,7 +682,7 @@ const foeStat=(r,L)=>({hp:Math.round((20+atAt(0,r,L)*4)*rMul(r)),atk:Math.round(
 // FOE = [realm, layer, f] of each zone's mobs (combat opens at 築基); bosses are 3 layers up, rares 6, then scaled by BOSS_M / RARE_M.
 // f < 1 shortens fights (to ~10 s like later zones) in zones whose 劍道 Lv is still low: 血量 ×f, 攻擊 ÷f so the 生命 cost holds.
 // per-zone tweaks on top of FOE: hp/atk for every foe there, ma = extra 攻擊 for 小怪 only
-const ZADJ={4:{hp:.8,atk:1.2,ma:1.5}};
+const ZADJ={1:{hp:1.2,atk:1.2,ma:1},2:{hp:1.44,atk:1.44,ma:1},3:{hp:1.728,atk:1.728,ma:1},4:{hp:.8,atk:1.2,ma:1.5}};
 const FOE=[[1,1,.4],[1,3,.4],[1,6,.4],[1,9,.4],[2,3,1],[3,3,1],[4,3,1],[5,3,1],[6,3,1]], MOB_M={hp:1,atk:0.125}, BOSS_M={hp:2,atk:0.19}, RARE_M={hp:3,atk:0.35};
 const foeX=(o,m,f)=>({hp:Math.round(o.hp*m.hp*f),atk:Math.max(1,Math.round(o.atk*m.atk/f)),spd:o.spd});
 ZONES.forEach((z,i)=>{const [r,L,f]=FOE[i],mob=foeX(foeStat(r,L),MOB_M,f);Object.assign(z,mob);Object.assign(z.enc.mob,mob);
