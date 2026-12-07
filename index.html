@@ -180,8 +180,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.41';
+const VERSION='0.03.42';
 const PATCH_NOTES=[
+  ['0.03.42','2026-12-07',['靈田改為金丹期三層才開放（原本一進金丹期就開放；已開放的存檔不受影響）']],
   ['0.03.41','2026-12-07',['道具視窗版面固定：關閉改為右上角 ✕，操作按鈕固定一列等寬，說明過長時在框內捲動；全售按鈕下方標示可得靈石；丹藥用途只寫該丹藥的效果']],
   ['0.03.40','2026-12-07',['突破卡精簡：修行等級已達標時不再列出需求，未達標才以紅字顯示「修行 Lv 目前 / 需求」，避免換行擠版']],
   ['0.03.39','2026-12-07',['煉製的丹藥依開放等級排序；還靈丹、破境丹、渡厄丹的 Tier 改依開放等級標示（Tier 2／5／8），不再排在最後顯示 Tier 10 以後']],
@@ -1659,9 +1660,9 @@ const UNLOCK=[['gather','採集','採集靈草與礦材，是煉製的材料來�
   ['codex','圖鑑','記錄得到過的道具、擊敗過的妖獸與靈寵；收集越齊，永久加成越多',()=>S.realm>=1],
   ['market','坊市','用靈石購買天材地寶與各種材料；突破境界需要的資源可在此補齊',()=>S.realm>0||S.layer>=9],
   ['fate','仙緣','歷練累積因果，在坊市消耗因果求取機緣：修為、靈石與道具',()=>(S.yg||0)>=DRAW],
-  ['farm','靈田','在洞府播種靈草，隨現實時間成熟',()=>S.realm>=2]];
+  ['farm','靈田','在洞府播種靈草，隨現實時間成熟',()=>S.realm>2||S.realm===2&&S.layer>=3]];
 const isOpen=k=>!UNLOCK.some(u=>u[0]===k)||!!S.ul[k];
-// a 大境界 breakthrough opens features (圖鑑 at 築基, 靈田 at 金丹) while the 天劫 replay or its result is on screen:
+// a 大境界 breakthrough opens features (e.g. 圖鑑 at 築基) while the 天劫 replay or its result is on screen:
 // the unlock dialog waits in ulQueue until that dialog is closed instead of drawing over it
 let ulQueue=[];
 function checkUnlocks(silent){
