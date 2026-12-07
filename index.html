@@ -180,8 +180,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.50';
+const VERSION='0.03.51';
 const PATCH_NOTES=[
+  ['0.03.51','2026-12-07',['試玩版：裝備「階位壓制」。武器階位高於歷練區域時傷害大增、護甲階位高時受傷大減，低於區域則打折','妖獸重新校準（同級剛進該區、劍道與體魄剛達標）：不穿裝備每隻小怪約掉 15% 生命，穿同階武器與護甲約 8%，高一階約 3%；首領、稀有首領同比例加強','區域卡的輕鬆／適中／危險改為每隻 4% 以下、10% 以下、以上']],
   ['0.03.50','2026-12-07',['補上 v0.03.28、v0.03.29 沒生效的妖獸加強，前四區改為依序遞增：幽暗山谷 ×1.2、妖獸森林 ×1.44、赤炎洞 ×1.73（生命與攻擊，首領、稀有首領一併套用；後山野林不變）']],
   ['0.03.49','2026-12-07',['玄冰淵修正：上一版的生命 −20%、攻擊 +20% 其實沒有生效，這版補上（首領、稀有首領也套用）；另外小怪冰蛟攻擊再 ×1.5','歷練時「你」旁邊也會跳出挨打扣血的數字，跟妖獸那邊一樣']],
   ['0.03.48','2026-12-07',['玄冰淵妖獸調整：生命 −20%（715→572）、攻擊 +20%（34→40.8）']],
@@ -682,7 +683,7 @@ const foeStat=(r,L)=>({hp:Math.round((20+atAt(0,r,L)*4)*rMul(r)),atk:Math.round(
 // FOE = [realm, layer, f] of each zone's mobs (combat opens at 築基); bosses are 3 layers up, rares 6, then scaled by BOSS_M / RARE_M.
 // f < 1 shortens fights (to ~10 s like later zones) in zones whose 劍道 Lv is still low: 血量 ×f, 攻擊 ÷f so the 生命 cost holds.
 // per-zone tweaks on top of FOE: hp/atk for every foe there, ma = extra 攻擊 for 小怪 only
-const ZADJ={1:{hp:1.2,atk:1.2,ma:1},2:{hp:1.44,atk:1.44,ma:1},3:{hp:1.728,atk:1.728,ma:1},4:{hp:.8,atk:1.2,ma:1.5}};
+const ZADJ={0:{hp:1,atk:3.93,ma:1},1:{hp:1.2,atk:3.51,ma:1},2:{hp:1.44,atk:3.33,ma:1},3:{hp:1.728,atk:2.26,ma:1},4:{hp:0.8,atk:3.96,ma:1.5},5:{hp:1,atk:5.26,ma:1},6:{hp:1,atk:5.89,ma:1},7:{hp:1,atk:6.89,ma:1},8:{hp:1,atk:8.91,ma:1}};
 const FOE=[[1,1,.4],[1,3,.4],[1,6,.4],[1,9,.4],[2,3,1],[3,3,1],[4,3,1],[5,3,1],[6,3,1]], MOB_M={hp:1,atk:0.125}, BOSS_M={hp:2,atk:0.19}, RARE_M={hp:3,atk:0.35};
 const foeX=(o,m,f)=>({hp:Math.round(o.hp*m.hp*f),atk:Math.max(1,Math.round(o.atk*m.atk/f)),spd:o.spd});
 ZONES.forEach((z,i)=>{const [r,L,f]=FOE[i],mob=foeX(foeStat(r,L),MOB_M,f);Object.assign(z,mob);Object.assign(z.enc.mob,mob);
@@ -913,16 +914,19 @@ function won(z){const zi=S.act.z,bs=bsOf(zi),f=z.e==='rare'?'rf':'f';
 // every strike, either side, costs cQi; short of it you pull out of 歷練 at once (checked before each strike in turn())
 const zQi=i=>Math.max(1,Math.ceil(QI_USE[i]*CB_QI_M/4)), cQi=()=>zQi(S.act.z), payQi=()=>{S.qi-=cQi();};
 let lastHit=null,hitN=0,lastTaken=null;
+// 階位壓制: gear tier vs the zone's tier. A weapon multiplies damage dealt by 1/GAP_F, armor multiplies damage taken by GAP_F
+// (index = gear tier − zone tier, clamped −2…+2). Target at par: no gear ~15% 生命 a mob, same tier ~8%, one tier up ~3%.
+const GAP_F=[.95,.9,.78,.49,.35], gapF=(id,zi)=>id?GAP_F[Math.max(-2,Math.min(2,+id[1]-zi))+2]:1;
 function hit(){
   const z=foe();if(!z)return;
-  const cr=Math.random()<crit(),dm=Math.max(1,Math.ceil(Math.random()*maxHit()*(cr?1.5:1)));payQi();
+  const cr=Math.random()<crit(),dm=Math.max(1,Math.ceil(Math.random()*maxHit()/gapF(S.eq.w,S.act.z)*(cr?1.5:1)));payQi();
   S.cm.hp-=dm;lastHit={v:dm,c:cr,n:++hitN};
   if(S.cm.hp<=0){kill(z);S.cm=null;won(z);}
   dirty=true;
 }
 function round(){
   const z=foe();if(!z)return;
-  const k=100*rMul(ZONES[S.act.z].rl);const tk=Math.floor(Math.random()*(z.atk+1)*k/(k+defense())*(fmOn('f1')?0.7:1));S.hp-=tk;lastTaken={v:tk,n:++hitN};payQi();
+  const k=100*rMul(ZONES[S.act.z].rl);const tk=Math.floor(Math.random()*(z.atk+1)*k/(k+defense())*gapF(S.eq.a,S.act.z)*(fmOn('f1')?0.7:1));S.hp-=tk;lastTaken={v:tk,n:++hitN};payQi();
   if(S.hp<=0){
     S.hp=1;S.en={q:1,j:1,s:1};S.cond={q:true,j:true,s:true};if(T)T.died=(T.died||0)+1;if(!S.hurt){S.hurt=1;L('鼻青臉腫地爬回洞府，終於悟出修仙第一課：先學會不死。【新功能】修行新增分類：治療','unlock');}// first defeat opens 修行・治療// 重傷: 生命 and 氣精神 left at 1, all three conditions on (they lift at COND_END)
     L('不敵'+z.m+'，重傷撤退：疲憊、恍神、神識受損','bad');stop();
@@ -1396,9 +1400,9 @@ function combatPanel(){
     h+='<p class="num" style="font-size:12.5px">'+(S.qi>=cQi()?'每次探索、出手與挨打各耗靈氣 '+fmt(cQi()):'<span class="short">靈氣不足，下一擊前會撤退</span>')+'</p>';
     h+='<p style="font-size:12.5px">歷練越久熱度越高（每 '+EXPLORE_MS/1000+' 秒探索 +'+HEAT_STEP+'，擊敗小怪 +'+HEAT_KILL+'）；撤退、重傷或自動撤退，熱度歸零。</p></div>';
   }
-  // per-mob 生命 cost for you now (average hits, no crit swings): <1.5% easy, <4.5% fair, else risky
-  const zLoss=z=>{const f=z.enc.mob,n=Math.ceil(f.hp/Math.max(1,maxHit()/2*(1+crit()*0.5))),k=100*rMul(z.rl);return n*Math.max(1,f.spd)/mySpd()*f.atk/2*k/(k+defense())*(fmOn('f1')?0.7:1)/maxHp();},
-    zRk=z=>{const l=zLoss(z);return l<0.015?0:l<0.045?1:2;};
+  // per-mob 生命 cost for you now (average hits, no crit swings): <4% easy, <10% fair, else risky
+  const zLoss=z=>{const zi=ZONES.indexOf(z),f=z.enc.mob,n=Math.ceil(f.hp/Math.max(1,maxHit()/gapF(S.eq.w,zi)/2*(1+crit()*0.5))),k=100*rMul(z.rl);return n*Math.max(1,f.spd)/mySpd()*f.atk/2*k/(k+defense())*gapF(S.eq.a,zi)*(fmOn('f1')?0.7:1)/maxHp();},
+    zRk=z=>{const l=zLoss(z);return l<0.04?0:l<0.1?1:2;};
   const zLock=z=>lv('sword')<z.lv||S.realm<z.rl,firstLocked=ZONES.findIndex(zLock),zHidden=ZONES.filter((z,i)=>zLock(z)&&i!==firstLocked).length;
   h+='<div class="grid">'+ZONES.map((z,i)=>{
     const locked=zLock(z);if(locked&&i!==firstLocked)return '';
@@ -1461,7 +1465,7 @@ function bagPanel(){
 }
 // item dialog: category, what it does, what uses it and where it comes from — all derived from SK/ZONES so new recipes show up automatically
 const USE={brood:'養殖集群生物的產物，可在坊市出售換靈石',fish:'烹飪料理的材料（配同階靈草）',food:'回復生命：效果較同階丹藥低，可直接食用',herb:'煉製丹藥的材料，也可播種於靈田（每次 '+SEED+' 株）',ore:'煉製武器、法寶、陣圖的材料',pill:'在儲物戒服用',
-  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊',arm:'裝備後提高防禦',trs:'裝備後提高全部基本屬性，並減輕天劫',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料',boss:'首領掉落的稀有材料，可強化同階法寶',val:'妖獸身上的值錢東西，拿去賣換靈石（坊市有時高價收購）',tc:'境界突破必需的資源，每次嘗試消耗一份',byp:'採集時偶爾伴生的靈物，可煉製天材地寶',egg:'在洞府灌注靈氣孵化成靈寵，蛋殼顏色暗示孵出的種類',use:'服用後立即回復'};
+  elixir:'突破境界時服用，成功率 +20%',wpn:'裝備後提高攻擊；階位高於歷練區域時傷害大增，低於時打折',arm:'裝備後提高防禦；階位高於歷練區域時受傷大減，低於時打折',trs:'裝備後提高全部基本屬性，並減輕天劫',fm:'歷練時布陣，限時增益（同時只能布一張）',loot:'妖獸戰利品，煉製法寶、陣圖的材料',boss:'首領掉落的稀有材料，可強化同階法寶',val:'妖獸身上的值錢東西，拿去賣換靈石（坊市有時高價收購）',tc:'境界突破必需的資源，每次嘗試消耗一份',byp:'採集時偶爾伴生的靈物，可煉製天材地寶',egg:'在洞府灌注靈氣孵化成靈寵，蛋殼顏色暗示孵出的種類',use:'服用後立即回復'};
 let infoId=null;
 function itemInfo(id){
   const it=ITEMS[id],src=[],uses=[];
@@ -1899,7 +1903,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},gapF,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tAt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,pour,sellPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
