@@ -8,7 +8,10 @@ S.ul={gather:true,home:true,craft:true,combat:true,farm:true,market:true,fate:tr
 // before 金丹期: no egg, no pet section
 S.realm=1;Math.random=()=>0;let m=d.fateEvent();Math.random=R;assert(!m.includes('靈獸蛋')&&!S.inv.eg0,'no egg before 金丹');
 go({tab:'home'});assert(!els.panel.innerHTML.includes('靈寵'),'hidden');
-// 金丹期: roll under 5% gives an egg; the shell, not the pet, is named
+// 金丹三層: still closed; 六層 opens 靈寵
+S.realm=2;S.layer=3;d.advance(500);assert(!S.ul.pet,'closed at 金丹三層');Math.random=()=>0;m=d.fateEvent();Math.random=R;assert(!S.inv.eg0,'no egg at 金丹三層');
+S.layer=6;d.advance(500);assert(S.ul.pet,'pet at 金丹六層');go({a:'closeModal'});
+// 金丹六層: roll under 5% gives an egg; the shell, not the pet, is named
 S.realm=2;{const q=[0,0];Math.random=()=>q.length?q.shift():0.5;m=d.fateEvent();}Math.random=R;assert(m.includes('赭殼靈蛋')&&S.inv.eg0===1&&!m.includes('靈鼠'),m);
 go({tab:'home'});assert(els.panel.innerHTML.includes('開始孵化')&&els.panel.innerHTML.includes('看蛋殼'));
 // hatch: the sign hints at the pet; pour 靈氣 until 30000
