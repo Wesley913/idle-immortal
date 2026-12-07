@@ -26,7 +26,7 @@ S.inv={h0:9};S.xp.gather=0;S.farm.p=[];go({a:'plant',i:'0'});go({a:'plant',i:'0'
 go({a:'plant',i:'0'});assert(S.farm.p.length===2,'no free plot');
 S.farm.p.forEach(p=>p.t-=11*60e3);go({a:'harvestAll'});assert(S.farm.p.length===0,'harvest all');
 // buy plots up to 6
-S.stones=1e6;for(let i=0;i<6;i++)go({a:'plot'});assert(S.farm.n===6&&S.stones===1e6-500-2000-8000-30000,'plots');
+S.stones=1e6;for(let i=0;i<6;i++)go({a:'plot'});assert(S.farm.n===6&&S.stones===1e6-0.6*(500+2000+8000+30000),'plots');
 // offline summary mentions ready plots
 S.inv={h0:3};go({a:'plant',i:'0'});S.farm.p[0].t-=60*60e3;const t=d.newT();t.qi=5;
 // 全部種下: fills free plots while seeds last (one log), remembers the herb; 全部收成 takes the ripe ones

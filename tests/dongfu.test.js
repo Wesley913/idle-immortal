@@ -9,7 +9,7 @@ S.ul={gather:true,home:true,craft:true,combat:true,farm:true,market:true};
 go({tab:'home'});assert(els.panel.innerHTML.includes('荒山洞府')&&els.panel.innerHTML.includes('0 / 10')&&els.panel.innerHTML.includes('建設度未達 80%'));
 S.stones=1e12;S.up={qi:8,gather:8,craft:8,dojo:7};go({a:'expand'});assert(!S.dt,'31/40 < 80%');
 S.up.dojo=8;const qm=d.qiMax(),st=S.stones;go({a:'expand'});
-assert(S.dt===1&&S.stones===st-5000&&d.upMax()===15&&d.qiMax()>qm,'expanded');
+assert(S.dt===1&&S.stones===st-3000&&d.upMax()===15&&d.qiMax()>qm,'expanded');
 go({tab:'home'});assert(els.panel.innerHTML.includes('青竹小築')&&els.panel.innerHTML.includes('/ 15'));
 // facilities go past 10; cost keeps rising; speed never hits 0
 S.inv.o1=1e3;S.inv.o2=1e3;const c10=d.upCost({k:'gather',base:120});// 建設冷卻: after an upgrade that facility waits 2 min × its new level (real time); others are free
