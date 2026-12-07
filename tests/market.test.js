@@ -16,7 +16,7 @@ assert(S.realm===3&&S.inv.h2===5&&!S.inv.c2&&!S.inv.b1,'consumed '+JSON.stringif
 console.log('break mats ok');
 // 坊市: 天材地寶 always in stock; rotating goods
 S.inv={};S.stones=1e6;go({tab:'market'});assert(els.panel.innerHTML.includes('化神花')&&els.panel.innerHTML.includes('常備'));
-go({a:'buytc'});assert(S.inv.c3===1&&S.stones===1e6-60000,'tc bought');
+go({a:'buytc'});assert(S.inv.c3===1&&S.stones===1e6-d.tcBuy(3)&&d.tcBuy(3)>60000,'tc bought');
 d.mkCheck();assert(S.mk.g.length===4&&S.mk.t>Date.now());
 const g=S.mk.g[0],n0=g.n,st=S.stones;go({a:'buy',i:'0'});assert(g.n===n0-1&&S.inv[g.i]===1&&S.stones<st,'buy');
 const old=JSON.stringify(S.mk.g);let changed=false;for(let k=0;k<5&&!changed;k++){go({a:'mkref'});changed=JSON.stringify(S.mk.g)!==old;}assert(changed,'refresh');
