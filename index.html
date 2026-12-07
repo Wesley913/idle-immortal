@@ -162,6 +162,8 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 .dlg .hd{display:flex;align-items:center;gap:6px}.dlg .x{margin-left:auto;background:none;padding:0;min-width:44px;font-size:20px;color:var(--ink2)}
 .dlg .info{max-height:40vh;overflow:auto;margin:8px 0 12px}
 .btn>small.num{display:block;font-size:11px;opacity:.75;line-height:1.1}
+/* sub tabs: one row that swipes sideways when it does not fit */
+.subs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.subs::-webkit-scrollbar{display:none}.subs .btn{flex:none;padding:8px 13px}
 .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.acts .btn{padding:4px;line-height:1.15;white-space:nowrap}.acts small{display:block;font-size:11px;color:inherit;opacity:.75}
 @media(prefers-reduced-motion:no-preference){.card,.btn{transition:background .2s}}
 </style>
@@ -183,8 +185,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.55';
+const VERSION='0.03.56';
 const PATCH_NOTES=[
+  ['0.03.56','2026-12-07',['修行、採集、煉製與儲物戒的分類頁籤固定一行，放不下時可左右滑動']],
   ['0.03.55','2026-12-07',['新功能開放後，所在頁面的按鈕（下方導覽列或角色旁的小按鈕）會亮小紅點，點開看過就消失；煉體在修行、靈田與靈寵在洞府、仙緣在坊市']],
   ['0.03.54','2026-12-07',['坊市收購數量約 ×3：一般道具 10～30 件、法寶與陣圖 2～6 件','在儲物戒賣出（含整批賣出）收購中的道具，會先照收購價賣到收滿，剩下的才照原價','收購單的全賣按鈕標出可得靈石；手上有收購要的道具時，導覽列的坊市會亮起小紅點']],
   ['0.03.53','2026-12-07',['歷練頁裝備列改用圖示：有裝備時亮起並寫名稱，沒裝備只留淡色圖示']],
@@ -1351,7 +1354,7 @@ function skillPanel(sk){
   if(sk==='meditate'){
     h+=realmCard();
     const mg=sub.meditate||'修煉',tabs=['修煉'].concat(isOpen('vit')?['煉體']:[],['奇功'],S.hurt?['治療']:[]);
-    h+='<div class="wide row" style="display:flex;gap:8px">'+tabs.map(x=>'<button class="btn'+(x===mg?' pri':'')+'" data-a="sub" data-sk="meditate" data-g="'+x+'" aria-pressed="'+(x===mg)+'">'+x+'</button>').join('')+'</div>';
+    h+='<div class="wide subs">'+tabs.map(x=>'<button class="btn'+(x===mg?' pri':'')+'" data-a="sub" data-sk="meditate" data-g="'+x+'" aria-pressed="'+(x===mg)+'">'+x+'</button>').join('')+'</div>';
     // 治療: opened by the first defeat in 歷練; its skills come later
     if(mg==='治療'){const A=SK.heal.acts.filter(a=>hlLearned(a.id));if(!A.length)return h+'<div class="card wide"><p style="color:var(--ink2)">尚未習得任何治療之法。目前唯一的療法：多喝熱水，少惹妖獸。</p></div></div>';
       return h+A.map(a=>actCard('heal',a)).join('')+'</div>';}
@@ -1367,7 +1370,7 @@ function skillPanel(sk){
   let acts=SK[sk].acts.filter(a=>!a.rcp||(S.rcp||{})[a.rcp]);// recipes stay hidden until bought
   if(gs.length>1){
     const runA=S.act&&S.act.sk===sk?getAct(sk,S.act.id):null,g=sub[sk]||(runA&&runA.grp)||gs[0];
-    h+='<div class="wide row" style="display:flex;gap:6px;flex-wrap:wrap">'+gs.map(x=>'<button class="btn'+(x===g?' pri':'')+'" data-a="sub" data-sk="'+sk+'" data-g="'+x+'" aria-pressed="'+(x===g)+'">'+x+'</button>').join('')+'</div>';
+    h+='<div class="wide subs">'+gs.map(x=>'<button class="btn'+(x===g?' pri':'')+'" data-a="sub" data-sk="'+sk+'" data-g="'+x+'" aria-pressed="'+(x===g)+'">'+x+'</button>').join('')+'</div>';
     acts=acts.filter(a=>a.grp===g);
   }
   if(sk==='meditate'){
@@ -1461,7 +1464,7 @@ function bagPanel(){
   let h='<div class="head"><h2>'+ic('bag')+'儲物戒</h2><span class="num'+(used>=cap?' short':'')+'">'+used+' / '+cap+' 格</span></div>';
   h+='<div class="grid"><div class="card wide"><div class="bar"><i data-k="r" style="width:'+Math.min(100,used/cap*100)+'%"></i></div>'
     +'<div class="push row" style="justify-content:space-between;align-items:center;gap:8px"><small>每格一種道具、數量不限；滿了收不進新種類</small>'+'<button class="btn" data-a="ring" '+(maxed||S.stones<c?off(maxed?'儲物戒已達上限':'靈石差 '+fmt(c-S.stones)):'')+'>'+(maxed?'已達上限':'擴充 +8 格　'+fmt(c)+' 靈石')+'</button></div></div>';
-  h+='<div class="wide row" style="display:flex;gap:6px;flex-wrap:wrap">'+BAG_TABS.map(x=>{const n=bagIds(x[0]).length;return (x[0]==='all'||n)?'<button class="btn'+(x[0]===t?' pri':'')+'" data-a="sub" data-sk="bag" data-g="'+x[0]+'" aria-pressed="'+(x[0]===t)+'">'+x[1]+' <span class="num">'+n+'</span></button>':'';}).join('')+'</div>';
+  h+='<div class="wide subs">'+BAG_TABS.map(x=>{const n=bagIds(x[0]).length;return (x[0]==='all'||n)?'<button class="btn'+(x[0]===t?' pri':'')+'" data-a="sub" data-sk="bag" data-g="'+x[0]+'" aria-pressed="'+(x[0]===t)+'">'+x[1]+' <span class="num">'+n+'</span></button>':'';}).join('')+'</div>';
   // 全部 view pads with dashed empty slots up to the cap
   if(!ids.length&&t!=='all')h+='<div class="card wide"><p>這個分類沒有道具。</p></div>';
   else{const sellable=ids.filter(id=>!keepId(id)),v=sellable.reduce((n,id)=>n+saleSplit(id,S.inv[id]).v,0);
@@ -1723,7 +1726,11 @@ function renderPanel(){
   const P=$('panel'),old={};
   P.querySelectorAll('.bar>i[data-k]').forEach(i=>{old[i.dataset.k]=parseFloat(i.style.width);});
   const nk=P.querySelector&&P.querySelector('#nick'),nkv=nk&&{v:nk.value,f:document.activeElement===nk,c:nk.selectionStart};
+  const sb=P.querySelector&&P.querySelector('.subs'),sx=sb?sb.scrollLeft:0;
   P.innerHTML=h;
+  // keep the sub-tab row where it was swiped to, but bring the chosen tab into view
+  {const s2=P.querySelector&&P.querySelector('.subs');if(s2){s2.scrollLeft=sx;const a=s2.querySelector('.pri');
+    if(a&&(a.offsetLeft<s2.scrollLeft||a.offsetLeft+a.offsetWidth>s2.scrollLeft+s2.clientWidth))s2.scrollLeft=a.offsetLeft-8;}}
   if(nkv){const n=P.querySelector('#nick');if(n){n.value=nkv.v;if(nkv.f){n.focus();try{n.setSelectionRange(nkv.c,nkv.c);}catch(e){}}}}
   P.querySelectorAll('.bar>i[data-k]').forEach(i=>{const o=old[i.dataset.k],w=i.style.width;
     if(o<parseFloat(w)){i.style.transition='none';i.style.width=o+'%';void i.offsetWidth;i.style.transition='';i.style.width=w;}});
