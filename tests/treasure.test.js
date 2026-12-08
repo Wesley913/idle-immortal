@@ -9,10 +9,11 @@ d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
 go({tab:'craft'});const h=els.panel.innerHTML;['丹藥','武器','法寶','陣圖'].forEach(g=>assert(h.includes('data-g="'+g+'"'),g));
 // 法寶: craft from loot + ore, equip raises every attribute
 S.inv={lj0:3,o0:4};S.en={j:100,q:100,s:100};go({a:'start',sk:'craft',id:'300'});{const R=Math.random;Math.random=()=>0.99;d.advance(5000);Math.random=R;}assert(S.inv.t0>=1&&!(S.inv.lj0>0),'crafted '+JSON.stringify(S.inv));
-go({tab:'char'});const base=+els.panel.innerHTML.match(/根骨・[^<]*<\/small><b class="num">(\d+)/)[1];const hp0=d.maxHp();
-go({a:'equip',i:'t0'});assert(S.eq.t==='t0','equipped');
+// 法寶 adds 攻擊／防禦 (20% of same-tier weapon / armor), not attributes
+go({tab:'char'});const base=+els.panel.innerHTML.match(/根骨・[^<]*<\/small><b class="num">(\d+)/)[1];const hp0=d.maxHp(),mh0=d.maxHit();
+go({a:'equip',i:'t0'});assert(S.eq.t==='t0','equipped');const I=d.ITEMS.t0;assert(I.ta===14&&I.td===10,'t0 '+I.ta+'/'+I.td);
 go({tab:'char'});const after=+els.panel.innerHTML.match(/根骨・[^<]*<\/small><b class="num">(\d+)/)[1];
-assert(after===base+3&&d.maxHp()===hp0+12,'attr +3 '+base+'→'+after);assert(els.panel.innerHTML.includes('法寶 +3'));
+assert(after===base&&d.maxHp()===hp0,'attr unchanged '+base+'→'+after);assert(d.maxHit()>mh0,'atk up');assert(els.panel.innerHTML.includes('攻擊 +14')&&els.panel.innerHTML.includes('防禦 +10'),'char shows');
 go({a:'unequip',s:'t'});assert(!S.eq.t&&S.inv.t0>=1);
 // 陣圖: 殺伐 +30% damage, ticks only in combat, one at a time
 S.inv.f0=1;S.inv.f1=1;S.stones=0;S.bs[0]={k:0,cd:1e12};

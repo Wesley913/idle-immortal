@@ -7,7 +7,7 @@ const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});S.ul=
 d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
 const I=d.ITEMS,R=Math.random;
 // quality variants exist for weapons, armor, 法寶, healing pills — not for elixirs or materials
-assert(I.w0q1.n==='上品凡鐵劍'&&I.w0q2.atk===Math.round(I.w0.atk*1.6)&&I.a3q1.def===Math.round(I.a3.def*1.3)&&I.t2q2.at===Math.round(I.t2.at*1.6)&&I.p1q1.heal===Math.round(I.p1.heal*1.3));
+assert(I.w0q1.n==='上品凡鐵劍'&&I.w0q2.atk===Math.round(I.w0.atk*1.6)&&I.a3q1.def===Math.round(I.a3.def*1.3)&&I.t2q2.ta===Math.round(I.t2.ta*1.6)&&I.t2q2.td===Math.round(I.t2.td*1.6)&&I.p1q1.heal===Math.round(I.p1.heal*1.3));
 assert(!I.zjq1&&!I.h0q1&&!I.l0q1&&!I.f0q1,'no quality for others');
 // roll 0 → 極品, mid roll → 上品, high roll → normal
 const craft=r=>{S.inv={o0:6};S.en={j:100,q:100,s:100};S.act=null;go({a:'start',sk:'craft',id:'200'});Math.random=()=>r;d.advance(4100);Math.random=R;};
