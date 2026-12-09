@@ -190,8 +190,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.14';
+const VERSION='0.04.15';
 const PATCH_NOTES=[
+  ['0.04.15','2026-12-09',['靈寵派遣中不能餵食（飽食度照常下降）']],
   ['0.04.14','2026-12-09',['靈寵派遣新增「採集・礦材」與「採集・養殖」，規則同靈草']],
   ['0.04.13','2026-12-09',['靈寵派遣新增「採集・靈草」：採集經驗與素材照最高 Rank 的靈草、精通經驗給最低 Rank 的靈草']],
   ['0.04.12','2026-12-09',['靈寵派遣新增「煉體」：體魄經驗照最高 Rank 招式、精通經驗給最低 Rank 招式，不耗材料']],
@@ -1762,7 +1763,7 @@ function abandonPet(){const i=S.pet.cur;if(i==null)return;if(ringUsed()>ringCap(
 // 每次只提供三種食物，和坊市同一時間（整點）換一批
 const feedKinds=()=>{const P=S.pet;if(!P.fk||Date.now()>=P.fk.t){const k=Object.keys(FEED);for(let i=k.length-1;i>0;i--){const j=rnd(0,i);[k[i],k[j]]=[k[j],k[i]];}P.fk={t:Math.floor(Date.now()/MK_MS+1)*MK_MS,k:k.slice(0,3)};}return P.fk.k;};
 const feedIds=k=>Object.keys(S.inv).filter(id=>S.inv[id]>0&&!(S.lock||{})[id]&&ITEMS[id]&&ITEMS[id].k===k);
-const REFEED=60, canFeed=()=>{const f=petFull();if(S.pet.fl&&f<REFEED)S.pet.fl=false;return !S.pet.fl&&f<100;},
+const REFEED=60, canFeed=()=>{const f=petFull();if(S.pet.fl&&f<REFEED)S.pet.fl=false;return !S.pet.dp&&!S.pet.fl&&f<100;},
   fedTo=v=>{const now=Date.now();S.pet.fz=Math.min(now+FULL_MS,Math.max(S.pet.fz||0,now)+v/100*FULL_MS);if(S.pet.fz>=now+FULL_MS)S.pet.fl=true;};
 function feed(k){if(S.pet.cur!=null)petAff();const ids=feedIds(k);if(S.pet.cur==null||!FEED[k]||!feedKinds().includes(k)||!ids.length||!canFeed())return;const id=ids[rnd(0,ids.length-1)];take(id,1);
   fedTo(FEED[k]);S.pet.am=Math.min(100,Math.round((S.pet.am+FEED[k]/250)*100)/100);L('餵'+PETS[S.pet.cur][0]+'吃了'+ITEMS[id].n+'，飽食度 '+Math.floor(petFull()),'good');}
@@ -1779,14 +1780,14 @@ const petSync=()=>(petAff(),S.pet.sy);
 const WIND_PCT=0.05, WIND_FULL=5, feedable=()=>feedKinds().filter(k=>FEED[k]&&feedIds(k).length);
 function feedWind(){if(S.pet.cur!=null)petAff();if(S.pet.cur==null||feedable().length||!canFeed())return;const c=Math.floor(S.qi*WIND_PCT);S.qi-=c;
   fedTo(WIND_FULL);L('沒東西可吃，餵'+PETS[S.pet.cur][0]+'喝西北風（靈氣 −'+fmt(c)+'），飽食度 '+Math.floor(petFull()),'good');}
-function feedCard(){const f=petFull(),ks=feedable(),ok=canFeed(),no=ok?'':off(f>=100?'吃飽了':'還很飽，飽食度低於 '+REFEED+' 才會再吃');
-  return '<div class="card wide"><h3><span>餵食</span><span class="num" style="font-size:13px;color:var(--ink2)">'+(!ok?'吃飽了，約 '+fmtLeft(S.pet.fz-REFEED/100*FULL_MS-Date.now())+' 後可再餵':f>0?'約 '+fmtLeft(S.pet.fz-Date.now())+' 後餓肚子':'餓肚子了')+'</span></h3>'
+function feedCard(){const f=petFull(),ks=feedable(),ok=canFeed(),no=ok?'':off(S.pet.dp?'派遣中，回來才能餵':f>=100?'吃飽了':'還很飽，飽食度低於 '+REFEED+' 才會再吃');
+  return '<div class="card wide"><h3><span>餵食</span><span class="num" style="font-size:13px;color:var(--ink2)">'+(S.pet.dp?'派遣中，回來才能餵':!ok?'吃飽了，約 '+fmtLeft(S.pet.fz-REFEED/100*FULL_MS-Date.now())+' 後可再餵':f>0?'約 '+fmtLeft(S.pet.fz-Date.now())+' 後餓肚子':'餓肚子了')+'</span></h3>'
     +'<p style="font-size:12.5px">選一種食物，靈寵會從儲物戒裡挑一樣吃；餵飽後要等飽食度低於 '+REFEED+' 才會再吃；'+fmtLeft(S.pet.fk.t-Date.now())+'後換一批（和坊市同時）。</p>'
     +'<div class="push" style="gap:6px">'+(ks.length?ks.map(k=>'<button class="btn" data-a="feed" data-i="'+k+'" '+no+'>'+KIND_NAME[k]+' +'+FEED[k]+'</button>').join('')
       :'<button class="btn" data-a="wind" '+no+'>餵西北風 +'+WIND_FULL+'（靈氣 −'+fmt(Math.floor(S.qi*WIND_PCT))+'）</button>')+'</div></div>';}
 
 // 派遣（代練）：最多累積 8 小時，收穫時結算並召回；每輪 = 最高 Rank 招式的時長，得主技能經驗（與修煉的靈氣）照最高 Rank 招式，
-// 精通經驗給最低 Rank 招式，全部 × 同步率；煉體不耗材料；採集另得最高 Rank 招式的素材（儲物戒放不下就沒有）。派遣中加成照常、可以餵
+// 精通經驗給最低 Rank 招式，全部 × 同步率；煉體不耗材料；採集另得最高 Rank 招式的素材（儲物戒放不下就沒有）。派遣中加成照常、不能餵
 const DP_MAX=8*3600e3, DP={med:{sk:'meditate',n:'修行・修煉',ok:a=>a.id<=S.realm},vit:{sk:'vit',n:'修行・煉體',ok:()=>isOpen('vit')},herb:{sk:'gather',n:'採集・靈草',ok:a=>a.grp==='靈草'&&isOpen('gather')},ore:{sk:'gather',n:'採集・礦材',ok:a=>a.grp==='礦材'&&isOpen('gather')},bug:{sk:'gather',n:'採集・養殖',ok:a=>a.grp==='養殖'&&isOpen('gather')}},
   dpActs=k=>SK[DP[k].sk].acts.filter(a=>a.lv<=lv(DP[k].sk)&&DP[k].ok(a)),
   dpPick=k=>{const A=dpActs(k),r=a=>mLv(DP[k].sk,a.id);return [A.reduce((b,a)=>r(a)>=r(b)?a:b),A.reduce((b,a)=>r(a)<r(b)?a:b)];},
@@ -1796,7 +1797,7 @@ function dpCollect(){const P=S.pet;if(P.cur==null||!P.dp)return;const k=dpK(),sk
   const q0=S.qi;if(hi.qi)addQi(hi.qi*f);addXp(sk,hi.xp*f);const m=xpN(lo.xp*f);mxAdd(sk,lo.id,m);const n=hi.out&&!hi.inp?Math.floor(f):0,got=n>0&&hasRoom(hi.out);if(got)addItem(hi.out,n);
   L(PETS[P.cur][0]+'代練歸來：'+(S.qi>q0?'靈氣 +'+fmt(S.qi-q0)+'、':'')+(got?ITEMS[hi.out].n+' ×'+fmt(n)+'、':'')+lo.n+' 精通經驗 +'+fmt(m)+(n>0&&!got?'（儲物戒已滿，素材沒帶回）':''),'good');}
 function dpCard(){const P=S.pet,ks=Object.keys(DP).filter(k=>dpActs(k).length);if(!ks.length)return '';
-  if(!P.dp)return '<div class="card wide"><h3><span>派遣</span></h3><p style="font-size:12.5px">靈寵代你練功：主技能經驗照最高 Rank 招式、精通經驗給最低 Rank 招式（煉體不耗材料，採集另帶回最高 Rank 的素材），收穫依同步率打折。最多累積 8 小時，收穫時一併召回；派遣中加成照常、也能餵食。</p>'
+  if(!P.dp)return '<div class="card wide"><h3><span>派遣</span></h3><p style="font-size:12.5px">靈寵代你練功：主技能經驗照最高 Rank 招式、精通經驗給最低 Rank 招式（煉體不耗材料，採集另帶回最高 Rank 的素材），收穫依同步率打折。最多累積 8 小時，收穫時一併召回；派遣中加成照常，但不能餵食。</p>'
     +'<div class="push" style="gap:6px">'+ks.map(k=>'<button class="btn pri" data-a="dispatch" data-i="'+k+'">'+DP[k].n.split('・')[1]+'</button>').join('')+'</div></div>';
   const k=dpK(),[hi,lo]=dpPick(k),left=dpLeft();
   return '<div class="card wide run"><h3><span>派遣・'+DP[k].n+'</span><span class="tag hi num">'+fmtLeft(left)+' / 8 小時</span></h3><div class="bar"><i style="width:'+left/DP_MAX*100+'%"></i></div>'

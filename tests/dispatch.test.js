@@ -31,4 +31,8 @@ assert(S.xp.gather>g0&&S.inv.h1>0&&Object.keys(S.inv).length===1&&S.mx.gather[1]
 // 礦材 and 養殖 work like 靈草
 for(const [k,o,lo] of [['ore','o',100],['bug','bg',300]]){S.inv={};S.mx.gather={};S.mx.gather[lo+1]=1e5;go({tab:'meditate'});assert(els.panel.innerHTML.includes('data-i="'+k+'"'),k+' button');
   go({a:'dispatch',i:k});S.pet.dp.t=Date.now()-H;go({a:'dpGet'});assert(S.inv[o+'1']>0&&Object.keys(S.inv).length===1&&S.mx.gather[lo]>0,k+' dispatch '+JSON.stringify(S.inv));}
+// no feeding while away (西北風 too); back home it eats again
+S.pet.fz=Date.now();S.pet.fl=false;S.pet.fk={t:Date.now()+H,k:['herb','ore','pill']};S.inv={h1:2};go({a:'dispatch',i:'med'});go({a:'feed',i:'herb'});assert(S.inv.h1===2,'no feeding while away');
+S.inv={};const qw=S.qi=1000;go({a:'wind'});assert(S.qi===qw,'no wind while away');go({tab:'meditate'});assert(els.panel.innerHTML.includes('派遣中，回來才能餵'),'says why');
+go({a:'dpGet'});S.inv={h1:2};go({a:'feed',i:'herb'});assert(S.inv.h1===1,'eats after coming back');
 console.log('pass dispatch.test.js');
