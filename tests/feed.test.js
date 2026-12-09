@@ -50,5 +50,12 @@ S.inv={};S.qi=1000;go({a:'wind'});assert(S.pet.am===50.1&&S.qi===950,'wind adds 
 S.pet.am=99.99;S.pet.fz=Date.now();S.inv={p1:1};go({a:'feed',i:'pill'});assert(S.pet.am===100,'cap 100');
 go({tab:'meditate'});assert(els.panel.innerHTML.includes('100 / 100'),'shown');
 // 同步率: shown on the pet card, an old pet starts at 41.3%
-delete S.pet.sy;go({tab:'meditate'});assert(S.pet.sy===41.3&&els.panel.innerHTML.includes('同步率')&&els.panel.innerHTML.includes('41.3%'),'sync 41.3%');
+delete S.pet.sy;S.pet.am=50;S.pet.fz=Date.now()+H;go({tab:'meditate'});assert(S.pet.sy===41.3&&els.panel.innerHTML.includes('同步率')&&els.panel.innerHTML.includes('41.3%'),'sync 41.3%');
+// 同步率 grows each full hour by the 親密度 of that hour
+const sy=(am,h,fz)=>{S.pet.am=am;S.pet.sy=41.3;S.pet.st=Date.now()-h*H;S.pet.ad=0;S.pet.fz=fz;go({tab:'meditate'});return S.pet.sy;};
+const fed=Date.now()+6*H;
+assert(sy(50,3,fed)===41.3,'<60: none');assert(sy(60,3,fed)===41.6,'60: +0.1/h');assert(sy(80,2.5,fed)===41.9,'80: +0.3/h, partial hour waits');assert(sy(95,2,fed)===42.3,'90: +0.5/h');
+// offline hunger: 親密度 91 starving since the start drops to 90, 89… so the rate falls with it
+assert(sy(91,3,Date.now()-3*H)===42.6&&S.pet.am===88,'rate follows 親密度 hour by hour '+S.pet.sy);
+S.pet.sy=99.9;S.pet.st=Date.now()-5*H;S.pet.am=95;S.pet.fz=fed;go({tab:'meditate'});assert(S.pet.sy===100,'cap 100');
 console.log('pass feed.test.js');
