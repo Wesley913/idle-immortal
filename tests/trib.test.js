@@ -59,11 +59,9 @@ console.log('dialog ok');
 {ready(2);S.xp.vit=0;S.eq.t=null;S.hp=d.maxHp();const h=S.hp;Math.random=()=>0.5;(d.mats(),d.breakthrough());Math.random=R;
  assert(S.realm===3&&S.log.some(e=>e.m.includes('扛過 5 道天雷')),'shielded survives');}
 console.log('trib hard ok');
-// 嘗試突破 switches to the highest 修行 available after the result
+// 嘗試突破 stops whatever was running, and nothing starts afterwards
 {S.ul={gather:true,craft:true,combat:true,market:true,home:true};ready(2);S.xp.vit=1e9;S.xp.gather=1e9;S.hp=d.maxHp();S.en={q:100,j:100,s:100};S.cond={q:false,j:false,s:false};
  d.start('gather',0);assert(S.act&&S.act.sk==='gather','gathering');d.mats();
  const R2=Math.random;Math.random=()=>0;go({a:'break'});Math.random=R2;
- assert(S.realm===3&&S.act&&S.act.sk==='meditate'&&S.act.id===3,'auto 修行 '+JSON.stringify(S.act));
- go({a:'closeModal'});ready(3);S.hp=d.maxHp();d.mats();Math.random=()=>0.99;go({a:'break'});Math.random=R2;
- assert(S.realm===3&&S.act&&S.act.sk==='meditate'&&S.act.id===3,'already at top: keeps running '+JSON.stringify(S.act));}
-console.log('auto meditate ok');
+ assert(S.realm===3&&S.act===null,'idle after breakthrough '+JSON.stringify(S.act));}
+console.log('break stops action ok');

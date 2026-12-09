@@ -187,8 +187,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.78';
+const VERSION='0.03.79';
 const PATCH_NOTES=[
+  ['0.03.79','2026-12-09',['按下「嘗試突破」立刻停下手上所有行動，專心突破；結束後靜坐，由你自己選下一件事（取消 0.03.78 的自動修行）']],
   ['0.03.78','2026-12-09',['按下「嘗試突破」後，自動改做目前可做的最高 Tier 修行（突破成功就是新境界那一階），補回突破與天劫花掉的靈氣；原本在採集、煉製或歷練的行動會被換掉']],
   ['0.03.77','2026-12-09',['歷練：頂部行動條探索時改為連續滑動（原本每 0.2 秒跳一格）','戰鬥血條加上受傷殘影：被打掉的部分先留一道淡色，再慢慢縮回','戰鬥中每一擊不再整頁重繪，血條改為平滑滑動']],
   ['0.03.76','2026-12-08',['英文：角色頁的狀態、基本屬性、技能、周天、戰鬥屬性等標籤，以及圖鑑的境界表（偏重、倍率、突破需、進入時／每層）改為英文；說明文字仍待後續補上']],
@@ -1064,8 +1065,6 @@ function fight(zi){
   if(S.qi<zQi(zi)){L('靈氣不足，無法歷練','bad');return;}
   S.act={t:'combat',z:zi,prog:0,rp:0,heat:0};S.cm=null;
 }
-// 嘗試突破 switches to the highest 修行 the player can do now (after the result, so a new realm's step counts); it refills 靈氣 spent on the breakthrough
-function autoMed(){const a=SK.meditate.acts.filter(x=>!actLocked('meditate',x)).pop();if(a&&!(S.act&&S.act.t==='skill'&&S.act.sk==='meditate'&&S.act.id===a.id))start('meditate',a.id);}
 function stop(){S.act=null;S.cm=null;dirty=true;}
 // spend qi on as many layers as affordable, with one log line
 // 升層 is always the player's call: layers 1–10 are milestones (AT_LAYER of the realm each), 11–13 are 壓境 (+5% breakthrough chance)
@@ -1903,7 +1902,7 @@ document.addEventListener('click',function(e){
     case 'bath':bath(+d.id);break;
     case 'fight':fight(+d.z);break;
     case 'stop':stop();break;
-    case 'break':{const m=breakMiss();if(m.length){toast('無法突破：'+m.join('、'));break;}breakthrough();autoMed();showBreak();break;}
+    case 'break':{const m=breakMiss();if(m.length){toast('無法突破：'+m.join('、'));break;}stop();breakthrough();showBreak();break;}// 嘗試突破 drops whatever was running: full focus on the breakthrough, then sit idle
     case 'bkSkip':clearTimeout(bkTimer);showBreak.end&&showBreak.end();return;
     case 'layer':layerUp();break;
     case 'bp':S.bp=!S.bp;break;
