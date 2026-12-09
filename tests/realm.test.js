@@ -6,12 +6,12 @@ const store={wendao_dongfu_v1:JSON.stringify({xp:{meditate:0},realm:1,t:Date.now
 global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=()=>d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 assert(S().layer===1&&els.top.innerHTML.includes('築基期 一層'),'old save layer 1');
-// manual layers: qi alone never raises a layer; each 升層 is a press costing 60%→90% of the current 靈氣上限
+// manual layers: qi alone never raises a layer; each 升層 is a press costing 90% of the base 靈氣上限 (no bonuses)
 S().realm=0;S().layer=1;S().qi=0;d.advance(500);assert(S().layer===1,'no auto layer');
-{const c=[];for(let i=0;i<9;i++){S().qi=d.layerCost();c.push(S().qi/d.qiMax());go({a:'layer'});}
- assert(S().layer===10&&S().qi===0,'pressed to 10, left '+S().qi);assert(Math.abs(c[0]-0.6)<0.01&&Math.abs(c[8]-0.9)<0.01,'60%→90% '+c);
- S().qi=d.layerCost();assert(Math.abs(S().qi/d.qiMax()-0.95)<0.01,'壓境 95%');S().layer=10;
- S().layer=1;S().dt=2;assert(Math.abs(d.layerCost()/d.qiMax()-0.6/1.1)<0.01,'洞府 bonus left out');S().dt=0;S().layer=10;}
+for(let i=0;i<9;i++){const l=S().layer;S().qi=d.layerCost();assert(S().qi===Math.round(5000*(0.1+0.03*l)*0.9),'90% base l'+l);go({a:'layer'});}
+assert(S().layer===10&&S().qi===0,'pressed to 10, left '+S().qi);
+{S().layer=3;const c=d.layerCost();S().dt=2;S().en.s=0;assert(d.layerCost()===c,'bonuses left out');S().en.s=100;
+ S().layer=10;S().dt=0;const p=d.layerCost();assert(Math.abs(p/d.qiMax()-0.95)<0.01,'壓境 95%');S().dt=2;assert(Math.abs(d.layerCost()-p)<=1,'壓境 without 洞府');S().dt=0;}
 assert(S().log[0].m.endsWith('根骨 +3、靈力 +4、身法 +2、神識 +1')&&!S().log[0].m.includes('全屬性'),'milestone log '+S().log[0].m);
 S().layer=3;S().qi=0;go({a:'layer'});assert(S().layer===3,'no qi no layer');
 // breakthrough gating: needs layer 10 and meditate lv

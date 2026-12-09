@@ -187,8 +187,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.83';
+const VERSION='0.03.84';
 const PATCH_NOTES=[
+  ['0.03.84','2026-12-09',['升層（第 1～9 層）靈氣改為基礎靈氣上限的 90%：只看境界與層數，不含神識、功底、洞府加成；神識很低時實際上限可能不夠，要先回神。壓境仍是目前上限（不含洞府）的 95%']],
   ['0.03.83','2026-12-09',['儲物戒可再擴充 3 級：上限從 104 格提高到 128 格（未計靈寵、圖鑑加成）；第 13～15 級約 596 萬、1,490 萬、3,725 萬靈石']],
   ['0.03.82','2026-12-09',['升層靈氣改為不含洞府加成的靈氣上限計算：洞府擴建提高的上限不再讓升層變貴']],
   ['0.03.81','2026-12-09',['升層靈氣改為「目前靈氣上限」的比例（含神識、洞府等加成）：第 1 層 60% 逐層加到第 9 層 90%，壓境每層 95%；突破費用不變']],
@@ -714,8 +715,10 @@ let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='', pipArm='';
 const lv=s=>levelOf(S.xp[s]);
 // layers 1→10 rise on their own when qi suffices; 11–12 (壓境) are optional, each costs double the 9→10 step
-// 升層 costs a share of the current 靈氣上限 without the 洞府 bonus (so 洞府 still helps): layers 1–9 60% → 90%, 壓境 95%
-const LMAX=13, layerCost=()=>Math.round(qiMax()/(1+0.05*(S.dt||0))*(S.layer<10?0.6+0.0375*(S.layer-1):0.95)), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
+// 升層 layers 1–9: 90% of the base 靈氣上限 (realm and layer only, no bonuses; low 神識 can leave it out of reach until 神識 recovers)
+// 壓境: 95% of the current 靈氣上限 without the 洞府 bonus
+const baseQiMax=()=>BCOST[S.realm]*(0.1+0.03*S.layer);
+const LMAX=13, layerCost=()=>Math.round(S.layer<10?baseQiMax()*0.9:qiMax()/(1+0.05*(S.dt||0))*0.95), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
 // 靈氣 is spent by every 採集／煉製 action (about 1/12 of a same-tier 修行 gain); short of it, the action usually fails
 const QI_USE=[1,4,15,36,90,210,440,800,1300];
 const tierOf=a=>LV.filter(l=>l<=a.lv).length-1;

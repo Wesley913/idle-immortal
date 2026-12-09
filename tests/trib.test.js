@@ -22,6 +22,7 @@ console.log('trib ok');
 // 靈氣上限: grows with layer, gains over the cap are lost, always covers layer cost and breakthrough
 ready(1);S.layer=3;S.qi=0;const cap3=d.qiMax();d.addQi(cap3*2);assert(S.qi===cap3,'capped');
 S.layer=4;assert(d.qiMax()>cap3,'cap grows with layer');
+S.en.s=100;// 升層 uses the base cap: only guaranteed with 神識 high enough (below 25 it can be out of reach)
 for(let r=0;r<8;r++){S.realm=r;for(let l=1;l<=10;l++){S.layer=l;assert(d.qiMax()>=(l<10?d.layerCost():d.breakCost()),'cap covers cost r'+r+' l'+l);}}
 go({tab:'char'});assert(els.panel.innerHTML.includes('靈氣')&&els.panel.innerHTML.includes('生命'));
 console.log('qi cap ok');
