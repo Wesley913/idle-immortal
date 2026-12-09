@@ -187,8 +187,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.89';
+const VERSION='0.03.90';
 const PATCH_NOTES=[
+  ['0.03.90','2026-12-09',['靈寵孵化後，修行頁多一個「靈寵」分頁：顯示靈寵加成與遺棄；更多功能陸續開放。洞府只留孵化與靈獸蛋']],
   ['0.03.89','2026-12-09',['孵化靈獸蛋改為讀條行動：每 10 秒灌注一份靈氣，全程約 2 小時（共 30,000 靈氣）；佔用行動欄，靈氣不足或改做別的事會暫停，進度保留']],
   ['0.03.88','2026-12-09',['坊市每次換貨只有約 5% 機率賣靈獸蛋（仍是隨機一種顏色）']],
   ['0.03.87','2026-12-09',['坊市一次只隨機賣一種顏色的靈獸蛋，跟著每小時換貨一起換']],
@@ -1442,7 +1443,7 @@ function skillPanel(sk){
   let h=skillHead(sk)+'<div class="grid">';
   if(sk==='meditate'){
     h+=realmCard();
-    const mg=sub.meditate||'修煉',tabs=['修煉'].concat(isOpen('vit')?['煉體']:[],['奇功'],S.hurt?['治療']:[],['神通']);
+    const tabs=['修煉'].concat(isOpen('vit')?['煉體']:[],['奇功'],S.hurt?['治療']:[],['神通'],S.pet.cur!=null?['靈寵']:[]),mg=tabs.includes(sub.meditate)?sub.meditate:'修煉';
     h+='<div class="wide subs">'+tabs.map(x=>'<button class="btn'+(x===mg?' pri':'')+'" data-a="sub" data-sk="meditate" data-g="'+x+'" aria-pressed="'+(x===mg)+'">'+x+'</button>').join('')+'</div>';
     // 治療: opened by the first defeat in 歷練; its skills come later
     if(mg==='治療'){const A=SK.heal.acts.filter(a=>hlLearned(a.id));if(!A.length)return h+'<div class="card wide"><p style="color:var(--ink2)">尚未習得任何治療之法。目前唯一的療法：多喝熱水，少惹妖獸。</p></div></div>';
@@ -1454,6 +1455,8 @@ function skillPanel(sk){
         +Object.keys(PIP).map(k=>{const P=PIP[k],n=S.sh[k]||0,arm=pipArm===k,why=!n?P.n+'尚未積滿一顆':P.full()?P.fullWhy:'';
           return '<div class="card wide"><h3><span>'+P.n+' <span class="tag num">Tier '+P.t+'</span></span><button class="pips'+(arm?' arm':'')+'" data-a="pip" data-i="'+k+'" aria-label="'+P.n+' '+n+' / '+LC_MAX+'，點擊取用" '+(why?off(why):'')+'>'+Array.from({length:LC_MAX},(_,i)=>'<i'+(i<n?' class="on"':'')+'></i>').join('')+'</button></h3>'
             +'<p>'+P.txt+'每小時積一顆（離線也算），最多七顆；點兩下計量表取用一顆，'+P.eff+'。</p><p class="num">'+(arm?'<b>再點一次計量表取用一顆</b>　':'')+n+' / '+LC_MAX+(n<LC_MAX?'　'+Math.ceil((LC_MS-(S.sh[k+'s']||0))/60000)+' 分後再積一顆':'　已積滿')+'</p></div>';}).join('')+'</div>';}
+    // 靈寵: the hatched pet's own page; more pet features will land here
+    if(mg==='靈寵')return h+petInfo()+'<div class="card wide"><p style="color:var(--ink2)">更多靈寵功能陸續開放。</p></div></div>';
     if(mg==='奇功'){const q=S.qg||{};if(!q.w)return h+'<div class="card wide"><p style="color:var(--ink2)">尚未領悟任何奇功。傳說靜極生悟，或福緣深厚者能得仙人點化。</p></div></div>';
       const L99=lv('wander'),a=SK.wander.acts[q.z?1:0],xpN=S.xp.wander||0,pc=L99>=99?100:(xpN-lvXp[L99])/(lvXp[L99+1]-lvXp[L99])*100,[p,n]=qgYg(a);
       return h+'<div class="card wide"><h3><span>奇功</span><span class="tag num">Lv '+L99+' / 99</span></h3><div class="bar"><i data-k="qg" style="width:'+pc+'%"></i></div>'
@@ -1728,10 +1731,11 @@ function incubate(){if(!S.pet.h)return;if(S.act&&S.act.t==='hatch'){stop();retur
 function abandonPet(){const i=S.pet.cur;if(i==null)return;if(ringUsed()>ringCap()-PET_RING){L('儲物戒放不下，先騰出 '+PET_RING+' 格再遺棄','bad');return;}
   S.pet.cur=null;S.qi=0;L('遺棄了'+PETS[i][0]+'，靈氣歸零','bad');}
 function buyEgg(i){const id='eg'+i;mkCheck();if(i!==S.mk.eg||!isOpen('pet')||S.pet.cur!=null||S.pet.h||eggN()||S.stones<PET_BUY||!hasRoom(id))return;S.stones-=PET_BUY;addItem(id,1);L('坊市購得'+PETS[i][2],'good');}
+function petInfo(){const p=PETS[S.pet.cur];return '<div class="card wide"><h3><span>'+p[0]+'</span><span class="tag">'+p[1]+'</span></h3><p class="num">'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%　儲物戒 +'+PET_RING+' 格</p><p style="font-size:12.5px">孵化後與你綁定，不能出售；只能遺棄，遺棄後靈寵消失、靈氣歸零。</p><div class="push"><button class="btn stop" data-a="abandon">'+(abArm?'再按一次確認遺棄':'遺棄靈寵')+'</button></div></div>';}
 function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]);
   if(!isOpen('pet')&&P.cur==null&&!P.h&&!eggs.length)return '';
   let h='<h3 class="grp" style="margin-top:12px">靈寵</h3><div class="grid">';
-  if(P.cur!=null){const p=PETS[P.cur];h+='<div class="card"><h3><span>'+p[0]+'</span><span class="tag">'+p[1]+'</span></h3><p class="num">'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%　儲物戒 +'+PET_RING+' 格</p><p style="font-size:12.5px">孵化後與你綁定，不能出售；只能遺棄，遺棄後靈寵消失、靈氣歸零。</p><div class="push"><button class="btn stop" data-a="abandon">'+(abArm?'再按一次確認遺棄':'遺棄靈寵')+'</button></div></div>';}
+  if(P.cur!=null)h+='<p class="wide" style="color:var(--ink2);font-size:13px">'+PETS[P.cur][0]+'在「修行・靈寵」。</p>';
   if(P.h){const p=PETS[P.h.i],hatching=S.act&&S.act.t==='hatch';h+='<div class="card'+(hatching?' run':'')+'"><h3><span>孵化中：'+iname('eg'+P.h.i)+'</span><span class="tag hi num">'+Math.floor(P.h.q/PET_QI*100)+'%</span></h3><p>'+p[6]+'……</p><div class="bar qi"><i data-k="egg" style="width:'+P.h.q/PET_QI*100+'%"></i></div><p class="num">靈氣 '+fmt(P.h.q)+' / '+fmt(PET_QI)+'　剩約 '+fmtLeft(Math.ceil((PET_QI-P.h.q)/hatchQi())*HATCH_IV)+'</p><p style="font-size:12.5px">像修煉一樣讀條：每 '+HATCH_IV/1000+' 秒灌注 '+fmt(hatchQi())+' 靈氣，全程約 '+HATCH_N*HATCH_IV/3600000+' 小時；靈氣不足會暫停，換做別的事也會暫停，進度保留。</p><div class="push"><button class="btn '+(hatching?'stop':'pri')+'" data-a="incub" '+(hatching||S.qi>=hatchQi()?'':off('靈氣不足'))+'>'+(hatching?'停止孵化':'繼續孵化')+'</button></div></div>';}
   h+=eggs.map(i=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="num">×'+S.inv['eg'+i]+'</span></h3><p>灌注 '+fmt(PET_QI)+' 靈氣孵化，孵出什麼看蛋殼。</p><div class="push"><button class="btn pri" data-a="hatch" data-i="'+i+'" '+(P.h||P.cur!=null?off(P.cur!=null?'已有靈寵':'正在孵化另一顆蛋'):'')+'>開始孵化</button></div></div>').join('');
   if(eggs.length&&(P.h||P.cur!=null))h+='<p class="wide" style="color:var(--ink2);font-size:13px">'+(P.cur!=null?'已經養了一隻靈寵，要孵新蛋得先遺棄牠。':'一次只能孵一顆。')+'</p>';
