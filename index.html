@@ -189,8 +189,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.98';
+const VERSION='0.03.99';
 const PATCH_NOTES=[
+  ['0.03.99','2026-12-09',['「遺棄靈寵」移到設定頁，有靈寵時才會出現']],
   ['0.03.98','2026-12-09',['靈寵頁加上爪印圖示；新增餵食與飽食度：可餵料理、丹藥、魚獲、靈草、礦材，飽食度 100 約 6 小時降到 0（目前只顯示，尚無效果）']],
   ['0.03.97','2026-12-09',['灰階主題下角色立繪改為黑白']],
   ['0.03.96','2026-12-09',['遺棄靈寵按兩下後再跳出確認視窗，避免誤觸']],
@@ -1749,7 +1750,7 @@ function feedCard(){const f=petFull(),ids=Object.keys(S.inv).filter(id=>S.inv[id
     +'<p class="num">'+(f>0?'約 '+fmtLeft(S.pet.fz-Date.now())+' 後餓肚子':'餓肚子了')+'</p><p style="font-size:12.5px">一次餵一份：料理 +25、丹藥 +20、魚獲 +10、靈草 +5、礦材 +5。100 到 0 約 6 小時，離線也會餓。</p>'
     +'<div class="push" style="flex-wrap:wrap;gap:6px">'+(ids.length?ids.map(id=>'<button class="btn" data-a="feed" data-i="'+id+'" '+(f>=100?off('吃飽了'):'')+'>'+iname(id)+' ×'+S.inv[id]+'</button>').join(''):'<span style="color:var(--ink2);font-size:13px">儲物戒裡沒有可以餵的東西</span>')+'</div></div>';}
 function buyEgg(i){const id='eg'+i;mkCheck();if(i!==S.mk.eg||!isOpen('pet')||S.pet.cur!=null||S.pet.h||eggN()||S.stones<PET_BUY||!hasRoom(id))return;S.stones-=PET_BUY;addItem(id,1);L('坊市購得'+PETS[i][2],'good');}
-function petInfo(){const p=PETS[S.pet.cur];return '<div class="card wide"><h3><span>'+ic('pet')+p[0]+'</span><span class="tag">'+p[1]+'</span></h3><p class="num">'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%　儲物戒 +'+PET_RING+' 格</p><p style="font-size:12.5px">孵化後與你綁定，不能出售；只能遺棄，遺棄後靈寵消失、靈氣歸零。</p><div class="push"><button class="btn stop" data-a="abandon">'+(abArm?'再按一次確認遺棄':'遺棄靈寵')+'</button></div></div>';}
+function petInfo(){const p=PETS[S.pet.cur];return '<div class="card wide"><h3><span>'+ic('pet')+p[0]+'</span><span class="tag">'+p[1]+'</span></h3><p class="num">'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%　儲物戒 +'+PET_RING+' 格</p><p style="font-size:12.5px">孵化後與你綁定，不能出售；要遺棄請到「設定」。</p></div>';}
 function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]);
   if(!isOpen('pet')&&P.cur==null&&!P.h&&!eggs.length)return '';
   let h='<h3 class="grp" style="margin-top:12px">靈寵</h3><div class="grid">';
@@ -1803,6 +1804,7 @@ function setPanel(){
     +'<div class="card wide"><h3><span>更新紀錄</span><span class="tag">v'+VERSION+'</span></h3>'
     +'<p style="font-size:12.5px">內容包含後期系統，可能破梗。</p><div class="push"><button class="btn" data-a="notes" aria-expanded="'+notesOpen+'">'+(notesOpen?'收起':'展開更新紀錄')+'</button></div>'+(notesOpen?PATCH_NOTES.map(v=>'<p><b>v'+v[0]+'</b>　'+v[1]+'</p><ul style="margin:0;padding-left:18px;font-size:13px">'+v[2].map(x=>'<li>'+x+'</li>').join('')+'</ul>').join(''):'')+'</div>'
     
+    +(S.pet.cur!=null?'<div class="card wide"><h3><span>遺棄靈寵</span></h3><p>'+PETS[S.pet.cur][0]+'會消失、靈氣歸零，無法復原。</p><div class="push"><button class="btn stop" data-a="abandon">'+(abArm?'再按一次確認遺棄':'遺棄靈寵')+'</button></div></div>':'')
     +'<div class="card wide"><h3><span>重新開始</span></h3><p>清除所有進度，無法復原。</p><div class="push"><button class="btn stop" data-a="reset">'+(confirmReset?'再按一次確認清除':'重置遊戲')+'</button></div></div></div>';
 }
 // features open one by one; once open they stay open (S.ul)

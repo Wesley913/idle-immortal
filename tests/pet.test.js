@@ -27,15 +27,16 @@ assert(d.ringCap()===cap0+5,'ring +5');assert(S.log.some(e=>e.m.includes('尋寶
 // one pet at a time: a second egg cannot hatch while the pet is kept
 S.inv.eg2=1;go({a:'hatch',i:'2'});assert(!S.pet.h,'one pet');
 go({tab:'home'});assert(els.panel.innerHTML.includes('先遺棄牠')&&els.panel.innerHTML.includes('修行・靈寵')&&!els.panel.innerHTML.includes('遺棄靈寵'));
-go({tab:'meditate'});assert(els.panel.innerHTML.includes('data-g="靈寵"'),'靈寵 sub-tab');go({a:'sub',sk:'meditate',g:'靈寵'});assert(els.panel.innerHTML.includes('遺棄靈寵')&&els.panel.innerHTML.includes('陸續開放'),'pet page');
+go({tab:'meditate'});assert(els.panel.innerHTML.includes('data-g="靈寵"'),'靈寵 sub-tab');go({a:'sub',sk:'meditate',g:'靈寵'});assert(els.panel.innerHTML.includes('要遺棄請到「設定」')&&els.panel.innerHTML.includes('陸續開放'),'pet page');
 // holding an egg: the market only buys it back, no eggs on sale
 go({tab:'market'});let mk=els.panel.innerHTML;assert(mk.includes('收購・持有 1')&&mk.includes('data-i="eg2"')&&!mk.includes('data-a="buyegg"')&&!mk.includes('出售靈寵'),'egg buy-back only');
 S.stones=1e6;go({a:'buyegg',i:'1'});assert(!S.inv.eg1,'cannot buy with a pet');
 {const st=S.stones;go({a:'sell',i:'eg2',n:'1'});assert(!S.inv.eg2&&S.stones===st+15000,'egg sold 15000');}
 // abandon: two presses, the pet is gone and 靈氣 drops to 0
-S.qi=5000;go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});go({a:'abandon'});assert(S.pet.cur===0&&S.qi===5000,'first press arms');assert(els.panel.innerHTML.includes('再按一次確認遺棄'),'armed label');
+S.qi=5000;go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});assert(!els.panel.innerHTML.includes('data-a="abandon"'),'not on the pet page');go({tab:'set'});go({a:'abandon'});assert(S.pet.cur===0&&S.qi===5000,'first press arms');assert(els.panel.innerHTML.includes('再按一次確認遺棄'),'armed label');
 go({tab:'home'});go({a:'abandon'});assert(S.pet.cur===0,'tab change disarms');go({a:'abandon'});assert(S.pet.cur===0&&S.qi===5000&&els.modal.innerHTML.includes('確定遺棄'),'second press asks once more');go({a:'closeModal'});assert(S.pet.cur===0,'cancel keeps the pet');go({a:'abandon'});go({a:'abandon'});go({a:'abandonOk'});assert(S.pet.cur===null&&S.qi===0&&d.ringCap()===cap0,'abandoned');
 go({tab:'meditate'});assert(!els.panel.innerHTML.includes('data-g="靈寵"')&&!els.panel.innerHTML.includes('遺棄靈寵'),'no pet page after abandoning');
+go({tab:'set'});assert(!els.panel.innerHTML.includes('遺棄靈寵'),'no abandon in settings without a pet');
 // no pet, no egg: eggs on sale; buying one stops further eggs (market and 仙緣)
 go({tab:'market'});S.mk.eg=1;go({tab:'market'});assert((els.panel.innerHTML.match(/data-a="buyegg"/g)||[]).length===1&&els.panel.innerHTML.includes('data-a="buyegg" data-i="1"'),'one colour on sale');
 S.stones=12e4;go({a:'buyegg',i:'0'});assert(!S.inv.eg0,'colour not on sale');go({a:'buyegg',i:'1'});assert(S.inv.eg1===1&&S.stones===6e4,'bought');
