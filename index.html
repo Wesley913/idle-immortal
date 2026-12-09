@@ -187,8 +187,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.87';
+const VERSION='0.03.88';
 const PATCH_NOTES=[
+  ['0.03.88','2026-12-09',['坊市每次換貨只有約 5% 機率賣靈獸蛋（仍是隨機一種顏色）']],
   ['0.03.87','2026-12-09',['坊市一次只隨機賣一種顏色的靈獸蛋，跟著每小時換貨一起換']],
   ['0.03.86','2026-12-09',['靈獸蛋最多只能持有 1 顆：身上有蛋時坊市不賣蛋，只收購你持有的蛋（每顆 15,000 靈石），仙緣也不會再給蛋','靈寵孵化後綁定，不能再賣給坊市，只能在洞府「遺棄」（按兩下確認）：靈寵消失，目前靈氣歸零']],
   ['0.03.85','2026-12-09',['坊市收購只收目前境界低一階到高一階的物品，不再出現低兩階以上的項目','收購數量依階數加倍：高一階 ×1、同階 ×2、低一階 ×3']],
@@ -1158,11 +1159,12 @@ function showBreak(){
   bkPlaying=true;drawToasts();frame(0);
 }
 // 坊市: the current realm's 天材地寶 is always stocked; 4 other goods rotate every hour (or refresh for stones)
+const MK_EGG_P=0.05, eggRoll=()=>Math.random()<MK_EGG_P?rnd(0,PETS.length-1):-1;// each restock: 5% an egg is on sale
 const MK_MS=3600e3, mkRef=()=>Math.round(50*Math.pow(4,S.realm)), mkPrice=id=>USEIT[id]?Math.round(USEIT[id][3]*Math.pow(3,S.realm)):ITEMS[id].p*3;
 function mkGen(){const t=Math.min(TOP,S.realm+1),pool=Object.keys(USEIT).filter(k=>k!=='cf'&&k!=='cfx'&&k!=='cola');// 咖啡 is only brewed
   for(let i=0;i<=t;i++){pool.push('h'+i,'o'+i,'l'+i);if(i<=S.realm)pool.push('b'+i);}
   const g=[];while(g.length<4){const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];g.push({i:id,n:USEIT[id]?3:ITEMS[id].k==='boss'?1:rnd(5,20)});}
-  S.mk={t:Math.floor(Date.now()/MK_MS+1)*MK_MS,g,b:bidGen(),eg:rnd(0,PETS.length-1),gl:!!S.hurt&&!hlLearned(1)&&Math.random()<GL_P};}
+  S.mk={t:Math.floor(Date.now()/MK_MS+1)*MK_MS,g,b:bidGen(),eg:eggRoll(),gl:!!S.hurt&&!hlLearned(1)&&Math.random()<GL_P};}
 // 收購: 3 crafted goods (or loot, valuables) of reachable tiers wanted at ×1.5–2.5 of the normal price, limited quantity; sold by hand only
 // only tiers from one below the realm up (lower is worthless to the player); each tier further below the top asks for one more batch
 function bidGen(){const t=Math.min(TOP,S.realm+1),lo=Math.max(0,S.realm-1),pool=['f0','f1','f2'].filter((x,i)=>i>=lo&&i<t);
@@ -1178,7 +1180,7 @@ const bidReady=()=>{mkCheck();return (S.mk.b||[]).some(b=>b.n>0&&S.inv[b.i]>0);}
 function sellBid(k,n){mkCheck();const b=(S.mk.b||[])[k];if(!b)return;const have=S.inv[b.i]||0,c=Math.min(have,b.n,n==='all'?Infinity:+n);if(c<=0)return;
   const v=Math.round(ITEMS[b.i].p*b.m)*c;S.inv[b.i]-=c;if(S.inv[b.i]<=0)delete S.inv[b.i];b.n-=c;S.stones+=v;
   L('坊市收購 '+ITEMS[b.i].n+'×'+c+'，靈石 +'+fmt(v),'good');}
-const mkCheck=()=>{if(!S.mk||Date.now()>=S.mk.t)mkGen();else{if(!S.mk.b)S.mk.b=bidGen();if(S.mk.eg==null)S.mk.eg=rnd(0,PETS.length-1);}};// eg: the one egg colour on sale this hour
+const mkCheck=()=>{if(!S.mk||Date.now()>=S.mk.t)mkGen();else{if(!S.mk.b)S.mk.b=bidGen();if(S.mk.eg==null)S.mk.eg=eggRoll();}};// eg: the one egg colour on sale this hour, −1 = none
 function buyMk(i){mkCheck();const g=S.mk.g[i];if(!g||g.n<1)return;const c=mkPrice(g.i);if(S.stones<c||!hasRoom(g.i))return;S.stones-=c;g.n--;addItem(g.i,1);L('坊市購得 '+ITEMS[g.i].n,'good');}
 function buyTc(){const id='c'+S.realm;if(!ITEMS[id])return;const c=tcBuy(S.realm);if(S.stones<c||!hasRoom(id))return;S.stones-=c;addItem(id,1);L('坊市購得 '+ITEMS[id].n,'good');}
 function mkRefresh(){const c=mkRef();if(S.stones<c)return;S.stones-=c;const t=S.mk.t;mkGen();S.mk.t=t;}
@@ -1724,7 +1726,7 @@ function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]
   if(P.h){const p=PETS[P.h.i];h+='<div class="card run"><h3><span>孵化中：'+iname('eg'+P.h.i)+'</span><span class="tag hi num">'+Math.floor(P.h.q/PET_QI*100)+'%</span></h3><p>'+p[6]+'……</p><div class="bar qi"><i data-k="egg" style="width:'+P.h.q/PET_QI*100+'%"></i></div><p class="num">靈氣 '+fmt(P.h.q)+' / '+fmt(PET_QI)+'</p><div class="push"><button class="btn pri" data-a="pour" '+(S.qi>0?'':off('靈氣不足'))+'>灌注靈氣（目前 '+fmt(S.qi)+'）</button></div></div>';}
   h+=eggs.map(i=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="num">×'+S.inv['eg'+i]+'</span></h3><p>灌注 '+fmt(PET_QI)+' 靈氣孵化，孵出什麼看蛋殼。</p><div class="push"><button class="btn pri" data-a="hatch" data-i="'+i+'" '+(P.h||P.cur!=null?off(P.cur!=null?'已有靈寵':'正在孵化另一顆蛋'):'')+'>開始孵化</button></div></div>').join('');
   if(eggs.length&&(P.h||P.cur!=null))h+='<p class="wide" style="color:var(--ink2);font-size:13px">'+(P.cur!=null?'已經養了一隻靈寵，要孵新蛋得先遺棄牠。':'一次只能孵一顆。')+'</p>';
-  if(P.cur==null&&!P.h&&!eggs.length)h+='<p class="wide" style="color:var(--ink2);font-size:13px">仙緣中可能遇到靈獸蛋，坊市也買得到。</p>';
+  if(P.cur==null&&!P.h&&!eggs.length)h+='<p class="wide" style="color:var(--ink2);font-size:13px">仙緣中可能遇到靈獸蛋，坊市偶爾也會賣。</p>';
   return h+'</div>';}
 function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},chip=(on,txt,id)=>'<span class="chip'+(on?'':' off')+'"'+(on&&id?' data-a="info" data-i="'+id+'"':'')+'>'+(on?txt:'？？？')+'</span>';
   let h='<div class="head"><h2>'+ic('codex')+'圖鑑</h2><span class="num">完成度 '+pc.toFixed(1)+'%</span></div><div class="grid">'
@@ -1782,7 +1784,7 @@ const UNLOCK=[['gather','採集','採集靈草與礦材，是煉製的材料來�
   ['market','坊市','用靈石購買天材地寶與各種材料；突破境界需要的資源可在此補齊',()=>S.realm>0||S.layer>=9],
   ['fate','仙緣','歷練累積因果，在坊市消耗因果求取機緣：修為、靈石與道具',()=>(S.yg||0)>=DRAW],
   ['farm','靈田','在洞府播種靈草，隨現實時間成熟',()=>S.realm>2||S.realm===2&&S.layer>=3],
-  ['pet','靈寵','洞府可孵化靈獸蛋、養一隻靈寵；仙緣中可能遇到靈獸蛋，坊市也買得到',()=>S.realm>2||S.realm===2&&S.layer>=6]];
+  ['pet','靈寵','洞府可孵化靈獸蛋、養一隻靈寵；仙緣中可能遇到靈獸蛋，坊市偶爾也會賣',()=>S.realm>2||S.realm===2&&S.layer>=6]];
 const isOpen=k=>!UNLOCK.some(u=>u[0]===k)||!!S.ul[k];
 // a 大境界 breakthrough opens features (e.g. 圖鑑 at 築基) while the 天劫 replay or its result is on screen:
 // the unlock dialog waits in ulQueue until that dialog is closed instead of drawing over it

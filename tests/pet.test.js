@@ -38,6 +38,8 @@ Math.random=()=>0;m=d.fateEvent();Math.random=R;assert(S.inv.eg1===1&&!S.inv.eg0
 go({a:'hatch',i:'1'});S.qi=1e5;go({a:'pour'});assert(S.pet.cur===1,'hatched again');
 S.inv.eg2=1;go({a:'hatch',i:'2'});S.inv={};S.pet.cur=2;
 const h0=(S.pet.cur=null,d.maxHit());S.pet.cur=2;assert(Math.abs(d.maxHit()-h0*1.1)<1e-9,'crane +10%');
+// each restock: an egg is on sale only 5% of the time
+{const R3=Math.random;S.mk.t=0;Math.random=()=>0.04;d.mkCheck();assert(S.mk.eg>=0,'egg on sale');S.mk.t=0;Math.random=()=>0.06;d.mkCheck();Math.random=R3;assert(S.mk.eg===-1,'no egg');}
 // can't abandon the pet if the ring would overflow
 S.ring=0;S.inv={};['h','o','l'].forEach(k=>{for(let i=0;i<6;i++)S.inv[k+i]=1;});go({a:'abandon'});go({a:'abandon'});assert(S.pet.cur===2&&S.log[0].m.includes('儲物戒放不下'),'ring guard');
 // old save with several pets keeps one and returns the others as eggs
