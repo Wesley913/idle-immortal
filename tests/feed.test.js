@@ -29,5 +29,11 @@ S.pet.fk={t:Date.now()+H,k:['food','fish','ore']};S.pet.fz=0;S.inv.h1=1;go({a:'f
 // on the hour the offer changes, like the market: three different kinds
 S.pet.fk.t=Date.now()-1;go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});const k=S.pet.fk.k;
 assert(k.length===3&&new Set(k).size===3&&S.pet.fk.t>Date.now()&&S.pet.fk.t%3600e3===0,'new offer on the hour');
-assert((els.panel.innerHTML.match(/data-a="feed"/g)||[]).length===3,'three buttons');
+// locked items are never eaten; a kind with nothing to eat is hidden
+S.pet.fk={t:Date.now()+H,k:['herb','pill','food']};S.pet.fz=0;S.inv={h1:2,p1:1};S.lock={h1:true};go({a:'feed',i:'herb'});assert(S.inv.h1===2,'locked herb kept');
+go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});let p=els.panel.innerHTML;assert(!p.includes('data-i="herb"')&&!p.includes('data-i="food"')&&p.includes('data-i="pill"')&&!p.includes('data-a="wind"'),'only kinds with food');
+// nothing to eat at all: only 餵西北風, which costs 5% of 靈氣 for +5
+S.inv={h1:2};S.qi=10000;go({tab:'meditate'});p=els.panel.innerHTML;assert(p.includes('data-a="wind"')&&!p.includes('data-a="feed"'),'wind only');
+go({a:'wind'});assert(S.qi===9500&&near(full(),5),'wind: −5% 靈氣, +5');
+S.lock={};S.inv={h1:1};go({a:'wind'});assert(S.qi===9500,'no wind while there is food');
 console.log('pass feed.test.js');
