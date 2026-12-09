@@ -6,8 +6,9 @@ const store={wendao_dongfu_v1:JSON.stringify({xp:{meditate:0},realm:1,t:Date.now
 global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=()=>d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 assert(S().layer===1&&els.top.innerHTML.includes('築基期 一層'),'old save layer 1');
-// manual layers: qi alone never raises a layer; each 升層 is a press, 9 presses cost ~BCOST
-S().realm=0;S().layer=1;S().qi=5000;d.advance(500);assert(S().layer===1,'no auto layer');
+// manual layers: qi alone never raises a layer; each 升層 is a press, each costs 60%→80% of that layer's base 靈氣上限
+let need=0;for(let l=1;l<10;l++)need+=Math.round(5000*(0.1+0.03*l)*(0.6+0.025*(l-1)));
+S().realm=0;S().layer=1;S().qi=need;d.advance(500);assert(S().layer===1,'no auto layer');
 for(let i=0;i<9;i++)go({a:'layer'});assert(S().layer===10&&S().qi<=5,'pressed to 10, left '+S().qi);assert(S().log[0].m.endsWith('根骨 +3、靈力 +4、身法 +2、神識 +1')&&!S().log[0].m.includes('全屬性'),'milestone log '+S().log[0].m);
 S().layer=3;S().qi=0;go({a:'layer'});assert(S().layer===3,'no qi no layer');
 // breakthrough gating: needs layer 10 and meditate lv

@@ -187,8 +187,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.79';
+const VERSION='0.03.80';
 const PATCH_NOTES=[
+  ['0.03.80','2026-12-09',['升層靈氣改為當層基礎靈氣上限的 60%（第 1 層）逐層增加到 80%（第 9 層）；原本第 1 層只要約 17%。壓境與突破費用不變']],
   ['0.03.79','2026-12-09',['按下「嘗試突破」立刻停下手上所有行動，專心突破；結束後靜坐，由你自己選下一件事（取消 0.03.78 的自動修行）']],
   ['0.03.78','2026-12-09',['按下「嘗試突破」後，自動改做目前可做的最高 Tier 修行（突破成功就是新境界那一階），補回突破與天劫花掉的靈氣；原本在採集、煉製或歷練的行動會被換掉']],
   ['0.03.77','2026-12-09',['歷練：頂部行動條探索時改為連續滑動（原本每 0.2 秒跳一格）','戰鬥血條加上受傷殘影：被打掉的部分先留一道淡色，再慢慢縮回','戰鬥中每一擊不再整頁重繪，血條改為平滑滑動']],
@@ -710,7 +711,8 @@ let lastFarm=0,lastReady=0;
 let S=fresh(), T=null, dirty=true, forceP=true, tab='meditate', last=Date.now(), confirmReset=false, exportText='', pipArm='';
 const lv=s=>levelOf(S.xp[s]);
 // layers 1→10 rise on their own when qi suffices; 11–12 (壓境) are optional, each costs double the 9→10 step
-const LMAX=13, layerCost=()=>Math.round(BCOST[S.realm]*(S.layer<10?S.layer/45:0.4)), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
+// 升層 (layers 1–9) costs 60% → 80% of the base 靈氣上限 at that layer (no 神識 or other bonuses)
+const LMAX=13, layerCost=()=>Math.round(BCOST[S.realm]*(S.layer<10?(0.1+0.03*S.layer)*(0.6+0.025*(S.layer-1)):0.4)), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
 // 靈氣 is spent by every 採集／煉製 action (about 1/12 of a same-tier 修行 gain); short of it, the action usually fails
 const QI_USE=[1,4,15,36,90,210,440,800,1300];
 const tierOf=a=>LV.filter(l=>l<=a.lv).length-1;
