@@ -10,7 +10,8 @@ assert(S().layer===1&&els.top.innerHTML.includes('築基期 一層'),'old save l
 S().realm=0;S().layer=1;S().qi=0;d.advance(500);assert(S().layer===1,'no auto layer');
 {const c=[];for(let i=0;i<9;i++){S().qi=d.layerCost();c.push(S().qi/d.qiMax());go({a:'layer'});}
  assert(S().layer===10&&S().qi===0,'pressed to 10, left '+S().qi);assert(Math.abs(c[0]-0.6)<0.01&&Math.abs(c[8]-0.9)<0.01,'60%→90% '+c);
- S().qi=d.layerCost();assert(Math.abs(S().qi/d.qiMax()-0.95)<0.01,'壓境 95%');S().layer=10;}
+ S().qi=d.layerCost();assert(Math.abs(S().qi/d.qiMax()-0.95)<0.01,'壓境 95%');S().layer=10;
+ S().layer=1;S().dt=2;assert(Math.abs(d.layerCost()/d.qiMax()-0.6/1.1)<0.01,'洞府 bonus left out');S().dt=0;S().layer=10;}
 assert(S().log[0].m.endsWith('根骨 +3、靈力 +4、身法 +2、神識 +1')&&!S().log[0].m.includes('全屬性'),'milestone log '+S().log[0].m);
 S().layer=3;S().qi=0;go({a:'layer'});assert(S().layer===3,'no qi no layer');
 // breakthrough gating: needs layer 10 and meditate lv
