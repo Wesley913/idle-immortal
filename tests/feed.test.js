@@ -36,4 +36,11 @@ go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});let p=els.panel.inne
 S.inv={h1:2};S.qi=10000;go({tab:'meditate'});p=els.panel.innerHTML;assert(p.includes('data-a="wind"')&&!p.includes('data-a="feed"'),'wind only');
 go({a:'wind'});assert(S.qi===9500&&near(full(),5),'wind: −5% 靈氣, +5');
 S.lock={};S.inv={h1:1};go({a:'wind'});assert(S.qi===9500,'no wind while there is food');
+// 親密度: an old pet starts at 75; hungry for 2.5 h → −2; feeding then forgives the partial hour
+S.pet={cur:0,h:null,fz:0};go({tab:'meditate'});assert(S.pet.am===75&&els.panel.innerHTML.includes('親密度'),'starts at 75');
+S.pet.ad=Date.now()-2.5*H;S.pet.fz=Date.now()-3*H;S.pet.fk={t:Date.now()+H,k:['herb','pill','food']};S.inv={h1:5};go({a:'feed',i:'herb'});
+assert(S.pet.am===73&&S.inv.h1===4,'−1 per full hungry hour');go({tab:'meditate'});assert(S.pet.am===73,'fed: stops dropping');
+// never below 0; hours while fed do not count
+S.pet.am=1;S.pet.fz=Date.now()-10*H;S.pet.ad=0;go({tab:'meditate'});assert(S.pet.am===0,'floor 0');
+S.pet.am=50;S.pet.ad=Date.now()-5*H;S.pet.fz=Date.now()-1.5*H;go({tab:'meditate'});assert(S.pet.am===49,'only hours after 飽食度 hit 0');
 console.log('pass feed.test.js');

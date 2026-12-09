@@ -189,8 +189,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.03';
+const VERSION='0.04.04';
 const PATCH_NOTES=[
+  ['0.04.04','2026-12-09',['新增靈寵親密度：孵化時 75，上限 100；飽食度 0 時每餓滿 1 小時 −1（離線也算），目前尚無效果']],
   ['0.04.03','2026-12-09',['餵食不會挑已鎖定的物品；沒得餵的種類不顯示；三種都沒得餵時只能「餵西北風」：花目前靈氣 5%，飽食度 +5']],
   ['0.04.02','2026-12-09',['餵食每次只出現三種食物，和坊市同時（整點）換一批']],
   ['0.04.01','2026-12-09',['餵食改成只選種類（料理、丹藥、魚獲、靈草、礦材），靈寵從儲物戒裡隨機挑一樣吃']],
@@ -1741,23 +1742,27 @@ function hatch(i){if(S.pet.h||S.pet.cur!=null||!S.inv['eg'+i])return;S.inv['eg'+
 function pourTick(){const h=S.pet.h;if(!h){S.act=null;dirty=true;return;}const c=hatchQi();
   if(S.qi<c){L('靈氣不足，孵化暫停','bad');if(T)T.stop='靈氣不足';S.act=null;dirty=true;return;}
   S.qi-=c;h.q+=c;
-  if(h.q>=PET_QI){S.pet.cur=h.i;S.pet.fz=Date.now()+FULL_MS;clSeen('p',h.i);S.pet.h=null;S.act=null;dirty=true;const p=PETS[h.i];L('「'+p[0]+'」破殼而出！'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%，儲物戒 +'+PET_RING+' 格','up');}}
+  if(h.q>=PET_QI){S.pet.cur=h.i;S.pet.fz=Date.now()+FULL_MS;S.pet.am=AFF0;S.pet.ad=Date.now();clSeen('p',h.i);S.pet.h=null;S.act=null;dirty=true;const p=PETS[h.i];L('「'+p[0]+'」破殼而出！'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%，儲物戒 +'+PET_RING+' 格','up');}}
 function incubate(){if(!S.pet.h)return;if(S.act&&S.act.t==='hatch'){stop();return;}S.act={t:'hatch',prog:0};S.cm=null;dirty=true;}
 // a hatched pet is bound: it can only be abandoned, which also empties 靈氣
 function abandonPet(){const i=S.pet.cur;if(i==null)return;if(ringUsed()>ringCap()-PET_RING){L('儲物戒放不下，先騰出 '+PET_RING+' 格再遺棄','bad');return;}
-  S.pet.cur=null;delete S.pet.fz;S.qi=0;L('遺棄了'+PETS[i][0]+'，靈氣歸零','bad');}
+  S.pet.cur=null;delete S.pet.fz;delete S.pet.am;delete S.pet.ad;S.qi=0;L('遺棄了'+PETS[i][0]+'，靈氣歸零','bad');}
 // 玩家只選種類，靈寵從儲物戒裡該種類的東西隨機挑一樣吃
 // 每次只提供三種食物，和坊市同一時間（整點）換一批
 const feedKinds=()=>{const P=S.pet;if(!P.fk||Date.now()>=P.fk.t){const k=Object.keys(FEED);for(let i=k.length-1;i>0;i--){const j=rnd(0,i);[k[i],k[j]]=[k[j],k[i]];}P.fk={t:Math.floor(Date.now()/MK_MS+1)*MK_MS,k:k.slice(0,3)};}return P.fk.k;};
 const feedIds=k=>Object.keys(S.inv).filter(id=>S.inv[id]>0&&!(S.lock||{})[id]&&ITEMS[id]&&ITEMS[id].k===k);
-function feed(k){const ids=feedIds(k);if(S.pet.cur==null||!FEED[k]||!feedKinds().includes(k)||!ids.length||petFull()>=100)return;const id=ids[rnd(0,ids.length-1)],now=Date.now();take(id,1);
+function feed(k){if(S.pet.cur!=null)petAff();const ids=feedIds(k);if(S.pet.cur==null||!FEED[k]||!feedKinds().includes(k)||!ids.length||petFull()>=100)return;const id=ids[rnd(0,ids.length-1)],now=Date.now();take(id,1);
   S.pet.fz=Math.min(now+FULL_MS,Math.max(S.pet.fz||0,now)+FEED[k]/100*FULL_MS);L('餵'+PETS[S.pet.cur][0]+'吃了'+ITEMS[id].n+'，飽食度 '+Math.floor(petFull()),'good');}
+// 親密度：孵化 75，上限 100；飽食度 0 每滿 1 小時 −1（離線也算）。ad＝飢餓已結算到的時刻，舊存檔從現在起算
+const AFF0=75, petAff=()=>{const P=S.pet,now=Date.now();if(P.am==null){P.am=AFF0;P.ad=now;}
+  const from=Math.max(P.fz||0,P.ad||0),n=Math.floor((now-from)/3600e3);if(n>0){P.am=Math.max(0,P.am-n);P.ad=from+n*3600e3;}return P.am;};
 const WIND_PCT=0.05, WIND_FULL=5, feedable=()=>feedKinds().filter(k=>FEED[k]&&feedIds(k).length);
-function feedWind(){if(S.pet.cur==null||feedable().length||petFull()>=100)return;const c=Math.floor(S.qi*WIND_PCT),now=Date.now();S.qi-=c;
+function feedWind(){if(S.pet.cur!=null)petAff();if(S.pet.cur==null||feedable().length||petFull()>=100)return;const c=Math.floor(S.qi*WIND_PCT),now=Date.now();S.qi-=c;
   S.pet.fz=Math.min(now+FULL_MS,Math.max(S.pet.fz||0,now)+WIND_FULL/100*FULL_MS);L('沒東西可吃，餵'+PETS[S.pet.cur][0]+'喝西北風（靈氣 −'+fmt(c)+'），飽食度 '+Math.floor(petFull()),'good');}
-function feedCard(){const f=petFull(),ks=feedable();
+function feedCard(){const f=petFull(),ks=feedable(),a=petAff();
   return '<div class="card wide"><h3><span>飽食度</span><span class="tag num">'+Math.floor(f)+' / 100</span></h3><div class="bar"><i style="width:'+f+'%"></i></div>'
     +'<p class="num">'+(f>0?'約 '+fmtLeft(S.pet.fz-Date.now())+' 後餓肚子':'餓肚子了')+'</p><p style="font-size:12.5px">選一種食物，靈寵會從儲物戒裡挑一樣吃；'+fmtLeft(S.pet.fk.t-Date.now())+'後換一批（和坊市同時）。100 到 0 約 6 小時，離線也會餓。</p>'
+    +'<h3 style="margin-top:12px"><span>親密度</span><span class="tag num">'+a+' / 100</span></h3><div class="bar"><i style="width:'+a+'%"></i></div><p style="font-size:12.5px">飽食度 0 時，每餓滿 1 小時親密度 −1。</p>'
     +'<div class="push" style="gap:6px">'+(ks.length?ks.map(k=>'<button class="btn" data-a="feed" data-i="'+k+'" '+(f>=100?off('吃飽了'):'')+'>'+KIND_NAME[k]+' +'+FEED[k]+'</button>').join('')
       :'<button class="btn" data-a="wind" '+(f>=100?off('吃飽了'):'')+'>餵西北風 +'+WIND_FULL+'（靈氣 −'+fmt(Math.floor(S.qi*WIND_PCT))+'）</button>')+'</div></div>';}
 function buyEgg(i){const id='eg'+i;mkCheck();if(i!==S.mk.eg||!isOpen('pet')||S.pet.cur!=null||S.pet.h||eggN()||S.stones<PET_BUY||!hasRoom(id))return;S.stones-=PET_BUY;addItem(id,1);L('坊市購得'+PETS[i][2],'good');}
