@@ -32,11 +32,14 @@ assert(S.xp.gather>g0&&S.inv.h1>0&&Object.keys(S.inv).length===1&&S.mx.gather[1]
 for(const [k,o,lo] of [['ore','o',100],['bug','bg',300]]){S.inv={};S.mx.gather={};S.mx.gather[lo+1]=1e5;go({tab:'meditate'});assert(els.panel.innerHTML.includes('data-i="'+k+'"'),k+' button');
   go({a:'dispatch',i:k});S.pet.dp.t=Date.now()-H;go({a:'dpGet'});assert(S.inv[o+'1']>0&&Object.keys(S.inv).length===1&&S.mx.gather[lo]>0,k+' dispatch '+JSON.stringify(S.inv));}
 // no feeding while away (西北風 too); back home it eats again
-S.pet.fz=Date.now();S.pet.fl=false;S.pet.fk={t:Date.now()+H,k:['herb','ore','pill']};S.inv={h1:2};go({a:'dispatch',i:'med'});go({a:'feed',i:'herb'});assert(S.inv.h1===2,'no feeding while away');
+S.pet.fz=Date.now()+H;S.pet.fl=false;S.pet.fk={t:Date.now()+H,k:['herb','ore','pill']};S.inv={h1:2};go({a:'dispatch',i:'med'});go({a:'feed',i:'herb'});assert(S.inv.h1===2,'no feeding while away');
 S.inv={};const qw=S.qi=1000;go({a:'wind'});assert(S.qi===qw,'no wind while away');go({tab:'meditate'});assert(els.panel.innerHTML.includes('派遣中，回來才能餵'),'says why');
 go({a:'dpGet'});S.inv={h1:2};go({a:'feed',i:'herb'});assert(S.inv.h1===1,'eats after coming back');
 // early recall: <50% −25%, <80% −10%; 100% 同步率 = doing it yourself
 S.pet.sy=100;S.pet.st=Date.now();const xp=h=>{S.pet.dp={t:Date.now()-h*H,k:'med'};const x=S.xp.meditate;go({a:'dpGet'});return S.xp.meditate-x;};
 const per=h=>xp(h)/h;{const a=per(3),b=per(6),c=per(7),e=per(8);assert(Math.abs(a/e-0.75)<0.01&&Math.abs(b/e-0.9)<0.01&&Math.abs(c/e-1)<0.01,'early recall cut '+[a,b,c,e]);}
 go({a:'dispatch',i:'med'});S.pet.dp.t=Date.now()-H;go({tab:'meditate'});assert(els.panel.innerHTML.includes('現在召回收穫 −25%'),'warns');go({a:'dpGet'});
+// 飽食度 0: will not go out
+S.pet.dp=null;S.pet.fz=Date.now()-1;go({a:'dispatch',i:'med'});assert(!S.pet.dp,'hungry pet stays home');go({tab:'meditate'});assert(els.panel.innerHTML.includes('餓肚子了，餵飽才肯出門'),'says why');
+S.pet.fz=Date.now()+H;go({a:'dispatch',i:'med'});assert(S.pet.dp,'fed pet goes');
 console.log('pass dispatch.test.js');

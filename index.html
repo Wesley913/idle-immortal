@@ -190,8 +190,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.17';
+const VERSION='0.04.18';
 const PATCH_NOTES=[
+  ['0.04.18','2026-12-09',['飽食度 0 時靈寵不肯派遣出門']],
   ['0.04.17','2026-12-09',['靈寵卡片拿掉「陸／海／空」標籤']],
   ['0.04.16','2026-12-09',['靈寵派遣：同步率 100% 時收穫等於自己練（含修煉靈氣加成與實際行動時間）；提前召回時，進度未滿 50% 收穫再 −25%、未滿 80% 再 −10%']],
   ['0.04.15','2026-12-09',['靈寵派遣中不能餵食（飽食度照常下降）']],
@@ -1796,13 +1797,13 @@ const DP_MAX=8*3600e3, DP={med:{sk:'meditate',n:'修行・修煉',ok:a=>a.id<=S.
   dpPick=k=>{const A=dpActs(k),r=a=>mLv(DP[k].sk,a.id);return [A.reduce((b,a)=>r(a)>=r(b)?a:b),A.reduce((b,a)=>r(a)<r(b)?a:b)];},
   dpK=()=>S.pet.dp.k||'med', dpLeft=()=>Math.min(DP_MAX,Date.now()-S.pet.dp.t),
   dpEarly=()=>{const p=dpLeft()/DP_MAX;return p<0.5?0.75:p<0.8?0.9:1;};
-function dispatch(k){if(S.pet.cur==null||S.pet.dp||!DP[k]||!dpActs(k).length)return;S.pet.dp={t:Date.now(),k};L(PETS[S.pet.cur][0]+'出門代練：'+DP[k].n,'good');}
+function dispatch(k){if(S.pet.cur==null||S.pet.dp||!DP[k]||!dpActs(k).length||petFull()<=0)return;S.pet.dp={t:Date.now(),k};L(PETS[S.pet.cur][0]+'出門代練：'+DP[k].n,'good');}
 function dpCollect(){const P=S.pet;if(P.cur==null||!P.dp)return;const k=dpK(),sk=DP[k].sk,[hi,lo]=dpPick(k),f=Math.floor(dpLeft()/interval(sk,hi))*petSync()/100*dpEarly();P.dp=null;
   const q0=S.qi;if(hi.qi)addQi(qiOf(hi)*f);addXp(sk,hi.xp*f);const m=xpN(lo.xp*f);mxAdd(sk,lo.id,m);const n=hi.out&&!hi.inp?Math.floor(f):0,got=n>0&&hasRoom(hi.out);if(got)addItem(hi.out,n);
   L(PETS[P.cur][0]+'代練歸來：'+(S.qi>q0?'靈氣 +'+fmt(S.qi-q0)+'、':'')+(got?ITEMS[hi.out].n+' ×'+fmt(n)+'、':'')+lo.n+' 精通經驗 +'+fmt(m)+(n>0&&!got?'（儲物戒已滿，素材沒帶回）':''),'good');}
 function dpCard(){const P=S.pet,ks=Object.keys(DP).filter(k=>dpActs(k).length);if(!ks.length)return '';
   if(!P.dp)return '<div class="card wide"><h3><span>派遣</span></h3><p style="font-size:12.5px">靈寵代你練功：主技能經驗照最高 Rank 招式、精通經驗給最低 Rank 招式（煉體不耗材料，採集另帶回最高 Rank 的素材），收穫依同步率打折（100% 時等於自己練）。最多累積 8 小時，收穫時一併召回；進度未滿 50% 就召回收穫再 −25%、未滿 80% 再 −10%。派遣中加成照常，但不能餵食。</p>'
-    +'<div class="push" style="gap:6px">'+ks.map(k=>'<button class="btn pri" data-a="dispatch" data-i="'+k+'">'+DP[k].n.split('・')[1]+'</button>').join('')+'</div></div>';
+    +'<div class="push" style="gap:6px">'+ks.map(k=>'<button class="btn pri" data-a="dispatch" data-i="'+k+'" '+(petFull()<=0?off('餓肚子了，餵飽才肯出門'):'')+'>'+DP[k].n.split('・')[1]+'</button>').join('')+'</div></div>';
   const k=dpK(),[hi,lo]=dpPick(k),left=dpLeft();
   return '<div class="card wide run"><h3><span>派遣・'+DP[k].n+'</span><span class="tag hi num">'+fmtLeft(left)+' / 8 小時</span></h3><div class="bar"><i style="width:'+left/DP_MAX*100+'%"></i></div>'
     +'<p style="font-size:12.5px">每 '+(interval(DP[k].sk,hi)/1000).toFixed(1)+' 秒一輪：「'+hi.n+'」的'+(hi.qi?'靈氣與':'')+(hi.out&&!hi.inp?'素材與':'')+NAME[DP[k].sk]+'經驗，精通經驗給「'+lo.n+'」。</p>'
