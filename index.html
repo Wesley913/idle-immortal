@@ -190,8 +190,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.09';
+const VERSION='0.04.10';
 const PATCH_NOTES=[
+  ['0.04.10','2026-12-09',['靈寵餵飽（飽食度 100）後，要等飽食度低於 60 才能再餵']],
   ['0.04.09','2026-12-09',['靈寵三條數值排得更緊密、只顯示數值條不顯示數字，三條各用不同顏色']],
   ['0.04.08','2026-12-09',['親密度低於 40／20 時，同步率每小時 −0.2／0.4%；同步率、親密度、飽食度三條改排在靈寵名字下方']],
   ['0.04.07','2026-12-09',['同步率會隨親密度成長：親密度 60 以上每小時 +0.1%、80 以上 +0.3%、90 以上 +0.5%（離線也算）']],
@@ -1757,8 +1758,10 @@ function abandonPet(){const i=S.pet.cur;if(i==null)return;if(ringUsed()>ringCap(
 // 每次只提供三種食物，和坊市同一時間（整點）換一批
 const feedKinds=()=>{const P=S.pet;if(!P.fk||Date.now()>=P.fk.t){const k=Object.keys(FEED);for(let i=k.length-1;i>0;i--){const j=rnd(0,i);[k[i],k[j]]=[k[j],k[i]];}P.fk={t:Math.floor(Date.now()/MK_MS+1)*MK_MS,k:k.slice(0,3)};}return P.fk.k;};
 const feedIds=k=>Object.keys(S.inv).filter(id=>S.inv[id]>0&&!(S.lock||{})[id]&&ITEMS[id]&&ITEMS[id].k===k);
-function feed(k){if(S.pet.cur!=null)petAff();const ids=feedIds(k);if(S.pet.cur==null||!FEED[k]||!feedKinds().includes(k)||!ids.length||petFull()>=100)return;const id=ids[rnd(0,ids.length-1)],now=Date.now();take(id,1);
-  S.pet.fz=Math.min(now+FULL_MS,Math.max(S.pet.fz||0,now)+FEED[k]/100*FULL_MS);S.pet.am=Math.min(100,Math.round((S.pet.am+FEED[k]/250)*100)/100);L('餵'+PETS[S.pet.cur][0]+'吃了'+ITEMS[id].n+'，飽食度 '+Math.floor(petFull()),'good');}
+const REFEED=60, canFeed=()=>{const f=petFull();if(S.pet.fl&&f<REFEED)S.pet.fl=false;return !S.pet.fl&&f<100;},
+  fedTo=v=>{const now=Date.now();S.pet.fz=Math.min(now+FULL_MS,Math.max(S.pet.fz||0,now)+v/100*FULL_MS);if(S.pet.fz>=now+FULL_MS)S.pet.fl=true;};
+function feed(k){if(S.pet.cur!=null)petAff();const ids=feedIds(k);if(S.pet.cur==null||!FEED[k]||!feedKinds().includes(k)||!ids.length||!canFeed())return;const id=ids[rnd(0,ids.length-1)];take(id,1);
+  fedTo(FEED[k]);S.pet.am=Math.min(100,Math.round((S.pet.am+FEED[k]/250)*100)/100);L('餵'+PETS[S.pet.cur][0]+'吃了'+ITEMS[id].n+'，飽食度 '+Math.floor(petFull()),'good');}
 // 親密度：孵化 75，上限 100；飽食度 0 每滿 1 小時 −1（離線也算）。ad＝飢餓已結算到的時刻，舊存檔從現在起算
 // 同步率 0～100%（孵化 41.3%）每滿 1 小時依當時親密度增減：≥90 +0.5、≥80 +0.3、≥60 +0.1、<40 −0.2、<20 −0.4
 // 親密度：孵化 75，上限 100；飽食度 0 每滿 1 小時 −1（離線也算）。ad＝飢餓結算到的時刻、st＝同步結算到的時刻，舊存檔從現在起算
@@ -1770,13 +1773,13 @@ const petAff=()=>{const P=S.pet,now=Date.now(),H=3600e3;if(P.am==null){P.am=AFF0
   const n=hungry(now);if(n>0){P.am=Math.max(0,P.am-n);P.ad=from+n*H;}return P.am;};
 const petSync=()=>(petAff(),S.pet.sy);
 const WIND_PCT=0.05, WIND_FULL=5, feedable=()=>feedKinds().filter(k=>FEED[k]&&feedIds(k).length);
-function feedWind(){if(S.pet.cur!=null)petAff();if(S.pet.cur==null||feedable().length||petFull()>=100)return;const c=Math.floor(S.qi*WIND_PCT),now=Date.now();S.qi-=c;
-  S.pet.fz=Math.min(now+FULL_MS,Math.max(S.pet.fz||0,now)+WIND_FULL/100*FULL_MS);L('沒東西可吃，餵'+PETS[S.pet.cur][0]+'喝西北風（靈氣 −'+fmt(c)+'），飽食度 '+Math.floor(petFull()),'good');}
-function feedCard(){const f=petFull(),ks=feedable();
-  return '<div class="card wide"><h3><span>餵食</span><span class="num" style="font-size:13px;color:var(--ink2)">'+(f>0?'約 '+fmtLeft(S.pet.fz-Date.now())+' 後餓肚子':'餓肚子了')+'</span></h3>'
-    +'<p style="font-size:12.5px">選一種食物，靈寵會從儲物戒裡挑一樣吃；'+fmtLeft(S.pet.fk.t-Date.now())+'後換一批（和坊市同時）。</p>'
-    +'<div class="push" style="gap:6px">'+(ks.length?ks.map(k=>'<button class="btn" data-a="feed" data-i="'+k+'" '+(f>=100?off('吃飽了'):'')+'>'+KIND_NAME[k]+' +'+FEED[k]+'</button>').join('')
-      :'<button class="btn" data-a="wind" '+(f>=100?off('吃飽了'):'')+'>餵西北風 +'+WIND_FULL+'（靈氣 −'+fmt(Math.floor(S.qi*WIND_PCT))+'）</button>')+'</div></div>';}
+function feedWind(){if(S.pet.cur!=null)petAff();if(S.pet.cur==null||feedable().length||!canFeed())return;const c=Math.floor(S.qi*WIND_PCT);S.qi-=c;
+  fedTo(WIND_FULL);L('沒東西可吃，餵'+PETS[S.pet.cur][0]+'喝西北風（靈氣 −'+fmt(c)+'），飽食度 '+Math.floor(petFull()),'good');}
+function feedCard(){const f=petFull(),ks=feedable(),ok=canFeed(),no=ok?'':off(f>=100?'吃飽了':'還很飽，飽食度低於 '+REFEED+' 才會再吃');
+  return '<div class="card wide"><h3><span>餵食</span><span class="num" style="font-size:13px;color:var(--ink2)">'+(!ok?'吃飽了，約 '+fmtLeft(S.pet.fz-REFEED/100*FULL_MS-Date.now())+' 後可再餵':f>0?'約 '+fmtLeft(S.pet.fz-Date.now())+' 後餓肚子':'餓肚子了')+'</span></h3>'
+    +'<p style="font-size:12.5px">選一種食物，靈寵會從儲物戒裡挑一樣吃；餵飽後要等飽食度低於 '+REFEED+' 才會再吃；'+fmtLeft(S.pet.fk.t-Date.now())+'後換一批（和坊市同時）。</p>'
+    +'<div class="push" style="gap:6px">'+(ks.length?ks.map(k=>'<button class="btn" data-a="feed" data-i="'+k+'" '+no+'>'+KIND_NAME[k]+' +'+FEED[k]+'</button>').join('')
+      :'<button class="btn" data-a="wind" '+no+'>餵西北風 +'+WIND_FULL+'（靈氣 −'+fmt(Math.floor(S.qi*WIND_PCT))+'）</button>')+'</div></div>';}
 
 function buyEgg(i){const id='eg'+i;mkCheck();if(i!==S.mk.eg||!isOpen('pet')||S.pet.cur!=null||S.pet.h||eggN()||S.stones<PET_BUY||!hasRoom(id))return;S.stones-=PET_BUY;addItem(id,1);L('坊市購得'+PETS[i][2],'good');}
 // 名字下三條：同步率、親密度、飽食度

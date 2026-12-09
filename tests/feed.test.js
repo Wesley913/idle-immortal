@@ -62,4 +62,8 @@ S.pet.am=10;S.pet.sy=0.3;S.pet.st=Date.now()-3*H;S.pet.fz=fed;go({tab:'meditate'
 S.pet.sy=99.9;S.pet.st=Date.now()-5*H;S.pet.am=95;S.pet.fz=fed;go({tab:'meditate'});assert(S.pet.sy===100,'cap 100');
 // the three bars sit under the name: 同步率, 親密度, 飽食度 in that order
 {const p=els.panel.innerHTML,a=p.indexOf('>同步率<'),b=p.indexOf('>親密度<'),c=p.indexOf('>飽食度<');assert(a>0&&a<b&&b<c,'order');}
+// fed to 100 → no more food until 飽食度 drops below 60
+S.pet.fz=Date.now()+5.9*H;S.pet.fl=false;S.pet.fk={t:Date.now()+H,k:['food','pill','herb']};S.inv={p1:3};go({a:'feed',i:'pill'});assert(S.pet.fl&&S.inv.p1===2,'fed full');
+S.pet.fz=Date.now()+4*H;go({a:'feed',i:'pill'});assert(S.inv.p1===2,'67: still full');go({tab:'meditate'});assert(els.panel.innerHTML.includes('後可再餵'),'shows when');
+S.pet.fz=Date.now()+3.5*H;go({a:'feed',i:'pill'});assert(S.inv.p1===1&&!S.pet.fl,'below 60: eats again');
 console.log('pass feed.test.js');
