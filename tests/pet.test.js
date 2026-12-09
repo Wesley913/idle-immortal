@@ -31,7 +31,8 @@ S.stones=1e6;go({a:'buyegg',i:'1'});assert(!S.inv.eg1,'cannot buy with a pet');
 S.qi=5000;go({tab:'home'});go({a:'abandon'});assert(S.pet.cur===0&&S.qi===5000,'first press arms');assert(els.panel.innerHTML.includes('再按一次確認遺棄'),'armed label');
 go({tab:'home'});go({a:'abandon'});assert(S.pet.cur===0,'tab change disarms');go({a:'abandon'});assert(S.pet.cur===null&&S.qi===0&&d.ringCap()===cap0,'abandoned');
 // no pet, no egg: eggs on sale; buying one stops further eggs (market and 仙緣)
-go({tab:'market'});assert(els.panel.innerHTML.includes('data-a="buyegg"'));S.stones=12e4;go({a:'buyegg',i:'1'});assert(S.inv.eg1===1&&S.stones===6e4,'bought');
+go({tab:'market'});S.mk.eg=1;go({tab:'market'});assert((els.panel.innerHTML.match(/data-a="buyegg"/g)||[]).length===1&&els.panel.innerHTML.includes('data-a="buyegg" data-i="1"'),'one colour on sale');
+S.stones=12e4;go({a:'buyegg',i:'0'});assert(!S.inv.eg0,'colour not on sale');go({a:'buyegg',i:'1'});assert(S.inv.eg1===1&&S.stones===6e4,'bought');
 go({a:'buyegg',i:'2'});assert(!S.inv.eg2&&S.stones===6e4,'one egg max');
 Math.random=()=>0;m=d.fateEvent();Math.random=R;assert(S.inv.eg1===1&&!S.inv.eg0&&!S.inv.eg2,'仙緣 no second egg '+m);
 go({a:'hatch',i:'1'});S.qi=1e5;go({a:'pour'});assert(S.pet.cur===1,'hatched again');

@@ -187,8 +187,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.86';
+const VERSION='0.03.87';
 const PATCH_NOTES=[
+  ['0.03.87','2026-12-09',['坊市一次只隨機賣一種顏色的靈獸蛋，跟著每小時換貨一起換']],
   ['0.03.86','2026-12-09',['靈獸蛋最多只能持有 1 顆：身上有蛋時坊市不賣蛋，只收購你持有的蛋（每顆 15,000 靈石），仙緣也不會再給蛋','靈寵孵化後綁定，不能再賣給坊市，只能在洞府「遺棄」（按兩下確認）：靈寵消失，目前靈氣歸零']],
   ['0.03.85','2026-12-09',['坊市收購只收目前境界低一階到高一階的物品，不再出現低兩階以上的項目','收購數量依階數加倍：高一階 ×1、同階 ×2、低一階 ×3']],
   ['0.03.84','2026-12-09',['升層（第 1～9 層）靈氣改為基礎靈氣上限的 90%：只看境界與層數，不含神識、功底、洞府加成；神識很低時實際上限可能不夠，要先回神。壓境仍是目前上限（不含洞府）的 95%']],
@@ -1161,7 +1162,7 @@ const MK_MS=3600e3, mkRef=()=>Math.round(50*Math.pow(4,S.realm)), mkPrice=id=>US
 function mkGen(){const t=Math.min(TOP,S.realm+1),pool=Object.keys(USEIT).filter(k=>k!=='cf'&&k!=='cfx'&&k!=='cola');// 咖啡 is only brewed
   for(let i=0;i<=t;i++){pool.push('h'+i,'o'+i,'l'+i);if(i<=S.realm)pool.push('b'+i);}
   const g=[];while(g.length<4){const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];g.push({i:id,n:USEIT[id]?3:ITEMS[id].k==='boss'?1:rnd(5,20)});}
-  S.mk={t:Math.floor(Date.now()/MK_MS+1)*MK_MS,g,b:bidGen(),gl:!!S.hurt&&!hlLearned(1)&&Math.random()<GL_P};}
+  S.mk={t:Math.floor(Date.now()/MK_MS+1)*MK_MS,g,b:bidGen(),eg:rnd(0,PETS.length-1),gl:!!S.hurt&&!hlLearned(1)&&Math.random()<GL_P};}
 // 收購: 3 crafted goods (or loot, valuables) of reachable tiers wanted at ×1.5–2.5 of the normal price, limited quantity; sold by hand only
 // only tiers from one below the realm up (lower is worthless to the player); each tier further below the top asks for one more batch
 function bidGen(){const t=Math.min(TOP,S.realm+1),lo=Math.max(0,S.realm-1),pool=['f0','f1','f2'].filter((x,i)=>i>=lo&&i<t);
@@ -1177,7 +1178,7 @@ const bidReady=()=>{mkCheck();return (S.mk.b||[]).some(b=>b.n>0&&S.inv[b.i]>0);}
 function sellBid(k,n){mkCheck();const b=(S.mk.b||[])[k];if(!b)return;const have=S.inv[b.i]||0,c=Math.min(have,b.n,n==='all'?Infinity:+n);if(c<=0)return;
   const v=Math.round(ITEMS[b.i].p*b.m)*c;S.inv[b.i]-=c;if(S.inv[b.i]<=0)delete S.inv[b.i];b.n-=c;S.stones+=v;
   L('坊市收購 '+ITEMS[b.i].n+'×'+c+'，靈石 +'+fmt(v),'good');}
-const mkCheck=()=>{if(!S.mk||Date.now()>=S.mk.t)mkGen();else if(!S.mk.b)S.mk.b=bidGen();};
+const mkCheck=()=>{if(!S.mk||Date.now()>=S.mk.t)mkGen();else{if(!S.mk.b)S.mk.b=bidGen();if(S.mk.eg==null)S.mk.eg=rnd(0,PETS.length-1);}};// eg: the one egg colour on sale this hour
 function buyMk(i){mkCheck();const g=S.mk.g[i];if(!g||g.n<1)return;const c=mkPrice(g.i);if(S.stones<c||!hasRoom(g.i))return;S.stones-=c;g.n--;addItem(g.i,1);L('坊市購得 '+ITEMS[g.i].n,'good');}
 function buyTc(){const id='c'+S.realm;if(!ITEMS[id])return;const c=tcBuy(S.realm);if(S.stones<c||!hasRoom(id))return;S.stones-=c;addItem(id,1);L('坊市購得 '+ITEMS[id].n,'good');}
 function mkRefresh(){const c=mkRef();if(S.stones<c)return;S.stones-=c;const t=S.mk.t;mkGen();S.mk.t=t;}
@@ -1695,7 +1696,7 @@ function marketPanel(){mkCheck();
   // 靈獸: holding an egg, the market only buys it back; otherwise eggs are on sale while no pet is kept or hatching
   if(isOpen('pet')){const eg=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]),noPet=S.pet.cur==null&&!S.pet.h;
     const rows=eg.length?eg.map(i=>mrow('<span>'+iname('eg'+i)+'</span>','收購・持有 '+S.inv['eg'+i],'<button class="btn pri"'+sm+' data-a="sell" data-i="eg'+i+'" data-n="1">賣出　'+fmt(PET_SELL)+'</button>')).join('')
-      :S.realm<2||!noPet?'':PETS.map((p,i)=>mrow('<span>'+iname('eg'+i)+'</span>','常備・持有 '+(S.inv['eg'+i]||0),
+      :S.realm<2||!noPet?'':PETS.map((p,i)=>i!==S.mk.eg?'':mrow('<span>'+iname('eg'+i)+'</span>','常備・持有 '+(S.inv['eg'+i]||0),
       '<button class="btn pri"'+sm+' data-a="buyegg" data-i="'+i+'" '+(S.stones>=PET_BUY&&hasRoom('eg'+i)?'':off(S.stones<PET_BUY?'靈石差 '+fmt(PET_BUY-S.stones):'儲物戒已滿'))+'>'+fmt(PET_BUY)+' 靈石</button>')).join('');
     if(rows)h+='<div class="card wide"><h3><span>靈獸</span></h3>'+rows+'</div>';}
   h+='</div>';
@@ -1715,7 +1716,7 @@ function pour(){const h=S.pet.h;if(!h)return;const g=Math.min(S.qi,PET_QI-h.q);i
 // a hatched pet is bound: it can only be abandoned, which also empties 靈氣
 function abandonPet(){const i=S.pet.cur;if(i==null)return;if(ringUsed()>ringCap()-PET_RING){L('儲物戒放不下，先騰出 '+PET_RING+' 格再遺棄','bad');return;}
   S.pet.cur=null;S.qi=0;L('遺棄了'+PETS[i][0]+'，靈氣歸零','bad');}
-function buyEgg(i){const id='eg'+i;if(!isOpen('pet')||S.pet.cur!=null||S.pet.h||eggN()||S.stones<PET_BUY||!hasRoom(id))return;S.stones-=PET_BUY;addItem(id,1);L('坊市購得'+PETS[i][2],'good');}
+function buyEgg(i){const id='eg'+i;mkCheck();if(i!==S.mk.eg||!isOpen('pet')||S.pet.cur!=null||S.pet.h||eggN()||S.stones<PET_BUY||!hasRoom(id))return;S.stones-=PET_BUY;addItem(id,1);L('坊市購得'+PETS[i][2],'good');}
 function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]);
   if(!isOpen('pet')&&P.cur==null&&!P.h&&!eggs.length)return '';
   let h='<h3 class="grp" style="margin-top:12px">靈寵</h3><div class="grid">';
