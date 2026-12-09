@@ -6,10 +6,12 @@ const store={wendao_dongfu_v1:JSON.stringify({xp:{meditate:0},realm:1,t:Date.now
 global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=()=>d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 assert(S().layer===1&&els.top.innerHTML.includes('築基期 一層'),'old save layer 1');
-// manual layers: qi alone never raises a layer; each 升層 is a press, each costs 60%→80% of that layer's base 靈氣上限
-let need=0;for(let l=1;l<10;l++)need+=Math.round(5000*(0.1+0.03*l)*(0.6+0.025*(l-1)));
-S().realm=0;S().layer=1;S().qi=need;d.advance(500);assert(S().layer===1,'no auto layer');
-for(let i=0;i<9;i++)go({a:'layer'});assert(S().layer===10&&S().qi<=5,'pressed to 10, left '+S().qi);assert(S().log[0].m.endsWith('根骨 +3、靈力 +4、身法 +2、神識 +1')&&!S().log[0].m.includes('全屬性'),'milestone log '+S().log[0].m);
+// manual layers: qi alone never raises a layer; each 升層 is a press costing 60%→90% of the current 靈氣上限
+S().realm=0;S().layer=1;S().qi=0;d.advance(500);assert(S().layer===1,'no auto layer');
+{const c=[];for(let i=0;i<9;i++){S().qi=d.layerCost();c.push(S().qi/d.qiMax());go({a:'layer'});}
+ assert(S().layer===10&&S().qi===0,'pressed to 10, left '+S().qi);assert(Math.abs(c[0]-0.6)<0.01&&Math.abs(c[8]-0.9)<0.01,'60%→90% '+c);
+ S().qi=d.layerCost();assert(Math.abs(S().qi/d.qiMax()-0.95)<0.01,'壓境 95%');S().layer=10;}
+assert(S().log[0].m.endsWith('根骨 +3、靈力 +4、身法 +2、神識 +1')&&!S().log[0].m.includes('全屬性'),'milestone log '+S().log[0].m);
 S().layer=3;S().qi=0;go({a:'layer'});assert(S().layer===3,'no qi no layer');
 // breakthrough gating: needs layer 10 and meditate lv
 S().layer=9;S().qi=1e9;(d.mats(),d.breakthrough());assert(S().realm===0,'need layer 10');
@@ -33,9 +35,9 @@ S().realm=8;S().layer=10;S().qi=1e9;d.layerUp();assert(S().layer===10);go({tab:'
 // layer card: no buttons, says it is automatic
 S().realm=0;S().layer=2;S().qi=0;go({tab:'meditate'});let h=els.panel.innerHTML;assert(h.includes('修煉：煉氣期 二層 → 三層')&&h.includes('data-a="layer"')&&h.includes('靈氣差')&&!h.includes('一鍵修煉'),'manual 升層 button');;
 console.log('realm ok');
-// 壓境: 10→11→12→13 manual, double the 9→10 cost each, +5% chance per layer, higher qi cap, no attributes
+// 壓境: 10→11→12→13 manual, each 95% of the current 靈氣上限, +5% chance per layer, higher qi cap, no attributes
 S().realm=2;S().layer=10;S().xp.meditate=0;for(let x=0;d.lv('meditate')<45;x+=100)S().xp.meditate=x;S().bp=false;
-const ch10=d.breakChance(),cap10=d.qiMax(),hp10=d.maxHp(),cost=Math.round(1.5e5*0.4);
+const ch10=d.breakChance(),cap10=d.qiMax(),hp10=d.maxHp(),cost=Math.round(cap10*0.95);
 go({tab:'meditate'});h=els.panel.innerHTML;assert(h.includes('壓境 10 / 13')&&h.includes('data-a="layer"')&&!h.includes('data-a="break"')&&h.includes('data-a="brk"'),'folded');go({a:'brk'});assert(els.panel.innerHTML.includes('data-a="break"')&&els.panel.innerHTML.includes('突破資源'),'expanded');
 {const q=d.S.qi;d.S.qi=0;go({tab:'meditate'});assert(els.panel.innerHTML.includes('靈氣不足（差'),'reason shown');d.S.qi=q;}
 {const q=d.S.qi;d.S.qi=0;go({a:'break'});assert(els.toasts.innerHTML.includes('無法突破：靈氣差'),'miss toast');d.S.qi=q;}
