@@ -189,8 +189,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.99';
+const VERSION='0.04.01';
 const PATCH_NOTES=[
+  ['0.04.01','2026-12-09',['餵食改成只選種類（料理、丹藥、魚獲、靈草、礦材），靈寵從儲物戒裡隨機挑一樣吃']],
   ['0.03.99','2026-12-09',['「遺棄靈寵」移到設定頁，有靈寵時才會出現']],
   ['0.03.98','2026-12-09',['靈寵頁加上爪印圖示；新增餵食與飽食度：可餵料理、丹藥、魚獲、靈草、礦材，飽食度 100 約 6 小時降到 0（目前只顯示，尚無效果）']],
   ['0.03.97','2026-12-09',['灰階主題下角色立繪改為黑白']],
@@ -1743,12 +1744,15 @@ function incubate(){if(!S.pet.h)return;if(S.act&&S.act.t==='hatch'){stop();retur
 // a hatched pet is bound: it can only be abandoned, which also empties 靈氣
 function abandonPet(){const i=S.pet.cur;if(i==null)return;if(ringUsed()>ringCap()-PET_RING){L('儲物戒放不下，先騰出 '+PET_RING+' 格再遺棄','bad');return;}
   S.pet.cur=null;delete S.pet.fz;S.qi=0;L('遺棄了'+PETS[i][0]+'，靈氣歸零','bad');}
-function feed(id){const it=ITEMS[id];if(S.pet.cur==null||!S.inv[id]||!it||!FEED[it.k]||petFull()>=100)return;take(id,1);const now=Date.now();
-  S.pet.fz=Math.min(now+FULL_MS,Math.max(S.pet.fz||0,now)+FEED[it.k]/100*FULL_MS);L('餵'+PETS[S.pet.cur][0]+'吃了'+it.n+'，飽食度 '+Math.floor(petFull()),'good');}
-function feedCard(){const f=petFull(),ids=Object.keys(S.inv).filter(id=>S.inv[id]>0&&ITEMS[id]&&FEED[ITEMS[id].k]);
+// 玩家只選種類，靈寵從儲物戒裡該種類的東西隨機挑一樣吃
+const feedIds=k=>Object.keys(S.inv).filter(id=>S.inv[id]>0&&ITEMS[id]&&ITEMS[id].k===k);
+function feed(k){const ids=feedIds(k);if(S.pet.cur==null||!FEED[k]||!ids.length||petFull()>=100)return;const id=ids[rnd(0,ids.length-1)],now=Date.now();take(id,1);
+  S.pet.fz=Math.min(now+FULL_MS,Math.max(S.pet.fz||0,now)+FEED[k]/100*FULL_MS);L('餵'+PETS[S.pet.cur][0]+'吃了'+ITEMS[id].n+'，飽食度 '+Math.floor(petFull()),'good');}
+function feedCard(){const f=petFull();
   return '<div class="card wide"><h3><span>飽食度</span><span class="tag num">'+Math.floor(f)+' / 100</span></h3><div class="bar"><i style="width:'+f+'%"></i></div>'
-    +'<p class="num">'+(f>0?'約 '+fmtLeft(S.pet.fz-Date.now())+' 後餓肚子':'餓肚子了')+'</p><p style="font-size:12.5px">一次餵一份：料理 +25、丹藥 +20、魚獲 +10、靈草 +5、礦材 +5。100 到 0 約 6 小時，離線也會餓。</p>'
-    +'<div class="push" style="flex-wrap:wrap;gap:6px">'+(ids.length?ids.map(id=>'<button class="btn" data-a="feed" data-i="'+id+'" '+(f>=100?off('吃飽了'):'')+'>'+iname(id)+' ×'+S.inv[id]+'</button>').join(''):'<span style="color:var(--ink2);font-size:13px">儲物戒裡沒有可以餵的東西</span>')+'</div></div>';}
+    +'<p class="num">'+(f>0?'約 '+fmtLeft(S.pet.fz-Date.now())+' 後餓肚子':'餓肚子了')+'</p><p style="font-size:12.5px">選一種食物，靈寵會從儲物戒裡挑一樣吃。100 到 0 約 6 小時，離線也會餓。</p>'
+    +'<div class="push" style="flex-wrap:wrap;gap:6px">'+Object.keys(FEED).map(k=>{const n=feedIds(k).reduce((a,id)=>a+S.inv[id],0);
+      return '<button class="btn" data-a="feed" data-i="'+k+'" '+(f>=100?off('吃飽了'):!n?off('沒有'+KIND_NAME[k]):'')+'>'+KIND_NAME[k]+' +'+FEED[k]+'</button>';}).join('')+'</div></div>';}
 function buyEgg(i){const id='eg'+i;mkCheck();if(i!==S.mk.eg||!isOpen('pet')||S.pet.cur!=null||S.pet.h||eggN()||S.stones<PET_BUY||!hasRoom(id))return;S.stones-=PET_BUY;addItem(id,1);L('坊市購得'+PETS[i][2],'good');}
 function petInfo(){const p=PETS[S.pet.cur];return '<div class="card wide"><h3><span>'+ic('pet')+p[0]+'</span><span class="tag">'+p[1]+'</span></h3><p class="num">'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%　儲物戒 +'+PET_RING+' 格</p><p style="font-size:12.5px">孵化後與你綁定，不能出售；要遺棄請到「設定」。</p></div>';}
 function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]);

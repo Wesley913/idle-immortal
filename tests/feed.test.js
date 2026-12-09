@@ -4,20 +4,24 @@ const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
-const H=3600e3,full=()=>Math.max(0,Math.min(100,((S.pet.fz||0)-Date.now())/(6*H)*100)),near=(a,b)=>Math.abs(a-b)<0.5;
+const R=Math.random,H=3600e3,full=()=>Math.max(0,Math.min(100,((S.pet.fz||0)-Date.now())/(6*H)*100)),near=(a,b)=>Math.abs(a-b)<0.5;
 S.ul={gather:true,home:true,craft:true,combat:true,farm:true,market:true,fate:true,pet:true};S.realm=3;
 // an old save's pet has no 飽食度 yet: starts hungry
 S.pet={cur:0,h:null};S.inv={h1:3,p1:1,w1:1};assert(full()===0,'starts at 0');
-go({a:'feed',i:'h1'});assert(near(full(),5)&&S.inv.h1===2,'herb +5');
-go({a:'feed',i:'p1'});assert(near(full(),25)&&!S.inv.p1,'pill +20');
-go({a:'feed',i:'w1'});assert(near(full(),25)&&S.inv.w1===1,'weapons are not food');
+go({a:'feed',i:'herb'});assert(near(full(),5)&&S.inv.h1===2,'herb +5');
+go({a:'feed',i:'pill'});assert(near(full(),25)&&!S.inv.p1,'pill +20');
+// no pill left: nothing happens
+go({a:'feed',i:'pill'});assert(near(full(),25),'nothing to eat');
+go({a:'feed',i:'wpn'});assert(near(full(),25)&&S.inv.w1===1,'weapons are not food');
+// the pet picks one item of the chosen kind at random
+S.inv.h2=4;Math.random=()=>0.99;go({a:'feed',i:'herb'});Math.random=R;assert(S.inv.h1+S.inv.h2===5,'ate one herb of either kind');
 // 100 → 0 takes 6 h: half left after 3 h is 50
 S.pet.fz=Date.now()+3*H;assert(near(full(),50),'6 h from full to empty');
 // full: feeding does nothing
-S.pet.fz=Date.now()+6*H;go({a:'feed',i:'h1'});assert(S.inv.h1===2,'full pet will not eat');
+S.pet.fz=Date.now()+6*H;const hb=S.inv.h1;go({a:'feed',i:'herb'});assert(S.inv.h1===hb,'full pet will not eat');
 // feeding never goes over 100
-S.pet.fz=Date.now()+5.9*H;S.inv.p1=1;go({a:'feed',i:'p1'});assert(near(full(),100),'capped at 100');
+S.pet.fz=Date.now()+5.9*H;S.inv.p1=1;go({a:'feed',i:'pill'});assert(near(full(),100),'capped at 100');
 // pet page: paw icon, 飽食度 and feed buttons
 S.pet.fz=Date.now()+H;go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});const h=els.panel.innerHTML;
-assert(h.includes('#i-pet')&&h.includes('飽食度')&&h.includes('data-a="feed" data-i="h1"')&&!h.includes('data-i="w1"'),'pet page');
+assert(h.includes('#i-pet')&&h.includes('飽食度')&&h.includes('data-a="feed" data-i="herb"')&&h.includes('靈草 +5')&&!h.includes('data-i="wpn"'),'pet page');
 console.log('pass feed.test.js');
