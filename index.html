@@ -190,8 +190,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.13';
+const VERSION='0.04.14';
 const PATCH_NOTES=[
+  ['0.04.14','2026-12-09',['靈寵派遣新增「採集・礦材」與「採集・養殖」，規則同靈草']],
   ['0.04.13','2026-12-09',['靈寵派遣新增「採集・靈草」：採集經驗與素材照最高 Rank 的靈草、精通經驗給最低 Rank 的靈草']],
   ['0.04.12','2026-12-09',['靈寵派遣新增「煉體」：體魄經驗照最高 Rank 招式、精通經驗給最低 Rank 招式，不耗材料']],
   ['0.04.11','2026-12-09',['新增靈寵派遣（代練）：第一項「修行・修煉」，最多累積 8 小時；得最高 Rank 招式的靈氣與修行經驗、最低 Rank 招式的精通經驗，依同步率打折；派遣中加成照常、可餵食']],
@@ -1786,7 +1787,7 @@ function feedCard(){const f=petFull(),ks=feedable(),ok=canFeed(),no=ok?'':off(f>
 
 // 派遣（代練）：最多累積 8 小時，收穫時結算並召回；每輪 = 最高 Rank 招式的時長，得主技能經驗（與修煉的靈氣）照最高 Rank 招式，
 // 精通經驗給最低 Rank 招式，全部 × 同步率；煉體不耗材料；採集另得最高 Rank 招式的素材（儲物戒放不下就沒有）。派遣中加成照常、可以餵
-const DP_MAX=8*3600e3, DP={med:{sk:'meditate',n:'修行・修煉',ok:a=>a.id<=S.realm},vit:{sk:'vit',n:'修行・煉體',ok:()=>isOpen('vit')},herb:{sk:'gather',n:'採集・靈草',ok:a=>a.grp==='靈草'&&isOpen('gather')}},
+const DP_MAX=8*3600e3, DP={med:{sk:'meditate',n:'修行・修煉',ok:a=>a.id<=S.realm},vit:{sk:'vit',n:'修行・煉體',ok:()=>isOpen('vit')},herb:{sk:'gather',n:'採集・靈草',ok:a=>a.grp==='靈草'&&isOpen('gather')},ore:{sk:'gather',n:'採集・礦材',ok:a=>a.grp==='礦材'&&isOpen('gather')},bug:{sk:'gather',n:'採集・養殖',ok:a=>a.grp==='養殖'&&isOpen('gather')}},
   dpActs=k=>SK[DP[k].sk].acts.filter(a=>a.lv<=lv(DP[k].sk)&&DP[k].ok(a)),
   dpPick=k=>{const A=dpActs(k),r=a=>mLv(DP[k].sk,a.id);return [A.reduce((b,a)=>r(a)>=r(b)?a:b),A.reduce((b,a)=>r(a)<r(b)?a:b)];},
   dpK=()=>S.pet.dp.k||'med', dpLeft=()=>Math.min(DP_MAX,Date.now()-S.pet.dp.t);

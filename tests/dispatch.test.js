@@ -28,4 +28,7 @@ go({a:'dpGet'});assert(S.xp.vit>v0&&S.mx.vit[0]===1e5&&Object.keys(S.mx.vit).som
 S.xp.gather=1e6;S.mx.gather={1:1e5};S.inv={};go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});assert(els.panel.innerHTML.includes('data-i="herb"'),'靈草 button');
 go({a:'dispatch',i:'herb'});S.pet.dp.t=Date.now()-H;const g0=S.xp.gather;go({a:'dpGet'});
 assert(S.xp.gather>g0&&S.inv.h1>0&&Object.keys(S.inv).length===1&&S.mx.gather[1]===1e5&&S.mx.gather[0]>0,'herb dispatch '+JSON.stringify(S.inv));
+// 礦材 and 養殖 work like 靈草
+for(const [k,o,lo] of [['ore','o',100],['bug','bg',300]]){S.inv={};S.mx.gather={};S.mx.gather[lo+1]=1e5;go({tab:'meditate'});assert(els.panel.innerHTML.includes('data-i="'+k+'"'),k+' button');
+  go({a:'dispatch',i:k});S.pet.dp.t=Date.now()-H;go({a:'dpGet'});assert(S.inv[o+'1']>0&&Object.keys(S.inv).length===1&&S.mx.gather[lo]>0,k+' dispatch '+JSON.stringify(S.inv));}
 console.log('pass dispatch.test.js');
