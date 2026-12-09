@@ -24,4 +24,8 @@ S.pet.sy=0;S.pet.st=Date.now();assert(run(3)===0,'scaled by 同步率');
 S.pet.sy=50;S.ul.vit=true;S.xp.vit=1e6;S.inv={};S.mx.vit={0:1e5};go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});
 assert(els.panel.innerHTML.includes('data-i="vit"'),'煉體 button');go({a:'dispatch',i:'vit'});S.pet.dp.t=Date.now()-H;const v0=S.xp.vit,q=S.qi;
 go({a:'dpGet'});assert(S.xp.vit>v0&&S.mx.vit[0]===1e5&&Object.keys(S.mx.vit).some(i=>i!=='0'&&S.mx.vit[i]>0)&&S.qi===q&&!Object.keys(S.inv).length,'煉體 dispatch');
+// 採集・靈草: 採集 xp + herbs of the highest Rank, 精通 to the lowest Rank
+S.xp.gather=1e6;S.mx.gather={1:1e5};S.inv={};go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});assert(els.panel.innerHTML.includes('data-i="herb"'),'靈草 button');
+go({a:'dispatch',i:'herb'});S.pet.dp.t=Date.now()-H;const g0=S.xp.gather;go({a:'dpGet'});
+assert(S.xp.gather>g0&&S.inv.h1>0&&Object.keys(S.inv).length===1&&S.mx.gather[1]===1e5&&S.mx.gather[0]>0,'herb dispatch '+JSON.stringify(S.inv));
 console.log('pass dispatch.test.js');
