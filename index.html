@@ -1762,9 +1762,9 @@ function feedWind(){if(S.pet.cur!=null)petAff();if(S.pet.cur==null||feedable().l
 function feedCard(){const f=petFull(),ks=feedable(),a=petAff();
   return '<div class="card wide"><h3><span>飽食度</span><span class="tag num">'+Math.floor(f)+' / 100</span></h3><div class="bar"><i style="width:'+f+'%"></i></div>'
     +'<p class="num">'+(f>0?'約 '+fmtLeft(S.pet.fz-Date.now())+' 後餓肚子':'餓肚子了')+'</p><p style="font-size:12.5px">選一種食物，靈寵會從儲物戒裡挑一樣吃；'+fmtLeft(S.pet.fk.t-Date.now())+'後換一批（和坊市同時）。100 到 0 約 6 小時，離線也會餓。</p>'
-    +'<h3 style="margin-top:12px"><span>親密度</span><span class="tag num">'+a+' / 100</span></h3><div class="bar"><i style="width:'+a+'%"></i></div><p style="font-size:12.5px">飽食度 0 時，每餓滿 1 小時親密度 −1。</p>'
     +'<div class="push" style="gap:6px">'+(ks.length?ks.map(k=>'<button class="btn" data-a="feed" data-i="'+k+'" '+(f>=100?off('吃飽了'):'')+'>'+KIND_NAME[k]+' +'+FEED[k]+'</button>').join('')
-      :'<button class="btn" data-a="wind" '+(f>=100?off('吃飽了'):'')+'>餵西北風 +'+WIND_FULL+'（靈氣 −'+fmt(Math.floor(S.qi*WIND_PCT))+'）</button>')+'</div></div>';}
+      :'<button class="btn" data-a="wind" '+(f>=100?off('吃飽了'):'')+'>餵西北風 +'+WIND_FULL+'（靈氣 −'+fmt(Math.floor(S.qi*WIND_PCT))+'）</button>')+'</div>'
+    +'<h3 style="margin-top:12px"><span>親密度</span><span class="tag num">'+a+' / 100</span></h3><div class="bar"><i style="width:'+a+'%"></i></div><p style="font-size:12.5px">飽食度 0 時，每餓滿 1 小時親密度 −1。</p>'+'</div>';}
 function buyEgg(i){const id='eg'+i;mkCheck();if(i!==S.mk.eg||!isOpen('pet')||S.pet.cur!=null||S.pet.h||eggN()||S.stones<PET_BUY||!hasRoom(id))return;S.stones-=PET_BUY;addItem(id,1);L('坊市購得'+PETS[i][2],'good');}
 function petInfo(){const p=PETS[S.pet.cur];return '<div class="card wide"><h3><span>'+ic('pet')+p[0]+'</span><span class="tag">'+p[1]+'</span></h3><p class="num">'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%　儲物戒 +'+PET_RING+' 格</p><p style="font-size:12.5px">孵化後與你綁定，不能出售；要遺棄請到「設定」。</p></div>';}
 function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]);
