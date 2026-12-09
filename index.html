@@ -23,7 +23,7 @@ html[data-theme=cyber] .bar>i{box-shadow:0 0 8px rgba(122,246,255,.45)}
 /* 灰階: for color-blind players and e-ink readers — meaning never relies on hue, no motion */
 html[data-theme=gray]{--page:#ffffff; --surface:#f5f5f5; --card:#ebebeb; --track:#ffffff; --ink:#000000; --ink2:#333333; --accent:#000000; --act:#000000; --act-a:#000000; --act-b:#000000; --good:#000000; --warn:#000000; --warn-a:#000000; --gold:#666666; --gold-a:#666666; --gold-b:#666666; --tint0:rgba(0,0,0,.05); --tint:rgba(0,0,0,.07); --tint2:rgba(0,0,0,.14); --warn-tint:rgba(0,0,0,.1); --tag-bg:rgba(0,0,0,.08); --tag-ink:#000000; --seal-bg:#000000; --seal-ink:#ffffff; --up-ink:#000000; --overlay:rgba(0,0,0,.5); --on-act:#ffffff; --mtn:0; --en-j:#000000; --en-q:#555555; --en-s:#888888; color-scheme:light;}
 html[data-theme=gray] .bar{box-shadow:inset 0 0 0 1px #000}
-html[data-theme=gray] .bar>i,html[data-theme=gray] .card,html[data-theme=gray] .btn{transition:none}
+html[data-theme=gray] .bar>i,html[data-theme=gray] .bar>b.tr,html[data-theme=gray] .card,html[data-theme=gray] .btn{transition:none}
 html[data-theme=gray] .short{font-weight:700;text-decoration:underline}
 html[data-theme=gray] .btn.stop,html[data-theme=gray] .btn:disabled,html[data-theme=gray] .btn[aria-disabled=true]{box-shadow:inset 0 0 0 1px #000}
 .brand h1,.head h2,.card h3,.dlg h3{font-family:var(--font-d);font-weight:600}
@@ -68,10 +68,10 @@ small{color:var(--ink2)}
 .active .lbl{font-size:15px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}.active .lbl .go{margin:0}
 .bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
 .bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--act-a),var(--act) 55%,var(--act-b));transition:width .45s cubic-bezier(.25,.8,.3,1)}
-.bar.hp>i{background:linear-gradient(90deg,var(--warn-a),var(--warn))}.bar.hp.low>i{animation:hplow 1.2s ease-in-out infinite}@keyframes hplow{50%{opacity:.35}}
+.bar.hp{position:relative}.bar.hp>b.tr{position:absolute;left:0;top:0;height:100%;border-radius:99px;background:var(--warn);opacity:.3;transition:width .5s ease .3s}.bar.hp>i{position:relative;background:linear-gradient(90deg,var(--warn-a),var(--warn))}.bar.hp.low>i{animation:hplow 1.2s ease-in-out infinite}@keyframes hplow{50%{opacity:.35}}
 .bar.qi>i{background:linear-gradient(90deg,var(--gold-a),var(--gold) 55%,var(--gold-b))}
 #abar{transition:none}
-@media(prefers-reduced-motion:reduce){.bar>i{transition:none}}
+@media(prefers-reduced-motion:reduce){.bar>i,.bar>b.tr{transition:none}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
 .tile{position:relative;background:var(--card);border-radius:12px;padding:10px 4px 6px;text-align:center;cursor:pointer;min-height:84px}
 .tile svg{width:28px;height:28px;fill:var(--ink2)}.tile.t3 svg{fill:var(--act)}.tile.t6 svg{fill:var(--gold-a)}
@@ -187,8 +187,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.76';
+const VERSION='0.03.77';
 const PATCH_NOTES=[
+  ['0.03.77','2026-12-09',['歷練：頂部行動條探索時改為連續滑動（原本每 0.2 秒跳一格）','戰鬥血條加上受傷殘影：被打掉的部分先留一道淡色，再慢慢縮回','戰鬥中每一擊不再整頁重繪，血條改為平滑滑動']],
   ['0.03.76','2026-12-08',['英文：角色頁的狀態、基本屬性、技能、周天、戰鬥屬性等標籤，以及圖鑑的境界表（偏重、倍率、突破需、進入時／每層）改為英文；說明文字仍待後續補上']],
   ['0.03.75','2026-12-08',['法寶不再加全屬性，改加攻擊與防禦：約為同 Tier 兵器攻擊、護甲防禦的 20%；天劫減免不變，品質倍率與強化（每級 +10%）照舊']],
   ['0.03.74','2026-12-08',['儲物戒新增排序切換：種類（預設，收購中的排最前）／價值（單價 × 數量，高到低）／數量（多到少）／最新（最近取得的排前面）；選擇會記在存檔']],
@@ -959,7 +960,7 @@ const bsOf=i=>S.bs[i]||(S.bs[i]={});
 const foe=()=>S.cm?ZONES[S.act.z].enc[S.cm.e]:null;
 const heat=()=>(S.act&&S.act.t==='combat'&&S.act.heat)||0, heatTier=h=>h>=HEAT_MAX?2:h>=HEAT_MID?1:0;
 // a fight; both 時間條 start at 0 so a new monster never strikes instantly
-function encounter(e){const en=ZONES[S.act.z].enc[e];S.cm={hp:en.hp,e,g:[0,0]};S.act.prog=0;
+function encounter(e){const en=ZONES[S.act.z].enc[e];S.cm={hp:en.hp,e,g:[0,0]};S.act.prog=0;dirty=true;
   if(e!=='mob')L((e==='rare'?'稀有首領「':'首領「')+en.m+'」現身！','up');}
 function explore(){const A=S.act;if(S.qi<cQi()){if(T)T.fled=(T.fled||0)+1;L('靈氣不足，撤出歷練','bad');stop();return;}payQi();A.heat=Math.min(HEAT_MAX,(A.heat||0)+HEAT_STEP+(bLeft('ns')?BUFF.ns.heat:0));const t=heatTier(A.heat),r=Math.random();
   if(t===2&&r<RARE_P)encounter('rare');
@@ -980,8 +981,7 @@ function hit(){
   const z=foe();if(!z)return;
   const cr=Math.random()<crit(),dm=Math.max(1,Math.ceil(Math.random()*maxHit()*rgHit(S.act.z)*(cr?1.5:1)));payQi();
   S.cm.hp-=dm;lastHit={v:dm,c:cr,n:++hitN};
-  if(S.cm.hp<=0){kill(z);S.cm=null;won(z);}
-  dirty=true;
+  if(S.cm.hp<=0){kill(z);S.cm=null;won(z);dirty=true;}// other strikes: live() moves the bars, a re-render would cut their transition
 }
 function round(){
   const z=foe();if(!z)return;
@@ -991,7 +991,6 @@ function round(){
     L('不敵'+z.m+'，重傷撤退：疲憊、恍神、神識受損','bad');stop();
   }else if(S.ar&&S.hp<maxHp()*S.ar/100){
     if(T)T.fled=(T.fled||0)+1;L('生命低於 '+S.ar+'%，自動撤退','bad');stop();}
-  dirty=true;
 }
 // one strike: run the ticks until a bar reaches ATB (the player wins ties), that side strikes and keeps its overflow
 function turn(){if(S.qi<cQi()){if(T)T.fled=(T.fled||0)+1;L('靈氣不足，撤出歷練','bad');stop();return;}
@@ -1295,7 +1294,7 @@ function actLabel(){
 }
 function actPct(){
   if(!S.act)return 0;
-  if(S.act.t==='combat'&&!S.cm)return Math.min(100,(S.act.rp||0)/EXPLORE_MS*100);
+  if(S.act.t==='combat'&&!S.cm)return Math.min(100,((S.act.rp||0)+Date.now()-last)/EXPLORE_MS*100);
   const iv=S.act.t==='combat'?TURN_MS:interval(S.act.sk,getAct(S.act.sk,S.act.id));
   return Math.min(100,(S.act.prog+Date.now()-last)/iv*100);
 }
@@ -1480,8 +1479,8 @@ function combatPanel(){
     h+='<div class="card wide run" style="margin-top:12px"><h3><span>'+zz.n+'　熱度 '+Math.floor(h0)+' / '+HEAT_MAX+'</span><span class="tag hi">'+['初級','中級','熱度已滿'][t]+'</span></h3>'
       +'<div class="bar qi"><i id="runb" style="width:'+h0/HEAT_MAX*100+'%"></i></div>'
       +'<p style="font-size:12.5px">'+['初級：只會遇到小怪，或一路無事。熱度 '+HEAT_MID+' 起可能遇到首領。','中級：每次探索有 '+BOSS_P*100+'% 機率遇到首領「'+zz.boss.m+'」。熱度滿時可能遇到稀有首領。','熱度已滿：每次探索有 '+RARE_P*100+'% 機率遇到稀有首領，'+BOSS_P*100+'% 機率遇到首領；擊敗稀有首領後熱度歸零。'][t]+'</p>';
-    if(z)h+='<div class="fight"><div><small>你<span id="pdmg"></span></small><div class="bar hp"><i id="phb" style="width:'+Math.max(0,hp/mh*100)+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
-      +'<div><small>'+(z.e==='rare'?'稀有首領　':z.isBoss?'首領　':'')+z.m+'<span id="dmg"></span></small><div class="bar hp"><i id="mhb" style="width:'+Math.max(0,S.cm.hp/z.hp*100)+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(S.cm.hp))+' / '+z.hp+'</small></div></div>';
+    if(z)h+='<div class="fight"><div><small>你<span id="pdmg"></span></small><div class="bar hp"><b class="tr" id="pht" style="width:'+(barW.p??Math.max(0,hp/mh*100))+'%"></b><i id="phb" style="width:'+(barW.p??Math.max(0,hp/mh*100))+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
+      +'<div><small>'+(z.e==='rare'?'稀有首領　':z.isBoss?'首領　':'')+z.m+'<span id="dmg"></span></small><div class="bar hp"><b class="tr" id="mht" style="width:'+(barW.m??Math.max(0,S.cm.hp/z.hp*100))+'%"></b><i id="mhb" style="width:'+(barW.m??Math.max(0,S.cm.hp/z.hp*100))+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(S.cm.hp))+' / '+z.hp+'</small></div></div>';
     else h+='<p class="num">探索中……</p>';
     h+='<p class="num" style="font-size:12.5px">'+(S.qi>=cQi()?'每次探索、出手與挨打各耗靈氣 '+fmt(cQi()):'<span class="short">靈氣不足，下一擊前會撤退</span>')+'</p>';
     h+='<p style="font-size:12.5px">歷練越久熱度越高（每 '+EXPLORE_MS/1000+' 秒探索 +'+HEAT_STEP+'，擊敗小怪 +'+HEAT_KILL+'）；撤退、重傷或自動撤退，熱度歸零。</p></div>';
@@ -1852,6 +1851,8 @@ function render(){if(bkPlaying)return;updCond();if(!isOpen(tab))tab="meditate";i
   renderLog();
   dirty=false;forceP=false;live();
 }
+// fight HP bars are rebuilt on every strike; they render at the last shown width and live() slides them, so the transition plays
+const barW={};
 function live(){
   expireToasts();
   {const dg=$('dmg');if(dg&&dg.dataset&&lastHit&&dg.dataset.n!=lastHit.n){dg.dataset.n=lastHit.n;dg.innerHTML='<span class="hit'+(lastHit.c?' crit':'')+'">'+(lastHit.c?'暴擊 ':'')+'−'+fmt(lastHit.v)+'</span>';}}
@@ -1863,11 +1864,11 @@ function live(){
   if(q){q.textContent=fmt(S.qi);if(q.classList){const f=S.qi/qiMax();q.classList.toggle('full',f>=1);q.classList.toggle('near',f>=0.95&&f<1);}$('qim').textContent='/ '+fmt(qiMax());}
   if(b)b.style.width=actPct()+'%';
   const mh=maxHp(),hp=Math.max(0,S.hp);
-  const p=$('phb');if(p){p.style.width=(hp/mh*100)+'%';$('phv').textContent=Math.floor(hp)+' / '+mh;}
+  const p=$('phb');if(p){p.style.width=$('pht').style.width=(barW.p=hp/mh*100)+'%';$('phv').textContent=Math.floor(hp)+' / '+mh;}
   if(S.act&&S.act.t==='combat'){
     const z=foe(),m=S.cm?S.cm.hp:0,mb=$('mhb'),rb=$('runb');
     if(rb)rb.style.width=heat()/HEAT_MAX*100+'%';
-    if(mb&&z){mb.style.width=Math.max(0,m/z.hp*100)+'%';$('mhv').textContent=Math.max(0,Math.ceil(m))+' / '+z.hp;}
+    if(mb&&z){mb.style.width=$('mht').style.width=(barW.m=Math.max(0,m/z.hp*100))+'%';$('mhv').textContent=Math.max(0,Math.ceil(m))+' / '+z.hp;}
   }
 }
 function showOffline(t,ms){
