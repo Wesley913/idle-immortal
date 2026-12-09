@@ -188,8 +188,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.95';
+const VERSION='0.03.96';
 const PATCH_NOTES=[
+  ['0.03.96','2026-12-09',['遺棄靈寵按兩下後再跳出確認視窗，避免誤觸']],
   ['0.03.95','2026-12-09',['角色頁新增角色立繪']],
   ['0.03.94','2026-12-09',['八角外框改用在底部導覽列與頁面標題的主要圖示（圖示放大）；儲物戒物品格恢復為純圖示']],
   ['0.03.93','2026-12-09',['奇功圖示改為太極圖']],
@@ -1949,7 +1950,8 @@ document.addEventListener('click',function(e){
     case 'expand':expand();break;
     case 'hatch':hatch(+d.i);break;
     case 'incub':incubate();break;
-    case 'abandon':if(!abArm){abArm=true;break;}abArm=false;abandonPet();break;
+    case 'abandon':if(!abArm){abArm=true;break;}abArm=false;if(ringUsed()>ringCap()-PET_RING||S.pet.cur==null){abandonPet();break;}$('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>遺棄'+PETS[S.pet.cur][0]+'？</h3><p>靈寵會消失，目前靈氣 '+fmt(S.qi)+' 歸零，無法復原。</p><div class="push"><button class="btn" data-a="closeModal">取消</button> <button class="btn stop" data-a="abandonOk">確定遺棄</button></div></div>';break;
+    case 'abandonOk':$('modal').innerHTML='';abandonPet();break;
     case 'buyegg':buyEgg(+d.i);break;
     case 'buy':buyMk(+d.i);break;
     case 'buytc':buyTc();break;
