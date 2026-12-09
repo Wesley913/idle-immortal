@@ -187,8 +187,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.82';
+const VERSION='0.03.83';
 const PATCH_NOTES=[
+  ['0.03.83','2026-12-09',['儲物戒可再擴充 3 級：上限從 104 格提高到 128 格（未計靈寵、圖鑑加成）；第 13～15 級約 596 萬、1,490 萬、3,725 萬靈石']],
   ['0.03.82','2026-12-09',['升層靈氣改為不含洞府加成的靈氣上限計算：洞府擴建提高的上限不再讓升層變貴']],
   ['0.03.81','2026-12-09',['升層靈氣改為「目前靈氣上限」的比例（含神識、洞府等加成）：第 1 層 60% 逐層加到第 9 層 90%，壓境每層 95%；突破費用不變']],
   ['0.03.80','2026-12-09',['升層靈氣改為當層基礎靈氣上限的 60%（第 1 層）逐層增加到 80%（第 9 層）；原本第 1 層只要約 17%。壓境與突破費用不變']],
@@ -833,7 +834,7 @@ const PETS=[['尋寶靈鼠','陸','赭殼靈蛋','採集耗時',-10,'#a0703c','�
 const PET_QI=30000, PET_P=0.05, PET_RING=5, PET_BUY=60000, PET_SELL=15000;
 PETS.forEach((p,i)=>{ITEMS['eg'+i]={n:p[2],k:'egg',p:3000,col:p[5]};});
 const hasPet=i=>!!S.pet&&S.pet.cur===i, petV=i=>hasPet(i)?PETS[i][4]:0, petN=()=>S.pet&&S.pet.cur!=null?1:0;
-const RING_MAX=12, ringCap=()=>8+8*S.ring+PET_RING*petN()+clV('ring'), ringUsed=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0).length;
+const RING_MAX=15, ringCap=()=>8+8*S.ring+PET_RING*petN()+clV('ring'), ringUsed=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0).length;
 const have=id=>S.inv[id]||0;
 function take(id,n){S.inv[id]=(S.inv[id]||0)-n;if(S.inv[id]<=0)delete S.inv[id];}
 const hasRoom=id=>(S.inv[id]||0)>0||ringUsed()<ringCap();
