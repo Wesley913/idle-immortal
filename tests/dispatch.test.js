@@ -42,4 +42,8 @@ go({a:'dispatch',i:'med'});S.pet.dp.t=Date.now()-H;go({tab:'meditate'});assert(e
 // 飽食度 0: will not go out
 S.pet.dp=null;S.pet.fz=Date.now()-1;go({a:'dispatch',i:'med'});assert(!S.pet.dp,'hungry pet stays home');go({tab:'meditate'});assert(els.panel.innerHTML.includes('餓肚子了，餵飽才肯出門'),'says why');
 S.pet.fz=Date.now()+H;go({a:'dispatch',i:'med'});assert(S.pet.dp,'fed pet goes');
+// 歷練: 體魄 xp + one of 靈草/礦材/戰利品 of the highest open zone each round
+S.pet.dp=null;S.pet.sy=100;S.pet.fz=Date.now()+H;S.ul.combat=true;S.xp.sword=1e6;S.realm=3;S.inv={};go({tab:'meditate'});assert(els.panel.innerHTML.includes('data-i="fight"'),'歷練 button');
+go({a:'dispatch',i:'fight'});S.pet.dp.t=Date.now()-8*H;const b0=S.xp.vit;go({a:'dpGet'});
+const ks=Object.keys(S.inv);assert(S.xp.vit>b0&&ks.length===3&&ks.every(k=>/^[hol]\d$/.test(k))&&new Set(ks.map(k=>k[1])).size===1,'fight dispatch '+JSON.stringify(S.inv));
 console.log('pass dispatch.test.js');
