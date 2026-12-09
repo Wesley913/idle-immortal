@@ -1,0 +1,23 @@
+const fs=require('fs'),assert=require('assert');
+const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const els={};global.window={__TEST:1,addEventListener(){}};let clk;
+global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
+global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+const H=3600e3;
+S.ul={gather:true,home:true,craft:true,combat:true,market:true,pet:true};S.realm=3;S.xp.meditate=1e6;
+S.pet={cur:1,h:null,fz:Date.now()+6*H,sy:50,st:Date.now(),am:75,ad:Date.now()};
+// pet page shows the dispatch card
+go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});assert(els.panel.innerHTML.includes('data-a="dispatch"'),'dispatch button');
+go({a:'dispatch'});assert(S.pet.dp&&S.pet.dp.t,'dispatched');go({a:'dispatch'});
+// 2 h away: rewards = rounds × 同步率; hi = highest Rank act (qi, 修行 xp), lo = lowest Rank act (精通)
+S.mx.meditate={0:1e5,1:0,2:0,3:0};S.qi=0;const x0=S.xp.meditate;S.pet.dp.t=Date.now()-2*H;
+go({a:'dpGet'});assert(!S.pet.dp,'collected and back');
+const n=Math.floor(2*H/3000);assert(S.qi>0&&S.xp.meditate>x0,'qi and 修行 xp');
+assert(S.mx.meditate[0]===1e5&&S.mx.meditate[1]+S.mx.meditate[2]+S.mx.meditate[3]>0,'精通 goes to a lowest-Rank act');
+// capped at 8 h: 20 h away earns the same as 8 h
+const run=h=>{S.qi=0;S.pet.dp={t:Date.now()-h*H};go({a:'dpGet'});return S.qi;};
+const r4=run(4),r8=run(8),r20=run(20);assert(r20===r8&&r8>r4&&r8<d.qiMax(),'8 h cap '+[r4,r8,r20,d.qiMax()]);
+// 同步率 0 → nothing
+S.pet.sy=0;S.pet.st=Date.now();assert(run(3)===0,'scaled by 同步率');
+console.log('pass dispatch.test.js');
