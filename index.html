@@ -109,6 +109,7 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .nb{flex:1;min-width:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;min-height:52px}
 .nb .ic{margin:0;width:30px;height:30px}.nb.on{background:var(--act);color:var(--on-act)}
 .ic{width:18px;height:18px;fill:currentColor;vertical-align:-3px;margin-right:6px;flex:none}
+html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 .portrait{display:block;width:100%;height:360px;object-fit:cover;object-position:50% 8%;border-radius:12px;margin:0 0 12px}
 .head h2 .ic{width:28px;height:28px;color:var(--accent)}
 
@@ -188,8 +189,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.96';
+const VERSION='0.03.97';
 const PATCH_NOTES=[
+  ['0.03.97','2026-12-09',['灰階主題下角色立繪改為黑白']],
   ['0.03.96','2026-12-09',['遺棄靈寵按兩下後再跳出確認視窗，避免誤觸']],
   ['0.03.95','2026-12-09',['角色頁新增角色立繪']],
   ['0.03.94','2026-12-09',['八角外框改用在底部導覽列與頁面標題的主要圖示（圖示放大）；儲物戒物品格恢復為純圖示']],
