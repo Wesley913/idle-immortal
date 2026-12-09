@@ -39,8 +39,14 @@ S.lock={};S.inv={h1:1};go({a:'wind'});assert(S.qi===9500,'no wind while there is
 // 親密度: an old pet starts at 75; hungry for 2.5 h → −2; feeding then forgives the partial hour
 S.pet={cur:0,h:null,fz:0};go({tab:'meditate'});assert(S.pet.am===75&&els.panel.innerHTML.includes('親密度'),'starts at 75');
 S.pet.ad=Date.now()-2.5*H;S.pet.fz=Date.now()-3*H;S.pet.fk={t:Date.now()+H,k:['herb','pill','food']};S.inv={h1:5};go({a:'feed',i:'herb'});
-assert(S.pet.am===73&&S.inv.h1===4,'−1 per full hungry hour');go({tab:'meditate'});assert(S.pet.am===73,'fed: stops dropping');
+assert(S.pet.am===73.02&&S.inv.h1===4,'−1 per full hungry hour (then +0.02 for the herb)');go({tab:'meditate'});assert(S.pet.am===73.02,'fed: stops dropping');
 // never below 0; hours while fed do not count
 S.pet.am=1;S.pet.fz=Date.now()-10*H;S.pet.ad=0;go({tab:'meditate'});assert(S.pet.am===0,'floor 0');
 S.pet.am=50;S.pet.ad=Date.now()-5*H;S.pet.fz=Date.now()-1.5*H;go({tab:'meditate'});assert(S.pet.am===49,'only hours after 飽食度 hit 0');
+// real food raises 親密度 by points/250; 西北風 does not; capped at 100
+S.pet.am=50;S.pet.fz=Date.now();S.pet.ad=Date.now();S.pet.fk={t:Date.now()+H,k:['food','pill','herb']};S.inv={p1:1,h1:1};
+go({a:'feed',i:'pill'});assert(S.pet.am===50.08,'pill +0.08 '+S.pet.am);go({a:'feed',i:'herb'});assert(S.pet.am===50.1,'herb +0.02 '+S.pet.am);
+S.inv={};S.qi=1000;go({a:'wind'});assert(S.pet.am===50.1&&S.qi===950,'wind adds none');
+S.pet.am=99.99;S.pet.fz=Date.now();S.inv={p1:1};go({a:'feed',i:'pill'});assert(S.pet.am===100,'cap 100');
+go({tab:'meditate'});assert(els.panel.innerHTML.includes('100 / 100'),'shown');
 console.log('pass feed.test.js');
