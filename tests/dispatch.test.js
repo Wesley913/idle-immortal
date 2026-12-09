@@ -35,4 +35,8 @@ for(const [k,o,lo] of [['ore','o',100],['bug','bg',300]]){S.inv={};S.mx.gather={
 S.pet.fz=Date.now();S.pet.fl=false;S.pet.fk={t:Date.now()+H,k:['herb','ore','pill']};S.inv={h1:2};go({a:'dispatch',i:'med'});go({a:'feed',i:'herb'});assert(S.inv.h1===2,'no feeding while away');
 S.inv={};const qw=S.qi=1000;go({a:'wind'});assert(S.qi===qw,'no wind while away');go({tab:'meditate'});assert(els.panel.innerHTML.includes('派遣中，回來才能餵'),'says why');
 go({a:'dpGet'});S.inv={h1:2};go({a:'feed',i:'herb'});assert(S.inv.h1===1,'eats after coming back');
+// early recall: <50% −25%, <80% −10%; 100% 同步率 = doing it yourself
+S.pet.sy=100;S.pet.st=Date.now();const xp=h=>{S.pet.dp={t:Date.now()-h*H,k:'med'};const x=S.xp.meditate;go({a:'dpGet'});return S.xp.meditate-x;};
+const per=h=>xp(h)/h;{const a=per(3),b=per(6),c=per(7),e=per(8);assert(Math.abs(a/e-0.75)<0.01&&Math.abs(b/e-0.9)<0.01&&Math.abs(c/e-1)<0.01,'early recall cut '+[a,b,c,e]);}
+go({a:'dispatch',i:'med'});S.pet.dp.t=Date.now()-H;go({tab:'meditate'});assert(els.panel.innerHTML.includes('現在召回收穫 −25%'),'warns');go({a:'dpGet'});
 console.log('pass dispatch.test.js');
