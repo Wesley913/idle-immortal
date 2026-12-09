@@ -36,3 +36,9 @@ S.inv.qx=1;S.en.j=10;go({a:'use',i:'qx'});assert(S.en.j===60&&!S.inv.qx,'qx');
  // old save without orders gets them
  delete S.mk.b;d.mkCheck();assert(S.mk.b.length===3);}
 console.log('bids ok');
+// 收購: only tiers realm-1 … realm+1; lower tiers ask for more (×1 / ×2 / ×3)
+{const d=window.__dbg,S=d.S,r0=S.realm;S.realm=4;
+ for(let k=0;k<300;k++)for(const b of d.bidGen()){const t=+b.i.match(/\d+$/)[0],lo=/^[tf]/.test(b.i)?2:10,hi=/^[tf]/.test(b.i)?6:30,m=6-t;
+  assert(t>=3&&t<=5,'tier '+b.i);assert(b.n>=lo*m&&b.n<=hi*m,'qty '+b.i+' '+b.n);}
+ S.realm=r0;}
+console.log('bid tiers ok');

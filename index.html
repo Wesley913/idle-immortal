@@ -187,8 +187,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.84';
+const VERSION='0.03.85';
 const PATCH_NOTES=[
+  ['0.03.85','2026-12-09',['坊市收購只收目前境界低一階到高一階的物品，不再出現低兩階以上的項目','收購數量依階數加倍：高一階 ×1、同階 ×2、低一階 ×3']],
   ['0.03.84','2026-12-09',['升層（第 1～9 層）靈氣改為基礎靈氣上限的 90%：只看境界與層數，不含神識、功底、洞府加成；神識很低時實際上限可能不夠，要先回神。壓境仍是目前上限（不含洞府）的 95%']],
   ['0.03.83','2026-12-09',['儲物戒可再擴充 3 級：上限從 104 格提高到 128 格（未計靈寵、圖鑑加成）；第 13～15 級約 596 萬、1,490 萬、3,725 萬靈石']],
   ['0.03.82','2026-12-09',['升層靈氣改為不含洞府加成的靈氣上限計算：洞府擴建提高的上限不再讓升層變貴']],
@@ -1160,9 +1161,11 @@ function mkGen(){const t=Math.min(TOP,S.realm+1),pool=Object.keys(USEIT).filter(
   const g=[];while(g.length<4){const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];g.push({i:id,n:USEIT[id]?3:ITEMS[id].k==='boss'?1:rnd(5,20)});}
   S.mk={t:Math.floor(Date.now()/MK_MS+1)*MK_MS,g,b:bidGen(),gl:!!S.hurt&&!hlLearned(1)&&Math.random()<GL_P};}
 // 收購: 3 crafted goods (or loot, valuables) of reachable tiers wanted at ×1.5–2.5 of the normal price, limited quantity; sold by hand only
-function bidGen(){const t=Math.min(TOP,S.realm+1),pool=['f0','f1','f2'].slice(0,Math.min(3,t));
-  for(let i=0;i<=t;i++)pool.push('p'+i,'w'+i,'a'+i,'t'+i,'l'+i,'va'+i,'vb'+i);
-  const b=[];while(b.length<3&&pool.length){const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];b.push({i:id,m:rnd(15,25)/10,n:/^[tf]/.test(id)?rnd(2,6):rnd(10,30)});}
+// only tiers from one below the realm up (lower is worthless to the player); each tier further below the top asks for one more batch
+function bidGen(){const t=Math.min(TOP,S.realm+1),lo=Math.max(0,S.realm-1),pool=['f0','f1','f2'].filter((x,i)=>i>=lo&&i<t);
+  for(let i=lo;i<=t;i++)pool.push('p'+i,'w'+i,'a'+i,'t'+i,'l'+i,'va'+i,'vb'+i);
+  const b=[];while(b.length<3&&pool.length){const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0],k=1+t-(+id.match(/\d+$/)[0]);
+    b.push({i:id,m:rnd(15,25)/10,n:k*(/^[tf]/.test(id)?rnd(2,6):rnd(10,30))});}
   return b;}
 const bidOf=id=>{mkCheck();return (S.mk.b||[]).find(x=>x.i===id&&x.n>0);};
 // any sale (道具視窗、整批賣出) fills an open 收購 first at its price, the rest goes at the normal price
