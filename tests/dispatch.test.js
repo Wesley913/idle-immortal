@@ -9,15 +9,19 @@ S.ul={gather:true,home:true,craft:true,combat:true,market:true,pet:true};S.realm
 S.pet={cur:1,h:null,fz:Date.now()+6*H,sy:50,st:Date.now(),am:75,ad:Date.now()};
 // pet page shows the dispatch card
 go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});assert(els.panel.innerHTML.includes('data-a="dispatch"'),'dispatch button');
-go({a:'dispatch'});assert(S.pet.dp&&S.pet.dp.t,'dispatched');go({a:'dispatch'});
+go({a:'dispatch',i:'med'});assert(S.pet.dp&&S.pet.dp.k==='med','dispatched');go({a:'dispatch',i:'vit'});assert(S.pet.dp.k==='med','one at a time');
 // 2 h away: rewards = rounds × 同步率; hi = highest Rank act (qi, 修行 xp), lo = lowest Rank act (精通)
 S.mx.meditate={0:1e5,1:0,2:0,3:0};S.qi=0;const x0=S.xp.meditate;S.pet.dp.t=Date.now()-2*H;
 go({a:'dpGet'});assert(!S.pet.dp,'collected and back');
 const n=Math.floor(2*H/3000);assert(S.qi>0&&S.xp.meditate>x0,'qi and 修行 xp');
 assert(S.mx.meditate[0]===1e5&&S.mx.meditate[1]+S.mx.meditate[2]+S.mx.meditate[3]>0,'精通 goes to a lowest-Rank act');
 // capped at 8 h: 20 h away earns the same as 8 h
-const run=h=>{S.qi=0;S.pet.dp={t:Date.now()-h*H};go({a:'dpGet'});return S.qi;};
+const run=h=>{S.qi=0;S.pet.dp={t:Date.now()-h*H,k:'med'};go({a:'dpGet'});return S.qi;};
 const r4=run(4),r8=run(8),r20=run(20);assert(r20===r8&&r8>r4&&r8<d.qiMax(),'8 h cap '+[r4,r8,r20,d.qiMax()]);
 // 同步率 0 → nothing
 S.pet.sy=0;S.pet.st=Date.now();assert(run(3)===0,'scaled by 同步率');
+// 煉體: no materials used, 體魄 xp and the lowest-Rank 精通
+S.pet.sy=50;S.ul.vit=true;S.xp.vit=1e6;S.inv={};S.mx.vit={0:1e5};go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});
+assert(els.panel.innerHTML.includes('data-i="vit"'),'煉體 button');go({a:'dispatch',i:'vit'});S.pet.dp.t=Date.now()-H;const v0=S.xp.vit,q=S.qi;
+go({a:'dpGet'});assert(S.xp.vit>v0&&S.mx.vit[0]===1e5&&Object.keys(S.mx.vit).some(i=>i!=='0'&&S.mx.vit[i]>0)&&S.qi===q&&!Object.keys(S.inv).length,'煉體 dispatch');
 console.log('pass dispatch.test.js');
