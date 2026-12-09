@@ -20,19 +20,25 @@ go({a:'hatch',i:'0'});assert(S.pet.h&&S.pet.h.i===0&&!S.inv.eg0&&S.log[0].m.incl
 S.qi=20000;go({a:'pour'});assert(S.qi===0&&S.pet.h.q===20000,'partial');
 S.qi=50000;go({a:'pour'});assert(S.qi===40000&&!S.pet.h&&S.pet.cur===0,'hatched');
 assert(d.ringCap()===cap0+5,'ring +5');assert(S.log.some(e=>e.m.includes('尋寶靈鼠')&&e.m.includes('破殼')));
-// one pet at a time: a second egg cannot hatch until the pet is sold
+// one pet at a time: a second egg cannot hatch while the pet is kept
 S.inv.eg2=1;go({a:'hatch',i:'2'});assert(!S.pet.h,'one pet');
-go({tab:'home'});assert(els.panel.innerHTML.includes('先到坊市賣掉'));
-go({tab:'market'});assert(els.panel.innerHTML.includes('出售靈寵：尋寶靈鼠')&&!els.panel.innerHTML.includes('data-a="buyegg"'),'no eggs on sale with a pet');
+go({tab:'home'});assert(els.panel.innerHTML.includes('先遺棄牠')&&els.panel.innerHTML.includes('遺棄靈寵'));
+// holding an egg: the market only buys it back, no eggs on sale
+go({tab:'market'});let mk=els.panel.innerHTML;assert(mk.includes('收購・持有 1')&&mk.includes('data-i="eg2"')&&!mk.includes('data-a="buyegg"')&&!mk.includes('出售靈寵'),'egg buy-back only');
 S.stones=1e6;go({a:'buyegg',i:'1'});assert(!S.inv.eg1,'cannot buy with a pet');
-const st=S.stones;go({a:'sellpet'});assert(S.pet.cur===null&&S.stones===st+15000&&d.ringCap()===cap0,'sold');
-go({a:'hatch',i:'2'});S.qi=1e5;go({a:'pour'});assert(S.pet.cur===2,'crane');
+{const st=S.stones;go({a:'sell',i:'eg2',n:'1'});assert(!S.inv.eg2&&S.stones===st+15000,'egg sold 15000');}
+// abandon: two presses, the pet is gone and 靈氣 drops to 0
+S.qi=5000;go({tab:'home'});go({a:'abandon'});assert(S.pet.cur===0&&S.qi===5000,'first press arms');assert(els.panel.innerHTML.includes('再按一次確認遺棄'),'armed label');
+go({tab:'home'});go({a:'abandon'});assert(S.pet.cur===0,'tab change disarms');go({a:'abandon'});assert(S.pet.cur===null&&S.qi===0&&d.ringCap()===cap0,'abandoned');
+// no pet, no egg: eggs on sale; buying one stops further eggs (market and 仙緣)
+go({tab:'market'});assert(els.panel.innerHTML.includes('data-a="buyegg"'));S.stones=12e4;go({a:'buyegg',i:'1'});assert(S.inv.eg1===1&&S.stones===6e4,'bought');
+go({a:'buyegg',i:'2'});assert(!S.inv.eg2&&S.stones===6e4,'one egg max');
+Math.random=()=>0;m=d.fateEvent();Math.random=R;assert(S.inv.eg1===1&&!S.inv.eg0&&!S.inv.eg2,'仙緣 no second egg '+m);
+go({a:'hatch',i:'1'});S.qi=1e5;go({a:'pour'});assert(S.pet.cur===1,'hatched again');
+S.inv.eg2=1;go({a:'hatch',i:'2'});S.inv={};S.pet.cur=2;
 const h0=(S.pet.cur=null,d.maxHit());S.pet.cur=2;assert(Math.abs(d.maxHit()-h0*1.1)<1e-9,'crane +10%');
-// buy an egg in the market: only with no pet
-S.pet.cur=null;go({tab:'market'});assert(els.panel.innerHTML.includes('data-a="buyegg"'));S.stones=6e4;go({a:'buyegg',i:'1'});S.pet.cur=2;assert(S.inv.eg1===1&&S.stones===0,'bought');
-// can't sell the pet if the ring would overflow
-S.realm=1;go({tab:'market'});assert(els.panel.innerHTML.includes('出售靈寵'),'sell shows below 金丹 too');S.realm=2;
-S.ring=0;S.inv={};['h','o','l'].forEach(k=>{for(let i=0;i<6;i++)S.inv[k+i]=1;});go({a:'sellpet'});assert(S.pet.cur===2&&S.log[0].m.includes('儲物戒放不下'),'ring guard');
+// can't abandon the pet if the ring would overflow
+S.ring=0;S.inv={};['h','o','l'].forEach(k=>{for(let i=0;i<6;i++)S.inv[k+i]=1;});go({a:'abandon'});go({a:'abandon'});assert(S.pet.cur===2&&S.log[0].m.includes('儲物戒放不下'),'ring guard');
 // old save with several pets keeps one and returns the others as eggs
 const o=JSON.parse(JSON.stringify(S));o.pet={own:{0:1,2:1},h:null};o.inv={};const n=d.normalize(o);assert(n.pet.cur===0&&n.inv.eg2===1,'migrate');
 console.log('pet ok');
