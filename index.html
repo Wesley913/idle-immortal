@@ -190,8 +190,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.20';
+const VERSION='0.04.21';
 const PATCH_NOTES=[
+  ['0.04.21','2026-12-10',['靈寵飽食度降得更慢：100 到 0 從 6 小時改為 12 小時（目前的飽食度不變）']],
   ['0.04.20','2026-12-09',['歷練的「劍道」改名為「鬥級」']],
   ['0.04.19','2026-12-09',['靈寵派遣新增「歷練」：每 10 秒一輪，從能去的最高區域隨機帶回靈草、礦材或戰利品其中一樣，並得體魄經驗；依同步率打折']],
   ['0.04.18','2026-12-09',['飽食度 0 時靈寵不肯派遣出門']],
@@ -875,8 +876,8 @@ const PETS=[['尋寶靈鼠','陸','赭殼靈蛋','採集耗時',-10,'#a0703c','�
   ['青羽靈鶴','空','雲紋靈蛋','歷練傷害',10,'#6f8fc0','蛋殼雲紋隱隱流動，像要振翅']];
 // 孵化 is an action like a skill: every HATCH_IV it pours a share of PET_QI, HATCH_N times (≈2 h); short of 靈氣 it stops
 const HATCH_IV=10000, HATCH_N=720, hatchQi=()=>Math.ceil(PET_QI/HATCH_N);
-// 飽食度：存「餓到 0 的時刻」，100→0 共 6 小時，離線自然照算
-const FULL_MS=6*3600e3, FEED={food:25,pill:20,fish:10,herb:5,ore:5}, petFull=()=>Math.max(0,Math.min(100,((S.pet.fz||0)-Date.now())/FULL_MS*100));
+// 飽食度：存「餓到 0 的時刻」，100→0 共 12 小時，離線自然照算
+const FULL_MS=12*3600e3, FEED={food:25,pill:20,fish:10,herb:5,ore:5}, petFull=()=>Math.max(0,Math.min(100,((S.pet.fz||0)-Date.now())/FULL_MS*100));
 const PET_QI=30000, PET_P=0.05, PET_RING=5, PET_BUY=60000, PET_SELL=15000;
 PETS.forEach((p,i)=>{ITEMS['eg'+i]={n:p[2],k:'egg',p:PET_SELL,col:p[5]};});
 const hasPet=i=>!!S.pet&&S.pet.cur===i, petV=i=>hasPet(i)?PETS[i][4]:0, petN=()=>S.pet&&S.pet.cur!=null?1:0, eggN=()=>PETS.reduce((n,p,i)=>n+(S.inv['eg'+i]||0),0);// at most one egg held
@@ -1330,6 +1331,8 @@ function normalize(o){
     if(r.act&&r.act.t==='skill'&&r.act.sk==='meditate'&&r.act.id===6)r.act.id=8;
     r.v=2;
   }
+  // 0.04.21 飽食度 100→0 從 6 小時改 12 小時：剩下的時間加倍，百分比不變
+  if(r.pet&&r.pet.fz&&!r.pet.f12){const n=Date.now();if(r.pet.fz>n)r.pet.fz=n+(r.pet.fz-n)*2;r.pet.f12=1;}
   // 0.01.77 圖鑑: seed from what the save already holds (ring, equipped, current pet; first kills count as beaten)
   if(!o.cl){const c=r.cl={i:{},m:{},p:{}};for(const k in r.inv)if(r.inv[k]>0&&ITEMS[k])c.i[k]=1;for(const k of ['w','a','t'])if(r.eq[k])c.i[r.eq[k]]=1;
     for(const z in r.bs||{}){if(r.bs[z].f)c.m[z+'boss']=1;if(r.bs[z].rf)c.m[z+'rare']=1;}if(r.pet&&r.pet.cur!=null)c.p[r.pet.cur]=1;}
@@ -1760,7 +1763,7 @@ function hatch(i){if(S.pet.h||S.pet.cur!=null||!S.inv['eg'+i])return;S.inv['eg'+
 function pourTick(){const h=S.pet.h;if(!h){S.act=null;dirty=true;return;}const c=hatchQi();
   if(S.qi<c){L('靈氣不足，孵化暫停','bad');if(T)T.stop='靈氣不足';S.act=null;dirty=true;return;}
   S.qi-=c;h.q+=c;
-  if(h.q>=PET_QI){S.pet.cur=h.i;S.pet.fz=Date.now()+FULL_MS;S.pet.am=AFF0;S.pet.ad=Date.now();S.pet.sy=SYNC0;S.pet.st=Date.now();clSeen('p',h.i);S.pet.h=null;S.act=null;dirty=true;const p=PETS[h.i];L('「'+p[0]+'」破殼而出！'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%，儲物戒 +'+PET_RING+' 格','up');}}
+  if(h.q>=PET_QI){S.pet.cur=h.i;S.pet.fz=Date.now()+FULL_MS;S.pet.f12=1;S.pet.am=AFF0;S.pet.ad=Date.now();S.pet.sy=SYNC0;S.pet.st=Date.now();clSeen('p',h.i);S.pet.h=null;S.act=null;dirty=true;const p=PETS[h.i];L('「'+p[0]+'」破殼而出！'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%，儲物戒 +'+PET_RING+' 格','up');}}
 function incubate(){if(!S.pet.h)return;if(S.act&&S.act.t==='hatch'){stop();return;}S.act={t:'hatch',prog:0};S.cm=null;dirty=true;}
 // a hatched pet is bound: it can only be abandoned, which also empties 靈氣
 function abandonPet(){const i=S.pet.cur;if(i==null)return;if(ringUsed()>ringCap()-PET_RING){L('儲物戒放不下，先騰出 '+PET_RING+' 格再遺棄','bad');return;}
@@ -1823,7 +1826,7 @@ function petInfo(){const p=PETS[S.pet.cur],sy=petSync(),a=petAff(),f=petFull(),r
   return '<div class="card wide"><h3><span>'+ic('pet')+p[0]+'</span></h3>'
     +'<div style="margin:4px 0 8px">'+row('同步率','qi',sy)+row('親密度','hp',a)+row('飽食度','pf',f)+'</div>'
     +'<p class="num">'+p[3]+' '+(p[4]>0?'+':'−')+Math.abs(p[4])+'%　儲物戒 +'+PET_RING+' 格</p>'
-    +'<p style="font-size:12.5px">同步率：親密度 90／80／60 以上每小時 +0.5／0.3／0.1%，低於 40／20 每小時 −0.2／0.4%。<br>親密度：餵食物提升（每 25 飽食 +0.1，西北風不算）；飽食度 0 每餓滿 1 小時 −1。<br>飽食度：100 到 0 約 6 小時。以上離線也算。</p>'
+    +'<p style="font-size:12.5px">同步率：親密度 90／80／60 以上每小時 +0.5／0.3／0.1%，低於 40／20 每小時 −0.2／0.4%。<br>親密度：餵食物提升（每 25 飽食 +0.1，西北風不算）；飽食度 0 每餓滿 1 小時 −1。<br>飽食度：100 到 0 約 12 小時。以上離線也算。</p>'
     +'<p style="font-size:12.5px">孵化後與你綁定，不能出售；要遺棄請到「設定」。</p></div>';}
 function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]);
   if(!isOpen('pet')&&P.cur==null&&!P.h&&!eggs.length)return '';
@@ -2134,7 +2137,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
+if(window.__TEST){window.__dbg={get S(){return S},set S(v){S=v},normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t}};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();

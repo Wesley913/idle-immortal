@@ -4,7 +4,7 @@ const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
-const R=Math.random,H=3600e3,full=()=>Math.max(0,Math.min(100,((S.pet.fz||0)-Date.now())/(6*H)*100)),near=(a,b)=>Math.abs(a-b)<0.5;
+const R=Math.random,H=3600e3,full=()=>Math.max(0,Math.min(100,((S.pet.fz||0)-Date.now())/(12*H)*100)),near=(a,b)=>Math.abs(a-b)<0.5;
 S.ul={gather:true,home:true,craft:true,combat:true,farm:true,market:true,fate:true,pet:true};S.realm=3;
 // an old save's pet has no 飽食度 yet: starts hungry
 S.pet={cur:0,h:null,fk:{t:Date.now()+H,k:['herb','pill','food']}};S.inv={h1:3,p1:1,w1:1};assert(full()===0,'starts at 0');
@@ -16,11 +16,11 @@ go({a:'feed',i:'wpn'});assert(near(full(),25)&&S.inv.w1===1,'weapons are not foo
 // the pet picks one item of the chosen kind at random
 S.inv.h2=4;Math.random=()=>0.99;go({a:'feed',i:'herb'});Math.random=R;assert(S.inv.h1+S.inv.h2===5,'ate one herb of either kind');
 // 100 → 0 takes 6 h: half left after 3 h is 50
-S.pet.fz=Date.now()+3*H;assert(near(full(),50),'6 h from full to empty');
+S.pet.fz=Date.now()+6*H;assert(near(full(),50),'12 h from full to empty');
 // full: feeding does nothing
-S.pet.fz=Date.now()+6*H+6e4;const hb=S.inv.h1;go({a:'feed',i:'herb'});assert(S.inv.h1===hb,'full pet will not eat');
+S.pet.fz=Date.now()+12*H+6e4;const hb=S.inv.h1;go({a:'feed',i:'herb'});assert(S.inv.h1===hb,'full pet will not eat');
 // feeding never goes over 100
-S.pet.fz=Date.now()+5.9*H;S.inv.p1=1;go({a:'feed',i:'pill'});assert(near(full(),100),'capped at 100');
+S.pet.fz=Date.now()+11.9*H;S.inv.p1=1;go({a:'feed',i:'pill'});assert(near(full(),100),'capped at 100');
 // pet page: paw icon, 飽食度 and feed buttons
 S.pet.fz=Date.now()+H;go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});const h=els.panel.innerHTML;
 assert(h.includes('#i-pet')&&h.includes('飽食度')&&h.includes('data-a="feed" data-i="herb"')&&h.includes('靈草 +5')&&!h.includes('data-i="wpn"'),'pet page');
@@ -63,7 +63,9 @@ S.pet.sy=99.9;S.pet.st=Date.now()-5*H;S.pet.am=95;S.pet.fz=fed;go({tab:'meditate
 // the three bars sit under the name: 同步率, 親密度, 飽食度 in that order
 {const p=els.panel.innerHTML,a=p.indexOf('>同步率<'),b=p.indexOf('>親密度<'),c=p.indexOf('>飽食度<');assert(a>0&&a<b&&b<c,'order');}
 // fed to 100 → no more food until 飽食度 drops below 60
-S.pet.fz=Date.now()+5.9*H;S.pet.fl=false;S.pet.fk={t:Date.now()+H,k:['food','pill','herb']};S.inv={p1:3};go({a:'feed',i:'pill'});assert(S.pet.fl&&S.inv.p1===2,'fed full');
-S.pet.fz=Date.now()+4*H;go({a:'feed',i:'pill'});assert(S.inv.p1===2,'67: still full');go({tab:'meditate'});assert(els.panel.innerHTML.includes('後可再餵'),'shows when');
-S.pet.fz=Date.now()+3.5*H;go({a:'feed',i:'pill'});assert(S.inv.p1===1&&!S.pet.fl,'below 60: eats again');
+S.pet.fz=Date.now()+11.9*H;S.pet.fl=false;S.pet.fk={t:Date.now()+H,k:['food','pill','herb']};S.inv={p1:3};go({a:'feed',i:'pill'});assert(S.pet.fl&&S.inv.p1===2,'fed full');
+S.pet.fz=Date.now()+8*H;go({a:'feed',i:'pill'});assert(S.inv.p1===2,'67: still full');go({tab:'meditate'});assert(els.panel.innerHTML.includes('後可再餵'),'shows when');
+S.pet.fz=Date.now()+7*H;go({a:'feed',i:'pill'});assert(S.inv.p1===1&&!S.pet.fl,'below 60: eats again');
+// old save (6 h scale): the time left doubles so the % stays the same
+{const o=JSON.parse(JSON.stringify(S));o.pet.fz=Date.now()+3*H;delete o.pet.f12;const r=d.normalize(o);assert(Math.abs(r.pet.fz-Date.now()-6*H)<1e3&&r.pet.f12,'migrated');}
 console.log('pass feed.test.js');
