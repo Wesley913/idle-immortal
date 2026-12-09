@@ -48,9 +48,9 @@ S.pet.am=50;S.pet.fz=Date.now();S.pet.ad=Date.now();S.pet.fk={t:Date.now()+H,k:[
 go({a:'feed',i:'pill'});assert(S.pet.am===50.08,'pill +0.08 '+S.pet.am);go({a:'feed',i:'herb'});assert(S.pet.am===50.1,'herb +0.02 '+S.pet.am);
 S.inv={};S.qi=1000;go({a:'wind'});assert(S.pet.am===50.1&&S.qi===950,'wind adds none');
 S.pet.am=99.99;S.pet.fz=Date.now();S.inv={p1:1};go({a:'feed',i:'pill'});assert(S.pet.am===100,'cap 100');
-go({tab:'meditate'});assert(els.panel.innerHTML.includes('<span class="num">100</span>'),'shown');
+go({tab:'meditate'});assert(els.panel.innerHTML.includes('親密度 100%'),'shown as a bar');
 // 同步率: shown on the pet card, an old pet starts at 41.3%
-delete S.pet.sy;S.pet.am=50;S.pet.fz=Date.now()+H;go({tab:'meditate'});assert(S.pet.sy===41.3&&els.panel.innerHTML.includes('同步率')&&els.panel.innerHTML.includes('41.3%'),'sync 41.3%');
+delete S.pet.sy;S.pet.am=50;S.pet.fz=Date.now()+H;go({tab:'meditate'});assert(S.pet.sy===41.3&&els.panel.innerHTML.includes('同步率 41%'),'sync 41.3%');
 // 同步率 grows each full hour by the 親密度 of that hour
 const sy=(am,h,fz)=>{S.pet.am=am;S.pet.sy=41.3;S.pet.st=Date.now()-h*H;S.pet.ad=0;S.pet.fz=fz;go({tab:'meditate'});return S.pet.sy;};
 const fed=Date.now()+6*H;
