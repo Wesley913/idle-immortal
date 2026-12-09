@@ -49,4 +49,6 @@ go({a:'feed',i:'pill'});assert(S.pet.am===50.08,'pill +0.08 '+S.pet.am);go({a:'f
 S.inv={};S.qi=1000;go({a:'wind'});assert(S.pet.am===50.1&&S.qi===950,'wind adds none');
 S.pet.am=99.99;S.pet.fz=Date.now();S.inv={p1:1};go({a:'feed',i:'pill'});assert(S.pet.am===100,'cap 100');
 go({tab:'meditate'});assert(els.panel.innerHTML.includes('100 / 100'),'shown');
+// 同步率: shown on the pet card, an old pet starts at 41.3%
+delete S.pet.sy;go({tab:'meditate'});assert(S.pet.sy===41.3&&els.panel.innerHTML.includes('同步率')&&els.panel.innerHTML.includes('41.3%'),'sync 41.3%');
 console.log('pass feed.test.js');
