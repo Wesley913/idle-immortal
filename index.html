@@ -109,6 +109,7 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .nb{flex:1;min-width:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;min-height:52px}
 .nb .ic{margin:0;width:30px;height:30px}.nb.on{background:var(--act);color:var(--on-act)}
 .ic{width:18px;height:18px;fill:currentColor;vertical-align:-3px;margin-right:6px;flex:none}
+.portrait{display:block;width:100%;height:360px;object-fit:cover;object-position:50% 8%;border-radius:12px;margin:0 0 12px}
 .head h2 .ic{width:28px;height:28px;color:var(--accent)}
 
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 0 6px}
@@ -187,8 +188,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.03.94';
+const VERSION='0.03.95';
 const PATCH_NOTES=[
+  ['0.03.95','2026-12-09',['角色頁新增角色立繪']],
   ['0.03.94','2026-12-09',['八角外框改用在底部導覽列與頁面標題的主要圖示（圖示放大）；儲物戒物品格恢復為純圖示']],
   ['0.03.93','2026-12-09',['奇功圖示改為太極圖']],
   ['0.03.92','2026-12-09',['儲物戒物品格的圖示加上八角外框並放大；奇功圖示改為八卦；煉製「武器」裡的護甲配方改用盾牌圖示']],
@@ -1616,7 +1618,7 @@ function itemInfo(id){
 function charPanel(){
   const hp=Math.max(0,S.hp),mh=maxHp(),w=S.eq.w?ITEMS[S.eq.w]:null,ar=S.eq.a?ITEMS[S.eq.a]:null,tr=S.eq.t?ITEMS[S.eq.t]:null;
   const row=(k,v,sub)=>'<div class="row"><p>'+k+'</p><p class="num" style="color:var(--ink)">'+v+'</p></div>'+(sub?'<p style="font-size:12.5px">'+sub+'</p>':'');
-  let h='<div class="head"><h2>'+icf('char')+'角色</h2><span class="realm">'+realmName()+'</span></div><div class="grid">';
+  let h='<div class="head"><h2>'+icf('char')+'角色</h2><span class="realm">'+realmName()+'</span></div><img class="portrait" src="img/portrait.webp" alt="角色立繪" loading="lazy"><div class="grid">';
   const pct=v=>(v*100).toFixed(1)+'%';
   h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界倍率 ×'+fmt1(realmM())+'</span></h3>'
     +'<div class="stats">'+ATTR.map(([k,n,e])=>'<div><small>'+n+'・'+e+'</small><b class="num">'+fmt(attr(k))+'</b>'+(focKeys(S.realm).includes(k)?'<small>本境偏重</small>':'')+'</div>').join('')+'</div>'
