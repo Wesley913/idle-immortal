@@ -37,6 +37,7 @@ node tests/farm.test.js    # 單跑一支
 | juice | 角落提示（取代同類、最多 3 則）、歷練傷害數字與暴擊、渡劫圓滿文字 |
 | enhance | 法寶強化：材料檢查、+3 前必成、失敗不掉級、+10 加倍、減免上限 75%、卸下保留、空儲物戒仍顯示裝備 |
 | codex | 圖鑑：取得道具與擊敗妖獸時記錄、頁面隱藏未取得、25% 門檻加成與提示、全收集四項加成、舊存檔轉換 |
+| enhelp | 英文模式：18 個中文字以上的說明全部有譯文（每翻完一批就把門檻 MIN 調低） |
 
 ## 平衡工具（`tests/tools/`）
 
@@ -50,6 +51,7 @@ node tests/tools/deaths.js index.html <區域> <境界> <層>  # 某區剛解鎖
 
 | 檔案 | 用途 |
 |---|---|
+| enscan.js | 列出英文模式仍顯示中文的文字：`node tests/tools/enscan.js [最少中文字數]` |
 | shot.js | 手機尺寸（412×915）截圖，可指定分頁與存檔欄位：`NODE_PATH=~/tools/pw/node_modules node tests/tools/shot.js out.png craft '{"realm":3}'` |
 | trace_icon.py | 黑白圖示 PNG → 遊戲用的單一 SVG path（自動裁留白）；整張多圖示先切格再逐格描 |
 | sim.js / deaths.js / newbie.js | 平衡模擬（境界耗時、各區陣亡、新手區） |
