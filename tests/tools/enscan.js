@@ -9,7 +9,7 @@ function scan(src,min=1){
   const a=main.indexOf('<script>'),b=main.lastIndexOf('</script>'),seg=new Set();
   const html=(main.slice(0,a)+main.slice(b)).replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g,'');
   const lits=[...main.slice(a,b).matchAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g)].map(m=>m[0]).filter(s=>s[0]!=='/').map(s=>s.slice(1,-1));
-  for(const s of [...lits,html])for(const t of s.split(/<[^>]*>|\$\{[^}]*\}/))if(zh(t)>=min)seg.add(t.trim());
+  for(const s of [...lits,html])for(const t of s.split(/<[^>]*>|\$\{[^}]*\}/))if(zh(t)>=min)seg.add(t);
   return [...seg].filter(s=>zh(trEN(s)));
 }
 module.exports={scan};
