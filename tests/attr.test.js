@@ -22,4 +22,9 @@ assert(S.act&&S.act.t==='combat'&&S.hp>d.maxHp()*0.3&&d.lv('sword')>=2,'can win 
 {S.realm=4;S.layer=5;S.hp=1e12;S.qi=1e12;S.act={t:'combat',z:0,prog:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e12;
  const R=Math.random;Math.random=()=>0.99;let mine=0;const h0=S.cm.hp;for(let i=0;i<20;i++){const c=S.cm.hp;d.advance(600);if(S.cm.hp<c)mine++;}Math.random=R;
  assert(mine>=15&&S.cm.g[0]<3000,'fast side strikes most turns '+mine);go({tab:'char'});assert(els.panel.innerHTML.includes('出手速度'));}
+// 六角屬性圖: a bare 渡劫期 十層 fills the frame exactly; bonuses go past it, up to 1.25×
+{const R=()=>{go({tab:'char'});return [...els.panel.innerHTML.matchAll(/<polygon points="([^"]*)"/g)].map(m=>m[1].split(' ').map(p=>{const [x,y]=p.split(',');return Math.hypot(x-160,y-112);}))[3];};
+ S.gd={};S.cl={i:{},m:{},p:{}};S.mx={};S.realm=8;S.layer=10;let r=R();assert(r.length===6&&r.every(q=>Math.abs(q-72)<0.2),'full '+r);
+ S.layer=1;S.realm=0;r=R();assert(r.every(q=>q>=5&&q<72),'start '+r);
+ S.realm=8;S.layer=10;S.mx={vit:{0:1e12,1:1e12}};r=R();assert(r[0]>73&&r[0]<=5+67*1.25+0.2&&Math.abs(r[1]-72)<0.2,'煉體 pushes 根骨 out '+r);}
 console.log('attr ok');
