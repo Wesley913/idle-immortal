@@ -190,8 +190,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.22';
+const VERSION='0.04.23';
 const PATCH_NOTES=[
+  ['0.04.23','2026-12-10',['靈寵派遣歸來的日誌顯示子技能 Rank 變化']],
   ['0.04.22','2026-12-10',['靈寵派遣的精通經驗改為對齊目前大境界：照同類中對應境界 Tier 的招式計算（築基＝Tier 2，依此類推），仍給最低 Rank 招式','修正派遣 8 小時的精通最多只升一級、其餘經驗被丟掉的問題']],
   ['0.04.21','2026-12-10',['靈寵飽食度降得更慢：100 到 0 從 6 小時改為 12 小時（目前的飽食度不變）']],
   ['0.04.20','2026-12-09',['歷練的「劍道」改名為「鬥級」']],
@@ -1813,9 +1814,9 @@ function dpFight(){const P=S.pet,z=dpZone(),r=Math.floor(dpLeft()/DP_FIGHT),f=pe
   for(const id in c){const n=Math.floor(c[id]*f);if(n<1)continue;if(hasRoom(id)){addItem(id,n);got.push(ITEMS[id].n+' ×'+fmt(n));}else lost.push(ITEMS[id].n);}
   L(PETS[P.cur][0]+'代練歸來：'+got.concat('體魄經驗 +'+fmt(S.xp.vit-x0)).join('、')+(lost.length?'（儲物戒已滿，素材沒帶回）':''),'good');}
 function dpCollect(){const P=S.pet;if(P.cur==null||!P.dp)return;if(dpK()==='fight')return dpFight();const k=dpK(),sk=DP[k].sk,[hi,lo]=dpPick(k),ref=dpRef(k),e=petSync()/100*dpEarly(),f=Math.floor(dpLeft()/interval(sk,hi))*e,fm=Math.floor(dpLeft()/interval(sk,ref))*e;P.dp=null;
-  const q0=S.qi;if(hi.qi)addQi(qiOf(hi)*f);addXp(sk,hi.xp*f);const m=xpN(ref.xp*fm),mx=S.mx[sk]||(S.mx[sk]={});mx[lo.id]=(mx[lo.id]||0)+m;// many rounds at once: mxAdd's one-level cap is per action
+  const q0=S.qi;if(hi.qi)addQi(qiOf(hi)*f);addXp(sk,hi.xp*f);const m=xpN(ref.xp*fm),mx=S.mx[sk]||(S.mx[sk]={}),r0=mLv(sk,lo.id);mx[lo.id]=(mx[lo.id]||0)+m;const r1=mLv(sk,lo.id);// many rounds at once: mxAdd's one-level cap is per action
   const n=hi.out&&!hi.inp?Math.floor(f):0,got=n>0&&hasRoom(hi.out);if(got)addItem(hi.out,n);
-  L(PETS[P.cur][0]+'代練歸來：'+(S.qi>q0?'靈氣 +'+fmt(S.qi-q0)+'、':'')+(got?ITEMS[hi.out].n+' ×'+fmt(n)+'、':'')+lo.n+' 精通經驗 +'+fmt(m)+(n>0&&!got?'（儲物戒已滿，素材沒帶回）':''),'good');}
+  L(PETS[P.cur][0]+'代練歸來：'+(S.qi>q0?'靈氣 +'+fmt(S.qi-q0)+'、':'')+(got?ITEMS[hi.out].n+' ×'+fmt(n)+'、':'')+lo.n+' 精通經驗 +'+fmt(m)+(r1>r0?' (Rank '+r0+' → '+r1+')':'')+(n>0&&!got?'（儲物戒已滿，素材沒帶回）':''),'good');}
 function dpCard(){const P=S.pet,ks=Object.keys(DP).filter(k=>dpActs(k).length);if(!ks.length)return '';
   if(!P.dp)return '<div class="card wide"><h3><span>派遣</span></h3><p style="font-size:12.5px">靈寵代你練功：主技能經驗照最高 Rank 招式；精通經驗給最低 Rank 招式，數量對齊目前大境界（煉體不耗材料，採集另帶回最高 Rank 的素材；歷練從能去的最高區域帶回靈草、礦材或戰利品並得體魄經驗），收穫依同步率打折（100% 時等於自己練）。最多累積 8 小時，收穫時一併召回；進度未滿 50% 就召回收穫再 −25%、未滿 80% 再 −10%。派遣中加成照常，但不能餵食。</p>'
     +'<div class="push" style="gap:6px">'+ks.map(k=>'<button class="btn pri" data-a="dispatch" data-i="'+k+'" '+(petFull()<=0?off('餓肚子了，餵飽才肯出門'):'')+'>'+DP[k].n.split('・').pop()+'</button>').join('')+'</div></div>';

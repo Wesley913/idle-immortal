@@ -49,6 +49,6 @@ const ks=Object.keys(S.inv);assert(S.xp.vit>b0&&ks.length===3&&ks.every(k=>/^[ho
 // 精通 follows the realm's Tier, goes to the lowest Rank act, and a long trip can raise it by many levels
 for(const [k,sk,lo,base] of [['med','meditate',0,0],['vit','vit',0,0],['herb','gather',0,0],['ore','gather',100,100],['bug','gather',300,300]]){let last=0;
   for(const r of [0,1,3,8]){S.realm=r;S.xp[sk]=0;S.mx[sk]={};S.inv={};S.pet.sy=100;S.pet.st=Date.now();S.pet.dp={t:Date.now()-8*H,k};go({a:'dpGet'});
-    const m=S.mx[sk][lo];console.log(k,'realm',r,'mx',m,'Rank',d.mLv(sk,lo));
-    assert(d.mLv(sk,lo)>10,k+' more than one level');assert(m>=last,k+' grows with the realm');last=m;}}
+    const m=S.mx[sk][lo];
+    assert(d.mLv(sk,lo)>10,k+' more than one level');assert(JSON.stringify(S.log).includes('(Rank 1 → '+d.mLv(sk,lo)+')'),k+' log shows the Rank change');assert(m>=last,k+' grows with the realm');last=m;}}
 console.log('pass dispatch.test.js');
