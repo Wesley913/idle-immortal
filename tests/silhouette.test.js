@@ -8,7 +8,9 @@ eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','wind
 const {SK,GRP_SIL,SILFX,SILSRC,ROCK,CUP,petScene,S}=window.__dbg,setAct=a=>{S.act=a;};
 for(const sk of ['gather','craft'])for(const a of SK[sk].acts){assert(GRP_SIL[a.grp],a.n+' '+a.grp);setAct({t:'skill',sk,id:a.id});assert(SILFX[petScene()],a.n);}
 for(const a of [null,{t:'combat',z:0},{t:'hatch'},{t:'skill',sk:'meditate',id:0},{t:'skill',sk:'vit',id:0},{t:'skill',sk:'heal',id:0},{t:'skill',sk:'wander',id:0}]){setAct(a);assert(SILFX[petScene()],JSON.stringify(a));}
-for(const k of [...Object.keys(SILFX),'ghost'])assert(fs.existsSync(path.join(__dirname,'..','img','sil-'+(SILSRC[k]||k)+'.webp')),k+' image');
+const img=k=>assert(fs.existsSync(path.join(__dirname,'..','img','sil-'+k+'.webp')),k+' image');
+img('ghost');setAct({t:'combat',z:0});for(const k in SILFX)img(SILSRC[k]?SILSRC[k]():k);
+for(let z=0;z<9;z++){setAct({t:'combat',z});img(SILSRC.combat());}// 每個歷練區域都有妖獸圖
 assert(ROCK.length===16&&CUP.length===16,'one point per frame');
 for(const [a,k] of [[{t:'hatch'},'hatch'],[{t:'skill',sk:'vit',id:0},'body'],[{t:'skill',sk:'heal',id:1},'heal'],[{t:'skill',sk:'wander',id:0},'wander'],[{t:'skill',sk:'craft',id:650},'coffee'],[{t:'skill',sk:'craft',id:600},'cook']]){setAct(a);assert.strictEqual(petScene(),k);}
 console.log('silhouette ok');

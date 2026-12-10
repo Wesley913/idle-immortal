@@ -192,8 +192,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.31';
+const VERSION='0.04.32';
 const PATCH_NOTES=[
+  ['0.04.32','2026-12-10',['歷練的妖獸不再全由野狼代班，五個區域的正主到職：','山魈：邊打邊吃靈果，吃飯皇帝大','妖虎：坐姿招財，招來的是你','火蜥：自備火源烤串，不提供外帶','冰蛟：在玄冰淵長大，還是怕冷，圍了圍巾','魔將：軍旗上寫著「加班」，魔域也沒有勞基法']],
   ['0.04.31','2026-12-10',['煉體：頭頂「天道」紮馬步。天道很重，字面上的','療傷：改喝熱水。祖傳療法，包治百病，除了真的有病','孵蛋：親自坐上去孵，靈獸認親從體溫開始','神遊：肉身打瞌睡，元神自己溜出去玩','煮咖啡：手沖。築基靠丹藥，早起靠咖啡']],
   ['0.04.30','2026-12-10',['靈草換了品種。長得像什麼請勿多想，天道認證，純屬靈草']],
   ['0.04.29','2026-12-10',['靜坐、釣魚、養殖、鍛造、畫陣圖換上剪影動作；釣魚、養殖、陣圖不再借用挖礦與打鐵','所有動作都已改為剪影，境界印章統一為直式']],
@@ -1385,7 +1386,7 @@ function petScene(){
 }
 // 剪影動作：img/sil-<場景>.webp 是 16 格（4×4，每格 384×288）只含透明度的圖，由 Blender 算出；顏色取自主題，特效畫在剪影後面。座標以一格的像素計
 const SILW=384,SILH=288,silIm={},SILFPS={idle:4,meditate:4,fish:5,scribe:5,body:6,heal:4,hatch:5,wander:4,coffee:5},
-  SILSRC={wander:'idle'},SILX={wander:-34},// 神遊：肉身沿用靜坐的圖、往左挪，元神另外畫
+  SILSRC={wander:()=>'idle',combat:()=>'combat'+(BEAST[S.act.z]||'')},BEAST=[0,1,2,3,4,5],SILX={wander:-34},// 神遊：肉身沿用靜坐的圖、往左挪，元神另外畫；歷練依區域換妖獸，BEAST 沒列的區域先用野狼
   ROCK=[[192,37],[192,38],[192,40],[192,43],[192,48],[192,52],[192,56],[192,59],[192,60],[192,59],[192,56],[192,52],[192,48],[192,43],[192,40],[192,38]],CUP=[[210,128],[205,125],[188,111],[171,102],[157,95],[151,93],[151,92],[151,91],[150,90],[150,90],[159,94],[179,105],[203,123],[210,128],[210,128],[210,128]],// 石頭中心、杯口的逐格座標，sil.py 算圖時印出
   SILFX={// (畫布, 秒, 主題色, 目前格 0–16)
   body:(x,t,v,f)=>{const [a,b]=ROCK[f|0];x.globalCompositeOperation='destination-out';x.font='700 46px "Noto Serif TC",serif';x.textAlign='center';x.textBaseline='middle';x.fillText('天道',a,b);x.globalCompositeOperation='destination-over';// 鏤空刻字
@@ -1407,7 +1408,11 @@ const SILW=384,SILH=288,silIm={},SILFPS={idle:4,meditate:4,fish:5,scribe:5,body:
   herb:(x,t,v,f)=>{if(f>6&&f<13)fxSpark(x,v('--gold'),250,92,(f-6)/7,6,34);},
   mine:(x,t,v,f)=>{if(f>=9&&f<13)fxSpark(x,v('--gold'),259,228,(f-9)/4,9,62);},
   alch:(x,t,v)=>{fxFire(x,t,v,300,264);fxSteam(x,t,v,300,88);},
-  combat:(x,t,v,f)=>{if(f>=7&&f<11){const p=(f-7)/4;fxSpark(x,v('--gold'),262,166,p,10,70);x.globalAlpha=1-p;x.strokeStyle=v('--accent');x.lineWidth=6*(1-p)+1;x.beginPath();x.arc(170,190,118,-1.25+p*.4,-.15+p*.4);x.stroke();x.globalAlpha=1;}},
+  combat:(x,t,v,f)=>{const z=S.act.z;
+    if(z===3&&(f<7||f>12))for(let i=0;i<7;i++){const p=(t*1.8+i/7)%1;x.fillStyle=v(i%2?'--gold':'--gold-b');x.globalAlpha=1-p*.7;dot(x,246-p*34,136+Math.sin(i*5+t*9)*5*p,3+p*6);}// 火蜥噴火烤串
+    if(z===4){x.fillStyle=v('--act');for(let i=0;i<14;i++){const p=(t*.18+i*.618)%1;x.globalAlpha=.7;dot(x,80+(i*83%290)+Math.sin(t+i)*8,p*266,2+i%3);}}// 玄冰淵下雪
+    x.globalAlpha=1;
+    if(f>=7&&f<11){const p=(f-7)/4;fxSpark(x,v('--gold'),262,166,p,10,70);x.globalAlpha=1-p;x.strokeStyle=v('--accent');x.lineWidth=6*(1-p)+1;x.beginPath();x.arc(170,190,118,-1.25+p*.4,-.15+p*.4);x.stroke();x.globalAlpha=1;}},
   cook:(x,t,v)=>{fxFire(x,t,v,290,264);fxSteam(x,t,v,300,164);}};
 const dot=(x,a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill();};
 function fxSpark(x,c,px,py,p,n,R){x.fillStyle=c;x.globalAlpha=1-p*p;for(let i=0;i<n;i++){const a=-Math.PI*(i+.5)/n,r=R*(.35+.65*p)*(i%2?1:.7);dot(x,px+Math.cos(a)*r,py+Math.sin(a)*r+p*p*14,4.5-2.5*p);}x.globalAlpha=1;}
@@ -1417,7 +1422,7 @@ function fxSteam(x,t,v,px,y0,s=20){x.strokeStyle=v('--accent');x.lineWidth=5;x.l
   for(let i=0;i<3;i++){const p=(t*.35+i/3)%1,y=y0-p*95;x.globalAlpha=.55*Math.sin(Math.PI*p);x.beginPath();for(let j=0;j<=10;j++){const b=y-j*3.4;x.lineTo(px+(i-1)*s+Math.sin(b/13+i*2)*5,b);}x.stroke();}x.globalAlpha=1;}
 let silTmp;const silImg=k=>{if(!silIm[k]){silIm[k]=new Image();silIm[k].src='img/sil-'+k+'.webp';}return silIm[k];};
 function drawSil(c,k){
-  const im=silImg(SILSRC[k]||k),ox=10+(SILX[k]||0);
+  const im=silImg(SILSRC[k]?SILSRC[k]():k),ox=10+(SILX[k]||0);
   const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n),t=theme==='gray'?1.25:Date.now()/1000,ff=t*(SILFPS[k]||8)%16,f=Math.floor(ff);// 灰階不動：停在第 10 格
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,SILW,SILH);if(!im.complete||!im.naturalWidth)return;
   x.drawImage(im,f%4*SILW,(f>>2)*SILH,SILW,SILH,ox,0,SILW,SILH);x.globalCompositeOperation='source-in';x.fillStyle=v('--ink');x.fillRect(0,0,SILW,SILH);
