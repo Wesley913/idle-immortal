@@ -4,9 +4,11 @@ const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const els={};global.window={__TEST:1,addEventListener(){}};
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};
-eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={SK,GRP_SIL,SILFX,petScene,'));
-const {SK,GRP_SIL,SILFX,petScene,S}=window.__dbg,setAct=a=>{S.act=a;};
+eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={SK,GRP_SIL,SILFX,SILSRC,ROCK,CUP,petScene,'));
+const {SK,GRP_SIL,SILFX,SILSRC,ROCK,CUP,petScene,S}=window.__dbg,setAct=a=>{S.act=a;};
 for(const sk of ['gather','craft'])for(const a of SK[sk].acts){assert(GRP_SIL[a.grp],a.n+' '+a.grp);setAct({t:'skill',sk,id:a.id});assert(SILFX[petScene()],a.n);}
 for(const a of [null,{t:'combat',z:0},{t:'hatch'},{t:'skill',sk:'meditate',id:0},{t:'skill',sk:'vit',id:0},{t:'skill',sk:'heal',id:0},{t:'skill',sk:'wander',id:0}]){setAct(a);assert(SILFX[petScene()],JSON.stringify(a));}
-for(const k in SILFX)assert(fs.existsSync(path.join(__dirname,'..','img','sil-'+k+'.webp')),k+' image');
+for(const k of [...Object.keys(SILFX),'ghost'])assert(fs.existsSync(path.join(__dirname,'..','img','sil-'+(SILSRC[k]||k)+'.webp')),k+' image');
+assert(ROCK.length===16&&CUP.length===16,'one point per frame');
+for(const [a,k] of [[{t:'hatch'},'hatch'],[{t:'skill',sk:'vit',id:0},'body'],[{t:'skill',sk:'heal',id:1},'heal'],[{t:'skill',sk:'wander',id:0},'wander'],[{t:'skill',sk:'craft',id:650},'coffee'],[{t:'skill',sk:'craft',id:600},'cook']]){setAct(a);assert.strictEqual(petScene(),k);}
 console.log('silhouette ok');

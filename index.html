@@ -192,8 +192,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.30';
+const VERSION='0.04.31';
 const PATCH_NOTES=[
+  ['0.04.31','2026-12-10',['煉體：頭頂「天道」紮馬步。天道很重，字面上的','療傷：改喝熱水。祖傳療法，包治百病，除了真的有病','孵蛋：親自坐上去孵，靈獸認親從體溫開始','神遊：肉身打瞌睡，元神自己溜出去玩','煮咖啡：手沖。築基靠丹藥，早起靠咖啡']],
   ['0.04.30','2026-12-10',['靈草換了品種。長得像什麼請勿多想，天道認證，純屬靈草']],
   ['0.04.29','2026-12-10',['靜坐、釣魚、養殖、鍛造、畫陣圖換上剪影動作；釣魚、養殖、陣圖不再借用挖礦與打鐵','所有動作都已改為剪影，境界印章統一為直式']],
   ['0.04.28','2026-12-10',['修煉、採藥、挖礦、煉丹、歷練換上剪影動作，各有靈氣、火星、爐火、劍光特效']],
@@ -1377,13 +1378,25 @@ let petLast=0;
 const GRP_SIL={'靈草':'herb','礦材':'mine','釣魚':'fish','養殖':'brood','丹藥':'alch','靈物':'alch','武器':'forge','法寶':'forge','陣圖':'scribe','烹飪':'cook'};
 const actGrp=()=>(getAct(S.act.sk,S.act.id)||{}).grp;
 function petScene(){
-  if(!S.act||S.act.sk==='wander')return 'idle';// 神遊 looks like sitting idle
-  if(S.act.sk==='vit'||S.act.sk==='heal'||S.act.t==='hatch')return 'meditate';// 治療（青帝印）同修煉的動畫
-  if(S.act.t==='combat')return 'combat';
-  return GRP_SIL[actGrp()]||'meditate';
+  const a=S.act;if(!a)return 'idle';
+  if(a.t==='combat')return 'combat';
+  if(a.t==='hatch')return 'hatch';
+  return {vit:'body',heal:'heal',wander:'wander'}[a.sk]||(a.sk==='craft'&&a.id===650?'coffee':GRP_SIL[actGrp()]||'meditate');
 }
 // 剪影動作：img/sil-<場景>.webp 是 16 格（4×4，每格 384×288）只含透明度的圖，由 Blender 算出；顏色取自主題，特效畫在剪影後面。座標以一格的像素計
-const SILW=384,SILH=288,silIm={},SILFPS={idle:4,meditate:4,fish:5,scribe:5},SILFX={// (畫布, 秒, 主題色, 目前格 0–16)
+const SILW=384,SILH=288,silIm={},SILFPS={idle:4,meditate:4,fish:5,scribe:5,body:6,heal:4,hatch:5,wander:4,coffee:5},
+  SILSRC={wander:'idle'},SILX={wander:-34},// 神遊：肉身沿用靜坐的圖、往左挪，元神另外畫
+  ROCK=[[192,37],[192,38],[192,40],[192,43],[192,48],[192,52],[192,56],[192,59],[192,60],[192,59],[192,56],[192,52],[192,48],[192,43],[192,40],[192,38]],CUP=[[210,128],[205,125],[188,111],[171,102],[157,95],[151,93],[151,92],[151,91],[150,90],[150,90],[159,94],[179,105],[203,123],[210,128],[210,128],[210,128]],// 石頭中心、杯口的逐格座標，sil.py 算圖時印出
+  SILFX={// (畫布, 秒, 主題色, 目前格 0–16)
+  body:(x,t,v,f)=>{const [a,b]=ROCK[f|0];x.globalCompositeOperation='destination-out';x.font='700 46px "Noto Serif TC",serif';x.textAlign='center';x.textBaseline='middle';x.fillText('天道',a,b);x.globalCompositeOperation='destination-over';// 鏤空刻字
+    x.fillStyle=v('--act');if(f>4&&f<13)for(const [i,d] of [[0,-1],[1,1],[2,-1]]){const p=(f-4)/9;x.globalAlpha=1-p;dot(x,192+d*(44+p*26+i*6),92+i*10+p*p*40,4);}x.globalAlpha=1;},
+  heal:(x,t,v,f)=>{const [a,b]=CUP[f|0];fxSteam(x,t,v,a+6,b-6,11);},
+  hatch:(x,t,v,f)=>{x.globalCompositeOperation='destination-out';for(const [a,b,r] of [[164,212,6],[183,228,8],[208,214,7],[225,229,5],[194,206,4],[160,232,4]])dot(x,a,b,r);x.globalCompositeOperation='destination-over';// 蛋殼斑點
+    if(f>=9&&f<13){x.strokeStyle=x.fillStyle=v('--gold');x.lineWidth=5;x.lineCap='round';for(const d of [-1,1])for(const i of [0,1]){x.beginPath();x.arc(192,212,74+i*14,d>0?-.45:Math.PI-.15,d>0?.15:Math.PI+.45);x.stroke();}x.fillRect(246,26,7,24);dot(x,249.5,60,4.5);}},
+  wander:(x,t,v)=>{const g=silImg('ghost');if(!g.naturalWidth)return;const f=Math.floor(t*6)%16,a=212+Math.sin(t*.7)*16,b=14+Math.sin(t*1.1)*14,o=silTmp||(silTmp=document.createElement('canvas'));o.width=SILW;o.height=SILH;const y=o.getContext('2d');
+    y.drawImage(g,f%4*SILW,(f>>2)*SILH,SILW,SILH,0,0,SILW,SILH);y.globalCompositeOperation='source-in';y.fillStyle=v('--accent');y.fillRect(0,0,SILW,SILH);
+    x.globalAlpha=.8;x.drawImage(o,a,b,SILW*.5,SILH*.5);x.globalAlpha=.5;x.strokeStyle=v('--accent');x.lineWidth=3;x.setLineDash([2,9]);x.lineCap='round';x.beginPath();x.moveTo(214,52);x.quadraticCurveTo(222,120,a+34,b+86);x.stroke();x.setLineDash([]);x.globalAlpha=1;},
+  coffee:(x,t,v)=>fxSteam(x,t,v,294,134,13),
   idle:(x,t,v)=>{x.strokeStyle=v('--accent');x.lineWidth=4;x.lineJoin='round';for(let i=0;i<2;i++){const p=(t*.2+i/2)%1,a=262+p*50,b=86-p*52,r=6+p*8;x.globalAlpha=Math.sin(Math.PI*p);x.beginPath();x.moveTo(a-r,b-r);x.lineTo(a+r,b-r);x.lineTo(a-r,b+r);x.lineTo(a+r,b+r);x.stroke();}x.globalAlpha=1;},
   fish:(x,t,v)=>{x.strokeStyle=v('--act');x.lineWidth=3;x.lineCap='round';for(let i=0;i<3;i++){x.globalAlpha=.75-i*.2;x.beginPath();for(let a=212;a<=374;a+=6)x.lineTo(a,256+i*10+Math.sin(a/13+t*2+i*2)*2.5);x.stroke();}x.globalAlpha=1;},
   brood:(x,t,v)=>{x.fillStyle=v('--gold');for(let i=0;i<6;i++)dot(x,300+Math.sin(t*(1.1+i*.17)+i*2)*62,118+Math.cos(t*(1.6+i*.13)+i)*34,4);},
@@ -1400,14 +1413,15 @@ const dot=(x,a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill();};
 function fxSpark(x,c,px,py,p,n,R){x.fillStyle=c;x.globalAlpha=1-p*p;for(let i=0;i<n;i++){const a=-Math.PI*(i+.5)/n,r=R*(.35+.65*p)*(i%2?1:.7);dot(x,px+Math.cos(a)*r,py+Math.sin(a)*r+p*p*14,4.5-2.5*p);}x.globalAlpha=1;}
 function fxFire(x,t,v,px,g){const fl=(a,w,h,k)=>{x.fillStyle=v(k);x.beginPath();x.moveTo(px+a-w,g);x.quadraticCurveTo(px+a-w,g-h*.5,px+a+Math.sin(t*7+a)*4,g-h);x.quadraticCurveTo(px+a+w,g-h*.5,px+a+w,g);x.fill();};
   for(const [a,w,h] of [[-15,9,24],[0,11,32],[15,9,22]]){const k=1+.18*Math.sin(t*9+a);fl(a,w*.5,h*k*.5,'--gold-b');fl(a,w,h*k,'--gold');}}
-function fxSteam(x,t,v,px,y0){x.strokeStyle=v('--accent');x.lineWidth=5;x.lineCap='round';
-  for(let i=0;i<3;i++){const p=(t*.35+i/3)%1,y=y0-p*95;x.globalAlpha=.55*Math.sin(Math.PI*p);x.beginPath();for(let j=0;j<=10;j++){const b=y-j*3.4;x.lineTo(px+(i-1)*20+Math.sin(b/13+i*2)*5,b);}x.stroke();}x.globalAlpha=1;}
+function fxSteam(x,t,v,px,y0,s=20){x.strokeStyle=v('--accent');x.lineWidth=5;x.lineCap='round';
+  for(let i=0;i<3;i++){const p=(t*.35+i/3)%1,y=y0-p*95;x.globalAlpha=.55*Math.sin(Math.PI*p);x.beginPath();for(let j=0;j<=10;j++){const b=y-j*3.4;x.lineTo(px+(i-1)*s+Math.sin(b/13+i*2)*5,b);}x.stroke();}x.globalAlpha=1;}
+let silTmp;const silImg=k=>{if(!silIm[k]){silIm[k]=new Image();silIm[k].src='img/sil-'+k+'.webp';}return silIm[k];};
 function drawSil(c,k){
-  let im=silIm[k];if(!im){im=silIm[k]=new Image();im.src='img/sil-'+k+'.webp';}
+  const im=silImg(SILSRC[k]||k),ox=10+(SILX[k]||0);
   const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n),t=theme==='gray'?1.25:Date.now()/1000,ff=t*(SILFPS[k]||8)%16,f=Math.floor(ff);// 灰階不動：停在第 10 格
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,SILW,SILH);if(!im.complete||!im.naturalWidth)return;
-  x.drawImage(im,f%4*SILW,(f>>2)*SILH,SILW,SILH,10,0,SILW,SILH);x.globalCompositeOperation='source-in';x.fillStyle=v('--ink');x.fillRect(0,0,SILW,SILH);
-  x.globalCompositeOperation='destination-over';x.translate(10,0);SILFX[k](x,t,v,ff);
+  x.drawImage(im,f%4*SILW,(f>>2)*SILH,SILW,SILH,ox,0,SILW,SILH);x.globalCompositeOperation='source-in';x.fillStyle=v('--ink');x.fillRect(0,0,SILW,SILH);
+  x.globalCompositeOperation='destination-over';x.translate(ox,0);SILFX[k](x,t,v,ff);
 }
 function drawPet(){const c=$('pet');if(c&&c.getContext)drawSil(c,petScene());}
 function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';const n=Date.now();if(n-petLast>=60){petLast=n;drawPet();}requestAnimationFrame(frame);}
