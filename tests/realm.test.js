@@ -5,7 +5,7 @@ global.document={getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},queryS
 const store={wendao_dongfu_v1:JSON.stringify({xp:{meditate:0},realm:1,t:Date.now()})};// old save: 築基, no layer
 global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=()=>d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
-assert(S().layer===1&&els.top.innerHTML.includes('築基期 一層'),'old save layer 1');
+assert(S().layer===1&&els.seal.innerHTML.includes('築基期 一層'),'old save layer 1');
 // manual layers: qi alone never raises a layer; each 升層 is a press costing 90% of the base 靈氣上限 (no bonuses)
 S().realm=0;S().layer=1;S().qi=0;d.advance(500);assert(S().layer===1,'no auto layer');
 for(let i=0;i<9;i++){const l=S().layer;S().qi=d.layerCost();assert(S().qi===Math.round(5000*(0.1+0.03*l)*0.9),'90% base l'+l);go({a:'layer'});}
@@ -45,7 +45,7 @@ go({tab:'meditate'});h=els.panel.innerHTML;assert(h.includes('壓境 10 / 13')&&
 S().qi=cost-1;go({a:'layer'});assert(S().layer===10,'not enough');
 S().qi=cost;go({a:'layer'});assert(S().layer===11&&S().qi===0&&d.breakChance()===ch10+5&&d.qiMax()>cap10&&d.maxHp()===hp10,'11');
 S().qi=1e9;go({a:'layer'});assert(S().layer===12&&d.breakChance()===ch10+10,'12');go({a:'layer'});assert(S().layer===13&&d.breakChance()===ch10+15,'13');go({a:'layer'});assert(S().layer===13,'max 13');
-go({tab:'meditate'});h=els.panel.innerHTML;assert(!h.includes('data-a="layer"'),'no 壓境 at max');assert(els.top.innerHTML.includes('金丹期 十三層'),'name '+els.top.innerHTML.match(/金丹期[^<]*/));
+go({tab:'meditate'});h=els.panel.innerHTML;assert(!h.includes('data-a="layer"'),'no 壓境 at max');assert(els.seal.innerHTML.includes('金丹期 十三層'),'name '+els.seal.innerHTML.match(/金丹期[^<]*/));
 assert(d.qiMax()>=d.breakCost());
 // breakthrough from 13 lands on layer 1 of next realm, attributes do not drop
 S().xp.vit=1e9;S().hp=d.maxHp();const hpPeak=d.maxHp();const R2=Math.random;Math.random=()=>0;(d.mats(),d.breakthrough());Math.random=R2;
