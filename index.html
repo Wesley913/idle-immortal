@@ -193,8 +193,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.27';
+const VERSION='0.04.28';
 const PATCH_NOTES=[
+  ['0.04.28','2026-12-10',['修煉、採藥、挖礦、煉丹、歷練換上剪影動作，各有靈氣、火星、爐火、劍光特效']],
   ['0.04.27','2026-12-10',['烹飪換上全新剪影動作（原本借用打鐵動作），顏色跟著主題走','靈寵提醒：派遣滿 8 小時，洞府鈕顯示「歸」；飽食度低於 25 顯示「餓」；「閉關歸來」也會提醒']],
   ['0.04.26','2026-12-10',['通行證的「天道版本」改為靠右']],
   ['0.04.25','2026-12-10',['通行證的「天道版本」緊貼版本號碼']],
@@ -1392,8 +1393,15 @@ function petScene(){
   return S.act.sk==='gather'?(S.act.id>=100?'mine':'herb'):S.act.sk==='craft'?(actGrp()==='烹飪'?'cook':S.act.id>=200?'forge':'alch'):S.act.sk;
 }
 // 剪影動作：img/sil-<場景>.webp 是 16 格（4×4，每格 384×288）只含透明度的圖，由 Blender 算出；顏色取自主題，特效畫在剪影後面。座標以一格的像素計
-const SILW=384,SILH=288,silIm={},SILFX={
+const SILW=384,SILH=288,silIm={},SILFPS={meditate:4},SILFX={// (畫布, 秒, 主題色, 目前格 0–16)
+  meditate:(x,t,v)=>{x.fillStyle=v('--accent');for(let i=0;i<9;i++){const p=(t*.22+i*.37)%1;x.globalAlpha=.8*Math.sin(Math.PI*p);dot(x,[96,118,282,306,88,328,262,342,110][i]+Math.sin(t+i*2)*5,258-p*200,2.5+i%3);}x.globalAlpha=1;},
+  herb:(x,t,v,f)=>{if(f>6&&f<13)fxSpark(x,v('--gold'),250,92,(f-6)/7,6,34);},
+  mine:(x,t,v,f)=>{if(f>=9&&f<13)fxSpark(x,v('--gold'),259,228,(f-9)/4,9,62);},
+  alch:(x,t,v)=>{fxFire(x,t,v,300,264);fxSteam(x,t,v,300,88);},
+  combat:(x,t,v,f)=>{if(f>=7&&f<11){const p=(f-7)/4;fxSpark(x,v('--gold'),262,166,p,10,70);x.globalAlpha=1-p;x.strokeStyle=v('--accent');x.lineWidth=6*(1-p)+1;x.beginPath();x.arc(170,190,118,-1.25+p*.4,-.15+p*.4);x.stroke();x.globalAlpha=1;}},
   cook:(x,t,v)=>{fxFire(x,t,v,290,264);fxSteam(x,t,v,300,164);}};
+const dot=(x,a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+function fxSpark(x,c,px,py,p,n,R){x.fillStyle=c;x.globalAlpha=1-p*p;for(let i=0;i<n;i++){const a=-Math.PI*(i+.5)/n,r=R*(.35+.65*p)*(i%2?1:.7);dot(x,px+Math.cos(a)*r,py+Math.sin(a)*r+p*p*14,4.5-2.5*p);}x.globalAlpha=1;}
 function fxFire(x,t,v,px,g){const fl=(a,w,h,k)=>{x.fillStyle=v(k);x.beginPath();x.moveTo(px+a-w,g);x.quadraticCurveTo(px+a-w,g-h*.5,px+a+Math.sin(t*7+a)*4,g-h);x.quadraticCurveTo(px+a+w,g-h*.5,px+a+w,g);x.fill();};
   for(const [a,w,h] of [[-15,9,24],[0,11,32],[15,9,22]]){const k=1+.18*Math.sin(t*9+a);fl(a,w*.5,h*k*.5,'--gold-b');fl(a,w,h*k,'--gold');}}
 function fxSteam(x,t,v,px,y0){x.strokeStyle=v('--accent');x.lineWidth=5;x.lineCap='round';
@@ -1401,10 +1409,10 @@ function fxSteam(x,t,v,px,y0){x.strokeStyle=v('--accent');x.lineWidth=5;x.lineCa
 function drawSil(c,k){
   let im=silIm[k];if(!im){im=silIm[k]=new Image();im.src='img/sil-'+k+'.webp';}
   if(c.width!==SILW){c.width=SILW;c.height=SILH;}
-  const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n),t=theme==='gray'?0:Date.now()/1000,f=Math.floor(t*8)%16;
+  const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n),t=theme==='gray'?1.25:Date.now()/1000,ff=t*(SILFPS[k]||8)%16,f=Math.floor(ff);// 灰階不動：停在第 10 格
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,SILW,SILH);if(!im.complete||!im.naturalWidth)return;
   x.drawImage(im,f%4*SILW,(f>>2)*SILH,SILW,SILH,10,0,SILW,SILH);x.globalCompositeOperation='source-in';x.fillStyle=v('--ink');x.fillRect(0,0,SILW,SILH);
-  x.globalCompositeOperation='destination-over';x.translate(10,0);SILFX[k](x,t,v);
+  x.globalCompositeOperation='destination-over';x.translate(10,0);SILFX[k](x,t,v,ff);
 }
 function drawPet(){
   const c=$('pet');if(!c||!c.getContext)return;
