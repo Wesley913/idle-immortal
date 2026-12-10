@@ -113,7 +113,8 @@ html[data-theme=gray] .toast{background:#000;color:#fff}
 .ic{width:18px;height:18px;fill:currentColor;vertical-align:-3px;margin-right:6px;flex:none}
 html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 .pst{display:flex;align-items:center;gap:10px;margin:2px 0;font-size:13px}.pst .bar{flex:1;height:8px}.bar.pf>i{background:var(--accent)}
-.portrait{display:block;width:100%;height:360px;object-fit:cover;object-position:50% 8%;border-radius:12px;margin:0 0 12px}
+.portrait{position:relative;height:360px;border-radius:12px;margin:0 0 12px;overflow:hidden}.portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.portrait.on{background:linear-gradient(color-mix(in srgb,var(--act) 14%,var(--card)),color-mix(in srgb,var(--act) 34%,var(--card)))}.portrait.on img{opacity:0}.tz{position:absolute;inset:0;cursor:pointer}.tz canvas{position:absolute;inset:0;width:100%;height:100%}
 .head h2 .ic{width:28px;height:28px;color:var(--accent)}
 
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 0 6px}
@@ -192,8 +193,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.45';
+const VERSION='0.04.46';
 const PATCH_NOTES=[
+  ['0.04.46','2026-12-11',['角色頁立繪會動了：長髮與衣襬隨風飄，修行、神遊時閉目入定；點一下會施法，點太多下她也不會生氣，只是懶得理你']],
   ['0.04.45','2026-12-11',['咖啡、特濃咖啡與肥宅快樂水改歸「飲品」，放在儲物戒的「食物」分頁，圖示換成外帶杯；丹修再也不必解釋可樂為何是丹藥','飲品不會被拿去餵靈寵，請安心囤貨','修正咖啡豆的取得方式顯示 undefined、NaN；補上特濃咖啡與肥宅快樂水的取得方式']],
   ['0.04.44','2026-12-10',['角色頁新增六角屬性圖：隨升層、突破、煉體、功底與圖鑑加成變大，本境界偏重的屬性會標示；練過頭會超出外框，天道裝作沒看見']],
   ['0.04.43','2026-12-10',['角色圖示改為命牌：牌在人在，請勿外借']],
@@ -1454,7 +1456,76 @@ function drawSil(c,k){
   x.globalCompositeOperation='destination-over';x.translate(ox,0);SILFX[k](x,t,v,ff);
 }
 function drawPet(){const c=$('pet');if(c&&c.getContext)drawSil(c,petScene());}
-function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';const n=Date.now();if(n-petLast>=60){petLast=n;drawPet();}requestAnimationFrame(frame);}
+/* ---------- 角色頁的動態立繪：一張透明圖（img/tz.webp）用 WebGL 網格變形讓它動；不支援時留著 portrait.webp ---------- */
+// 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素
+const TZ_VS=`attribute vec2 p;uniform vec2 view;uniform float t,wind,lift,yaw,pitch,nod;varying vec2 uv;
+float ss(float a,float b,float x){return smoothstep(a,b,x);}
+float blob(vec2 c,float r){vec2 d=(p-c)/r;return exp(-dot(d,d));}
+void main(){uv=p/vec2(864.,1152.);vec2 q=p,d=vec2(0.);
+ float br=sin(t*1.7);
+ d.y-=br*2.6*(1.-ss(430.,900.,p.y));
+ d.x+=(p.x-450.)*.006*br*blob(vec2(450.,500.),130.);
+ float hw=1.-ss(340.,520.,p.y);float a=(sin(t*.8)*.010+yaw*.022+nod*.02)*hw;vec2 r=p-vec2(430.,400.);
+ d+=vec2(-r.y*a,r.x*a);
+ float f=blob(vec2(435.,310.),105.);d+=vec2(yaw*6.,pitch*4.+nod*5.)*f;
+ float hl=ss(320.,80.,p.x)*ss(330.,600.,p.y)*(1.-ss(715.,800.,p.y));
+ float hr=ss(570.,750.,p.x)*ss(330.,600.,p.y)*(1.-ss(705.,790.,p.y));
+ float w1=sin(t*1.5-p.y*.008),w2=sin(t*1.35-p.y*.008+1.1);
+ d+=hl*vec2(w1*9.-wind*28.,w2*6.-wind*36.);
+ d+=hr*vec2(w2*9.+wind*28.,w1*6.-wind*36.);
+ float sl=ss(360.,190.,p.x)*ss(600.,800.,p.y)*(1.-ss(830.,930.,p.y));
+ d+=sl*vec2(sin(t*1.4-.6)*5.-wind*10.,cos(t*1.4)*3.-wind*8.);
+ float sk=ss(760.,1010.,p.y)*ss(60.,250.,abs(p.x-455.));
+ d+=sk*vec2(sin(t*1.3-p.x*.009)*8.+sign(p.x-455.)*wind*16.,cos(t*1.3-p.x*.009)*4.-wind*14.);
+ d.x+=sin(t*2.1)*5.*blob(vec2(440.,755.),48.)+sin(t*1.9+1.)*5.*blob(vec2(290.,895.),48.)
+     +sin(t*2.+2.)*5.*blob(vec2(640.,935.),52.)+sin(t*2.3+.5)*4.*blob(vec2(580.,350.),34.)
+     +sin(t*2.2+1.5)*4.*blob(vec2(252.,350.),34.)+sin(t*1.6)*8.*blob(vec2(175.,400.),55.);
+ q+=d;q.y-=lift;
+ gl_Position=vec4((q-vec2(432.,600.))*view*vec2(1.,-1.),0.,1.);}`,TZ_FS=`precision mediump float;varying vec2 uv;uniform sampler2D a,b;uniform float lid,glow;
+void main(){vec4 c=texture2D(a,uv);vec2 e=(uv*vec2(864.,1152.)-vec2(330.,250.))/vec2(260.,130.);
+ if(e.x>.0&&e.x<1.&&e.y>.0&&e.y<1.){float m=smoothstep(.07,.10,e.x)*smoothstep(.77,.74,e.x)*smoothstep(.19,.22,e.y)*smoothstep(.57,.54,e.y)*smoothstep(.4,.6,lid);
+  c.rgb=mix(c.rgb,texture2D(b,e).rgb*c.a,m);}
+ float g=max(0.,c.g-c.r*1.12)*glow*1.6;c.rgb+=vec3(.35,1.,.8)*g;gl_FragColor=c;}`;
+let tz=null;// 畫布只建一次，每次重繪角色頁時搬回去
+function tzMake(){
+  const box=document.createElement('div'),cv=document.createElement('canvas'),fx=document.createElement('canvas');
+  const gl=cv.getContext&&cv.getContext('webgl',{antialias:true});if(!gl)return {box:null};
+  box.className='tz';box.append(cv,fx);
+  const o={box,cv,fx,gl,c2:fx.getContext('2d'),U:{},on:false,T:0,cast:9,bl:2.2,tx:0,ty:0,look:9,last:0,m:[],s:{wind:0,lift:0,yaw:0,pitch:0,lid:0,glow:0,nod:0}};
+  const im=['tz','tz-eyes'].map(n=>{const i=new Image();i.src='img/'+n+'.webp';return i;});
+  Promise.all(im.map(i=>i.decode())).then(()=>{
+    const g=gl.createProgram();[[gl.VERTEX_SHADER,TZ_VS],[gl.FRAGMENT_SHADER,TZ_FS]].forEach(([t,c])=>{const s=gl.createShader(t);gl.shaderSource(s,c);gl.compileShader(s);gl.attachShader(g,s);});
+    gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(g));gl.useProgram(g);
+    for(const n of ['view','t','a','b',...Object.keys(o.s)])o.U[n]=gl.getUniformLocation(g,n);
+    const v=[];for(let j=0;j<96;j++)for(let i=0;i<72;i++){const x=i*12,y=j*12;v.push(x,y,x+12,y,x,y+12,x+12,y,x+12,y+12,x,y+12);}o.n=v.length/2;
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+    const l=gl.getAttribLocation(g,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    im.forEach((i,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);
+      for(const w of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);for(const w of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,w,gl.LINEAR);});
+    gl.uniform1i(o.U.a,0);gl.uniform1i(o.U.b,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.on=true;tzMount();
+  }).catch(()=>{o.box=null;});
+  cv.addEventListener('webglcontextlost',()=>{box.remove();tz=null;dirty=true;});
+  box.addEventListener('pointerup',()=>{o.cast=0;});
+  box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();o.tx=(e.clientX-r.left)/r.width*2-1;o.ty=(e.clientY-r.top)/r.height*2-.6;o.look=0;});
+  return o;
+}
+function tzMount(){const p=$('tz');if(!p||!p.append)return;if(!tz)tz=tzMake();if(tz.box&&tz.on){p.append(tz.box);p.classList.add('on');}}
+const tzStill=()=>theme==='gray'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tzSim(o,dt){const s=o.s,rest=!!S.act&&(S.act.sk==='meditate'||S.act.sk==='wander'),cast=o.cast<3.2,r=rest&&!cast;o.T+=dt;o.cast+=dt;o.look+=dt;
+  const go=(k,v,q)=>{s[k]+=(v-s[k])*(1-Math.exp(-dt*q));},look=o.look<4&&!r;
+  go('wind',cast?1+.18*Math.sin(o.T*7):0,cast?3:1.8);go('lift',cast?34:r?12+5*Math.sin(o.T*1.1):0,2.2);go('glow',cast?1:r?.3:0,3);
+  go('yaw',look?o.tx:0,5);go('pitch',look?o.ty:0,5);go('nod',r?1:0,2);
+  if(o.T>o.bl+.16)o.bl=o.T+2.4+Math.random()*3;go('lid',r||o.cast<.9||o.T>=o.bl?1:0,32);
+  if(Math.random()<dt*(cast?34:r?5:0))o.m.push({x:72+Math.random()*720,y:1120-Math.random()*300,v:90+Math.random()*(cast?260:40),r:2+Math.random()*4,l:0,e:1.6+Math.random()*1.6});
+  o.m=o.m.filter(m=>{m.l+=dt;m.y-=m.v*dt;return m.l<m.e;});}
+function tzDraw(n){const o=tz;if(!o||!o.on||!o.box||!o.box.isConnected)return;const r=o.box.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!r.width)return;
+  const dt=Math.min(.05,(n-o.last)/1000),d=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*d),h=Math.round(r.height*d),{gl,U,c2}=o;o.last=n;
+  if(o.cv.width!==w||o.cv.height!==h){o.cv.width=o.fx.width=w;o.cv.height=o.fx.height=h;gl.viewport(0,0,w,h);}
+  if(tzStill()){o.m=[];o.T=0;for(const k in o.s)o.s[k]=0;}else tzSim(o,dt);
+  const z=Math.min(w/880,h/1110);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(U.view,2*z/w,2*z/h);gl.uniform1f(U.t,o.T);for(const k in o.s)gl.uniform1f(U[k],o.s[k]);gl.drawArrays(gl.TRIANGLES,0,o.n);
+  c2.clearRect(0,0,w,h);c2.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--act-b');
+  for(const m of o.m){c2.globalAlpha=Math.sin(Math.PI*m.l/m.e)*.85;c2.beginPath();c2.ellipse((m.x-432+Math.sin(m.l*3+m.r)*5)*z+w/2,(m.y-600)*z+h/2,m.r*z*1.1,m.r*z*2.6,0,0,7);c2.fill();}c2.globalAlpha=1;}
+function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';const n=Date.now();if(n-petLast>=60){petLast=n;drawPet();}tzDraw(n);requestAnimationFrame(frame);}
 function xpBar(sk){
   const l=lv(sk),cur=S.xp[sk]-lvXp[l],need=l>=99?1:lvXp[l+1]-lvXp[l];
   const pct=l>=99?100:Math.min(100,cur/need*100);
@@ -1709,7 +1780,7 @@ function attrHex(){const pt=(k,q)=>{const a=(k*60-90)*Math.PI/180;return (160+q*
 function charPanel(){
   const hp=Math.max(0,S.hp),mh=maxHp(),w=S.eq.w?ITEMS[S.eq.w]:null,ar=S.eq.a?ITEMS[S.eq.a]:null,tr=S.eq.t?ITEMS[S.eq.t]:null;
   const row=(k,v,sub)=>'<div class="row"><p>'+k+'</p><p class="num" style="color:var(--ink)">'+v+'</p></div>'+(sub?'<p style="font-size:12.5px">'+sub+'</p>':'');
-  let h='<div class="head"><h2>'+icf('char')+'角色</h2><span class="realm">'+realmName()+'</span></div><img class="portrait" src="img/portrait.webp" alt="角色立繪" loading="lazy"><div class="grid">';
+  let h='<div class="head"><h2>'+icf('char')+'角色</h2><span class="realm">'+realmName()+'</span></div><div id="tz" class="portrait"><img src="img/portrait.webp" alt="角色立繪" loading="lazy"></div><div class="grid">';
   const pct=v=>(v*100).toFixed(1)+'%';
   h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界倍率 ×'+fmt1(realmM())+'</span></h3>'
     +attrHex()+'<p style="font-size:12.5px;text-align:center;margin-bottom:10px">外框是此界之巔，越練越滿。</p>'
@@ -1998,7 +2069,7 @@ function renderPanel(){
   P.querySelectorAll('.bar>i[data-k]').forEach(i=>{old[i.dataset.k]=parseFloat(i.style.width);});
   const nk=P.querySelector&&P.querySelector('#nick'),nkv=nk&&{v:nk.value,f:document.activeElement===nk,c:nk.selectionStart};
   const sb=P.querySelector&&P.querySelector('.subs'),sx=sb?sb.scrollLeft:0;
-  P.innerHTML=h;
+  P.innerHTML=h;tzMount();
   // keep the sub-tab row where it was swiped to, but bring the chosen tab into view
   {const s2=P.querySelector&&P.querySelector('.subs');if(s2){s2.scrollLeft=sx;const a=s2.querySelector('.pri');
     if(a&&(a.offsetLeft<s2.scrollLeft||a.offsetLeft+a.offsetWidth>s2.scrollLeft+s2.clientWidth))s2.scrollLeft=a.offsetLeft-8;}}
