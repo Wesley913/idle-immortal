@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>六角屬性圖草稿</title>
+<style>body{margin:0 auto;max-width:412px;padding:16px;box-sizing:border-box;font-family:'Noto Sans TC',system-ui,sans-serif;background:#e4e9e1;color:#26332e}h1{font:600 20px 'Noto Serif TC',serif;margin:0 0 12px}.c{background:#eef1ea;border-radius:16px;padding:14px 16px;margin-bottom:12px}h2{font:600 17px 'Noto Serif TC',serif;margin:0 0 4px}p{font-size:13px;line-height:1.6;color:#4d5c55;margin:0}label{display:block;font-size:14px;margin:6px 0}input{width:100%;height:32px;accent-color:#3b5c7a}svg{display:block;width:100%;max-width:320px;margin:auto}text{font-size:13px;fill:#26332e;text-anchor:middle}.f{font-weight:700;fill:#a3341d}polygon{transition:none}</style>
+<h1>六角屬性圖草稿</h1>
+<div class="c"><label for="r"><b id="t"></b></label><input id="r" type="range" min="0" max="89" value="44" aria-label="境界與層數"><p>左右拉，從煉氣期一層看到渡劫期十層。紅字是本境界偏重的屬性。</p></div>
+<div class="c"><h2>甲、成長圖</h2><p>滿格＝渡劫期十層的屬性。越練越大，登頂時填滿。</p><svg id="a" viewBox="0 0 320 270"></svg></div>
+<div class="c"><h2>乙、偏重圖</h2><p>每升一層各屬性加多少。每個大境界一個形狀，同境界內不變。</p><svg id="b" viewBox="0 0 320 270"></svg></div>
+<script>
+const N=['根骨','靈力','身法','神識','悟性','福緣'],REALMS=['煉氣期','築基期','金丹期','元嬰期','化神期','煉虛期','合體期','大乘期','渡劫期'],CN='一二三四五六七八九十';
+const AT_LAYER=[[3,4,2,1,0,0],[4,2,3,0,1,0],[2,4,3,1,0,0],[0,3,2,4,1,0],[0,2,1,4,3,0],[1,0,2,3,4,0],[4,3,0,2,1,0],[1,3,0,2,4,0],[4,2,0,3,1,0]];
+const AT_BREAK=[[10,10,10,10,100,60],[400,200,30,0,10,0],[200,400,30,10,0,0],[0,300,20,40,10,10],[0,200,10,40,30,0],[100,0,20,30,40,10],[400,300,0,20,10,0],[100,300,0,20,40,10],[400,200,0,30,10,0]];
+const atAt=(i,R,L)=>{let v=0;for(let r=0;r<=R;r++)v+=AT_BREAK[r][i]+AT_LAYER[r][i]*(r<R?9:Math.min(L,10)-1);return v;};
+const $=i=>document.getElementById(i),pt=(k,q)=>{const a=(k*60-90)*Math.PI/180;return [(160+q*Math.cos(a)).toFixed(1),(135+q*Math.sin(a)).toFixed(1)]},poly=f=>N.map((_,k)=>pt(k,f(k)).join()).join(' ');
+function draw(id,v,lab,foc){$(id).innerHTML=[90,60,30].map(q=>'<polygon points="'+poly(()=>q)+'" fill="none" stroke="#26332e" stroke-opacity="'+(q===90?.45:.15)+'" stroke-width="'+(q===90?2.5:1)+'"/>').join('')
++'<polygon points="'+poly(k=>6+84*Math.min(1,v[k]))+'" fill="#3b5c7a" fill-opacity=".75" stroke="#3b5c7a" stroke-width="2.5" stroke-linejoin="round"/>'
++N.map((n,k)=>{const [x,y]=pt(k,k%3?120:108);return '<text x="'+x+'" y="'+(+y+(k%3?-2:k?10:-4))+'"'+(foc[k]?' class="f"':'')+'>'+n+'<tspan x="'+x+'" dy="16">'+lab[k]+'</tspan></text>'}).join('');}
+function go(){const x=+$('r').value,R=Math.floor(x/10),L=x%10+1,g=AT_LAYER[R],m=Math.max(...g),foc=g.map(q=>q===m),now=N.map((_,i)=>atAt(i,R,L));
+$('t').textContent=REALMS[R]+' '+CN[L-1]+'層';draw('a',now.map((q,i)=>q/atAt(i,8,10)),now,foc);draw('b',g.map(q=>q/4),g.map(q=>'+'+q),foc);}
+$('r').oninput=go;go();
+</script></html>
