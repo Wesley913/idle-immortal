@@ -192,8 +192,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.32';
+const VERSION='0.04.33';
 const PATCH_NOTES=[
+  ['0.04.33','2026-12-10',['最後三區的正主到職，野狼終於不用代班：','鬼將：手持號碼牌 9527，投胎請排隊，過號重抽','雷鵬：操雷萬年，至今仍被自己電到','天魔：三頭六臂，六支手機，沒有一支回訊息','探索時改為撥草前進，羅盤指向緣分（也就是亂轉）','首領會變大並戴上皇冠；稀有首領再加墨鏡，因為紅']],
   ['0.04.32','2026-12-10',['歷練的妖獸不再全由野狼代班，五個區域的正主到職：','山魈：邊打邊吃靈果，吃飯皇帝大','妖虎：坐姿招財，招來的是你','火蜥：自備火源烤串，不提供外帶','冰蛟：在玄冰淵長大，還是怕冷，圍了圍巾','魔將：軍旗上寫著「加班」，魔域也沒有勞基法']],
   ['0.04.31','2026-12-10',['煉體：頭頂「天道」紮馬步。天道很重，字面上的','療傷：改喝熱水。祖傳療法，包治百病，除了真的有病','孵蛋：親自坐上去孵，靈獸認親從體溫開始','神遊：肉身打瞌睡，元神自己溜出去玩','煮咖啡：手沖。築基靠丹藥，早起靠咖啡']],
   ['0.04.30','2026-12-10',['靈草換了品種。長得像什麼請勿多想，天道認證，純屬靈草']],
@@ -1380,14 +1381,16 @@ const GRP_SIL={'靈草':'herb','礦材':'mine','釣魚':'fish','養殖':'brood',
 const actGrp=()=>(getAct(S.act.sk,S.act.id)||{}).grp;
 function petScene(){
   const a=S.act;if(!a)return 'idle';
-  if(a.t==='combat')return 'combat';
+  if(a.t==='combat')return S.cm?'combat':'explore';
   if(a.t==='hatch')return 'hatch';
   return {vit:'body',heal:'heal',wander:'wander'}[a.sk]||(a.sk==='craft'&&a.id===650?'coffee':GRP_SIL[actGrp()]||'meditate');
 }
 // 剪影動作：img/sil-<場景>.webp 是 16 格（4×4，每格 384×288）只含透明度的圖，由 Blender 算出；顏色取自主題，特效畫在剪影後面。座標以一格的像素計
 const SILW=384,SILH=288,silIm={},SILFPS={idle:4,meditate:4,fish:5,scribe:5,body:6,heal:4,hatch:5,wander:4,coffee:5},
-  SILSRC={wander:()=>'idle',combat:()=>'combat'+(BEAST[S.act.z]||'')},BEAST=[0,1,2,3,4,5],SILX={wander:-34},// 神遊：肉身沿用靜坐的圖、往左挪，元神另外畫；歷練依區域換妖獸，BEAST 沒列的區域先用野狼
+  SILSRC={wander:'idle',combat:'duel'},SILX={wander:-34,explore:-10},// 神遊：肉身沿用靜坐的圖、往左挪，元神另外畫；歷練是主角（duel）加該區妖獸（foe<區域>）兩張圖
   ROCK=[[192,37],[192,38],[192,40],[192,43],[192,48],[192,52],[192,56],[192,59],[192,60],[192,59],[192,56],[192,52],[192,48],[192,43],[192,40],[192,38]],CUP=[[210,128],[205,125],[188,111],[171,102],[157,95],[151,93],[151,92],[151,91],[150,90],[150,90],[159,94],[179,105],[203,123],[210,128],[210,128],[210,128]],// 石頭中心、杯口的逐格座標，sil.py 算圖時印出
+  FOEPT=[[[264,164,257,179],[264,164,257,179],[264,164,257,179],[264,164,257,179],[264,164,257,179],[264,164,257,179],[264,164,257,179],[268,160,261,175],[271,156,265,171],[271,157,264,172],[269,158,263,173],[268,159,262,174],[268,160,261,175],[267,161,260,176],[266,162,259,177],[264,163,258,178]],[[281,102,266,127],[281,102,266,127],[281,102,266,127],[281,102,266,127],[281,102,266,127],[281,102,266,127],[281,102,266,127],[288,102,272,127],[294,102,277,127],[293,102,276,127],[290,102,274,127],[289,102,273,127],[288,102,272,127],[286,102,271,127],[284,102,269,127],[282,102,267,127]],[[294,111,294,136],[294,111,294,136],[294,111,294,136],[294,111,294,136],[294,111,294,136],[294,111,294,136],[294,111,294,136],[301,111,300,136],[307,111,305,136],[306,111,304,136],[303,111,302,136],[302,111,301,136],[301,111,300,136],[299,111,298,136],[297,111,297,136],[295,111,295,136]],[[296,108,284,119],[296,108,284,119],[296,108,284,119],[296,108,284,119],[296,108,284,119],[296,108,284,119],[296,108,284,119],[302,108,290,119],[309,108,296,119],[307,108,295,119],[305,108,292,119],[303,108,291,119],[303,108,290,119],[301,108,289,119],[299,108,287,119],[297,108,285,119]],[[275,76,268,88],[275,76,268,88],[275,76,268,88],[276,76,269,88],[277,76,269,88],[278,76,271,88],[279,76,272,88],[288,76,280,88],[296,76,288,88],[295,76,286,88],[291,76,283,88],[289,76,281,88],[287,76,280,88],[284,76,276,88],[280,76,273,88],[277,76,270,88]],[[286,68,286,87],[286,68,286,87],[286,68,286,87],[286,68,286,87],[286,68,286,87],[286,68,286,87],[286,68,286,87],[293,68,293,87],[301,68,300,87],[300,68,298,87],[297,68,296,87],[295,68,294,87],[294,68,293,87],[292,68,291,87],[289,68,289,87],[287,68,286,87]],[[291,56,290,88],[291,53,290,85],[291,50,290,83],[291,49,290,81],[291,48,290,81],[291,49,290,81],[291,50,290,83],[300,53,297,85],[308,56,304,88],[306,59,302,91],[303,61,300,94],[301,63,298,95],[300,63,297,96],[298,63,295,95],[295,61,293,94],[292,59,291,91]],[[281,85,272,101],[281,89,272,105],[281,85,272,101],[281,89,272,105],[281,85,272,101],[281,89,272,105],[281,85,272,101],[288,89,279,105],[295,85,285,101],[294,89,284,105],[291,85,281,101],[290,89,280,105],[289,85,279,101],[287,89,277,105],[284,85,275,101],[282,89,273,105]],[[293,69,293,88],[293,68,293,87],[293,68,293,86],[293,67,293,86],[293,67,293,86],[293,67,293,86],[293,68,293,86],[301,68,300,87],[309,69,307,88],[307,70,306,88],[304,70,303,89],[302,71,301,89],[301,71,301,89],[299,71,298,89],[296,70,296,89],[294,70,294,88]]],// 各區妖獸逐格的 [頭頂x,y,眼睛x,y]，給首領的皇冠與墨鏡
+  FOEBIG=[1.3,1.18,1.2,1.2,1.1,1.05,1.07,1.18,1.08],// 首領放大倍率，太高的少放一點免得出框
   SILFX={// (畫布, 秒, 主題色, 目前格 0–16)
   body:(x,t,v,f)=>{const [a,b]=ROCK[f|0];x.globalCompositeOperation='destination-out';x.font='700 46px "Noto Serif TC",serif';x.textAlign='center';x.textBaseline='middle';x.fillText('天道',a,b);x.globalCompositeOperation='destination-over';// 鏤空刻字
     x.fillStyle=v('--act');if(f>4&&f<13)for(const [i,d] of [[0,-1],[1,1],[2,-1]]){const p=(f-4)/9;x.globalAlpha=1-p;dot(x,192+d*(44+p*26+i*6),92+i*10+p*p*40,4);}x.globalAlpha=1;},
@@ -1408,11 +1411,15 @@ const SILW=384,SILH=288,silIm={},SILFPS={idle:4,meditate:4,fish:5,scribe:5,body:
   herb:(x,t,v,f)=>{if(f>6&&f<13)fxSpark(x,v('--gold'),250,92,(f-6)/7,6,34);},
   mine:(x,t,v,f)=>{if(f>=9&&f<13)fxSpark(x,v('--gold'),259,228,(f-9)/4,9,62);},
   alch:(x,t,v)=>{fxFire(x,t,v,300,264);fxSteam(x,t,v,300,88);},
-  combat:(x,t,v,f)=>{const z=S.act.z;
+  combat:(x,t,v,f)=>{const z=S.act.z,e=S.cm?S.cm.e:'mob',k=foeK(),[cx,cy,ex,ey]=FOEPT[z][f|0].map((n,i)=>i%2?265+(n-265)*k:372+(n-372)*k);
+    if(e!=='mob'){x.globalCompositeOperation='source-over';x.fillStyle=v('--gold');x.strokeStyle=v('--track');x.lineWidth=3;x.lineJoin='round';x.beginPath();[[-22,6],[-27,-22],[-12,-9],[0,-29],[12,-9],[27,-22],[22,6]].forEach(([a,b])=>x.lineTo(cx+a,cy+b));x.closePath();x.stroke();x.fill();
+      if(e==='rare'){x.fillStyle=v('--accent');x.beginPath();x.rect(ex-25,ey-8,22,15);x.rect(ex+3,ey-8,22,15);x.rect(ex-28,ey-9,56,5);x.stroke();x.fill();}x.globalCompositeOperation='destination-over';}// 首領皇冠，稀有首領再加墨鏡
     if(z===3&&(f<7||f>12))for(let i=0;i<7;i++){const p=(t*1.8+i/7)%1;x.fillStyle=v(i%2?'--gold':'--gold-b');x.globalAlpha=1-p*.7;dot(x,246-p*34,136+Math.sin(i*5+t*9)*5*p,3+p*6);}// 火蜥噴火烤串
     if(z===4){x.fillStyle=v('--act');for(let i=0;i<14;i++){const p=(t*.18+i*.618)%1;x.globalAlpha=.7;dot(x,80+(i*83%290)+Math.sin(t+i)*8,p*266,2+i%3);}}// 玄冰淵下雪
+    if(z===7&&t%1.6<.28){x.globalAlpha=1;x.strokeStyle=v('--gold');x.lineWidth=5;x.lineJoin='miter';for(const [a,d] of [[250,1],[356,-1]]){x.beginPath();[[0,0],[14*d,34],[-4*d,40],[16*d,84],[2*d,90],[18*d,132]].forEach(([m,n])=>x.lineTo(a+m,n));x.stroke();}}// 雷澤打雷
     x.globalAlpha=1;
     if(f>=7&&f<11){const p=(f-7)/4;fxSpark(x,v('--gold'),262,166,p,10,70);x.globalAlpha=1-p;x.strokeStyle=v('--accent');x.lineWidth=6*(1-p)+1;x.beginPath();x.arc(170,190,118,-1.25+p*.4,-.15+p*.4);x.stroke();x.globalAlpha=1;}},
+  explore:()=>{},
   cook:(x,t,v)=>{fxFire(x,t,v,290,264);fxSteam(x,t,v,300,164);}};
 const dot=(x,a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill();};
 function fxSpark(x,c,px,py,p,n,R){x.fillStyle=c;x.globalAlpha=1-p*p;for(let i=0;i<n;i++){const a=-Math.PI*(i+.5)/n,r=R*(.35+.65*p)*(i%2?1:.7);dot(x,px+Math.cos(a)*r,py+Math.sin(a)*r+p*p*14,4.5-2.5*p);}x.globalAlpha=1;}
@@ -1421,11 +1428,15 @@ function fxFire(x,t,v,px,g){const fl=(a,w,h,k)=>{x.fillStyle=v(k);x.beginPath();
 function fxSteam(x,t,v,px,y0,s=20){x.strokeStyle=v('--accent');x.lineWidth=5;x.lineCap='round';
   for(let i=0;i<3;i++){const p=(t*.35+i/3)%1,y=y0-p*95;x.globalAlpha=.55*Math.sin(Math.PI*p);x.beginPath();for(let j=0;j<=10;j++){const b=y-j*3.4;x.lineTo(px+(i-1)*s+Math.sin(b/13+i*2)*5,b);}x.stroke();}x.globalAlpha=1;}
 let silTmp;const silImg=k=>{if(!silIm[k]){silIm[k]=new Image();silIm[k].src='img/sil-'+k+'.webp';}return silIm[k];};
+const foeK=()=>S.cm&&S.cm.e!=='mob'?FOEBIG[S.act.z]:1;
 function drawSil(c,k){
-  const im=silImg(SILSRC[k]?SILSRC[k]():k),ox=10+(SILX[k]||0);
+  const im=silImg(SILSRC[k]||k),ox=10+(SILX[k]||0);
   const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n),t=theme==='gray'?1.25:Date.now()/1000,ff=t*(SILFPS[k]||8)%16,f=Math.floor(ff);// 灰階不動：停在第 10 格
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,SILW,SILH);if(!im.complete||!im.naturalWidth)return;
-  x.drawImage(im,f%4*SILW,(f>>2)*SILH,SILW,SILH,ox,0,SILW,SILH);x.globalCompositeOperation='source-in';x.fillStyle=v('--ink');x.fillRect(0,0,SILW,SILH);
+  x.drawImage(im,f%4*SILW,(f>>2)*SILH,SILW,SILH,ox,0,SILW,SILH);
+  if(k==='combat'){const g=silImg('foe'+S.act.z),m=foeK();if(g.naturalWidth)x.drawImage(g,f%4*SILW,(f>>2)*SILH,SILW,SILH,ox+372*(1-m),265*(1-m),SILW*m,SILH*m);}// 以右下角地面為準放大
+  if(k==='explore'){silImg('duel');silImg('foe'+S.act.z);}// 先載好，遇敵時不閃空白
+  x.globalCompositeOperation='source-in';x.fillStyle=v('--ink');x.fillRect(0,0,SILW,SILH);
   x.globalCompositeOperation='destination-over';x.translate(ox,0);SILFX[k](x,t,v,ff);
 }
 function drawPet(){const c=$('pet');if(c&&c.getContext)drawSil(c,petScene());}

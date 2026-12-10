@@ -4,13 +4,14 @@ const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const els={};global.window={__TEST:1,addEventListener(){}};
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};
-eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={SK,GRP_SIL,SILFX,SILSRC,ROCK,CUP,petScene,'));
-const {SK,GRP_SIL,SILFX,SILSRC,ROCK,CUP,petScene,S}=window.__dbg,setAct=a=>{S.act=a;};
+eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={SK,GRP_SIL,SILFX,SILSRC,ROCK,CUP,FOEPT,FOEBIG,petScene,'));
+const {SK,GRP_SIL,SILFX,SILSRC,ROCK,CUP,FOEPT,FOEBIG,petScene,S}=window.__dbg,setAct=a=>{S.act=a;};
 for(const sk of ['gather','craft'])for(const a of SK[sk].acts){assert(GRP_SIL[a.grp],a.n+' '+a.grp);setAct({t:'skill',sk,id:a.id});assert(SILFX[petScene()],a.n);}
 for(const a of [null,{t:'combat',z:0},{t:'hatch'},{t:'skill',sk:'meditate',id:0},{t:'skill',sk:'vit',id:0},{t:'skill',sk:'heal',id:0},{t:'skill',sk:'wander',id:0}]){setAct(a);assert(SILFX[petScene()],JSON.stringify(a));}
 const img=k=>assert(fs.existsSync(path.join(__dirname,'..','img','sil-'+k+'.webp')),k+' image');
-img('ghost');setAct({t:'combat',z:0});for(const k in SILFX)img(SILSRC[k]?SILSRC[k]():k);
-for(let z=0;z<9;z++){setAct({t:'combat',z});img(SILSRC.combat());}// 每個歷練區域都有妖獸圖
+img('ghost');setAct({t:'combat',z:0});for(const k in SILFX)img(SILSRC[k]||k);
+for(let z=0;z<9;z++){img('foe'+z);assert(FOEPT[z].length===16&&FOEPT[z].every(p=>p.length===4)&&FOEBIG[z]>1,'boss '+z);}// 每區都有妖獸圖與首領裝飾位置
+setAct({t:'combat',z:0});S.cm=null;assert.strictEqual(petScene(),'explore');S.cm={hp:1,e:'mob',g:[0,0]};assert.strictEqual(petScene(),'combat');S.cm=null;
 assert(ROCK.length===16&&CUP.length===16,'one point per frame');
 for(const [a,k] of [[{t:'hatch'},'hatch'],[{t:'skill',sk:'vit',id:0},'body'],[{t:'skill',sk:'heal',id:1},'heal'],[{t:'skill',sk:'wander',id:0},'wander'],[{t:'skill',sk:'craft',id:650},'coffee'],[{t:'skill',sk:'craft',id:600},'cook']]){setAct(a);assert.strictEqual(petScene(),k);}
 console.log('silhouette ok');
