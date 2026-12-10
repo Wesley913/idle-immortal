@@ -5,7 +5,7 @@ global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S;S.ul={gather:true,home:true,craft:true,combat:true,farm:true};const go=x=>clk({target:{closest:()=>({dataset:x})}});
 // attribute values: start 10, +2/layer, +10/breakthrough
-go({tab:'char'});let h=els.panel.innerHTML;['根骨','靈力','身法','神識','悟性','福緣'].forEach(k=>assert(h.includes(k),k));assert(h.includes('境界倍率 ×1'));
+go({tab:'char'});let h=els.panel.innerHTML;['根骨','靈力','身法','神識','悟性','福緣'].forEach(k=>assert(h.includes(k),k));assert(h.includes('境界倍率 ×1'));assert(!h.includes('NaN'),'no NaN before 奇功 is learned');
 // attributes follow the 屬性成長 table: start values, then per layer and per breakthrough by realm
 S.eq={w:null,a:null,t:null};S.realm=0;S.layer=1;assert(d.attr('gen')===10&&d.attr('wu')===100&&d.attr('fu')===60,'start');
 S.layer=4;assert(d.attr('gen')===19&&d.attr('ling')===22&&d.attr('wu')===100,'煉氣 layers');

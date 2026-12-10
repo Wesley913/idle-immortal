@@ -29,7 +29,7 @@ S.inv.qx=1;S.en.j=10;go({a:'use',i:'qx'});assert(S.en.j===60&&!S.inv.qx,'qx');
  assert(S.inv[o.i]===n0+4&&S.stones===st+Math.round(d.ITEMS[o.i].p*o.m),'sell one '+JSON.stringify([o,S.inv,S.stones-st,S.log[0]]));
  go({a:'bid',k:'0',n:'all'});assert(S.inv[o.i]===5&&o.n===0,'capped by order '+S.inv[o.i]);
  go({a:'bid',k:'0',n:'all'});assert(S.inv[o.i]===5,'order filled');
- go({tab:'market'});assert(els.panel.innerHTML.includes('收購')&&els.panel.innerHTML.includes('已收滿')&&/收購<span[^>]*>\d+ 分後換單/.test(els.panel.innerHTML),'bid countdown');
+ go({tab:'market'});assert(els.panel.innerHTML.includes('收購')&&els.panel.innerHTML.includes('已收滿')&&/收購<span[^>]*>(\d+ 小時 )?\d+ 分後換單/.test(els.panel.innerHTML),'bid countdown');
  const o2=b[1];go({tab:'bag'});S.inv[o2.i]=1;go({a:'sub',sk:'bag',g:'all'});assert(els.panel.innerHTML.includes('坊市收購中'),'ring hint');
  // nav dot while an order can be filled; selling from the ring fills the order first
  assert(els.tabs.innerHTML.includes('ndot'),'market dot');S.inv[o2.i]=o2.n+2;const want=o2.n;go({a:'sell',i:o2.i,n:'all'});assert(o2.n===0&&!S.inv[o2.i]&&S.log[0].m.includes('坊市收購 '+want),'ring sale fills bid '+S.log[0].m);
