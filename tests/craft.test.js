@@ -44,6 +44,9 @@ console.log('craft ok');
  d.S.en.j=50;go({a:'use',i:'cf'});go({a:'use',i:'cf'});assert(d.S.en.j===56&&!d.S.inv.cf,'drank two');}
 {const R=Math.random;d.S.rcp={coffee:1};d.S.inv={cb:2};Math.random=()=>0.05;go({a:'start',sk:'craft',id:'650'});d.advance(3100);Math.random=R;go({a:'stop'});
  assert(d.S.inv.cfx===1&&!d.S.inv.cf,'strong '+JSON.stringify(d.S.inv));d.S.en.j=10;go({a:'use',i:'cfx'});assert(d.S.en.j===40,'30 精');}
+// 飲品 sit in the 食物 tab, not 丹藥; their info (and 咖啡豆's) says where they come from
+{d.S.inv={cf:1,cfx:1,cola:1,yq:1};const ids=t=>d.bagIds(t).join();assert(ids('food')==='cf,cfx,cola'&&ids('pill')==='yq','drinks tab '+ids('food')+' | '+ids('pill'));
+ d.S.inv.cb=1;for(const i of ['cf','cfx','cola','cb']){go({a:'info',i});const h=els.modal.innerHTML;assert(h.includes('取得')&&!/undefined|NaN/.test(h),i+' info '+h);assert(h.includes('飲用')===(i!=='cb'),i+' button');go({a:'closeModal'});}}
 // 肥宅快樂水: a missed cast may hook one; it restores 氣, 精, 神 by 1 each
 {const R=Math.random;d.S.inv={};d.S.layer=10;d.S.xp.gather=1e9;go({a:'start',sk:'gather',id:'204'});
  {const q=[0.5,0.5,0.5,0.005];Math.random=()=>q.length?q.shift():0.5;d.advance(5500);}Math.random=R;go({a:'stop'});assert(d.S.inv.cola===1,'cola '+JSON.stringify(d.S.inv));
