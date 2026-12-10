@@ -190,8 +190,9 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.21';
+const VERSION='0.04.22';
 const PATCH_NOTES=[
+  ['0.04.22','2026-12-10',['靈寵派遣的精通經驗改為對齊目前大境界：照同類中對應境界 Tier 的招式計算（築基＝Tier 2，依此類推），仍給最低 Rank 招式','修正派遣 8 小時的精通最多只升一級、其餘經驗被丟掉的問題']],
   ['0.04.21','2026-12-10',['靈寵飽食度降得更慢：100 到 0 從 6 小時改為 12 小時（目前的飽食度不變）']],
   ['0.04.20','2026-12-09',['歷練的「劍道」改名為「鬥級」']],
   ['0.04.19','2026-12-09',['靈寵派遣新增「歷練」：每 10 秒一輪，從能去的最高區域隨機帶回靈草、礦材或戰利品其中一樣，並得體魄經驗；依同步率打折']],
@@ -1796,12 +1797,13 @@ function feedCard(){const f=petFull(),ks=feedable(),ok=canFeed(),no=ok?'':off(S.
       :'<button class="btn" data-a="wind" '+no+'>餵西北風 +'+WIND_FULL+'（靈氣 −'+fmt(Math.floor(S.qi*WIND_PCT))+'）</button>')+'</div></div>';}
 
 // 派遣（代練）：最多累積 8 小時，收穫時結算並召回；每輪 = 最高 Rank 招式的時長，得主技能經驗（與修煉的靈氣）照最高 Rank 招式，
-// 精通經驗給最低 Rank 招式，全部 × 同步率；煉體不耗材料；採集另得最高 Rank 招式的素材（儲物戒放不下就沒有）。派遣中加成照常、不能餵
+// 精通經驗給最低 Rank 招式，但量照目前大境界那一 Tier 的招式（經驗與時長，見 dpRef），全部 × 同步率；煉體不耗材料；採集另得最高 Rank 招式的素材（儲物戒放不下就沒有）。派遣中加成照常、不能餵
 const DP_MAX=8*3600e3, DP={med:{sk:'meditate',n:'修行・修煉',ok:a=>a.id<=S.realm},vit:{sk:'vit',n:'修行・煉體',ok:()=>isOpen('vit')},herb:{sk:'gather',n:'採集・靈草',ok:a=>a.grp==='靈草'&&isOpen('gather')},ore:{sk:'gather',n:'採集・礦材',ok:a=>a.grp==='礦材'&&isOpen('gather')},bug:{sk:'gather',n:'採集・養殖',ok:a=>a.grp==='養殖'&&isOpen('gather')},fight:{n:'歷練'}},
   // 歷練：每 DP_FIGHT 一輪，從能去的最高區域隨機帶回靈草／礦材／戰利品其中一樣，並得體魄經驗（數字暫定）
   DP_FIGHT=10000, dpZone=()=>dpActs('fight').pop(),
   dpActs=k=>k==='fight'?(isOpen('combat')?ZONES.filter(z=>lv('sword')>=z.lv&&S.realm>=z.rl):[]):SK[DP[k].sk].acts.filter(a=>a.lv<=lv(DP[k].sk)&&DP[k].ok(a)),
   dpPick=k=>{const A=dpActs(k),r=a=>mLv(DP[k].sk,a.id);return [A.reduce((b,a)=>r(a)>=r(b)?a:b),A.reduce((b,a)=>r(a)<r(b)?a:b)];},
+  dpRef=k=>{const g=dpActs(k)[0].grp;return SK[DP[k].sk].acts.filter(a=>a.grp===g)[S.realm];},
   dpK=()=>S.pet.dp.k||'med', dpLeft=()=>Math.min(DP_MAX,Date.now()-S.pet.dp.t),
   dpEarly=()=>{const p=dpLeft()/DP_MAX;return p<0.5?0.75:p<0.8?0.9:1;};
 function dispatch(k){if(S.pet.cur==null||S.pet.dp||!DP[k]||!dpActs(k).length||petFull()<=0)return;S.pet.dp={t:Date.now(),k};L(PETS[S.pet.cur][0]+'出門代練：'+DP[k].n,'good');}
@@ -1810,15 +1812,16 @@ function dpFight(){const P=S.pet,z=dpZone(),r=Math.floor(dpLeft()/DP_FIGHT),f=pe
   const x0=S.xp.vit;addXp('vit',z.xp*r*f);const got=[],lost=[];
   for(const id in c){const n=Math.floor(c[id]*f);if(n<1)continue;if(hasRoom(id)){addItem(id,n);got.push(ITEMS[id].n+' ×'+fmt(n));}else lost.push(ITEMS[id].n);}
   L(PETS[P.cur][0]+'代練歸來：'+got.concat('體魄經驗 +'+fmt(S.xp.vit-x0)).join('、')+(lost.length?'（儲物戒已滿，素材沒帶回）':''),'good');}
-function dpCollect(){const P=S.pet;if(P.cur==null||!P.dp)return;if(dpK()==='fight')return dpFight();const k=dpK(),sk=DP[k].sk,[hi,lo]=dpPick(k),f=Math.floor(dpLeft()/interval(sk,hi))*petSync()/100*dpEarly();P.dp=null;
-  const q0=S.qi;if(hi.qi)addQi(qiOf(hi)*f);addXp(sk,hi.xp*f);const m=xpN(lo.xp*f);mxAdd(sk,lo.id,m);const n=hi.out&&!hi.inp?Math.floor(f):0,got=n>0&&hasRoom(hi.out);if(got)addItem(hi.out,n);
+function dpCollect(){const P=S.pet;if(P.cur==null||!P.dp)return;if(dpK()==='fight')return dpFight();const k=dpK(),sk=DP[k].sk,[hi,lo]=dpPick(k),ref=dpRef(k),e=petSync()/100*dpEarly(),f=Math.floor(dpLeft()/interval(sk,hi))*e,fm=Math.floor(dpLeft()/interval(sk,ref))*e;P.dp=null;
+  const q0=S.qi;if(hi.qi)addQi(qiOf(hi)*f);addXp(sk,hi.xp*f);const m=xpN(ref.xp*fm),mx=S.mx[sk]||(S.mx[sk]={});mx[lo.id]=(mx[lo.id]||0)+m;// many rounds at once: mxAdd's one-level cap is per action
+  const n=hi.out&&!hi.inp?Math.floor(f):0,got=n>0&&hasRoom(hi.out);if(got)addItem(hi.out,n);
   L(PETS[P.cur][0]+'代練歸來：'+(S.qi>q0?'靈氣 +'+fmt(S.qi-q0)+'、':'')+(got?ITEMS[hi.out].n+' ×'+fmt(n)+'、':'')+lo.n+' 精通經驗 +'+fmt(m)+(n>0&&!got?'（儲物戒已滿，素材沒帶回）':''),'good');}
 function dpCard(){const P=S.pet,ks=Object.keys(DP).filter(k=>dpActs(k).length);if(!ks.length)return '';
-  if(!P.dp)return '<div class="card wide"><h3><span>派遣</span></h3><p style="font-size:12.5px">靈寵代你練功：主技能經驗照最高 Rank 招式、精通經驗給最低 Rank 招式（煉體不耗材料，採集另帶回最高 Rank 的素材；歷練從能去的最高區域帶回靈草、礦材或戰利品並得體魄經驗），收穫依同步率打折（100% 時等於自己練）。最多累積 8 小時，收穫時一併召回；進度未滿 50% 就召回收穫再 −25%、未滿 80% 再 −10%。派遣中加成照常，但不能餵食。</p>'
+  if(!P.dp)return '<div class="card wide"><h3><span>派遣</span></h3><p style="font-size:12.5px">靈寵代你練功：主技能經驗照最高 Rank 招式；精通經驗給最低 Rank 招式，數量對齊目前大境界（煉體不耗材料，採集另帶回最高 Rank 的素材；歷練從能去的最高區域帶回靈草、礦材或戰利品並得體魄經驗），收穫依同步率打折（100% 時等於自己練）。最多累積 8 小時，收穫時一併召回；進度未滿 50% 就召回收穫再 −25%、未滿 80% 再 −10%。派遣中加成照常，但不能餵食。</p>'
     +'<div class="push" style="gap:6px">'+ks.map(k=>'<button class="btn pri" data-a="dispatch" data-i="'+k+'" '+(petFull()<=0?off('餓肚子了，餵飽才肯出門'):'')+'>'+DP[k].n.split('・').pop()+'</button>').join('')+'</div></div>';
   const k=dpK(),left=dpLeft(),[hi,lo]=k==='fight'?[]:dpPick(k);
   return '<div class="card wide run"><h3><span>派遣・'+DP[k].n+'</span><span class="tag hi num">'+fmtLeft(left)+' / 8 小時</span></h3><div class="bar"><i style="width:'+left/DP_MAX*100+'%"></i></div>'
-    +'<p style="font-size:12.5px">'+(k==='fight'?'每 '+DP_FIGHT/1000+' 秒一輪：在「'+dpZone().n+'」隨機帶回靈草、礦材或戰利品其中一樣，並得體魄經驗。':'每 '+(interval(DP[k].sk,hi)/1000).toFixed(1)+' 秒一輪：「'+hi.n+'」的'+(hi.qi?'靈氣與':'')+(hi.out&&!hi.inp?'素材與':'')+NAME[DP[k].sk]+'經驗，精通經驗給「'+lo.n+'」。')+'</p>'
+    +'<p style="font-size:12.5px">'+(k==='fight'?'每 '+DP_FIGHT/1000+' 秒一輪：在「'+dpZone().n+'」隨機帶回靈草、礦材或戰利品其中一樣，並得體魄經驗。':'每 '+(interval(DP[k].sk,hi)/1000).toFixed(1)+' 秒一輪：「'+hi.n+'」的'+(hi.qi?'靈氣與':'')+(hi.out&&!hi.inp?'素材與':'')+NAME[DP[k].sk]+'經驗。精通經驗照'+REALMS[S.realm]+'的「'+dpRef(k).n+'」計算，給「'+lo.n+'」。')+'</p>'
     +''+(dpEarly()<1?'<p class="num" style="color:var(--warn)">現在召回收穫 −'+Math.round((1-dpEarly())*100)+'%</p>':'')+'<div class="push"><button class="btn pri" data-a="dpGet">收穫並召回</button></div></div>';}
 function buyEgg(i){const id='eg'+i;mkCheck();if(i!==S.mk.eg||!isOpen('pet')||S.pet.cur!=null||S.pet.h||eggN()||S.stones<PET_BUY||!hasRoom(id))return;S.stones-=PET_BUY;addItem(id,1);L('坊市購得'+PETS[i][2],'good');}
 // 名字下三條：同步率、親密度、飽食度
