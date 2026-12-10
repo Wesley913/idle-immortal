@@ -10,8 +10,7 @@ function scan(src,min=1){
   const html=(main.slice(0,a)+main.slice(b)).replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g,'');
   const lits=[...main.slice(a,b).matchAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g)].map(m=>m[0]).filter(s=>s[0]!=='/').map(s=>s.slice(1,-1));
   for(const s of [...lits,html])for(const t of s.split(/<[^>]*>|\$\{[^}]*\}/))if(zh(t)>=min)seg.add(t.trim());
-  // 收／突／鎖 are the badge glyphs themselves, so the legend keeps them
-  return [...seg].filter(s=>zh(trEN(s).replace(/^Tags: .*/,'')));
+  return [...seg].filter(s=>zh(trEN(s)));
 }
 module.exports={scan};
 if(require.main===module){const r=scan(fs.readFileSync(path.join(__dirname,'../../index.html'),'utf8'),+process.argv[2]||1);console.log(r.join('\n')+'\n'+r.length+' left');}
