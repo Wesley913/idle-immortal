@@ -58,7 +58,7 @@ small{color:var(--ink2)}
 .sub{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--tint2)}
 .go{flex:none;width:38px;height:38px;margin-left:8px;border:0;border-radius:50%;background:var(--tint0);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}.go .ic{margin:0;width:22px;height:22px}
 .go[aria-disabled=true]{opacity:.4;cursor:not-allowed}.go.on{background:var(--act);color:var(--on-act);animation:breathe2 2.4s ease-in-out infinite}@keyframes breathe2{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--act) 25%,transparent)}}.qb em{position:absolute;top:-4px;right:-2px;font-style:normal;font-size:10.5px;line-height:16px;min-width:16px;padding:0 3px;border-radius:999px;background:var(--accent);color:var(--card)}.qb.on{background:var(--act);color:var(--on-act)}
-.active canvas{display:block;width:128px;height:96px;background:var(--track);border-radius:8px}
+.active canvas{display:block;width:clamp(128px,40vw,192px);height:auto;aspect-ratio:4/3;background:var(--track);border-radius:8px}
 .enl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px}.en:first-child{grid-column:1/-1}
 .en{display:flex;align-items:center;gap:5px}
 .en small{font-size:12px;line-height:1;min-width:1.2em}
@@ -237,7 +237,7 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 'use strict';
 const VERSION='0.04.56';
 const PATCH_NOTES=[
-  ['0.04.56','2026-12-11',['洞府裡的天尊往右走時會轉身，不再倒退走；煉丹時面向丹爐','修行時天尊閉眼打坐']],
+  ['0.04.56','2026-12-11',['洞府裡的天尊往右走時會轉身，不再倒退走；煉丹時面向丹爐','修行時天尊閉眼打坐','頂部洞府畫面放大，手機上約大 25%']],
   ['0.04.55','2026-12-11',['頂部人物畫面改成像素洞府：修行時天尊走到蒲團，身邊靈氣光點上升；煉丹時走到丹爐旁，爐火變旺、冒火星；沒在做事時在洞府裡閒逛','天尊不做逐格動作，靠走到不同位置加特效表現；其他行動暫時維持剪影，之後逐一換成自己的場景','灰階主題下洞府轉成黑白、靜止；賽博主題下是夜裡的洞府']],
   ['0.04.53','2026-12-11',['底部狀態欄放不下時改排到下一行，「武運昌隆」等較長的狀態不再被切成「武運」']],
   ['0.04.52','2026-12-11',['武曲改為給狀態「武運昌隆」5 分鐘，跟丹藥一樣顯示在狀態欄，點一下看說明：期間歷練每次探索都遇本區首領，熱度滿時為稀有首領','武運昌隆依現實時間倒數，不戰鬥、離線也照樣倒數，用之前想清楚；再取用一顆加 5 分鐘，時間到會提醒「武運昌隆效力已盡」','歷練開放後任何時候都能取用；上一版點將還沒用完的時間直接轉成武運昌隆']],
