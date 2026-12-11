@@ -45,16 +45,20 @@ console.log('tanlang ok');
  assert(S.sh.lz===0&&S.stones===s0+v&&S.inv.p0===3&&S.inv.h0===5,'lz gives '+(S.stones-s0)+' vs '+v);
  S.sh.lz=1;S.inv={p0:1e9};const s1=S.stones;go({a:'pip',i:'lz'});go({a:'pip',i:'lz'});assert(S.stones===s1+d.qiMax(),'capped at qi cap');S.inv={};
  console.log('lucun (lz) ok');}
-// 武曲 (Tier 6): 點將 — usable only in 歷練; the next 探索 meets the zone 首領 (稀有首領 at full 熱度)
+// 武曲 (Tier 6): 點將 5 min — usable only in 歷練; while it lasts every 探索 meets the zone 首領 (稀有首領 at full 熱度); counts down only in 歷練
 {const S=d.S,R=Math.random;S.act=null;S.sh.wk=0;S.sh.wks=0;S.sh.wkp=0;S.ul.combat=1;d.advance(3600000);assert(S.sh.wk===1,'wk 1');
  go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===1&&!S.sh.wkp,'not in combat: kept');
  S.qi=1e9;S.hp=d.maxHp();S.cm=null;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};
- go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===0&&S.sh.wkp===1,'used');
+ go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===0&&S.sh.wkp===300000,'used: 5 min');
  S.sh.wk=1;go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===1,'already called: kept');
- Math.random=()=>0.999;d.explore();assert(S.cm&&S.cm.e==='boss'&&!S.sh.wkp,'boss at low heat '+(S.cm&&S.cm.e));
- S.cm=null;S.act.heat=100;S.sh.wkp=1;d.explore();assert(S.cm&&S.cm.e==='rare','rare at full heat');
+ Math.random=()=>0.999;d.explore();assert(S.cm&&S.cm.e==='boss'&&S.sh.wkp===300000,'boss at low heat '+(S.cm&&S.cm.e));
+ S.cm=null;d.explore();assert(S.cm&&S.cm.e==='boss','still boss on the next 探索');
+ S.cm=null;S.act.heat=100;d.explore();assert(S.cm&&S.cm.e==='rare','rare at full heat');
+ S.cm=null;S.act.heat=0;const left=S.sh.wkp;S.act=null;d.advance(60000);assert(S.sh.wkp===left,'paused outside 歷練');
+ S.sh.wkp=1000;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.advance(1000);assert(S.sh.wkp===0,'runs out in 歷練 '+S.sh.wkp);
  S.cm=null;d.explore();assert(!S.cm||S.cm.e==='mob','back to normal');Math.random=R;S.cm=null;S.act=null;
- S.ul.combat=0;S.sh.wk=1;go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===1,'combat closed: kept');
+ {const s=JSON.parse(JSON.stringify(S));s.sh.wkp=1;s.t=Date.now();d.boot(s);assert(d.S.sh.wkp===300000,'0.04.49 pending call becomes 5 min');d.S.sh.wkp=0;}
+ const S2=d.S;S2.ul.combat=0;S2.sh.wk=1;go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S2.sh.wk===1,'combat closed: kept');
  console.log('wuqu ok');}
 // 破軍 (Tier 7): 殺伐 switch — 戰鬥傷害 ×1.4, 暴擊率 +15% (cap 50%), 歷練 靈氣 per strike ×2; needs 歷練 open
 {const S=d.S;S.act=null;S.sh.sf=0;S.ul.combat=0;go({a:'sh',i:'sf'});assert(!S.sh.sf,'combat closed blocks');
