@@ -235,8 +235,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.64';
+const VERSION='0.04.65';
 const PATCH_NOTES=[
+  ['0.04.65','2026-12-11',['升層或突破成功時，頂部畫面裡的天尊身上爆出一輪金光，約 1.2 秒；灰階是白光，減少動態時不播']],
   ['0.04.64','2026-12-11',['修行時的靈氣加強：天尊身後兩層藍綠光暈輪流呼吸，腳下三圈漣漪往外擴散','靈氣光點分前後兩層直直往上飄，身後的暗而大、身前的亮並帶一點尾巴，原本的金色光點拿掉；灰階與減少動態時只留靜止的光暈和漣漪']],
   ['0.04.63','2026-12-11',['頂部洞府小框放大約兩成（寬度螢幕的 48%，最小 154、最大 230 像素），仍放在標題旁；手機上氣、精、神改成一行一條，比較好看清楚']],
   ['0.04.62','2026-12-11',['頂部洞府回到 0.04.58 的小框版排法：小方框放在標題旁，固定在上方的區塊變矮，下方資訊和按鈕更好看到；閒步文字、轉身、閉眼和轉場效果都保留']],
@@ -1231,7 +1232,7 @@ function stop(){S.act=null;S.cm=null;dirty=true;}
 function layerUp(){
   if(S.layer>=LMAX||S.realm>=TOP&&S.layer>=10||S.qi<layerCost())return;
   S.qi-=layerCost();S.layer++;if(S.realm>=TOP&&S.layer===10)(S.ms||(S.ms={})).top=Date.now();
-  L(S.layer<=10?'修為精進，踏入'+realmName()+'：'+gainTxt(AT_LAYER[S.realm]):'壓境修煉，達到'+realmName()+'，突破成功率 +5%','up');
+  L(S.layer<=10?'修為精進，踏入'+realmName()+'：'+gainTxt(AT_LAYER[S.realm]):'壓境修煉，達到'+realmName()+'，突破成功率 +5%','up');upFx();
 }
 // 天劫: every breakthrough from 築基 on starts with lightning you can only endure (no dodge, no pills).
 // Each strike hits 生命 and 靈氣: while qi covers a strike's qi cost (靈氣護體) the 生命 damage is halved,
@@ -1275,7 +1276,7 @@ function breakthrough(){
   bk={before:snap(),n:S.realm>=1?tribN():0,strikes:[],ch,res:''};
   if(S.realm>=1&&!tribulation()){bk.res='trib';bk.after=snap();return;}
   if(Math.random()*100<ch){
-    S.realm++;S.layer=1;S.hp=maxHp();(S.ms||(S.ms={}))[S.realm]=Date.now();L('突破成功，踏入'+REALMS[S.realm]+'！','up');bk.res='ok';}
+    S.realm++;S.layer=1;S.hp=maxHp();(S.ms||(S.ms={}))[S.realm]=Date.now();L('突破成功，踏入'+REALMS[S.realm]+'！','up');bk.res='ok';upFx();}
   else{S.hp=Math.max(1,Math.floor(maxHp()*0.3));L('突破失敗，靈氣潰散，身受重傷','bad');drainAll();bk.res='roll';}
   bk.after=snap();
 }
@@ -1578,16 +1579,29 @@ function drawRoom(c,k){
     else if(p.k===2){const a=Math.min(1,f*1.5);o.globalAlpha=a*.45;px(p.x,p.y+1,'#3fe0bd',1,2);o.globalAlpha=a;px(p.x,p.y,p.ph>3?'#c8fbff':'#9ff5e0');}}
   o.globalAlpha=1;RM.P=RM.P.filter(p=>p.a<p.life&&p.y<154);
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
-  const x=c.getContext('2d'),cx=Math.max(0,Math.min(192,Math.round(tx+34-64)));
+  const x=c.getContext('2d'),cx=Math.max(0,Math.min(192,Math.round(tx+34-64)));RM.cx=cx;
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 換修行方式時的轉場：像素方塊（每格 3 點，4×4 Bayer 次序）先把舊畫面一格格蓋成墨色，再一格格掀開新畫面，共 0.56 秒。灰階與減少動態時不做
 const PT={k:null,t0:0,old:null,pat:[]},PT_MS=560,PT_B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],ptQuiet=()=>theme==='gray'||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function ptPat(x,n){if(!PT.pat[n]){const t=document.createElement('canvas');t.width=t.height=12;const g=t.getContext('2d');g.fillStyle='#1d1a22';PT_B.forEach((b,i)=>{if(b<n)g.fillRect(i%4*3,(i>>2)*3,3,3);});PT.pat[n]=t;}return x.createPattern(PT.pat[n],'repeat');}
+// 升層、突破成功：天尊身上爆出一輪金光（約 1.2 秒）。先畫在 128×96 的小畫布再放大，維持像素感；灰階是白光，減少動態時不做
+const UP={t0:0,c:null},UP_MS=1200;
+function upFx(){UP.t0=rmStill()?0:Date.now();}
+function drawUp(c,rm,now){const p=(now-UP.t0)/UP_MS;if(!UP.t0||p>=1||p<0){UP.t0=0;return;}
+  if(!UP.c){UP.c=document.createElement('canvas');UP.c.width=128;UP.c.height=96;}
+  const o=UP.c.getContext('2d'),gr=theme==='gray',col=gr?'255,255,255':'255,214,110',ring=gr?'#f4f4f4':'#ffd76a',hi=gr?'#ffffff':'#fff3c4';
+  const X=rm?RM.tx+34-(RM.cx||0):64,Y=rm?61:53,e=1-(1-p)**3,fl=p<.12?p/.12:(1-p)/.88;
+  o.setTransform(1,0,0,1,0,0);o.globalAlpha=1;o.globalCompositeOperation='source-over';o.clearRect(0,0,128,96);
+  rmGlow(o,X,Y,16+12*e,20+12*e,col,.75*fl);// 身上的光
+  o.lineWidth=2;o.globalAlpha=(1-p)*.9;o.strokeStyle=ring;o.beginPath();o.ellipse(X,Y,6+52*e,5+40*e,0,0,7);o.stroke();// 一輪金光往外擴
+  if(p>.08){const q=(p-.08)/.92,f=1-(1-q)**3;o.lineWidth=1;o.globalAlpha=(1-q)*.8;o.strokeStyle=hi;o.beginPath();o.ellipse(X,Y,4+40*f,3+31*f,0,0,7);o.stroke();}
+  o.globalAlpha=1-p;o.fillStyle=hi;for(let i=0;i<12;i++){const a=i/12*6.283+.26,d=8+46*e;o.fillRect(Math.round(X+Math.cos(a)*d),Math.round(Y+Math.sin(a)*d*.78),1,1);}// 金點四散
+  const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.imageSmoothingEnabled=false;x.drawImage(UP.c,0,0,128,96,0,0,c.width,c.height);x.imageSmoothingEnabled=true;}
 function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene(),key=(ROOMK[k]?'r':'s')+k,now=Date.now();
   if(PT.k&&key!==PT.k&&!ptQuiet()){if(!PT.old){PT.old=document.createElement('canvas');PT.old.width=c.width;PT.old.height=c.height;}const g=PT.old.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(c,0,0);PT.t0=now;}
-  PT.k=key;if(!(ROOMK[k]&&drawRoom(c,k)))drawSil(c,k);
+  PT.k=key;const rm=ROOMK[k]&&drawRoom(c,k);if(!rm)drawSil(c,k);drawUp(c,rm,now);
   const p=(now-PT.t0)/PT_MS;if(!PT.t0||p>=1){PT.t0=0;return;}
   const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;
   if(p<.5){x.clearRect(0,0,c.width,c.height);x.drawImage(PT.old,0,0);}// 前半：舊畫面被蓋掉；後半：新畫面露出來
