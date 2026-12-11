@@ -238,8 +238,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.71';
+const VERSION='0.04.72';
 const PATCH_NOTES=[
+  ['0.04.72','2026-12-11',['採集礦材時，頂部畫框換成像素礦洞：天尊走到礦脈旁用指力點三下，每下礦石一閃、碎石噴出，第三下礦晶蹦出來飛進袖子，礦脈再慢慢長回來；礦有靈石、金礦、赤銅三種，油燈會閃、偶爾落塵','賽博是更暗的礦洞，礦晶發光；灰階與減少動態時天尊站定不動']],
   ['0.04.71','2026-12-11',['採集靈草時，頂部畫框換成山腳下的像素靈草田：天尊沿田埂走到長好的靈草旁停下，靈草發亮，葉子飛進袖子裡（袖裡乾坤），草縮回嫩芽再慢慢長回來；發青光的是靈草','賽博是夜裡的田，靈草微微發光；灰階與減少動態時天尊站定不動']],
   ['0.04.70','2026-12-11',['換修行方式時的轉場改成復古風：每次隨機挑一種，馬賽克溶解、百葉窗、圓圈收到天尊身上、老電視關機，不會連續兩次一樣','轉場放慢到 1 秒，格子對齊洞府的像素；灰階與減少動態時一樣不做']],
   ['0.04.69','2026-12-11',['神遊改在洞府裡打盹：天尊閉眼坐著，偶爾點一下頭；每 7.2 秒隨機換一段，可能在做夢（頭上冒雲泡泡，輪流夢到靈石、仙桃、雞腿、元寶），也可能打盹冒 z 字加鼻涕泡。灰階與減少動態時泡泡停在一格']],
@@ -1566,7 +1567,7 @@ function drawSil(c,k){
 }
 // 洞府像素場景：修行、煉丹、閒著時，頂部改畫洞府（img/room-dongfu.webp，320×180 格）與像素天尊（img/px-tz.webp，兩格 69×69：睜眼、閉眼）。原圖身子微微朝右（觀者右手邊），往左走時左右翻轉。
 // 一格放大 3 倍、不平滑，鏡頭 128×96 格跟著天尊。天尊不做逐格動作：走到該修行的位置，再出特效。其他行動仍用剪影，之後逐一換成自己的場景
-const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146,herb:150},rmIm={},
+const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mine:'mine'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146,herb:150,mine:150},rmIm={},
   RM={tx:150,goal:150,face:1,t:0,roamAt:0,P:[],cl:[{x:30,y:52},{x:62,y:66},{x:10,y:80}],off:null};
 const rmImg=n=>rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));
 // 柔和光暈：放射漸層壓成橢圓，放大後自然變成一圈圈像素色階
@@ -1641,8 +1642,51 @@ function drawHerbField(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
+// 挖礦：礦洞（img/mine-cave.webp，320×180）。六條礦脈分靈石（藍）、金礦（金）、赤銅（紅）；天尊走到長滿的礦脈旁用指力點三下，每下礦石一閃、碎石噴出、礦脈抖一下，第三下礦晶蹦出飛進袖子，礦脈留下空洞、約 16 秒長回來。油燈會閃、偶爾落塵。灰階與減少動態時站定不動
+const MC={tx:150,goal:150,face:1,want:1,ph:'walk',t0:0,tgt:-1,oi:0,hits:0,C:[],M:[],D:[],O:[]},MC_ORDER=[1,2,4,0,3,5],
+  MC_PAL=[['#7fd8ff','#3f9fd0','#c8f2ff','127,216,255'],['#f0c75a','#b8892c','#fff0b0','240,199,90'],['#e8806a','#a8483a','#ffc4b0','232,128,106']];
+[[48,114,0],[86,106,1],[152,116,0],[184,108,2],[238,114,1],[272,106,0]].forEach(([x,y,k],i)=>MC.O.push({x,y,k,g:.7+i*.06,hit:0,sh:0}));
+function mcOre(px,o,e,t,calm){const [c,dk,hi]=MC_PAL[e.k],x=e.x+(e.sh?(Math.round(t*40)%2?1:-1):0),y=e.y;
+  px(x-9,y-3,'#2f2b36',19,12);px(x-7,y-5,'#2f2b36',14,2);px(x-6,y+9,'#2f2b36',12,2);px(x-9,y-3,'#26222c',19,1);// 礦脈的洞
+  const n=e.g<.25?0:e.g<.5?1:e.g<.75?2:e.g<1?3:4,sh=[[-2,-4,4,11],[-6,0,3,7],[3,-1,3,9],[6,3,2,5]];
+  for(let i=0;i<n;i++){const [dx,dy,w,h]=sh[i];px(x+dx,y+dy+1,dk,w,h-1);px(x+dx,y+dy+1,c,w-1,h-2);px(x+dx+(w>>1),y+dy,c);px(x+dx,y+dy+1,hi,1,Math.max(1,h-5));}// 尖頂礦晶
+  if(n===0&&e.g>.1)px(x-1,y+4,dk,3,3);
+  if(n===4&&!calm&&Math.sin(t*1.7+e.x)>.92)px(x,y-5,'#ffffff');
+  if(e.hit>0){o.globalAlpha=e.hit;px(x-8,y-5,'#ffffff',17,15);o.globalAlpha=1;}}
+function drawMineCave(c){
+  const bg=rmImg('mine-cave'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
+  const live=theme!=='gray',calm=!live||rmStill(),now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000);RM.t=now;RM.m='mine';
+  if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
+  const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},O=MC.O;
+  if(calm){MC.tx=MC.goal=150;MC.face=1;MC.ph='walk';MC.tgt=-1;MC.C=[];MC.M=[];MC.D=[];for(const e of O){e.g=1;e.hit=0;e.sh=0;}}
+  else{for(const e of O){if(e.g<1)e.g=Math.min(1,e.g+dt/16);e.hit=Math.max(0,e.hit-dt*5);}
+    if(MC.ph==='walk'){if(MC.tgt<0){for(let j=0;j<MC_ORDER.length;j++){const i=MC_ORDER[(MC.oi+j)%MC_ORDER.length];if(O[i].g>=1){MC.oi=(MC.oi+j+1)%MC_ORDER.length;MC.tgt=i;const x=O[i].x;MC.goal=x>=70?x-60:x-8;MC.want=x>=70?1:-1;break;}}}
+      const d=MC.goal-MC.tx,sp=30*dt;if(Math.abs(d)>.5){MC.face=Math.sign(d);MC.tx+=Math.abs(d)<=sp?d:Math.sign(d)*sp;}
+      else if(MC.tgt>=0){MC.tx=MC.goal;MC.face=MC.want;MC.ph='mine';MC.t0=t;MC.hits=0;}}
+    else{const p=t-MC.t0,e=O[MC.tgt];e.sh=p>.4&&p<1.8&&(p-.5)%.5<.12?1:0;// 點三下：一閃、碎石、抖
+      if(MC.hits<3&&p>.5+MC.hits*.5){MC.hits++;e.hit=1;for(let i=0;i<5;i++)MC.C.push({x:e.x,y:e.y+1,vx:(MC.face>0?-1:1)*(4+Math.random()*16)*(Math.random()<.3?-1:1),vy:-10-Math.random()*16,t0:t,c:Math.random()<.5?'#77708a':'#5d5769'});
+        if(MC.hits===3){e.g=.05;for(let i=0;i<4;i++)MC.M.push({x:e.x,y:e.y,t0:t+.15+i*.1,k:e.k});}}
+      if(p>2.6||p<0){MC.ph='walk';MC.tgt=-1;e.sh=0;}}
+    if(Math.random()<dt*.8)MC.D.push({x:20+Math.random()*280,y:62,v:6+Math.random()*6,t0:t});}
+  o.globalCompositeOperation='source-over';o.globalAlpha=1;o.drawImage(bg,0,0);
+  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 賽博：更暗的礦洞
+  for(const x of [58,250])rmGlow(o,x,78,34,34,'255,200,110',calm?.3:.26+.06*Math.sin(t*9+x)+(Math.random()<.05?.05:0));// 油燈光暈
+  for(const e of O){mcOre(px,o,e,t,calm);if(e.g>=1&&(theme==='cyber'||e.k===0))rmGlow(o,e.x,e.y+2,theme==='cyber'?12:8,theme==='cyber'?12:8,MC_PAL[e.k][3],theme==='cyber'?.35:.18);}
+  const tx=Math.round(MC.tx),moving=MC.ph==='walk'&&Math.abs(MC.goal-MC.tx)>.5,tap=MC.ph==='mine'&&O[MC.tgt]&&O[MC.tgt].hit>.6;
+  RM.spr={sx:0,x:tx,y:81-(moving&&Math.floor(now/180)%2?1:0)+(tap?1:0),face:MC.face};
+  o.save();o.translate(tx+(MC.face<0?69:0),RM.spr.y);o.scale(MC.face,1);o.drawImage(tz,0,0,69,69,0,0,69,69);o.restore();
+  MC.C=MC.C.filter(q=>{const a=t-q.t0;if(a>.7||a<0)return false;px(q.x+q.vx*a,Math.min(147,q.y+q.vy*a+60*a*a),q.c);return true;});// 碎石
+  MC.M=MC.M.filter(m=>{const q=(t-m.t0)/.8;if(q<0)return true;if(q>1)return false;const ex=MC.tx+(MC.face<0?37:32),x=m.x+(ex-m.x)*q,y=m.y+(122-m.y)*q-Math.sin(q*Math.PI)*12;
+    o.globalAlpha=q>.85?(1-q)/.15:1;const P=MC_PAL[m.k];px(x,y,P[1],3,3);px(x,y,P[0],2,2);px(x,y,P[2]);o.globalAlpha=1;return true;});// 礦晶飛進袖子
+  MC.D=MC.D.filter(p=>{const q=t-p.t0;if(q>6||q<0)return false;o.globalAlpha=.35;px(p.x+Math.sin(q*2+p.x)*2,p.y+p.v*q,'#b9b2c6');o.globalAlpha=1;return true;});// 落塵
+  if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
+  const x=c.getContext('2d'),cx=Math.max(0,Math.min(192,Math.round(MC.tx+34-64)));RM.cx=cx;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  return true;
+}
 function drawRoom(c,k){
   if(ROOMK[k]==='herb')return drawHerbField(c);
+  if(ROOMK[k]==='mine')return drawMineCave(c);
   const room=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!room.naturalWidth||!tz.naturalWidth)return false;
   const m=ROOMK[k],live=theme!=='gray',now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000),R=(a,b)=>a+Math.random()*(b-a);RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
