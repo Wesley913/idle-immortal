@@ -58,7 +58,7 @@ small{color:var(--ink2)}
 .sub{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--tint2)}
 .go{flex:none;width:38px;height:38px;margin-left:8px;border:0;border-radius:50%;background:var(--tint0);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}.go .ic{margin:0;width:22px;height:22px}
 .go[aria-disabled=true]{opacity:.4;cursor:not-allowed}.go.on{background:var(--act);color:var(--on-act);animation:breathe2 2.4s ease-in-out infinite}@keyframes breathe2{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--act) 25%,transparent)}}.qb em{position:absolute;top:-4px;right:-2px;font-style:normal;font-size:10.5px;line-height:16px;min-width:16px;padding:0 3px;border-radius:999px;background:var(--accent);color:var(--card)}.qb.on{background:var(--act);color:var(--on-act)}
-.active canvas{display:block;width:clamp(154px,48vw,230px);height:auto;aspect-ratio:4/3;background:var(--track);border-radius:8px}@media(max-width:520px){.active .enl{grid-template-columns:1fr;gap:5px}}
+.active canvas{display:block;width:clamp(154px,58vw,270px);height:auto;aspect-ratio:4/3;background:var(--track);border-radius:8px}@media(max-width:520px){.active .enl{grid-template-columns:1fr;gap:5px}.brand h1:not(.long):not(.xl){font-size:16px}}
 .enl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px}.en:first-child{grid-column:1/-1}
 .en{display:flex;align-items:center;gap:5px}
 .en small{font-size:12px;line-height:1;min-width:1.2em}
@@ -118,6 +118,7 @@ html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 0 6px}
 .head h2{font-size:18px;font-weight:480;letter-spacing:.3px;margin:0}
+.skl{display:flex;align-items:center;gap:8px;margin:6px 2px 8px;font-size:13px;color:var(--ink2)}.skl h2{font:inherit;font-weight:500;margin:0;white-space:nowrap}.skl .bar{flex:1;height:4px;min-width:40px}.skl small{flex:none;font-size:12.5px}
 .grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
 @media(min-width:768px){.grid{grid-template-columns:1fr 1fr}}
 .card{background:var(--surface);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -235,8 +236,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.66';
+const VERSION='0.04.67';
 const PATCH_NOTES=[
+  ['0.04.67','2026-12-11',['技能頁上方的技能名稱、等級和經驗條縮成一行小字加細條，騰出空間；頂部動畫框放大約兩成（手機上約 198 → 240 點寬），標題字在手機上略縮']],
   ['0.04.66','2026-12-11',['升層金光改成「金身顯現」：升層或突破成功時，天尊全身金色描邊、身子一閃一閃泛成金色，光點往上飄，最後頭頂一亮，約 1.8 秒；剪影畫面是剪影染金，灰階是白光，減少動態時不播']],
   ['0.04.65','2026-12-11',['升層或突破成功時，頂部畫面裡的天尊身上爆出一輪金光，約 1.2 秒；灰階是白光，減少動態時不播']],
   ['0.04.64','2026-12-11',['修行時的靈氣加強：天尊身後兩層藍綠光暈輪流呼吸，腳下三圈漣漪往外擴散','靈氣光點分前後兩層直直往上飄，身後的暗而大、身前的亮並帶一點尾巴，原本的金色光點拿掉；灰階與減少動態時只留靜止的光暈和漣漪']],
@@ -1698,8 +1700,10 @@ function xpBar(sk){
   const pct=l>=99?100:Math.min(100,cur/need*100);
   return '<div class="bar" style="margin-top:6px"><i data-k="x'+sk+'" style="width:'+pct+'%"></i></div><small class="num">'+(l>=99?'已滿級':fmt(cur)+' / '+fmt(need)+' 經驗')+'</small>';
 }
+// one slim line: title + Lv, thin XP bar, numbers (v0.04.67, frees room for a bigger top frame)
 function skillHead(sk){
-  return '<div class="head"><h2>'+icf(sk)+SK[sk].n+'</h2><span class="num">Lv '+lv(sk)+' / 99</span></div>'+xpBar(sk);
+  const l=lv(sk),cur=S.xp[sk]-lvXp[l],need=l>=99?1:lvXp[l+1]-lvXp[l],pct=l>=99?100:Math.min(100,cur/need*100);
+  return '<div class="skl"><h2>'+SK[sk].n+' <span class="num">Lv '+l+'</span></h2><div class="bar"><i data-k="x'+sk+'" style="width:'+pct+'%"></i></div><small class="num">'+(l>=99?'已滿級':fmt(cur)+' / '+fmt(need))+'</small></div>';
 }
 // title button that folds a card; state in mdOpen[key]
 const foldH=(key,title,tag)=>'<h3><button class="nm" data-a="md" data-i="'+key+'" aria-expanded="'+!!mdOpen[key]+'">'+title+(mdOpen[key]?' ▴':' ▾')+'</button>'+(tag||'')+'</h3>';
