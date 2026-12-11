@@ -238,8 +238,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.69';
+const VERSION='0.04.70';
 const PATCH_NOTES=[
+  ['0.04.70','2026-12-11',['換修行方式時的轉場改成復古風：每次隨機挑一種，馬賽克溶解、百葉窗、圓圈收到天尊身上、老電視關機，不會連續兩次一樣','轉場放慢到 1 秒，格子對齊洞府的像素；灰階與減少動態時一樣不做']],
   ['0.04.69','2026-12-11',['神遊改在洞府裡打盹：天尊閉眼坐著，偶爾點一下頭；每 7.2 秒隨機換一段，可能在做夢（頭上冒雲泡泡，輪流夢到靈石、仙桃、雞腿、元寶），也可能打盹冒 z 字加鼻涕泡。灰階與減少動態時泡泡停在一格']],
   ['0.04.68','2026-12-11',['數值放大：每個大境界的生命、傷害、防禦倍率從 ×1.6 改為 ×4，第 1 到 10 層每層再 ×1.12；渡劫期圓滿的生命約 17 億、傷害約 3.6 億、靈氣上限超過 1 兆','靈氣改為每個大境界 ×12：修煉所得、各種消耗與突破所需一起放大，每個境界要花的時間不變','妖獸、丹藥回復與天劫跟著放大；同境界同層數時打一隻妖獸掉的生命比例和之前一樣','境界壓制併入新的境界倍率：比妖獸高一個大境界時，傷害約 ×2.4、每次挨打掉的生命比例約剩四分之一，和之前相同','大數字改用萬、億、兆顯示（英文版仍是 K、M、B、T）','突破成功時列出生命、傷害、靈氣上限的前後數字與倍數，新數字會一路跳上去；傷害數字越大字越大','舊存檔會自動換算現有的靈氣與生命']],
   ['0.04.67','2026-12-11',['技能頁上方的技能名稱、等級和經驗條縮成一行小字加細條，騰出空間；頂部動畫框放大約兩成（手機上約 198 → 240 點寬），標題字在手機上略縮']],
@@ -1645,9 +1646,25 @@ function drawRoom(c,k){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
-// 換修行方式時的轉場：像素方塊（每格 3 點，4×4 Bayer 次序）先把舊畫面一格格蓋成墨色，再一格格掀開新畫面，共 0.56 秒。灰階與減少動態時不做
-const PT={k:null,t0:0,old:null,pat:[]},PT_MS=560,PT_B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],ptQuiet=()=>theme==='gray'||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-function ptPat(x,n){if(!PT.pat[n]){const t=document.createElement('canvas');t.width=t.height=12;const g=t.getContext('2d');g.fillStyle='#1d1a22';PT_B.forEach((b,i)=>{if(b<n)g.fillRect(i%4*3,(i>>2)*3,3,3);});PT.pat[n]=t;}return x.createPattern(PT.pat[n],'repeat');}
+// 換修行方式時的轉場：每次隨機挑一種復古轉場（馬賽克溶解、百葉窗、圓圈收合、老電視關機），共 1 秒，前半收掉舊畫面、後半打開新畫面。都對齊洞府的像素格（128×96 的一格 = 畫布 3 點）。灰階與減少動態時不做
+const PT={k:null,t0:0,fx:'',old:null,nw:null,lo:null},PT_MS=1000,PT_FX=['mosaic','blinds','iris','crt'],PT_INK='#1d1a22',ptQuiet=()=>theme==='gray'||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function ptCv(key,w,h){let v=PT[key];if(!v){v=PT[key]=document.createElement('canvas');}if(v.width!==w||v.height!==h){v.width=w;v.height=h;}const g=v.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;return [v,g];}
+function ptDraw(x,c,p,rm){const W=c.width,H=c.height,k=W/128,half=p<.5,q=half?p*2:(p-.5)*2,e=half?q:1-q;
+  let src=PT.old;if(!half){const [v,g]=ptCv('nw',W,H);g.clearRect(0,0,W,H);g.drawImage(c,0,0);src=v;}// 後半：把剛畫好的新畫面拿來打開
+  x.imageSmoothingEnabled=false;x.globalAlpha=1;x.fillStyle=PT_INK;
+  if(PT.fx==='mosaic'){const b=[1,2,4,8,16][Math.min(4,Math.floor(e*5))],w=Math.ceil(128/b),h=Math.ceil(96/b),[v,g]=ptCv('lo',w,h);
+    g.clearRect(0,0,w,h);g.drawImage(src,0,0,W,H,0,0,w,h);x.clearRect(0,0,W,H);x.drawImage(v,0,0,w,h,0,0,w*b*k,h*b*k);
+    if(e>.6){x.globalAlpha=Math.min(1,Math.floor((e-.6)/.4*3+1)/3*.9);x.fillRect(0,0,W,H);x.globalAlpha=1;}}// 糊成大格子再暗下
+  else if(PT.fx==='blinds'){if(half){x.clearRect(0,0,W,H);x.drawImage(src,0,0);}const n=Math.ceil(e*8);// 每條 8 格，橫線一格格拉下
+    for(let y=0;y<96;y+=8)x.fillRect(0,(half?y:y+8-n)*k,W,n*k);}
+  else if(PT.fx==='iris'){if(half){x.clearRect(0,0,W,H);x.drawImage(src,0,0);}const s=RM.spr,cx=rm&&s?s.x+(s.face<0?37:32)-(RM.cx||0):64,cy=rm?55:48,r=Math.round((1-e)*136/4)*4,[v,g]=ptCv('lo',128,96);
+    g.fillStyle=PT_INK;g.fillRect(0,0,128,96);g.globalCompositeOperation='destination-out';
+    for(let y=0;y<96;y+=2)for(let i=0;i<128;i+=2)if(Math.hypot(i+1-cx,y+1-cy)<r)g.fillRect(i,y,2,2);g.globalCompositeOperation='source-over';
+    x.drawImage(v,0,0,128,96,0,0,W,H);}// 圓圈收到天尊身上再打開
+  else{x.fillStyle='#0b0a0d';x.fillRect(0,0,W,H);if(e<.7){const h=Math.max(1,Math.round(96*(1-e/.7)));const y=(96-h>>1)*k;// 老電視：壓成一條線，再縮成一點
+      x.drawImage(src,0,0,W,H,0,y,W,h*k);if(e>.45){x.fillStyle='rgba(255,255,255,'+((e-.45)/.25*.8)+')';x.fillRect(0,y,W,h*k);}}
+    else{const w=Math.max(2,Math.round(128*(1-(e-.7)/.3)));x.fillStyle='#f4f1ea';x.fillRect((128-w>>1)*k,47*k,w*k,2*k);}}
+  x.imageSmoothingEnabled=true;}
 // 升層、突破成功：天尊身上爆出一輪金光（約 1.2 秒）。先畫在 128×96 的小畫布再放大，維持像素感；灰階是白光，減少動態時不做
 const UP={t0:0,c:null,g:null,h:null},UP_MS=1800;
 function upFx(){UP.t0=rmStill()?0:Date.now();}
@@ -1675,12 +1692,10 @@ function drawUp(c,rm,now){const p=(now-UP.t0)/UP_MS;if(!UP.t0||p>=1||p<0){UP.t0=
     for(let i=0;i<8;i++){const a=i/8*6.283+.4,d=3+13*f;o.fillRect(Math.round(X+Math.cos(a)*d),Math.round(H+2+Math.sin(a)*d*.5-5*f),1,1);}}
   x.globalAlpha=1;x.drawImage(UP.c,0,0,128,96,0,0,c.width,c.height);x.imageSmoothingEnabled=true;}
 function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene(),key=(ROOMK[k]?'r':'s')+k,now=Date.now();
-  if(PT.k&&key!==PT.k&&!ptQuiet()){if(!PT.old){PT.old=document.createElement('canvas');PT.old.width=c.width;PT.old.height=c.height;}const g=PT.old.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(c,0,0);PT.t0=now;}
+  if(PT.k&&key!==PT.k&&!ptQuiet()){const [v,g]=ptCv('old',c.width,c.height);g.clearRect(0,0,c.width,c.height);g.drawImage(c,0,0);PT.t0=now;const f=PT_FX.filter(n=>n!==PT.fx);PT.fx=f[Math.floor(Math.random()*f.length)];}// 不連續兩次用同一種
   PT.k=key;const rm=ROOMK[k]&&drawRoom(c,k);if(!rm)drawSil(c,k);drawUp(c,rm,now);
   const p=(now-PT.t0)/PT_MS;if(!PT.t0||p>=1){PT.t0=0;return;}
-  const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;
-  if(p<.5){x.clearRect(0,0,c.width,c.height);x.drawImage(PT.old,0,0);}// 前半：舊畫面被蓋掉；後半：新畫面露出來
-  const n=p<.5?Math.ceil(p*32):16-Math.floor((p-.5)*32);if(n>0){x.fillStyle=ptPat(x,Math.min(16,n));x.fillRect(0,0,c.width,c.height);}
+  const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';ptDraw(x,c,p,rm);
 }
 /* ---------- 角色頁的動態立繪：一張透明圖（img/tz.webp）用 WebGL 網格變形讓它動；不支援時留著 portrait.webp ---------- */
 // 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素
