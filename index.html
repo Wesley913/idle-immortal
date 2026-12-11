@@ -147,6 +147,7 @@ html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 .tag.hi{background:var(--act);color:var(--on-act)}
 .wide{grid-column:1/-1}
 .dlg.zap{animation:zap .6s ease-out}
+.tbcv{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;border-radius:10px;margin:6px 0 8px;background:#000}
 @keyframes zap{0%{background:var(--gold-b);transform:translateX(-4px)}20%{transform:translateX(4px)}40%{transform:translateX(-2px)}100%{background:var(--card);transform:none}}
 .q1{color:var(--act);font-weight:600}.q2{color:var(--gold-a);font-weight:700}
 .stl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.stl small{color:var(--ink2);margin-right:2px}
@@ -238,8 +239,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.83';
+const VERSION='0.04.84';
 const PATCH_NOTES=[
+  ['0.04.84','2026-12-12',['天劫改成像素演出：烏雲聚攏，一道道天雷劈向天尊，有靈氣時一圈光罩先擋、靈氣用完光罩碎掉','突破成功雲散、金光照下來；天劫未過黑臉爆炸頭冒煙倒地；突破失敗靈氣四散頭上冒星星，靈氣一直夠的話再加圈圈眼','靈氣不夠擋一雷時，天雷那行不再誤寫成「靈氣護體」']],
   ['0.04.83','2026-12-12',['英文版沒取道號時的稱呼改成 Nameless（原本 Nameless Venerable）']],
   ['0.04.82','2026-12-12',['沒取道號時先稱你為「無名天尊」（登入頁問候、標題樣式預覽、設定頁）','離開滿 2 小時（原本 8 小時）再回來就先看到登入頁的存檔摘要與閉關收穫；離線收益仍最多結算 8 小時','設定頁「重新開始」確認後會清除存檔，回到第一次進入的登入頁（取道號、挑標題、匯入），按「進入洞府」前不存檔']],
   ['0.04.81','2026-12-12',['煮咖啡時，頂部畫框換成像素洞府：天尊旁邊小几上一台手搖磨豆機和手沖架，細嘴手沖壺懸在半空。兩顆豆子掉進磨豆機、把手自己轉，咖啡粉飛進濾杯，壺嘴一道細水注下去，咖啡一滴滴落進白瓷杯、冒熱氣，煮好變成外帶杯飛進袖子，飄「+1」','真的煮出特濃咖啡時，下一杯演特濃：咖啡更深、杯口金色泡沫、外帶杯多一圈金邊','灰階與減少動態時停在注水的那一刻','場景補完到此全部換成像素場景']],
@@ -1294,10 +1296,10 @@ function tribPreview(){const n=tribN(),qc=tribQi(),left=Math.max(0,S.qi-breakCos
 function drainAll(){S.en={j:0,q:0,s:0};updCond();L('氣精神耗盡','bad');}
 function tribulation(){
   const n=tribN(),qc=tribQi(),q0=S.qi;let i=0;
-  for(;i<n;i++){const d=Math.round(tribHit()*(0.8+Math.random()*0.4));
+  for(;i<n;i++){const d=Math.round(tribHit()*(0.8+Math.random()*0.4)),sh=S.qi>=qc;// sh: 靈氣護體 covers this strike
     S.en.s=Math.max(0,S.en.s-2);
-    if(S.qi>=qc){S.qi-=qc;S.hp-=Math.round(d/2);}else{S.qi=0;S.hp-=d;}
-    if(bk)bk.strikes.push({hp:Math.max(0,S.hp),qi:S.qi});
+    if(sh){S.qi-=qc;S.hp-=Math.round(d/2);}else{S.qi=0;S.hp-=d;}
+    if(bk)bk.strikes.push({hp:Math.max(0,S.hp),qi:S.qi,sh});
     if(S.hp<=0)break;}
   const lost='，靈氣 −'+fmt(q0-S.qi);
   if(i<n){const drop=Math.min(3,S.layer-1);S.layer-=drop;S.hp=Math.max(1,Math.floor(maxHp()*0.1));
@@ -1331,7 +1333,7 @@ function cuRoll(){const els=[...document.querySelectorAll('#modal [data-cu]')],t
   const tick=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);for(const el of els){const [a,c]=el.dataset.cu.split(',').map(Number);el.textContent=fmt(a+(c-a)*e);}if(p<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);}
 // replay: one strike every 600 ms, then the result; gray theme / reduced motion / tests jump to the end
 function showBreak(){
-  if(!bk)return;const b=bk,B=b.before,A=b.after,n=b.n;clearTimeout(bkTimer);
+  if(!bk)return;const b=bk,B=b.before,A=b.after,n=b.n;clearTimeout(bkTimer);TB.b=null;TB.t0=-1e9;TB.FX=[];TB.BL=[];TB.last=-1;
   const still=window.__TEST||theme==='gray'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   const at=k=>k>0?b.strikes[k-1]:{hp:B.hp,qi:B.qi},qd=Math.max(B.qm,B.qi);
   const bars=k=>{const st=at(k);
@@ -1339,24 +1341,109 @@ function showBreak(){
       +'<p class="num">靈氣 '+fmt(st.qi)+' / '+fmt(B.qm)+'</p><div class="bar qi"><i style="width:'+Math.min(100,st.qi/qd*100)+'%"></i></div>';};
   // what this strike took, shown under the counter
   const hitLine=k=>{if(!k)return '天雷將至⋯⋯';const p=at(k-1),c=at(k),dq=p.qi-c.qi;
-    return '生命 −'+fmt(p.hp-c.hp)+(dq>0?'，靈氣 −'+fmt(dq)+'（靈氣護體）':'，靈氣耗盡，全額承受');};
+    return '生命 −'+fmt(p.hp-c.hp)+((c.sh!=null?c.sh:dq>0)?'，靈氣 −'+fmt(dq)+'（靈氣護體）':'，靈氣耗盡，全額承受');};
   const row=(k,v)=>'<li>'+k+'　<b class="num">'+v+'</b></li>';
   // old → new (×gain); data-cu lets cuRoll() count the new number up from the old one
   const grow=(a,c)=>fmt(a)+' → <span data-cu="'+Math.floor(a)+','+Math.floor(c)+'">'+fmt(c)+'</span>'+(a>0&&c>a?' <small class="gain">×'+fmt1(c/a)+'</small>':'');
+  const cvh=n?'<canvas id="tbcv" class="tbcv" width="320" height="240" role="img" aria-label="天雷劈向天尊"></canvas>':'';
   const end=()=>{let h;const was=bkPlaying;bkPlaying=false;if(was){toasts.forEach(x=>x.t=Date.now());drawToasts();}
-    if(b.res==='ok')h='<h3>突破成功！踏入'+REALMS[A.realm]+'</h3><ul class="bkup">'+row('生命上限',grow(B.mh,A.mh))+row('傷害上限',grow(B.mt,A.mt))+row('靈氣上限',grow(B.qm,A.qm))+row('屬性',gainTxt(AT_BREAK[A.realm]))+'</ul>';
-    else if(b.res==='trib')h='<h3>天劫未過，不支倒地</h3><ul>'+row('承受天雷',b.strikes.length+' / '+n+' 道')+row('修為',REALMS[B.realm]+' '+layerName(B.layer)+' → '+layerName(A.layer))+row('氣精神','耗盡（疲憊、恍神、神識受損）')+'</ul>';
-    else h='<h3>突破失敗</h3><ul>'+(n?row('天劫','已扛過 '+n+' 道'):'')+row('成功率',b.ch+'%，未能突破')+row('生命','降至 '+fmt(A.hp))+row('氣精神','耗盡（疲憊、恍神、神識受損）')+'</ul>';
+    if(b.res==='ok')h='<h3>突破成功！踏入'+REALMS[A.realm]+'</h3>'+cvh+'<ul class="bkup">'+row('生命上限',grow(B.mh,A.mh))+row('傷害上限',grow(B.mt,A.mt))+row('靈氣上限',grow(B.qm,A.qm))+row('屬性',gainTxt(AT_BREAK[A.realm]))+'</ul>';
+    else if(b.res==='trib')h='<h3>天劫未過，不支倒地</h3>'+cvh+'<ul>'+row('承受天雷',b.strikes.length+' / '+n+' 道')+row('修為',REALMS[B.realm]+' '+layerName(B.layer)+' → '+layerName(A.layer))+row('氣精神','耗盡（疲憊、恍神、神識受損）')+'</ul>';
+    else h='<h3>突破失敗</h3>'+cvh+'<ul>'+(n?row('天劫','已扛過 '+n+' 道'):'')+row('成功率',b.ch+'%，未能突破')+row('生命','降至 '+fmt(A.hp))+row('氣精神','耗盡（疲憊、恍神、神識受損）')+'</ul>';
     if(was){forceP=true;render();}
-    $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true">'+h+'<button class="btn pri" data-a="closeModal">'+(b.res==='ok'?'好':'知道了')+'</button></div>';if(b.res==='ok'&&!still)cuRoll();};
-  const frame=k=>{
-    $('modal').innerHTML='<div class="dlg'+(k?' zap':'')+'" role="dialog" aria-modal="true"><h3>天劫降臨</h3><p class="num" aria-live="polite"><b>'+(k?'第 '+k+' / '+n+' 道天雷':n+' 道天雷')+'</b>　'+hitLine(k)+'</p>'+bars(k)+'<div class="push"><button class="btn" data-a="bkSkip">略過</button></div></div>';
+    $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true">'+h+'<button class="btn pri" data-a="closeModal">'+(b.res==='ok'?'好':'知道了')+'</button></div>';if(b.res==='ok'&&!still)cuRoll();
+    // 天劫畫面接著演結局（略過的話直接從結局開始）；靜止時只畫結局一格，圖還沒載好就稍後再畫
+    if(n){TB.b=b;if(still){let tries=0;const once=()=>{if(TB.b===b&&!drawTrib($('tbcv'),b,0,true)&&++tries<20)setTimeout(once,150);};once();}
+      else{const te=tbTE(b);if((performance.now()-TB.t0)/1000<te)TB.t0=performance.now()-te*1000;if(!TB.raf)TB.raf=requestAnimationFrame(tbLoop);}}};
+  const frame=k=>{const tx='<p class="num" aria-live="polite"><b>'+(k?'第 '+k+' / '+n+' 道天雷':n+' 道天雷')+'</b>　'+hitLine(k)+'</p>'+bars(k);
+    // 畫面只建一次，之後每一雷只換下面的文字和血條，天劫動畫不中斷
+    if(k&&$('tbtx'))$('tbtx').innerHTML=tx;
+    else{$('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>天劫降臨</h3>'+cvh+'<div id="tbtx">'+tx+'</div><div class="push"><button class="btn" data-a="bkSkip">略過</button></div></div>';
+      TB.b=b;TB.t0=performance.now();TB.FX=[];TB.BL=[];TB.last=-1;if(!TB.raf)TB.raf=requestAnimationFrame(tbLoop);}
     if(k<b.strikes.length)bkTimer=setTimeout(()=>frame(k+1),k?1300:1200);else bkTimer=setTimeout(end,1400);};
   showBreak.end=end;
   if(still||!n){end();return;}
   // hold page redraws until the result shows, so the header does not give the outcome away
   bkPlaying=true;drawToasts();frame(0);
 }
+// 天劫像素演出：天劫視窗上方畫天尊站在靈田前（img/herb-field.webp、img/px-tz.webp），鏡頭 160×120 格放大兩倍。烏雲聚攏，一道道像素天雷劈下；
+// 有靈氣時一圈淡藍光罩先擋（雷打在光罩上），靈氣用完那一雷光罩碎掉、雷直接劈在身上。結局：成功＝雲散、天上一道金光、金身描邊；
+// 天劫未過＝黑臉爆炸頭、冒煙、晃兩下直直倒地；突破失敗＝靈氣四散、頭上星星繞圈，全程都有靈氣護體的話再加會轉的圈圈眼。
+// 時間跟文字同步：1.2 秒起每 1.3 秒一雷，最後一雷後 1.4 秒出結果。沒有從天尊身上往下流的線條。灰階、減少動態只畫結局一格
+const TB={off:null,spr:null,b:null,t0:0,FX:[],BL:[],last:-1,raf:0},TB_TX=126,TB_G=148,TB_HX=160,TB_SC=[160,114],TB_RX=27,TB_RY=36,
+  TB_CL=Array.from({length:22},(_,i)=>({x:96+(i*37)%128,y:36+(i*13)%14,r:7+(i*7)%6,s:i%2?1:-1})),
+  TB_SW=['.#####.','#.....#','#.###.#','#.#.#.#','#.#...#','#..###.','.#.....'],// 圈圈眼：方形螺旋，每 0.18 秒轉 90 度
+  TB_AF=[[34,5,11],[24,7,7],[44,7,7],[18,12,5],[50,12,5],[29,1,7],[39,1,7],[34,-1,6]];// 爆炸頭：一團圓塊（天尊格子座標）
+const tbTS=k=>1.2+(k-1)*1.3,tbTE=b=>tbTS(b.strikes.length)+1.4,tbSh=(b,k)=>b.strikes[k-1].sh;
+function tbBolt(x0,y0,x1,y1){const pts=[[x0,y0]];let x=x0;for(let y=y0+4;y<y1;y+=4){x+=Math.round((Math.random()-.5)*7);x=Math.round(x+(x1-x)*(y-y0)/(y1-y0)*.5);pts.push([x,y]);}pts.push([x1,y1]);
+  const br=[],i=1+Math.floor(Math.random()*(pts.length-3)),dir=Math.random()<.5?-1:1;let bx=pts[i][0],by=pts[i][1];for(let k=0;k<4;k++){bx+=dir*(2+Math.round(Math.random()*2));by+=3;br.push([bx,by]);}
+  return {pts,br,from:pts[i]};}
+function drawTrib(cv,b,t,still){
+  if(!cv||!cv.getContext)return false;const bg=rmImg('herb-field'),im=rmImg('px-tz');if(!bg.naturalWidth||!im.naturalWidth)return false;
+  if(!TB.off){TB.off=document.createElement('canvas');TB.off.width=320;TB.off.height=180;TB.spr=document.createElement('canvas');TB.spr.width=69;TB.spr.height=80;}
+  const o=TB.off.getContext('2d'),so=TB.spr.getContext('2d'),G=TB_G,HX=TB_HX,SC=TB_SC,RX=TB_RX,RY=TB_RY,n=b.strikes.length,TE=tbTE(b),res=b.res;
+  const px=(X,Y,c,w=1,h=1)=>{o.fillStyle=c;o.fillRect(Math.round(X),Math.round(Y),w,h);},cl=q=>Math.max(0,Math.min(1,q));
+  const disc=(x,y,r,c)=>{for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r-j*j));px(x-w,y+j,c,w*2+1,1);}};
+  const line=(a,z,c)=>{const m=Math.max(Math.abs(z[0]-a[0]),Math.abs(z[1]-a[1]),1);for(let i=0;i<=m;i++)px(a[0]+(z[0]-a[0])*i/m,a[1]+(z[1]-a[1])*i/m,c);};
+  if(still)t=Math.max(t,TE+(res==='ok'?1.8:2.2));
+  const k=t<1.2?0:Math.min(n,Math.floor((t-1.2)/1.3)+1),done=t>=TE,tb=k>0&&!done?t-tbTS(k):9;
+  // 新的一雷：定好閃電形狀，雷落處噴火花；光罩這一雷碎掉的話碎片往外飛；直接劈中的話頭上冒幾縷煙
+  if(k!==TB.last&&k>0&&!still&&!done){const sh=tbSh(b,k),brk=!sh&&k>1&&tbSh(b,k-1),ty=sh?SC[1]-RY:G-66;
+    TB.BL[k]=tbBolt(HX+Math.round((Math.random()-.5)*20),44,HX,ty);
+    if(brk)for(let i=0;i<18;i++){const g=Math.PI+i/18*Math.PI;TB.FX.push({x:SC[0]+Math.cos(g)*RX,y:SC[1]+Math.sin(g)*RY,vx:Math.cos(g)*30,vy:Math.sin(g)*30-10,t0:t,c:'#bfe8ff',d:.7,gr:60});}
+    for(let i=0;i<8;i++){const g=Math.random()*6.28;TB.FX.push({x:HX,y:ty,vx:Math.cos(g)*26,vy:Math.sin(g)*20-8,t0:t,c:'#fff3a0',d:.35,gr:40});}
+    if(!sh)for(let i=0;i<3;i++)TB.FX.push({sm:1,x:HX-4+i*4,y:G-64,t0:t+.1+i*.12,d:1.2});}
+  TB.last=k;
+  o.globalAlpha=1;o.globalCompositeOperation='source-over';o.drawImage(bg,0,0);
+  // 天色：烏雲聚攏時變暗；過了天劫雲散、天色回來（天劫未過則一直陰著）
+  const gq=done?1:cl(t/1.1),part=done&&res!=='trib'?cl((t-TE)/.8):0,dark=gq*(1-part*.85);
+  o.globalCompositeOperation='multiply';if(theme==='cyber'){o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);}o.globalAlpha=dark*.65;o.fillStyle='#3a4060';o.fillRect(0,0,320,180);o.globalAlpha=1;o.globalCompositeOperation='source-over';
+  const fl=still?0:tb<.12?1-tb/.12:0,cf=still?0:(tb<.3?1-tb/.3:(Math.sin(t*13)>.96?.5:0));
+  for(const [ly,col] of [[2,'#262836'],[0,'#33364a'],[-2,'#454a62']])for(const c of TB_CL){o.globalAlpha=gq*(1-part);disc(c.x+c.s*(1-gq)*90+Math.sign(c.x-HX||1)*part*110,c.y-part*14+ly,c.r-(ly<0?2:0),col);}
+  if(cf>0){o.globalAlpha=cf*.55*gq*(1-part);for(const c of TB_CL.slice(0,9))disc(c.x+c.s*(1-gq)*90,c.y+3,c.r-4,'#7c74b4');}// 雲裡打閃
+  o.globalAlpha=1;
+  if(res==='ok'&&done){const q=cl((t-TE-.4)/.5);o.globalAlpha=q*(.5+.1*Math.sin(t*3));for(let y=34;y<G;y++){const w=10+(y-34)*.18;px(HX-w,y,'#ffe9a0',w*2,1);}o.globalAlpha=1;rmGlow(o,HX,G-30,30,40,'255,220,120',.35*q);}// 天上一道金光照下來
+  // 靈氣護體光罩：還有靈氣就撐著，下一雷付不起時出現裂痕；成功時跟著雲一起淡掉
+  const shOn=k===0?tbSh(b,1):tbSh(b,k),shAl=done?(res==='ok'&&tbSh(b,n)&&!still?1-part:0):shOn?cl((t-.8)/.3):0,hit=k>0&&!done&&tbSh(b,k)&&tb<.18;
+  if(shAl>0&&!(done&&res==='roll')){const c=hit?'#ffffff':'#9ad8ff';o.globalAlpha=shAl*.12;
+    for(let j=-RY;j<=0;j++){const w=Math.round(RX*Math.sqrt(1-(j/RY)**2));px(SC[0]-w,SC[1]+j,'#9ad8ff',w*2,1);}px(SC[0]-RX,SC[1]+1,'#9ad8ff',RX*2,G-SC[1]);
+    o.globalAlpha=shAl*(hit?1:.7);for(let i=0;i<96;i++){const g=Math.PI+i/96*Math.PI,x=SC[0]+Math.cos(g)*RX,y=SC[1]+Math.sin(g)*RY;px(x,y,c);if(hit)px(x,y-1,c);}
+    px(SC[0]-RX,SC[1],c,1,G-SC[1]+1);px(SC[0]+RX,SC[1],c,1,G-SC[1]+1);
+    if(shOn&&k>0&&k<n&&!tbSh(b,k+1)){const T=SC[1]-RY;line([HX-3,T],[HX+2,T+8],'#fff');line([HX+2,T+8],[HX-2,T+14],'#fff');line([HX+2,T+8],[HX+9,T+12],'#fff');}
+    o.globalAlpha=1;}
+  // 天尊：先畫進 69×80 小畫布（上面多留 11 格給爆炸頭），才能整個染色、整個轉倒
+  const burnt=res==='trib'&&(done||k===n&&tb>=.12),fall=burnt?cl((t-tbTS(n)-.9)/.45):0,dizzy=res==='roll'&&done,swirl=dizzy&&b.strikes.every(s=>s.sh);
+  so.clearRect(0,0,69,80);so.globalCompositeOperation='source-over';so.save();so.translate(0,11);so.drawImage(im,fall>0||dizzy&&!swirl?69:0,0,69,69,0,0,69,69);
+  if(burnt){so.globalCompositeOperation='source-atop';so.fillStyle='rgba(40,30,30,.55)';so.fillRect(0,-11,69,80);so.fillStyle='#3a3034';so.fillRect(26,15,20,15);so.globalCompositeOperation='source-over';
+    for(const [x,y,r] of TB_AF){so.fillStyle='#1e1a20';so.beginPath();so.arc(x,y,r,0,7);so.fill();}
+    for(const [x,y,r] of TB_AF){for(let i=0;i<10;i++){const g=i*2.4+x,q=r+(i%3?0:1);so.fillStyle=i%2?'#1e1a20':'#2c2630';so.fillRect(Math.round(x+Math.cos(g)*q),Math.round(y+Math.sin(g)*q),1,1);}
+      so.fillStyle='#4e4458';so.fillRect(x-2,y-r+2,2,1);so.fillRect(x-r+2,y-1,1,2);so.fillRect(x+1,y+1,1,1);}
+    so.fillStyle='#fff';so.fillRect(30,20,3,2);so.fillRect(39,20,3,2);so.fillStyle='#1e1a20';so.fillRect(31,20,1,2);so.fillRect(40,20,1,2);}// 黑臉只剩一雙眼睛
+  if(swirl){so.fillStyle='#fee8d6';so.fillRect(28,17,7,7);so.fillRect(40,17,7,7);so.fillStyle='#3a2a48';const rot=still?0:Math.floor(t/.18)%4;
+    for(const ex of [28,40])TB_SW.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='#')return;let X=x,Y=y;for(let q=0;q<rot;q++)[X,Y]=[6-Y,X];so.fillRect(ex+X,17+Y,1,1);}));}
+  so.restore();
+  const tint=k>0&&!done&&!tbSh(b,k)&&tb<.15?'rgba(255,255,255,.8)':dizzy&&!swirl?'rgba(120,120,150,.25)':'';
+  if(tint){so.globalCompositeOperation='source-atop';so.fillStyle=tint;so.fillRect(0,0,69,80);so.globalCompositeOperation='source-over';}
+  const dx=burnt?(fall<=0&&!still?Math.round(Math.sin(t*9)*1.5):0):k>0&&!done&&tb<.25?Math.round(Math.sin(tb*60)):0;
+  o.save();o.translate(TB_TX+34+dx,G+1);o.rotate(-fall*fall*Math.PI/2);o.drawImage(TB.spr,-34,-79);o.restore();
+  if(res==='ok'&&done&&t>TE+.6){const p=cl((t-TE-.6)/1.8),pu=Math.sin(p*Math.PI*3)*.5+.5;// 金身：金色描邊，本人上面一層金光一明一暗，金色光點往上飄
+    const gold=()=>{so.globalCompositeOperation='source-atop';so.fillStyle='#ffc93c';so.fillRect(0,0,69,80);so.globalCompositeOperation='source-over';};
+    gold();o.globalAlpha=(1-p)*.9;for(const [a,c] of [[-1,0],[1,0],[0,-1],[0,1]])o.drawImage(TB.spr,TB_TX+a,G-78+c);
+    o.globalAlpha=1;so.clearRect(0,0,69,80);so.drawImage(im,0,0,69,69,0,11,69,69);o.drawImage(TB.spr,TB_TX,G-78);gold();o.globalAlpha=(.15+.3*pu)*(1-p);o.drawImage(TB.spr,TB_TX,G-78);
+    for(let i=0;i<16;i++){const st=(i*.618)%1*.5,q=(p-st)/.5;if(q<0||q>1)continue;o.globalAlpha=1-q;px(HX+Math.sin(i*4.7)*20,G-6-q*50,i%2?'#ffc93c':'#fff3c4');}o.globalAlpha=1;}
+  if(dizzy){const q=cl((t-TE)/.8);if(q<1&&!still){o.globalAlpha=1-q;for(let i=0;i<16;i++){const g=i/16*6.283,r=6+q*40;px(HX+Math.cos(g)*r,G-34+Math.sin(g)*r*.8,'#9ad8ff',2,2);}o.globalAlpha=1;}// 靈氣四散
+    for(let i=0;i<3;i++){const g=(still?0:t*3)+i*2.09,x=HX+Math.cos(g)*12,y=G-70+Math.sin(g)*3;px(x,y-1,'#ffe070');px(x-1,y,'#ffe070',3,1);px(x,y+1,'#ffe070');}}// 頭上星星繞圈
+  if(burnt){const hx=fall<1?HX:HX-58,hy=fall<1?G-70:G-12;if(still)for(let i=0;i<3;i++)disc(hx-3+i*3,hy-4-i*6,2+i,'#9a9aa6');else if(Math.random()<.25)TB.FX.push({sm:1,x:hx-4+Math.random()*8,y:hy,t0:t,d:1.4});}// 冒煙
+  if(k>0&&!done&&TB.BL[k]&&tb<.25&&!still){const B=TB.BL[k],al=tb<.08?1:1-(tb-.08)/.17;// 閃電：淡紫光暈＋白芯＋一道分岔
+    o.globalAlpha=al*.7;for(let i=1;i<B.pts.length;i++){line([B.pts[i-1][0]-1,B.pts[i-1][1]],[B.pts[i][0]-1,B.pts[i][1]],'#a898ff');line([B.pts[i-1][0]+1,B.pts[i-1][1]],[B.pts[i][0]+1,B.pts[i][1]],'#a898ff');}
+    o.globalAlpha=al;for(let i=1;i<B.pts.length;i++)line(B.pts[i-1],B.pts[i],'#fffbe0');let a=B.from;for(const z of B.br){line(a,z,'#d8ccff');a=z;}o.globalAlpha=1;}
+  TB.FX=TB.FX.filter(s=>{const g=t-s.t0;if(g<0)return true;if(g>s.d)return false;
+    if(s.sm){o.globalAlpha=.6*(1-g/s.d);disc(s.x+Math.sin(g*3+s.x)*3,s.y-g*22,1+Math.round(g*2.5),'#a8a8b4');}// 煙往上飄
+    else{o.globalAlpha=1-g/s.d;px(s.x+s.vx*g,s.y+s.vy*g+s.gr*g*g,s.c,2,2);}o.globalAlpha=1;return true;});
+  if(fl>0){o.globalAlpha=fl*.45;o.fillStyle='#f4f0ff';o.fillRect(0,0,320,180);o.globalAlpha=1;}// 落雷整個畫面一閃
+  if(theme==='gray'){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
+  const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(TB.off,80,34,160,120,0,0,cv.width,cv.height);return true;}
+function tbLoop(){const cv=$('tbcv');if(!cv||!TB.b){TB.raf=0;return;}drawTrib(cv,TB.b,(performance.now()-TB.t0)/1000,false);TB.raf=requestAnimationFrame(tbLoop);}
 // 坊市: the current realm's 天材地寶 is always stocked; 4 other goods rotate every hour (or refresh for stones)
 const MK_EGG_P=0.05, eggRoll=()=>Math.random()<MK_EGG_P?rnd(0,PETS.length-1):-1;// each restock: 5% an egg is on sale
 const MK_MS=3600e3, mkRef=()=>Math.round(50*Math.pow(4,S.realm)), mkPrice=id=>USEIT[id]?Math.round(USEIT[id][3]*Math.pow(3,S.realm)):ITEMS[id].p*3;
@@ -3433,7 +3520,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
+if(window.__TEST){window.__dbg={TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
