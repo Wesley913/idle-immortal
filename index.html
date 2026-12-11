@@ -238,8 +238,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.77';
+const VERSION='0.04.78';
 const PATCH_NOTES=[
+  ['0.04.78','2026-12-12',['養殖時，頂部畫框換成像素花園：天尊照料木頭蟲箱，箱蓋浮起來發光，收成的靈蜜、蠶繭、毒液劃一道弧落進天尊和蟲箱中間的罐子、竹籃或小瓶，蓋上箱子飄「+1」，再把容器收進袖子','九種靈蟲各有樣子和顏色：蜂、蝶在箱子邊飛，蠶、蠍、蠱在箱頂和箱側爬','孵化時，頂部畫框換成洞府：天尊閉眼打坐守著草窩裡的靈蛋，四周空中的靈氣聚到蛋上，蛋會晃；孵過一半出現裂縫，快孵出時裂縫透光、蛋跳一下。赭殼彈起土粒、碧殼沁出水珠、雲紋花紋會流動','只改畫面，數值不變']],
   ['0.04.77','2026-12-12',['煉體時，頂部畫框換成像素浴房：天尊像泡溫泉一樣泡在木桶藥浴裡，頭頂摺好的白毛巾、頭髮綁成馬尾，水面上只露出肩膀','懸空的藥葫蘆一歪倒出三顆丹藥撲通掉進桶裡；藥力發作三次，每次藥湯一亮、金色光點往上飄，天尊抖一下甩出汗珠，頭頂飄「+1」','一隻小黃鴨從桶的右邊慢慢游到左邊；只改畫面，煉體數值不變']],
   ['0.04.76','2026-12-12',['烹飪（魚料理）時，頂部畫框換成像素灶房：天尊戴上白色高筒廚師帽，魚和兩株靈草從袖子飛上砧板，懸空的大菜刀直上直下剁三下','湯、羹、膾、燉、粥、煲、宴切塊下鍋，勺子自己攪、咕嘟冒泡；烤青鱗、鯤背炙劃三刀放上烤架翻面烤，火舌竄上來、滴油冒火星','起鍋上桌冒香氣，偶爾天尊會先偷吃一口，再收進袖裡。煮咖啡之後另有場景','賽博主題是夜裡的灶房；灰階與減少動態時停在剁菜的畫面不動']],
   ['0.04.75','2026-12-12',['煉器時（武器、護甲、法寶），頂部畫框換成像素煉器房：礦錠飛進爐口、爐火轉旺，燒紅的料飄上鐵砧，打鐵錘敲四下，料一下下成形，每敲一下器物上方飄「+1」；之後靈氣光點繞著器物轉一圈收攏，器物浮起收進袖裡','煉劍、煉甲、煉法寶各有自己的形狀（劍、胸甲、小鐘）；遊戲裡真的煉出極品時，下一輪發金光、閃星，最後一下的 +1 是金色','賽博主題是夜裡的煉器房；灰階與減少動態時停在敲打的畫面不動']],
@@ -1583,7 +1584,7 @@ function drawSil(c,k){
 }
 // 洞府像素場景：修行、煉丹、閒著時，頂部改畫洞府（img/room-dongfu.webp，320×180 格）與像素天尊（img/px-tz.webp，兩格 69×69：睜眼、閉眼）。原圖身子微微朝右（觀者右手邊），往左走時左右翻轉。
 // 一格放大 3 倍、不平滑，鏡頭 128×96 格跟著天尊。天尊不做逐格動作：走到該修行的位置，再出特效。其他行動仍用剪影，之後逐一換成自己的場景
-const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mine:'mine',fish:'fish',combat:'fight',explore:'fight',forge:'forge',cook:'cook',body:'body'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146,herb:150,mine:150,fish:64,fight:40,forge:82,cook:82,body:82},rmIm={},
+const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mine:'mine',fish:'fish',combat:'fight',explore:'fight',forge:'forge',cook:'cook',body:'body',brood:'brood',hatch:'hatch'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146,herb:150,mine:150,fish:64,fight:40,forge:82,cook:82,body:82,brood:82,hatch:146},rmIm={},
   RM={tx:150,goal:150,face:1,t:0,roamAt:0,P:[],cl:[{x:30,y:52},{x:62,y:66},{x:10,y:80}],off:null};
 const rmImg=n=>rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));
 // 柔和光暈：放射漸層壓成橢圓，放大後自然變成一圈圈像素色階
@@ -2108,6 +2109,111 @@ function drawBody(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
+// 養殖：花園裡的蟲箱。照料、箱蓋浮起、收成（蜜滴／繭跳／毒液滴）劃弧落進天尊和蟲箱中間的容器、蓋上 +1、容器收進袖子；九種靈蟲各有顏色和產物
+const BRK=[// [飛 0爬 1蜂 2蝶, 身色, 點色, 產物 honey|basket|vial, 產物色, 爬的樣子 worm|scorp|beetle]
+  [1,'#f2c23a','#3a2a10','honey','#f0b030'],[0,'#f4f0e0','#c8b890','basket','#fff8e0','worm'],[0,'#d8463a','#7a1a14','vial','#e0342a','scorp'],
+  [0,'#dff4ff','#7ab0d0','basket','#d8f4ff','worm'],[0,'#c8a030','#5a4010','basket','#e8c040','beetle'],[0,'#a01828','#3a0810','vial','#b0182a','beetle'],
+  [2,'#6a4a9a','#d8c8ff','vial','#b090e0'],[1,'#a070e0','#2a1a40','honey','#c090ff'],[0,'#3a3a4a','#a070e0','basket','#7a5aa0','beetle']],
+  BR={t0:0,k:-1,bugs:[],D:[],U:[],hit:[],lvl:0};
+function drawBrood(c){
+  const bg=rmImg('brood-garden'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
+  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=BR,TX=82,CX=90,BXL=178,BW=24,BY=128,JX=152,JY=139,SX=TX+50,SY=124,R=Math.random;RM.t=now;
+  if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
+  const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
+  const a=S.act,bi=a&&a.sk==='gather'&&a.id>=300&&a.id<309?a.id-300:0,[fly,bc,bc2,prod,pc,crawl]=BRK[bi];
+  function plus(x,y,col){const P=[[1,0],[0,1],[1,1],[2,1],[1,2],[5,0],[4,1],[5,1],[5,2],[4,3],[5,3],[6,3]],x0=Math.round(x-3);
+    for(const [i,j] of P){px(x0+i-1,y+j,'#1d1a22',3,1);px(x0+i,y+j-1,'#1d1a22',1,3);}for(const [i,j] of P)px(x0+i,y+j,col);}
+  function box(lidY,open){// 蟲箱：木箱、四隻腳、浮起的蓋子
+    px(BXL,BY,'#8a6440',BW,18);px(BXL,BY,'#a07a50',BW,1);for(let x=BXL+3;x<BXL+BW;x+=5)px(x,BY+2,'#6a4a30',1,15);
+    px(BXL+2,BY+5,'#4a321e',BW-4,1);px(BXL+2,BY+11,'#4a321e',BW-4,1);px(BXL+BW/2-2,BY+13,'#2a1a10',4,2);
+    px(BXL+1,BY+18,'#5a3a22',2,2);px(BXL+BW-3,BY+18,'#5a3a22',2,2);
+    px(BXL-2,lidY,'#7a5636',BW+4,3);px(BXL-2,lidY,'#b08a5a',BW+4,1);px(BXL+BW/2-2,lidY-1,'#5a3a22',4,1);
+    if(open)rmGlow(o,BXL+BW/2,lidY+2,BW*.7,4,'255,230,150',.35);}
+  function container(x,y,lvl,al){o.globalAlpha=al;x=Math.round(x);y=Math.round(y);
+    if(prod==='honey'){px(x,y,'#e8e4dc',8,1);px(x+1,y+1,'#cfe4ea',6,8);px(x+1,y+9-Math.round(lvl*7),pc,6,Math.round(lvl*7));px(x+2,y+2,'#ffffff',1,3);px(x,y-1,'#8a6440',8,1);}
+    else if(prod==='basket'){px(x-1,y+3,'#b89a5a',11,6);for(let i=0;i<11;i+=2)px(x-1+i,y+3,'#8a7038',1,6);px(x-2,y+3,'#d8b870',13,1);
+      const n=Math.round(lvl*5);for(let i=0;i<n;i++)px(x+[0,4,2,6,1][i],y+[1,1,0,1,-1][i],pc,3,2);}
+    else{px(x+2,y,'#8a6440',4,1);px(x+2,y+1,'#d8e4ea',4,2);px(x+1,y+3,'#d8e4ea',6,6);px(x+2,y+9-Math.round(lvl*5),pc,4,Math.round(lvl*5));px(x+2,y+4,'#ffffff',1,2);}
+    o.globalAlpha=1;}
+  function bug(b,open){const cx=BXL+BW/2;
+    if(fly){// 飛：繞箱子畫 8 字，偶爾飛去右邊花叢再回來
+      const g=t*b.sp*2+b.ph,trip=(t*.13+b.off)%1;let x=cx+Math.sin(g)*16,y=BY-6+Math.sin(g*2)*5;
+      if(still){x=cx+Math.sin(b.ph)*16;y=BY-6+Math.sin(b.ph*2)*5;}else if(trip<.35){const q=Math.sin(trip/.35*Math.PI);x=ease(x,b.trip,q);y=ease(y,132,q);}
+      const flap=still||Math.floor(t*20+b.ph*3)%2;
+      if(fly===2){px(x+1,y,bc2,1,3);px(x-1,y+(flap?0:1),bc,2,2);px(x+2,y+(flap?0:1),bc,2,2);return;}// 蝶
+      px(x,y,bc,3,2);px(x+1,y,bc2,1,2);if(flap)px(x+1,y-1,'#ffffff');else px(x,y-1,'#e8f0f8');return;}
+    // 爬：在箱頂和箱側來回爬
+    const u=still?(b.ph/6.28):((t*b.sp*.12+b.off)%1),path=u<.5?u*2:2-u*2,dir=u<.5?1:-1,top=b.side<0,w=Math.floor(t*6+b.ph)%2;
+    const x=top?BXL+1+path*(BW-6):BXL+BW-1,y=top?BY-1:BY+2+path*13;
+    if(crawl==='worm'){if(top){px(x,y,bc,3+w,1);px(dir>0?x+2+w:x,y,bc2);}else px(x,y,bc,1,3+w);}
+    else if(crawl==='beetle'){if(top){px(x,y-1,bc,3,2);px(x+1,y-1,bc2,1,2);px(dir>0?x+3:x-1,y,bc2);}else{px(x,y,bc,2,3);px(x,y+1,bc2,2,1);}}
+    else if(top){px(x,y,bc,3,1);px(dir>0?x-1:x+3,y-1,bc);px(dir>0?x-2:x+4,y-2,bc2);px(x,y+1,bc2);px(x+2,y+1,bc2);}else{px(x,y,bc,1,3);px(x+1,y-1,bc2);}}
+  if(RM.m!=='brood'||F.k!==bi){RM.m='brood';F.k=bi;F.t0=0;F.D=[];F.U=[];F.bugs=[];for(let i=0;i<7;i++)F.bugs.push({ph:R()*6.28,sp:.6+R()*.6,trip:206+R()*10,off:R()*9,side:R()<.5?-1:1});}
+  if(!F.t0){F.t0=t;F.hit=[];}let p=t-F.t0;if(p>6||p<0){F.t0=t;F.hit=[];p=0;}if(still){p=.6;F.D=[];F.U=[];}
+  const ph=p<1.2?'tend':p<2?'open':p<3.6?'harvest':p<4.2?'close':p<5.2?'pocket':'rest';
+  o.globalAlpha=1;o.globalCompositeOperation='source-over';o.drawImage(bg,0,0);
+  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,266,131,8,6,'255,220,140',.5);}// 賽博：石燈籠亮著
+  RM.spr={sx:0,x:TX,y:81,face:1};o.drawImage(tz,0,0,69,69,TX,81,69,69);
+  const open=ph==='open'||ph==='harvest'||ph==='close',lidY=BY-3-(ph==='open'?ease(0,10,(p-1.2)/.5):ph==='harvest'?10:ph==='close'?ease(10,0,(p-3.6)/.4):0);
+  if(ph==='tend'||ph==='open')F.lvl=0;
+  let jx=JX,jy=JY,ja=1;if(ph==='pocket'){const q=(p-4.2);jx=ease(JX,SX,q);jy=ease(JY,SY,q)-Math.sin(Math.min(1,q)*Math.PI)*12;ja=q>.85?(1-q)/.15:1;}
+  if(ph==='rest')ja=Math.min(1,(p-5.2)/.4);
+  container(jx,jy,ph==='rest'?0:F.lvl,Math.max(0,ja));
+  box(Math.round(lidY),open);
+  if(ph==='harvest'||ph==='open'){const q=ph==='open'?(p-1.2)/.8:1,fy=ease(BY,BY-12,q);
+    if(prod==='honey'){px(BXL+6,fy,'#8a6420',12,9);for(let j=0;j<9;j+=2)for(let i=(j/2)%2;i<12;i+=2)px(BXL+6+i,fy+j,pc);px(BXL+5,fy-1,'#8a6440',14,1);}// 蜂巢片浮出來
+    if(ph==='harvest'){const h=(p-2)/1.6;F.lvl=Math.min(1,h*1.1);
+      if(prod==='basket'){for(let i=0;i<5;i++){const q2=(h-i*.17)/.25;if(q2<0||q2>1)continue;px(ease(BXL+BW/2,JX+[0,4,2,6,1][i],q2),ease(BY-2,JY-1+[1,1,0,1,-1][i],q2)-Math.sin(q2*Math.PI)*12,pc,3,2);}}// 一顆顆跳進竹籃
+      else if(!still&&R()<.5)F.D.push({x0:prod==='honey'?BXL+8+R()*8:BXL+BW/2,y0:prod==='honey'?fy+9:BY-2,x:JX+3+R()*2,t0:t});}}
+  F.D=F.D.filter(d=>{const g=t-d.t0;if(g>.5||g<0)return g<0;const q=g/.5;px(ease(d.x0,d.x,q),d.y0+(JY-1-d.y0)*q-Math.sin(q*Math.PI)*10,pc,1,2);return true;});// 從箱子劃一道弧落進容器
+  for(const b of F.bugs)bug(b,open);
+  if(ph==='close'&&!F.hit[0]&&!still){F.hit[0]=1;F.U.push({t0:t});}
+  F.U=F.U.filter(u=>{const g=t-u.t0;if(g>.9||g<0)return g<0;o.globalAlpha=g<.6?1:(.9-g)/.3;plus(BXL+BW/2,Math.round(BY-16-g*12),'#ffb050');o.globalAlpha=1;return true;});// 族群 +1
+  if(ph==='pocket'&&p>5.05&&!still){const q=(p-5.05)/.15;o.globalAlpha=Math.max(0,1-q);for(let i=0;i<5;i++){const g=i*1.256+t*4;px(SX+Math.cos(g)*(3+q*4),SY+Math.sin(g)*(3+q*4),'#ffffff');}o.globalAlpha=1;}// 收進袖子一閃
+  if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
+  const x=c.getContext('2d');RM.cx=CX;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  return true;
+}
+// 孵化：洞府裡天尊閉眼打坐守著草窩裡的靈蛋。靈氣光點從右邊和上方的空中聚到蛋上（不經過天尊身上）；蛋會晃，進度過半出現裂縫，快孵出時透光、跳一下；三種蛋各有小動靜
+const HTE=[{c:'#a0703c',hi:'#d0a070',dk:'#6a4420'},{c:'#2f8f9a',hi:'#7ad0d8',dk:'#1a5a62'},{c:'#c8d4ec',hi:'#ffffff',dk:'#6f8fc0'}],
+  HT={t0:0,M:[],X:[],W:[],e:-1},HT_ROWS=Array.from({length:21},(_,j)=>{const m=12.2,y=j+.5,r=y<m?Math.sqrt(1-((m-y)/m)**2):Math.sqrt(1-((y-m)/(21-m))**2),h=Math.round(r*7.6);return [8-h,7+h];});
+function drawHatch(c){
+  const bg=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
+  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=HT,TX=146,CX=120,EX=216,EY=125,R=Math.random;RM.t=now;
+  if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
+  const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
+  const h=S.pet&&S.pet.h,ei=h&&HTE[h.i]?h.i:0,E=HTE[ei],prog=h?Math.min(1,h.q/PET_QI):0;
+  if(RM.m!=='hatch'||F.e!==ei){RM.m='hatch';F.e=ei;F.t0=0;F.M=[];F.X=[];F.W=[];}
+  if(!F.t0)F.t0=t;let p=t-F.t0;if(p>6||p<0){F.t0=t;p=0;}if(still){p=1;F.M=[];F.X=[];F.W=[];}
+  o.globalAlpha=1;o.globalCompositeOperation='source-over';o.drawImage(bg,0,0);
+  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
+  RM.spr={sx:69,x:TX,y:81,face:1};o.drawImage(tz,69,0,69,69,TX,81,69,69);// 閉眼打坐
+  if(!still&&R()<.35){const top=R()<.4;F.M.push({x:top?150+R()*98:200+R()*48,y:top?60+R()*16:62+R()*78,t0:t,d:1+R()*.6});}
+  let pulse=0;F.M=F.M.filter(m=>{const g=(t-m.t0)/m.d;if(g<0)return true;if(g>1){pulse=1;return false;}const q=g*g;o.globalAlpha=Math.min(1,g*4);
+    const mx=ease(m.x,EX+8,q),my=ease(m.y,EY+10,q);px(mx-1,my,'#7ad8c0',3,1);px(mx,my-1,'#7ad8c0',1,3);px(mx,my,'#ffffff');o.globalAlpha=1;return true;});
+  const gl=still?.35:.3+.25*Math.sin(t*3)+(pulse?.15:0);
+  rmGlow(o,EX+8,EY+11,20,16,E.c.match(/\w\w/g).map(v=>parseInt(v,16)).join(','),gl);rmGlow(o,EX+8,EY+11,11,12,'190,240,224',gl*.6);
+  px(EX-4,EY+18,'#8a6a30',24,4);px(EX-3,EY+17,'#c8a050',22,1);for(let i=0;i<24;i+=3)px(EX-4+i,EY+18+(i%2),'#e0c070',2,1);px(EX-6,EY+19,'#a08040',2,2);px(EX+20,EY+19,'#a08040',2,2);// 草窩
+  let dx=0,dy=0;if(!still){for(const w of [2.4,3.8]){const g=p-w;if(g>=0&&g<.4)dx=Math.round(Math.sin(g*40)*(prog>.9?2:1));}
+    if(prog>.9&&p>4.8&&p<5.1)dy=-Math.round(Math.sin((p-4.8)/.3*Math.PI)*3);}
+  const x0=EX+dx,y0=EY+dy;
+  HT_ROWS.forEach(([a,b],j)=>{for(let i=a;i<=b;i++){let col=E.c;const edge=i===a||i===b||j===0||j===20;if(edge)col=E.dk;else if(i<=a+3&&i>a&&j>=3&&j<=10)col=E.hi;
+    if(ei===0&&!edge&&(i*7+j*5)%13===0)col=E.dk;// 赭殼：斑點
+    if(ei===2&&!edge&&j>3&&j<18){const s=(i+Math.floor(still?0:t*3)+((j>>1)%2)*4)%9;if(s===0||(s===1&&j%2))col=E.dk;}// 雲紋：花紋慢慢流動
+    px(x0+i,y0+j,col);}});
+  const C1=[[7,2],[8,3],[7,4],[8,5],[9,6],[8,7],[9,8],[10,9]],C2=[[3,9],[4,10],[3,11],[4,12],[5,12],[6,13],[7,12],[8,13],[9,12],[10,13],[11,12]];
+  if(prog>=.5)for(const [i,j] of C1)px(x0+i,y0+j,'#1d1a22');
+  if(prog>=.9){for(const [i,j] of C2)px(x0+i,y0+j,'#1d1a22');o.globalAlpha=still?.6:.5+.5*Math.sin(t*6);for(const [i,j] of C1.concat(C2))if((i+j)%2===0)px(x0+i,y0+j,'#fff6c8');o.globalAlpha=1;}// 裂縫透光
+  if(!still){if(ei===0&&R()<.08)F.X.push({x:EX-2+R()*20,y:EY+18,vx:(R()-.5)*16,vy:-10-R()*10,t0:t});// 赭殼：土粒彈起來
+    if(ei===1&&R()<.05)F.W.push({i:3+Math.floor(R()*10),t0:t});}// 碧殼：水珠沁出來
+  F.X=F.X.filter(s=>{const g=t-s.t0;if(g>.5||g<0)return g<0;px(s.x+s.vx*g,s.y+s.vy*g+70*g*g,'#8a6a30');return true;});
+  F.W=F.W.filter(w=>{const g=t-w.t0;if(g>1.6||g<0)return g<0;px(x0+w.i,EY+4+Math.min(14,g*g*8),'#e8fcff',1,2);if(g>1.2)px(x0+w.i,EY+18,'#7ad0d8',2,1);return true;});
+  if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
+  const x=c.getContext('2d');RM.cx=CX;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  return true;
+}
 function drawRoom(c,k){
   RM.ft=RM.hd=null;
   if(ROOMK[k]==='fight')return drawBattle(c);
@@ -2117,6 +2223,8 @@ function drawRoom(c,k){
   if(ROOMK[k]==='forge')return drawForge(c);
   if(ROOMK[k]==='cook')return drawCook(c);
   if(ROOMK[k]==='body')return drawBody(c);
+  if(ROOMK[k]==='brood')return drawBrood(c);
+  if(ROOMK[k]==='hatch')return drawHatch(c);
   const room=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!room.naturalWidth||!tz.naturalWidth)return false;
   const m=ROOMK[k],live=theme!=='gray',now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000),R=(a,b)=>a+Math.random()*(b-a);RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
@@ -3128,7 +3236,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
+if(window.__TEST){window.__dbg={BR,HT,get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
