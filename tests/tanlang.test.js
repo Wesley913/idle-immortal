@@ -21,7 +21,7 @@ go({a:'sh',i:'tl'});assert(S.sh.tl===0,'off');
  assert(!S.sh.jm,'closed market blocks');S.ul.market=1;go({a:'sh',i:'jm'});
  assert(S.sh.jm===1,'jm on');d.advance(600000);assert(S.yg===10,'yg '+S.yg);go({a:'sh',i:'jm'});d.advance(600000);assert(S.yg===10&&!S.sh.jm,'off');Math.random=R;}
 console.log('tanlang ok');
-// 祿存 (Tier 3): one charge per hour (max 7, offline too); tapping uses one and fills 靈氣
+// 文曲 (Tier 4, key lc): one charge per hour (max 7, offline too); tapping uses one and fills 靈氣
 {const S=d.S;S.sh.lc=0;S.sh.lcs=0;d.advance(3600000);assert(S.sh.lc===1,'1 charge');
  S.qi=0;go({a:'pip',i:'lc'});assert(S.sh.lc===1&&S.qi===0,'first tap only arms');go({a:'stop'});go({a:'pip',i:'lc'});assert(S.sh.lc===1,'other click cancels');go({a:'pip',i:'lc'});assert(S.sh.lc===0&&S.qi===d.qiMax(),'use fills qi');
  go({a:'pip',i:'lc'});go({a:'pip',i:'lc'});assert(S.sh.lc===0,'no charge, no use');
@@ -29,20 +29,20 @@ console.log('tanlang ok');
  go({a:'pip',i:'lc'});go({a:'pip',i:'lc'});assert(S.sh.lc===7,'qi full: kept');
  S.qi=0;go({a:'pip',i:'lc'});go({a:'pip',i:'lc'});assert(S.sh.lc===6&&S.sh.lcs===0,'timer restarts from full');
  const s=JSON.parse(JSON.stringify(S));Object.assign(s,{t:Date.now()-3*3600000,sh:Object.assign(s.sh,{lc:2,lcs:0}),act:null});d.boot(s);assert(d.S.sh.lc===5,'offline '+d.S.sh.lc);
- console.log('lucun ok');}
-// 文曲 (Tier 4): same meter, refills 生命 and 氣精神; double tap
+ console.log('wenqu (lc) ok');}
+// 廉貞 (Tier 5, key wq): same meter, refills 生命 and 氣精神; double tap
 {const S=d.S;S.act=null;S.sh.wq=0;S.sh.wqs=0;d.advance(3600000);assert(S.sh.wq===1,'wq 1');
  S.hp=1;S.en={j:0,q:5,s:0};go({a:'pip',i:'wq'});assert(S.sh.wq===1,'first tap arms');
  go({a:'pip',i:'lc'});go({a:'pip',i:'wq'});assert(S.sh.wq===1,'arming lc does not count for wq');
  go({a:'pip',i:'wq'});assert(S.sh.wq===0&&S.hp===d.maxHp()&&S.en.j===100&&S.en.q===100&&S.en.s===100,'wq fills');
  d.advance(3600000);go({a:'pip',i:'wq'});go({a:'pip',i:'wq'});assert(S.sh.wq===1,'all full: kept');
- console.log('wenqu ok');}
-// 廉貞 (Tier 5): gives 靈石 = total price of everything in the 儲物戒 (items stay)
+ console.log('lianzhen (wq) ok');}
+// 祿存 (Tier 3, key lz): gives 靈石 = total price of everything in the 儲物戒 (items stay)
 {const S=d.S;S.act=null;S.sh.lz=1;S.inv={};go({a:'pip',i:'lz'});go({a:'pip',i:'lz'});assert(S.sh.lz===1,'empty ring: kept');
  S.inv={p0:3,h0:5};const v=d.ITEMS.p0.p*3+d.ITEMS.h0.p*5,s0=S.stones;assert(v>0,'v '+v);
  go({a:'pip',i:'lz'});assert(S.stones===s0,'first tap arms');go({a:'pip',i:'lz'});
  assert(S.sh.lz===0&&S.stones===s0+v&&S.inv.p0===3&&S.inv.h0===5,'lz gives '+(S.stones-s0)+' vs '+v);
- console.log('lianzhen ok');}
+ console.log('lucun (lz) ok');}
 // 武曲 (Tier 6): 點將 — usable only in 歷練; the next 探索 meets the zone 首領 (稀有首領 at full 熱度)
 {const S=d.S,R=Math.random;S.act=null;S.sh.wk=0;S.sh.wks=0;S.sh.wkp=0;S.ul.combat=1;d.advance(3600000);assert(S.sh.wk===1,'wk 1');
  go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===1&&!S.sh.wkp,'not in combat: kept');
@@ -62,3 +62,9 @@ console.log('tanlang ok');
  go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});assert(Object.values(els).some(e=>/破軍 <span class="tag num">Tier 7/.test(e.innerHTML)&&e.innerHTML.includes('武曲')),'card shown');
  go({a:'sh',i:'sf'});assert(S.sh.sf===0&&d.maxHit()===h0&&d.cQi()===q0,'sf off');S.act=null;
  console.log('pojun ok');}
+// cards follow Tier order, and each star carries its 0.04.48 effect
+{go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});const h=Object.values(els).map(e=>e.innerHTML).find(x=>x.includes('破軍 <span'));
+ const at=n=>h.indexOf(n+' <span class="tag num">Tier ');const o=['貪狼','巨門','祿存','文曲','廉貞','武曲','破軍'].map(at);
+ assert(o.every((x,i)=>x>=0&&(!i||x>o[i-1])),'tier order '+o);
+ assert(d.PIP.lz.n==='祿存'&&d.PIP.lc.n==='文曲'&&d.PIP.wq.n==='廉貞','stars re-matched');
+ console.log('order ok');}
