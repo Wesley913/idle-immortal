@@ -54,3 +54,11 @@ console.log('tanlang ok');
  S.cm=null;d.explore();assert(!S.cm||S.cm.e==='mob','back to normal');Math.random=R;S.cm=null;S.act=null;
  S.ul.combat=0;S.sh.wk=1;go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===1,'combat closed: kept');
  console.log('wuqu ok');}
+// 破軍 (Tier 7): 殺伐 switch — 戰鬥傷害 ×1.25, 暴擊率 +10% (cap 50%), 歷練 靈氣 per strike ×2; needs 歷練 open
+{const S=d.S;S.act=null;S.sh.sf=0;S.ul.combat=0;go({a:'sh',i:'sf'});assert(!S.sh.sf,'combat closed blocks');
+ S.ul.combat=1;const h0=d.maxHit(),c0=d.crit();S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};const q0=d.cQi();
+ const ms=S.sh.jms;go({a:'sh',i:'sf'});assert(S.sh.sf===1,'sf on');assert(S.sh.jms===ms,'jm timer untouched');
+ assert(Math.abs(d.maxHit()-h0*1.25)<1e-9,'hit x1.25');assert(Math.abs(d.crit()-Math.min(0.5,c0+0.1))<1e-9,'crit +10%');assert(d.cQi()===q0*2,'qi x2');
+ go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});assert(Object.values(els).some(e=>/破軍 <span class="tag num">Tier 7/.test(e.innerHTML)&&e.innerHTML.includes('武曲')),'card shown');
+ go({a:'sh',i:'sf'});assert(S.sh.sf===0&&d.maxHit()===h0&&d.cQi()===q0,'sf off');S.act=null;
+ console.log('pojun ok');}
