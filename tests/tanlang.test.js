@@ -43,3 +43,14 @@ console.log('tanlang ok');
  go({a:'pip',i:'lz'});assert(S.stones===s0,'first tap arms');go({a:'pip',i:'lz'});
  assert(S.sh.lz===0&&S.stones===s0+v&&S.inv.p0===3&&S.inv.h0===5,'lz gives '+(S.stones-s0)+' vs '+v);
  console.log('lianzhen ok');}
+// 武曲 (Tier 6): 點將 — usable only in 歷練; the next 探索 meets the zone 首領 (稀有首領 at full 熱度)
+{const S=d.S,R=Math.random;S.act=null;S.sh.wk=0;S.sh.wks=0;S.sh.wkp=0;S.ul.combat=1;d.advance(3600000);assert(S.sh.wk===1,'wk 1');
+ go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===1&&!S.sh.wkp,'not in combat: kept');
+ S.qi=1e9;S.hp=d.maxHp();S.cm=null;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};
+ go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===0&&S.sh.wkp===1,'used');
+ S.sh.wk=1;go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===1,'already called: kept');
+ Math.random=()=>0.999;d.explore();assert(S.cm&&S.cm.e==='boss'&&!S.sh.wkp,'boss at low heat '+(S.cm&&S.cm.e));
+ S.cm=null;S.act.heat=100;S.sh.wkp=1;d.explore();assert(S.cm&&S.cm.e==='rare','rare at full heat');
+ S.cm=null;d.explore();assert(!S.cm||S.cm.e==='mob','back to normal');Math.random=R;S.cm=null;S.act=null;
+ S.ul.combat=0;S.sh.wk=1;go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===1,'combat closed: kept');
+ console.log('wuqu ok');}
