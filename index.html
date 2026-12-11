@@ -52,7 +52,7 @@ small{color:var(--ink2)}
 
 .active{margin:8px 0 10px;background:var(--surface);border-radius:16px;padding:12px}
 .id{display:flex;gap:12px}.photo{position:relative;flex:none}.id .grow{display:flex;flex-direction:column;justify-content:space-between}
-.foot{display:flex;align-items:center;gap:10px;margin-top:8px}.qt{display:flex;gap:6px;flex:none}
+.foot{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;row-gap:6px}.qt{display:flex;gap:6px;flex:none}
 .qb{border:0;background:var(--tint0);border-radius:12px;width:44px;height:40px;color:var(--ink2);display:flex;position:relative;align-items:center;justify-content:center}@keyframes breathe{50%{background:var(--accent);color:var(--card)}}.tag.breathe,.btn.breathe{animation:breathe 2.4s ease-in-out infinite}
 .qb .ic{margin:0}
 .sub{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--tint2)}
@@ -138,7 +138,7 @@ html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 .tag.rk0,.tag.rk1,.tag.rk2{background:color-mix(in srgb,var(--rk) 14%,transparent);color:var(--rk)}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.badge{border:1.5px dashed var(--gold-a);color:var(--gold-a);background:color-mix(in srgb,var(--gold) 12%,transparent);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}.badge small{font-weight:400;color:var(--ink2);font-size:12px}
 .stl button.tag{border:0;font-family:inherit;cursor:pointer}
-.foot .stl{margin:0;gap:4px;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:safe flex-end}.foot .stl .tag{flex:none;padding:2px 6px}
+.foot .stl{margin:0;gap:4px;flex:1 1 auto;min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:safe flex-end}.foot .stl .tag{flex:none;padding:2px 6px}
 .eff{margin:6px 0 2px;font-weight:600;color:var(--ink)}.eff .tag{margin-right:8px;vertical-align:1px}.lore{font-size:13px;color:var(--ink2);margin-top:2px}
 .tag{font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--tag-bg);color:var(--tag-ink);white-space:nowrap}
 .tag.hi{background:var(--act);color:var(--on-act)}
@@ -235,8 +235,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.52';
+const VERSION='0.04.53';
 const PATCH_NOTES=[
+  ['0.04.53','2026-12-11',['底部狀態欄放不下時改排到下一行，「武運昌隆」等較長的狀態不再被切成「武運」']],
   ['0.04.52','2026-12-11',['武曲改為給狀態「武運昌隆」5 分鐘，跟丹藥一樣顯示在狀態欄，點一下看說明：期間歷練每次探索都遇本區首領，熱度滿時為稀有首領','武運昌隆依現實時間倒數，不戰鬥、離線也照樣倒數，用之前想清楚；再取用一顆加 5 分鐘，時間到會提醒「武運昌隆效力已盡」','歷練開放後任何時候都能取用；上一版點將還沒用完的時間直接轉成武運昌隆']],
   ['0.04.50','2026-12-11',['武曲改為「點將 5 分鐘」：取用後 5 分鐘內每次探索都遇本區首領，熱度滿時為稀有首領；只在歷練中計時，離開歷練就暫停，卡片顯示剩餘秒數','上一版已點將、還沒遇到首領的，直接給滿 5 分鐘']],
   ['0.04.49','2026-12-11',['神通補齊北斗七星，並照紫微斗數的星性重新對號入座：','祿存主財祿守成，改為「庫存變現」（儲物戒總價 20% 的靈石，物品不會消失，單次最多到靈氣上限）；文曲主文采，改為「靈氣 +25% 上限」，文思泉湧，靈氣也跟著湧；廉貞化氣為囚、主血光，改為「生命與氣精神回滿」。已積的顆數跟著效果走，不會少','貪狼、巨門、破軍說明改寫成各自的星性：貪狼主慾望、巨門主口舌是非、破軍主破耗','Tier 6「武曲」：七格計量表、每小時積一顆（離線也算）；歷練中點兩下取用，下一次探索必遇本區首領，熱度已滿時改為稀有首領。首領不想加班也得出來','Tier 7「破軍」：開關；開啟後歷練戰鬥傷害 +40%、暴擊率 +15%（仍最高 50%），但每次出手、挨打耗靈氣加倍。打架是要花錢的','巨門加強：每 10 分鐘因果 +20（原本 +10）','神通卡片最上面加一行「效果」，不用讀完整段說明就知道它做什麼；祿存、文曲還會顯示這次取用能拿多少','境界突破、陣圖、法寶強化、坊市的歸元術與咖啡食譜、靈寵派遣也加上「效果」一行，原本的長說明縮小放在下面']],
