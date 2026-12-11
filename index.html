@@ -237,7 +237,7 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 'use strict';
 const VERSION='0.04.66';
 const PATCH_NOTES=[
-  ['0.04.66','2026-12-11',['升層金光改成從腳底繞著身子盤旋往上：兩股金光一路繞到頭頂，最後頭頂一亮，約 1.6 秒']],
+  ['0.04.66','2026-12-11',['升層金光改成一群金色光點從腳底繞著身子盤旋往上，比修行的靈氣多、繞得快，最後頭頂一亮，約 1.8 秒']],
   ['0.04.65','2026-12-11',['升層或突破成功時，頂部畫面裡的天尊身上爆出一輪金光，約 1.2 秒；灰階是白光，減少動態時不播']],
   ['0.04.64','2026-12-11',['修行時的靈氣加強：天尊身後兩層藍綠光暈輪流呼吸，腳下三圈漣漪往外擴散','靈氣光點分前後兩層直直往上飄，身後的暗而大、身前的亮並帶一點尾巴，原本的金色光點拿掉；灰階與減少動態時只留靜止的光暈和漣漪']],
   ['0.04.63','2026-12-11',['頂部洞府小框放大約兩成（寬度螢幕的 48%，最小 154、最大 230 像素），仍放在標題旁；手機上氣、精、神改成一行一條，比較好看清楚']],
@@ -1588,28 +1588,23 @@ function drawRoom(c,k){
 const PT={k:null,t0:0,old:null,pat:[]},PT_MS=560,PT_B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],ptQuiet=()=>theme==='gray'||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function ptPat(x,n){if(!PT.pat[n]){const t=document.createElement('canvas');t.width=t.height=12;const g=t.getContext('2d');g.fillStyle='#1d1a22';PT_B.forEach((b,i)=>{if(b<n)g.fillRect(i%4*3,(i>>2)*3,3,3);});PT.pat[n]=t;}return x.createPattern(PT.pat[n],'repeat');}
 // 升層、突破成功：天尊身上爆出一輪金光（約 1.2 秒）。先畫在 128×96 的小畫布再放大，維持像素感；灰階是白光，減少動態時不做
-const UP={t0:0,c:null},UP_MS=1600;
+const UP={t0:0,c:null},UP_MS=1800,UP_N=30;
 function upFx(){UP.t0=rmStill()?0:Date.now();}
-// 升層金光：兩股金光從腳底繞著身子盤旋往上，一圈光環跟著升到頭頂，最後頭頂一亮。灰階是白光，減少動態時不播
+// 升層金光：一群金色光點從腳底繞著身子盤旋往上（比修行的靈氣多、繞得快），身後的暗、身前的亮，最後頭頂一亮。灰階是白光，減少動態時不播
 function drawUp(c,rm,now){const p=(now-UP.t0)/UP_MS;if(!UP.t0||p>=1||p<0){UP.t0=0;return;}
   if(!UP.c){UP.c=document.createElement('canvas');UP.c.width=128;UP.c.height=96;}
-  const o=UP.c.getContext('2d'),gr=theme==='gray',col=gr?'255,255,255':'255,214,110',gold=gr?'#e8e8e8':'#ffcf4a',hi=gr?'#ffffff':'#fff3c4';
-  const X=rm?RM.tx+(RM.face<0?37:32)-(RM.cx||0):67,F=rm?90:88,H=rm?26:20,RX=18,RY=4;
-  const ease=q=>q<=0?0:q>=1?1:q<.5?2*q*q:1-2*(1-q)*(1-q),yAt=q=>F-(F-H)*ease(q/.8);// 前 80% 從腳底升到頭頂
+  const o=UP.c.getContext('2d'),gr=theme==='gray',col=gr?'255,255,255':'255,214,110',gold=gr?'#d8d8d8':'#ffc93c',hi=gr?'#ffffff':'#fff3c4',dim=gr?'#9a9a9a':'#c8902a';
+  const X=rm?RM.tx+(RM.face<0?37:32)-(RM.cx||0):67,F=rm?90:88,H=rm?26:20,RX=17,RY=4,L=.5;
   o.setTransform(1,0,0,1,0,0);o.globalAlpha=1;o.globalCompositeOperation='source-over';o.clearRect(0,0,128,96);
-  const fade=p<.85?1:(1-p)/.15,yb=yAt(p);
-  rmGlow(o,X,(F+H)/2,22,(F-H)/2+6,col,.18*fade*Math.min(1,p*6));// 全身淡淡的光
-  rmGlow(o,X,yb,RX+6,9,col,.45*fade);// 光環所在處最亮
-  const ring=(y,al,lw)=>{o.lineWidth=lw;o.strokeStyle=gold;o.globalAlpha=al*.35;o.beginPath();o.ellipse(X,y,RX,RY,0,Math.PI,2*Math.PI);o.stroke();// 身後半圈暗
-    o.strokeStyle=hi;o.globalAlpha=al;o.beginPath();o.ellipse(X,y,RX,RY,0,0,Math.PI);o.stroke();};// 身前半圈亮
-  ring(yb,.9*fade,1.5);if(p>.1)ring(yAt(p-.1),.35*fade,1);
-  for(let s=0;s<2;s++)for(let j=16;j>=0;j--){const q=p-j*.014;if(q<0||q>.8)continue;// 兩股光帶繞身子盤旋往上，拖一段尾巴
-    const a=q*22+s*Math.PI,fr=Math.sin(a)>0,x=Math.round(X+Math.cos(a)*RX),y=Math.round(yAt(q)+Math.sin(a)*RY);
-    o.globalAlpha=(1-j/17)*(fr?1:.35)*fade;o.fillStyle=fr?(j<2?hi:gold):gold;const w=j<2&&fr?2:1;o.fillRect(x-(w>1?1:0),y-(w>1?1:0),w,w);}
-  o.fillStyle=hi;for(let i=0;i<10;i++){const q=(i*.071+.03)%.8;if(q>p)continue;const k=Math.min(1,(p-q)/.4);// 光帶經過後留下往上飄的金點
-    o.globalAlpha=(1-k)*.8*fade;o.fillRect(Math.round(X+Math.cos(q*22+i)*RX*.9),Math.round(yAt(q)-10*k),1,1);}
-  if(p>.72){const f=(p-.72)/.28;rmGlow(o,X,H+2,10+10*f,6+8*f,col,.7*(1-f));o.globalAlpha=1-f;o.fillStyle=hi;// 到頂一亮
-    for(let i=0;i<6;i++){const a=i/6*6.283+.5,d=4+12*f;o.fillRect(Math.round(X+Math.cos(a)*d),Math.round(H+2+Math.sin(a)*d*.5-6*f),1,1);}}
+  const fade=p<.85?1:(1-p)/.15;
+  rmGlow(o,X,(F+H)/2,20,(F-H)/2+6,col,.16*fade*Math.min(1,p*5));// 全身淡淡的金光
+  for(let i=0;i<UP_N;i++){const st=(i*.618)%1*.42,q=(p-st)/L;if(q<0||q>1)continue;// 每顆光點錯開出發，各飛半程
+    const e=q*q*(3-2*q),y=F-(F-H)*e,r=RX*(1-.25*e),a=(i*2.399)+q*13,fr=Math.sin(a)>0,al=(q<.12?q/.12:q>.85?(1-q)/.15:1)*fade;
+    const x=Math.round(X+Math.cos(a)*r),yy=Math.round(y+Math.sin(a)*RY);
+    if(fr){o.globalAlpha=al*.45;o.fillStyle=gold;o.fillRect(x,yy+1,1,2);o.globalAlpha=al;o.fillStyle=i%3?gold:hi;o.fillRect(x,yy,1,1);}// 身前：亮、拖尾
+    else{o.globalAlpha=al*.4;o.fillStyle=dim;o.fillRect(x,yy,1,1);}}// 身後：暗
+  if(p>.7){const f=(p-.7)/.3;rmGlow(o,X,H+2,8+12*f,5+8*f,col,.75*(1-f*f));o.globalAlpha=(1-f)*fade;o.fillStyle=hi;// 到頂頭頂一亮
+    for(let i=0;i<8;i++){const a=i/8*6.283+.4,d=3+13*f;o.fillRect(Math.round(X+Math.cos(a)*d),Math.round(H+2+Math.sin(a)*d*.5-5*f),1,1);}}
   const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.imageSmoothingEnabled=false;x.drawImage(UP.c,0,0,128,96,0,0,c.width,c.height);x.imageSmoothingEnabled=true;}
 function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene(),key=(ROOMK[k]?'r':'s')+k,now=Date.now();
   if(PT.k&&key!==PT.k&&!ptQuiet()){if(!PT.old){PT.old=document.createElement('canvas');PT.old.width=c.width;PT.old.height=c.height;}const g=PT.old.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(c,0,0);PT.t0=now;}
