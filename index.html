@@ -238,8 +238,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.70';
+const VERSION='0.04.71';
 const PATCH_NOTES=[
+  ['0.04.71','2026-12-11',['採集靈草時，頂部畫框換成山腳下的像素靈草田：天尊沿田埂走到長好的靈草旁停下，靈草發亮，葉子飛進袖子裡（袖裡乾坤），草縮回嫩芽再慢慢長回來；發青光的是靈草','賽博是夜裡的田，靈草微微發光；灰階與減少動態時天尊站定不動']],
   ['0.04.70','2026-12-11',['換修行方式時的轉場改成復古風：每次隨機挑一種，馬賽克溶解、百葉窗、圓圈收到天尊身上、老電視關機，不會連續兩次一樣','轉場放慢到 1 秒，格子對齊洞府的像素；灰階與減少動態時一樣不做']],
   ['0.04.69','2026-12-11',['神遊改在洞府裡打盹：天尊閉眼坐著，偶爾點一下頭；每 7.2 秒隨機換一段，可能在做夢（頭上冒雲泡泡，輪流夢到靈石、仙桃、雞腿、元寶），也可能打盹冒 z 字加鼻涕泡。灰階與減少動態時泡泡停在一格']],
   ['0.04.68','2026-12-11',['數值放大：每個大境界的生命、傷害、防禦倍率從 ×1.6 改為 ×4，第 1 到 10 層每層再 ×1.12；渡劫期圓滿的生命約 17 億、傷害約 3.6 億、靈氣上限超過 1 兆','靈氣改為每個大境界 ×12：修煉所得、各種消耗與突破所需一起放大，每個境界要花的時間不變','妖獸、丹藥回復與天劫跟著放大；同境界同層數時打一隻妖獸掉的生命比例和之前一樣','境界壓制併入新的境界倍率：比妖獸高一個大境界時，傷害約 ×2.4、每次挨打掉的生命比例約剩四分之一，和之前相同','大數字改用萬、億、兆顯示（英文版仍是 K、M、B、T）','突破成功時列出生命、傷害、靈氣上限的前後數字與倍數，新數字會一路跳上去；傷害數字越大字越大','舊存檔會自動換算現有的靈氣與生命']],
@@ -1565,7 +1566,7 @@ function drawSil(c,k){
 }
 // 洞府像素場景：修行、煉丹、閒著時，頂部改畫洞府（img/room-dongfu.webp，320×180 格）與像素天尊（img/px-tz.webp，兩格 69×69：睜眼、閉眼）。原圖身子微微朝右（觀者右手邊），往左走時左右翻轉。
 // 一格放大 3 倍、不平滑，鏡頭 128×96 格跟著天尊。天尊不做逐格動作：走到該修行的位置，再出特效。其他行動仍用剪影，之後逐一換成自己的場景
-const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146},rmIm={},
+const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146,herb:150},rmIm={},
   RM={tx:150,goal:150,face:1,t:0,roamAt:0,P:[],cl:[{x:30,y:52},{x:62,y:66},{x:10,y:80}],off:null};
 const rmImg=n=>rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));
 // 柔和光暈：放射漸層壓成橢圓，放大後自然變成一圈圈像素色階
@@ -1602,7 +1603,46 @@ function drawNap(o,t,ox,oy,still,nod){
     o.globalAlpha=1;}
 }
 const rmStill=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+// 採靈草：山腳下的靈草田（img/herb-field.webp，320×180 像素）。三畦田共 18 株，每三株一株發青光的靈草；天尊走到長好的那株旁停下，草發亮，葉子飛進袖子（袖裡乾坤），縮回嫩芽、約 14 秒長回來。灰階與減少動態時站定不動
+const HF={tx:150,goal:150,face:1,want:1,ph:'walk',t0:0,tgt:-1,oi:0,sent:0,M:[],F:[],H:[]},HF_ORDER=[4,8,6,13,15,11,2,9];
+[32,44,56,68,80,92,128,140,152,164,176,188,220,232,244,256,268,280].forEach((x,i)=>HF.H.push({x,g:.55+(i*37%45)/100,sp:i%3===1,gl:0}));
+function hfFan(px,x,y,L,leaf,hi){for(let i=1;i<=L;i++){px(x,y-i,leaf);px(x-i,y-i+1,leaf);px(x+i,y-i+1,leaf);if(i<L){px(x-i-1,y+1,leaf);px(x+i+1,y+1,leaf);}}px(x,y-1,hi);px(x-1,y,hi);px(x+1,y,hi);}
+function hfHerb(o,px,h,t,calm){const g=Math.max(.08,h.g),x=h.x,b=133,st=Math.round(2+g*12),leaf=h.sp?'#3f8f6a':'#4c8848',hi=h.sp?'#68c494':'#6fae5c';
+  px(x,b-st,'#5d7a3a',1,st);if(g<.3){px(x-1,b-st,hi,3,1);px(x,b-st-1,hi);return;}
+  const L=Math.round(1+g*4),top=b-st;if(g>.55)hfFan(px,x,b-Math.round(st*.45),L-1,leaf,hi);hfFan(px,x,top,L,leaf,hi);// 五指葉兩層
+  if(h.sp&&g>=1){o.globalAlpha=calm?.6:.45+.35*Math.sin(t*2.2+x);px(x,top-L-1,'#bff8e0');px(x-1,top-L,'#9ff0cf',3,1);px(x,top-L-2,'#e8fff4');o.globalAlpha=1;}
+  if(h.gl>0){o.globalAlpha=h.gl*.8;for(let i=0;i<6;i++){const a=i/6*6.283+t*3;px(x+Math.cos(a)*(4+L),top-2+Math.sin(a)*(3+L*.6),'#e8ffd8');}o.globalAlpha=1;}}
+function drawHerbField(c){
+  const bg=rmImg('herb-field'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
+  const live=theme!=='gray',calm=!live||rmStill(),now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000);RM.t=now;RM.m='herb';
+  if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
+  const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},H=HF.H;
+  if(calm){HF.tx=HF.goal=150;HF.face=1;HF.ph='walk';HF.tgt=-1;HF.M=[];HF.F=[];for(const h of H)h.gl=0;}
+  else{for(const h of H)if(h.g<1)h.g=Math.min(1,h.g+dt/14);
+    if(HF.ph==='walk'){if(HF.tgt<0){for(let j=0;j<HF_ORDER.length;j++){const i=HF_ORDER[(HF.oi+j)%HF_ORDER.length];if(H[i].g>=1){HF.oi=(HF.oi+j+1)%HF_ORDER.length;HF.tgt=i;const x=H[i].x;HF.goal=x>=70?x-60:x-8;HF.want=x>=70?1:-1;break;}}}
+      const d=HF.goal-HF.tx,sp=30*dt;if(Math.abs(d)>.5){HF.face=Math.sign(d);HF.tx+=Math.abs(d)<=sp?d:Math.sign(d)*sp;}
+      else if(HF.tgt>=0){HF.tx=HF.goal;HF.face=HF.want;HF.ph='pick';HF.t0=t;}}
+    else{const p=t-HF.t0,h=H[HF.tgt];h.gl=p<1.3?Math.min(1,p/.4):Math.max(0,1-(p-1.3)/.3);// 摘：草發亮、葉子飛進袖子、縮回嫩芽
+      if(p>.6&&!HF.sent){HF.sent=1;for(let i=0;i<(h.sp?5:3);i++)HF.M.push({x:h.x,y:116,t0:t+i*.12,sp:h.sp});}
+      if(p>1.2&&h.g>.2){h.g=.1;for(let i=0;i<7;i++)HF.F.push({x:h.x,y:128,vx:(Math.random()-.5)*14,vy:-6-Math.random()*8,t0:t});}
+      if(p>2.4||p<0){HF.ph='walk';HF.tgt=-1;HF.sent=0;h.gl=0;}}}
+  const tx=Math.round(HF.tx),pick=HF.ph==='pick'&&t-HF.t0>.4&&t-HF.t0<1.6;
+  o.globalCompositeOperation='source-over';o.globalAlpha=1;o.drawImage(bg,0,0);
+  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 賽博：夜裡的田
+  for(const h of H)hfHerb(o,px,h,t,calm);
+  if(theme==='cyber')for(const h of H)if(h.sp&&h.g>=1){o.globalAlpha=.25;px(h.x-3,118,'#9ff0cf',7,12);o.globalAlpha=1;}// 夜裡靈草微微發光
+  RM.spr={sx:0,x:tx,y:81+(pick?1:0)-(HF.ph==='walk'&&Math.abs(HF.goal-HF.tx)>.5&&Math.floor(now/180)%2?1:0),face:HF.face};
+  o.save();o.translate(tx+(HF.face<0?69:0),RM.spr.y);o.scale(HF.face,1);o.drawImage(tz,0,0,69,69,0,0,69,69);o.restore();
+  HF.M=HF.M.filter(m=>{const q=(t-m.t0)/.9;if(q<0)return true;if(q>1)return false;const ex=HF.tx+(HF.face<0?37:32),x=m.x+(ex-m.x)*q,y=m.y+(122-m.y)*q-Math.sin(q*Math.PI)*14;
+    o.globalAlpha=q>.85?(1-q)/.15:1;px(x,y,m.sp?'#9ff0cf':'#7cc46a',2,1);px(x+(m.sp?0:1),y-1,m.sp?'#e8fff4':'#a6dc8c');o.globalAlpha=1;return true;});// 葉子飛進袖子
+  HF.F=HF.F.filter(f=>{const q=t-f.t0;if(q>.6||q<0)return false;o.globalAlpha=1-q/.6;px(f.x+f.vx*q,f.y+f.vy*q+20*q*q,'#8fc86e');o.globalAlpha=1;return true;});
+  if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
+  const x=c.getContext('2d'),cx=Math.max(0,Math.min(192,Math.round(HF.tx+34-64)));RM.cx=cx;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  return true;
+}
 function drawRoom(c,k){
+  if(ROOMK[k]==='herb')return drawHerbField(c);
   const room=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!room.naturalWidth||!tz.naturalWidth)return false;
   const m=ROOMK[k],live=theme!=='gray',now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000),R=(a,b)=>a+Math.random()*(b-a);RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
