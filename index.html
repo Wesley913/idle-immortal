@@ -238,8 +238,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.79';
+const VERSION='0.04.80';
 const PATCH_NOTES=[
+  ['0.04.80','2026-12-12',['畫陣圖時，頂部畫框換成像素洞府：材料落進小几上的硯台碾成墨，懸空的大毛筆沾墨，在陣紙上畫井字格、自己跟自己下一盤井字遊戲（每盤隨機），連成一線的那條就是陣紋，亮起來、光點沿線跑，飄「+1」，陣紙捲成卷軸收進袖子','墨色照陣的種類：殺伐紅墨、金剛金褐墨、聚寶綠墨','灰階與減少動態時停在畫好的那一刻']],
   ['0.04.79','2026-12-12',['治療時，頂部畫框換成像素洞府：天尊坐著療傷，頭頂一條小血條跟著真的生命慢慢漲，旁邊茶几上一杯冒熱氣的熱水，每輪最後端起來喝一口','青帝印：天降甘霖，頭頂聚起一朵淡綠的雲，細雨落到天尊身上和身邊，落點閃一下；真的爆擊時，下一輪的雨帶一點金色','歸元術：四周空中的靈氣光點繞著圈往天尊身上收攏，腳下亮一圈光，身旁冒出綠色「＋」','只改畫面，數值不變']],
   ['0.04.78','2026-12-12',['養殖時，頂部畫框換成像素花園：天尊照料木頭蟲箱，箱蓋浮起來發光，收成的靈蜜、蠶繭、毒液劃一道弧落進天尊和蟲箱中間的罐子、竹籃或小瓶，蓋上箱子飄「+1」，再把容器收進袖子','九種靈蟲各有樣子和顏色：蜂、蝶在箱子邊飛，蠶、蠍、蠱在箱頂和箱側爬','孵化時，頂部畫框換成洞府：天尊閉眼打坐守著草窩裡的靈蛋，四周空中的靈氣聚到蛋上，蛋會晃；孵過一半出現裂縫，快孵出時裂縫透光、蛋跳一下。赭殼彈起土粒、碧殼沁出水珠、雲紋花紋會流動','只改畫面，數值不變']],
   ['0.04.77','2026-12-12',['煉體時，頂部畫框換成像素浴房：天尊像泡溫泉一樣泡在木桶藥浴裡，頭頂摺好的白毛巾、頭髮綁成馬尾，水面上只露出肩膀','懸空的藥葫蘆一歪倒出三顆丹藥撲通掉進桶裡；藥力發作三次，每次藥湯一亮、金色光點往上飄，天尊抖一下甩出汗珠，頭頂飄「+1」','一隻小黃鴨從桶的右邊慢慢游到左邊；只改畫面，煉體數值不變']],
@@ -1586,7 +1587,7 @@ function drawSil(c,k){
 }
 // 洞府像素場景：修行、煉丹、閒著時，頂部改畫洞府（img/room-dongfu.webp，320×180 格）與像素天尊（img/px-tz.webp，兩格 69×69：睜眼、閉眼）。原圖身子微微朝右（觀者右手邊），往左走時左右翻轉。
 // 一格放大 3 倍、不平滑，鏡頭 128×96 格跟著天尊。天尊不做逐格動作：走到該修行的位置，再出特效。其他行動仍用剪影，之後逐一換成自己的場景
-const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mine:'mine',fish:'fish',combat:'fight',explore:'fight',forge:'forge',cook:'cook',body:'body',brood:'brood',hatch:'hatch',heal:'heal'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146,herb:150,mine:150,fish:64,fight:40,forge:82,cook:82,body:82,brood:82,hatch:146,heal:146},rmIm={},
+const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mine:'mine',fish:'fish',combat:'fight',explore:'fight',forge:'forge',cook:'cook',body:'body',brood:'brood',hatch:'hatch',heal:'heal',scribe:'array'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146,herb:150,mine:150,fish:64,fight:40,forge:82,cook:82,body:82,brood:82,hatch:146,heal:146,array:82},rmIm={},
   RM={tx:150,goal:150,face:1,t:0,roamAt:0,P:[],cl:[{x:30,y:52},{x:62,y:66},{x:10,y:80}],off:null};
 const rmImg=n=>rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));
 // 柔和光暈：放射漸層壓成橢圓，放大後自然變成一圈圈像素色階
@@ -2269,6 +2270,72 @@ function drawHeal(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
+// 陣圖：洞府裡天尊對著一張懸空的陣紙。材料落進小几上的硯台碾成墨，懸空大毛筆沾墨，在陣紙上畫井字格、自己跟自己下一盤（X、O 輪流，每盤隨機），
+// 下到有人連成一線，那條線就是陣紋，亮起來、光點沿線跑，飄 +1，陣紙捲成卷軸收進袖子，再換一張。一輪 6 秒＝畫一張的時間；墨色照陣的種類
+const FMC=[{ink:'#a0201c',lit:'#ff3a20',rgb:'255,80,50',mat:['#f0ece0','#f0ece0','#8a8a96','#8a8a96']},{ink:'#8a5a18',lit:'#e89a10',rgb:'255,190,60',mat:['#c8b090','#c8b090','#b07a40','#b07a40']},{ink:'#3a7a30',lit:'#38b028',rgb:'120,230,90',mat:['#e0c080','#e0c080','#5ab04a','#5ab04a']}],
+  FMW={t0:0,k:-1,P:[],U:[],hit:[],G:null};
+function tttGame(R){// 隨機下到有人連成一線（最多七手），和局就重下
+  const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(;;){const b=Array(9).fill(0),mv=[];let who=1;
+    for(let k=0;k<7;k++){const free=b.map((v,i)=>v?-1:i).filter(i=>i>=0),c=free[Math.floor(R()*free.length)];b[c]=who;mv.push([c,who]);
+      const w=L.find(l=>l.every(i=>b[i]===who));if(w)return {mv,w};who=3-who;}}}
+function tttPath(G){// 筆畫順序：井字格、每一手的 X 或 O、最後連線（第三格標 1）；null 是提筆
+  const raw=[],seg=(a,b,win)=>{raw.push(null);const n=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));for(let i=0;i<=n;i++)raw.push([Math.round(a[0]+(b[0]-a[0])*i/n),Math.round(a[1]+(b[1]-a[1])*i/n),win]);};
+  seg([-4,-12],[-4,12]);seg([4,-12],[4,12]);seg([-12,-4],[12,-4]);seg([-12,4],[12,4]);
+  const cc=i=>[(i%3-1)*8,(Math.floor(i/3)-1)*8];
+  for(const [c,who] of G.mv){const [x,y]=cc(c);
+    if(who===1){seg([x-2,y-2],[x+2,y+2]);seg([x+2,y-2],[x-2,y+2]);}
+    else{raw.push(null);for(const [a,b] of [[-1,-2],[0,-2],[1,-2],[2,-1],[2,0],[2,1],[1,2],[0,2],[-1,2],[-2,1],[-2,0],[-2,-1],[-1,-2]])raw.push([x+a,y+b]);}}
+  const a=cc(G.w[0]),b=cc(G.w[2]),dx=Math.sign(b[0]-a[0]),dy=Math.sign(b[1]-a[1]);seg([a[0]-dx*3,a[1]-dy*3],[b[0]+dx*3,b[1]+dy*3],1);
+  return raw;}
+function drawFormation(c){
+  const bg=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
+  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=FMW,R=Math.random,TX=82,CX=90,PX=176,PY=103,IX=207,IY=135,SX=TX+50,SY=124;RM.t=now;
+  if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
+  const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
+  const a=S.act,kind=a&&a.id>=400&&a.id<=402?a.id-400:0,E=FMC[kind];
+  if(RM.m!=='array'||F.k!==kind){RM.m='array';F.k=kind;F.t0=0;}
+  if(!F.t0){F.t0=t;F.hit=[];F.P=[];F.U=[];F.G=tttGame(R);}
+  let p=t-F.t0;if(p>6||p<0){F.t0=t;F.hit=[];p=0;F.G=tttGame(R);}
+  if(still){p=4.3;F.P=[];F.U=[];}
+  const ph=p<1?'mat':p<1.4?'dip':p<4?'draw':p<4.6?'lit':p<5.6?'roll':'new';
+  function plus(x,y,col){const P=[[1,0],[0,1],[1,1],[2,1],[1,2],[5,0],[4,1],[5,1],[5,2],[4,3],[5,3],[6,3]],x0=Math.round(x-3);
+    for(const [i,j] of P){px(x0+i-1,y+j,'#1d1a22',3,1);px(x0+i,y+j-1,'#1d1a22',1,3);}for(const [i,j] of P)px(x0+i,y+j,col);}
+  function brush(x,y,wet){x=Math.round(x);y=Math.round(y);// 大毛筆：筆尖在 (x,y)，筆桿斜往右上
+    for(let i=0;i<14;i++)px(x+2+i*.55,y-4-i,'#7a4a24',2,1);px(x+9,y-18,'#3a2410',3,2);px(x,y-1,wet,2,3);px(x+1,y-3,wet,2,2);px(x+1,y-4,'#e8e0d0',3,1);px(x,y,wet);}
+  function paper(w,pts,lit){const hw=Math.max(1,Math.round(w*16));px(PX-hw,PY-16,'#c8b890',hw*2,32);px(PX-hw+1,PY-15,'#f4ecd8',hw*2-2,30);
+    if(w<.9){px(PX-hw-1,PY-17,'#8a6440',hw*2+2,2);px(PX-hw-1,PY+15,'#8a6440',hw*2+2,2);return;}// 捲起來的軸頭
+    const win=pts.filter(q=>q[2]);
+    if(lit>0&&win.length){o.globalAlpha=lit;const a=win[0],b=win[win.length-1];rmGlow(o,PX+(a[0]+b[0])/2,PY+(a[1]+b[1])/2,Math.abs(b[0]-a[0])/2+8,Math.abs(b[1]-a[1])/2+8,E.rgb,.6);o.globalAlpha=1;}
+    for(const [x,y,k] of pts){const col=k&&lit>0?E.lit:E.ink;px(PX+x,PY+y,col);if(k)px(PX+x+1,PY+y,col);}
+    if(lit>0&&win.length&&!still)for(let i=0;i<4;i++){const k=win[Math.floor(((t*1.5+i/4)%1)*(win.length-1))];px(PX+k[0],PY+k[1]-1,'#ffffff');}}// 光點沿陣紋跑
+  o.globalAlpha=1;o.globalCompositeOperation='source-over';o.drawImage(bg,0,0);
+  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,246,100,12,10,'255,220,140',.5);}
+  RM.spr={sx:0,x:TX,y:81,face:1};o.drawImage(tz,0,0,69,69,TX,81,69,69);
+  px(IX-8,IY,'#7a5636',18,2);px(IX-8,IY,'#9a7450',18,1);px(IX-6,IY+2,'#5a3a22',2,11);px(IX+8,IY+2,'#5a3a22',2,11);// 小几
+  px(IX-5,IY-4,'#3a3a44',12,4);px(IX-5,IY-4,'#5a5a66',12,1);px(IX-3,IY-3,ph==='mat'?'#2a2a30':E.ink,8,2);// 硯台
+  if(ph==='mat'&&!still)E.mat.forEach((col,i)=>{const q=(p-.2-i*.15)/.4;if(q>=1){if(!F.hit[i]){F.hit[i]=1;for(let k=0;k<5;k++)F.P.push({x:IX+1,y:IY-5,vx:(R()-.5)*20,vy:-10-R()*10,t0:t,c:col});}return;}
+    const g=t*3+i*1.57,x=IX+1+Math.cos(g)*7*(1-Math.max(0,q)),y=IY-16+Math.sin(g)*2+Math.max(0,q)*11;px(x,y,col,i<2?2:3,i<2?3:2);});// 材料轉著落進硯台
+  F.P=F.P.filter(s=>{const g=t-s.t0;if(g>.4||g<0)return g<0;px(s.x+s.vx*g,s.y+s.vy*g+60*g*g,s.c);return true;});
+  const path=tttPath(F.G),prog=ph==='draw'?(p-1.4)/2.6:ph==='mat'||ph==='dip'||ph==='new'?0:1,n=Math.floor(path.length*prog),pts=path.slice(0,n).filter(Boolean);
+  F.n=pts.length;F.lit=ph==='lit';
+  if(ph==='roll'&&p>4.95){const q=(p-4.95)/.65,x=ease(PX,SX,q),y=ease(PY,SY,q)-Math.sin(q*Math.PI)*12,s=1-q*.5;o.globalAlpha=q>.85?(1-q)/.15:1;// 卷軸飛進袖子
+    px(x-1,y-16*s,'#8a6440',3,2);px(x-1,y-14*s,'#f4ecd8',3,Math.round(28*s));px(x-1,y+14*s,'#8a6440',3,2);o.globalAlpha=1;}
+  else if(ph==='new'){o.globalAlpha=Math.min(1,(p-5.6)/.3);paper(1,[],0);o.globalAlpha=1;}
+  else paper(ph==='roll'?Math.max(0,1-(p-4.6)/.35):1,pts,ph==='lit'?Math.min(1,(p-4)/.2):0);
+  if(ph==='roll'&&p>5.45&&!still){const q=(p-5.45)/.15;o.globalAlpha=Math.max(0,1-q);for(let i=0;i<5;i++){const g=i*1.256+t*4;px(SX+Math.cos(g)*(3+q*4),SY+Math.sin(g)*(3+q*4),'#ffffff');}o.globalAlpha=1;}
+  let bx=PX+18,by=PY-20;
+  if(ph==='dip'){const q=(p-1)/.4;bx=ease(PX+18,IX,q<.5?q*2:1);by=ease(PY-20,IY-4,q<.5?q*2:1)-(q>=.5?Math.sin((q-.5)*2*Math.PI)*3:0);}
+  if(ph==='draw'){let i=Math.min(path.length-1,n);while(i>0&&!path[i])i--;const pt=path[i]||[0,-13];bx=PX+pt[0];by=PY+pt[1];if(n<4){const q=(p-1.4)/.2;bx=ease(IX,bx,q);by=ease(IY-4,by,q);}}
+  if(ph==='lit'||ph==='roll'||ph==='new'){bx=PX+20;by=PY-22+(still?0:Math.sin(t*2)*1.5);}
+  brush(bx,by,ph==='mat'?'#2a2a30':E.ink);
+  if(ph==='lit'&&!F.hit[8]&&!still){F.hit[8]=1;F.U.push({t0:t});}
+  F.U=F.U.filter(u=>{const g=t-u.t0;if(g>.9||g<0)return g<0;o.globalAlpha=g<.6?1:(.9-g)/.3;plus(PX,Math.round(PY-26-g*12),'#ffb050');o.globalAlpha=1;return true;});
+  if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
+  const x=c.getContext('2d');RM.cx=CX;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  return true;
+}
 function drawRoom(c,k){
   RM.ft=RM.hd=null;
   if(ROOMK[k]==='fight')return drawBattle(c);
@@ -2281,6 +2348,7 @@ function drawRoom(c,k){
   if(ROOMK[k]==='brood')return drawBrood(c);
   if(ROOMK[k]==='hatch')return drawHatch(c);
   if(ROOMK[k]==='heal')return drawHeal(c);
+  if(ROOMK[k]==='array')return drawFormation(c);
   const room=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!room.naturalWidth||!tz.naturalWidth)return false;
   const m=ROOMK[k],live=theme!=='gray',now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000),R=(a,b)=>a+Math.random()*(b-a);RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
@@ -3292,7 +3360,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={BR,HT,HL,get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
+if(window.__TEST){window.__dbg={BR,HT,HL,FMW,get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
