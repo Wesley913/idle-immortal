@@ -19,9 +19,10 @@ const cap0=d.ringCap();
 go({a:'hatch',i:'0'});assert(S.pet.h&&S.pet.h.i===0&&!S.inv.eg0&&S.log[0].m.includes('扒土'),'hatching');
 // hatching is a timed action: 42 靈氣 every 10 s, 720 times (~2 h)
 assert(S.act&&S.act.t==='hatch','hatching starts as an action');
-S.qi=1e5;d.advance(3600e3);assert(S.pet.h&&S.pet.h.q===360*42&&S.qi===1e5-360*42,'half way '+(S.pet.h&&S.pet.h.q));
+// the egg counts 42 a pour; the pour costs that × the realm's 靈氣 unit (金丹 ×4.8 → 202)
+S.qi=1e5;d.advance(3600e3);assert(d.hatchQi()===202&&S.pet.h&&S.pet.h.q===360*42&&S.qi===1e5-360*202,'half way '+(S.pet.h&&S.pet.h.q)+' '+S.qi);
 go({a:'incub'});assert(!S.act,'stop pauses');d.advance(60e3);assert(S.pet.h.q===360*42,'no progress while paused');
-go({a:'incub'});S.qi=50;d.advance(30e3);assert(!S.act&&S.pet.h.q===361*42&&S.log[0].m.includes('孵化暫停'),'low qi stops');
+go({a:'incub'});S.qi=250;d.advance(30e3);assert(!S.act&&S.pet.h.q===361*42&&S.log[0].m.includes('孵化暫停'),'low qi stops');
 S.qi=1e5;go({a:'incub'});d.advance(3600e3);assert(!S.pet.h&&S.pet.cur===0&&!S.act,'hatched');
 assert(d.ringCap()===cap0+5,'ring +5');assert(S.log.some(e=>e.m.includes('尋寶靈鼠')&&e.m.includes('破殼')));
 // one pet at a time: a second egg cannot hatch while the pet is kept
@@ -42,7 +43,7 @@ go({tab:'market'});S.mk.eg=1;go({tab:'market'});assert((els.panel.innerHTML.matc
 S.stones=12e4;go({a:'buyegg',i:'0'});assert(!S.inv.eg0,'colour not on sale');go({a:'buyegg',i:'1'});assert(S.inv.eg1===1&&S.stones===6e4,'bought');
 go({a:'buyegg',i:'2'});assert(!S.inv.eg2&&S.stones===6e4,'one egg max');
 Math.random=()=>0;m=d.fateEvent();Math.random=R;assert(S.inv.eg1===1&&!S.inv.eg0&&!S.inv.eg2,'仙緣 no second egg '+m);
-go({a:'hatch',i:'1'});S.qi=1e5;d.advance(7300e3);assert(S.pet.cur===1,'hatched again');
+go({a:'hatch',i:'1'});S.qi=2e5;d.advance(7300e3);assert(S.pet.cur===1,'hatched again');
 S.inv.eg2=1;go({a:'hatch',i:'2'});S.inv={};S.pet.cur=2;
 const h0=(S.pet.cur=null,d.maxHit());S.pet.cur=2;assert(Math.abs(d.maxHit()-h0*1.1)<1e-9,'crane +10%');
 // each restock: an egg is on sale only 5% of the time

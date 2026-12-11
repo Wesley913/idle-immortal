@@ -10,9 +10,9 @@ go({tab:'char'});let h=els.panel.innerHTML;['根骨','靈力','身法','神識',
 S.eq={w:null,a:null,t:null};S.realm=0;S.layer=1;assert(d.attr('gen')===10&&d.attr('wu')===100&&d.attr('fu')===60,'start');
 S.layer=4;assert(d.attr('gen')===19&&d.attr('ling')===22&&d.attr('wu')===100,'煉氣 layers');
 S.realm=0;S.layer=10;const hp9=d.maxHp();S.realm=1;S.layer=1;assert(d.attr('gen')===10+27+400&&d.attr('sen')===19,'築基 entry');
-go({tab:'char'});assert(els.panel.innerHTML.includes('本境偏重')&&els.panel.innerHTML.includes('×1.6'),'mark');
+go({tab:'char'});assert(els.panel.innerHTML.includes('本境偏重')&&els.panel.innerHTML.includes('×4'),'mark');
 assert(d.maxHp()>hp9*2,'跨界: 築基一層 hp > 2× 煉氣十層 '+hp9+' → '+d.maxHp());
-S.realm=8;S.layer=10;go({tab:'char'});assert(els.panel.innerHTML.includes('×42.9'),'top ×1.6^8');
+S.realm=8;S.layer=10;go({tab:'char'});assert(els.panel.innerHTML.includes('×18.1萬'),'top ×4^8 × 1.12^9');
 assert(els.panel.innerHTML.includes('出手速度')&&!els.panel.innerHTML.includes('閃避率')&&els.panel.innerHTML.includes('暴擊率')&&els.panel.innerHTML.includes('福緣加成'));
 // when 歷練 opens (築基一層) the first zone is winnable in same-tier gear (~8% 生命 a mob)
 S.realm=1;S.layer=1;S.xp.sword=0;S.xp.vit=0;S.eq={w:'w0',a:'a0'};S.hp=d.maxHp();S.inv={};S.ring=6;

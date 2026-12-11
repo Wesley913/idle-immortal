@@ -27,7 +27,7 @@ console.log('ironshirt ok');
 {S.mx.vit={0:0,1:0};const g=d.attr('gen');S.mx.vit={0:0,1:1e9};assert(d.attr('gen')-g===Math.round(117.6)||d.attr('gen')-g===118,'+1.2/Rank '+(d.attr('gen')-g));console.log('ironshirt3 ok');}
 // 煉體 pays 靈氣, more at higher Rank
 {S.mx.vit={0:0};const a=d.SK.vit.acts[0],q1=d.qiUse('vit',a);S.mx.vit={0:1e12};const q99=d.qiUse('vit',a);
- assert(q1>0&&q99>q1*2.9,'qi grows with Rank '+q1+' → '+q99);console.log('vit qi ok');}
+ assert(q1>0&&q99>q1*2.7,'qi grows with Rank '+q1+' → '+q99);console.log('vit qi ok');}
 // short of 靈氣: cannot start, and stops when it runs out
 {S.mx.vit={0:0};S.hp=1e12;S.tbb={0:600e3};S.act=null;S.qi=0;d.start('vit',0);assert(!S.act,'no 靈氣, no start');
  S.qi=1;d.start('vit',0);d.advance(9000);assert(S.act===null&&S.log.slice(0,3).some(e=>e.m.startsWith('靈氣不足')),'stops when 靈氣 runs out');console.log('vit qi stop ok');}

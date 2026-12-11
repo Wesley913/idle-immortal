@@ -18,7 +18,7 @@ S.yq=Date.now()-1;assert(run()===base,'expired');go({tab:'char'});assert(!$('act
 S.yq=0;S.inv.p0q1=1;S.inv.p0q2=1;go({a:'eat',i:'p0q1'});const t1=S.yq-Date.now();go({a:'eat',i:'p0q2'});const t2=S.yq-Date.now();
 assert(t1>9.9*60000&&t1<=10*60000&&t2>39.9*60000&&t2<=40*60000,'quality time '+t1+' '+t2);
 // 築基丹 (Tier 2): +60 生命 and +60 靈氣 at once, even at full 生命
-S.inv.p1=1;S.hp=d.maxHp();S.qi=0;S.realm=8;go({a:'eat',i:'p1'});assert(!S.inv.p1&&S.qi===Math.round(60*d.shenMul()),'zj qi '+S.qi);S.realm=0;
+S.inv.p1=1;S.hp=d.maxHp();S.qi=0;S.realm=8;go({a:'eat',i:'p1'});assert(!S.inv.p1&&S.qi===Math.round(60*d.QK[8]*d.shenMul()),'zj qi '+S.qi);S.realm=0;
 // 還靈丹: its own 10 min timer, +40 per 修煉, works together with 引氣
 S.yq=0;S.hq=0;S.inv.zj=1;go({a:'eat',i:'zj'});assert(S.hq>Date.now()+9.9*60000,'hq time');
 {const v=run();assert(v===base+Math.round(40*d.shenMul()),'hq bonus '+v);}

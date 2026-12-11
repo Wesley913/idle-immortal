@@ -28,7 +28,7 @@ go({tab:'char'});assert(els.panel.innerHTML.includes('靈氣')&&els.panel.innerH
 console.log('qi cap ok');
 // each strike costs 生命 and 靈氣; with qi to spare 生命 damage is halved; 法寶 reduces both
 // rich: qi left after breakthrough shields every strike
-{ready(3);S.xp.vit=1e9;S.eq.t=null;S.hp=d.maxHp();const n=7,qc=Math.round(1e6*0.02);S.qi=d.breakCost()+qc*n;const h0=S.hp;
+{ready(3);S.xp.vit=1e9;S.eq.t=null;S.hp=d.maxHp();const n=7,qc=Math.round(d.BCOST[3]*0.02);S.qi=d.breakCost()+qc*n;const h0=S.hp;
  Math.random=()=>0.5;(d.mats(),d.breakthrough());Math.random=R;
  assert(S.log.some(e=>e.m.includes('扛過 7 道天雷')&&e.m.includes('靈氣 −'+d.fmt(qc*n))),'qi drained '+S.log[1].m);}
 // 靈氣護體 halves 生命 loss (preview); 法寶 cuts it further

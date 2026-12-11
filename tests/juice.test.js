@@ -18,7 +18,7 @@ S.realm=1;S.xp.sword=1e4;S.hp=d.maxHp();S.qi=1e9;S.act={t:'combat',z:0,prog:0,mp
 const R=Math.random;Math.random=()=>0;d.advance(3000);Math.random=R;assert(d.lastHit&&d.lastHit.c&&d.lastHit.v>0,'crit hit '+JSON.stringify(d.lastHit));
 go({tab:'combat'});assert(els.panel.innerHTML.includes('id="dmg"')&&els.panel.innerHTML.includes('id="pdmg"'),'both sides show damage');
 // 境界壓制: only 大境界 count; 玄冰淵 foes are 金丹
-{const r0=S.realm;S.realm=2;assert(d.rgHit(4)===1&&d.rgTake(4)===1,'same realm');S.realm=3;assert(d.rgHit(4)===1.5&&d.rgTake(4)===0.6,'one up');S.realm=1;assert(d.rgTake(4)>1&&d.rgHit(4)<1,'one down');S.realm=r0;}
+{const r0=S.realm;S.realm=2;assert(d.rgHit(4)===1&&d.rgTake(4)===1,'same realm');S.realm=3;const cl=(a,b)=>Math.abs(a-b)<1e-9;assert(cl(d.rgHit(4)*d.rMul(1),2.4)&&cl(d.rgTake(4),0.6*Math.pow(4/1.6,2)),'one up: with the ×4 realm step, net ×2.4 dealt as before');S.realm=1;assert(cl(d.rgHit(4)/d.rMul(1),1/2.4),'one down');S.realm=r0;}
 // 玄冰淵 tweak (ZADJ) lands after FOE: its 小怪 hits harder relative to its 首領 than in other zones
 {const Z=d.ZONES,q=i=>Z[i].enc.mob.atk/Z[i].boss.atk;assert(q(4)>q(5)*1.3&&Z[4].atk===Z[4].enc.mob.atk,'玄冰淵 mob atk '+q(4)+' vs '+q(5));}
 // end-game text no longer promises 飛升
