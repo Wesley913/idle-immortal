@@ -238,8 +238,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.68';
+const VERSION='0.04.69';
 const PATCH_NOTES=[
+  ['0.04.69','2026-12-11',['神遊改在洞府裡打盹：天尊閉眼坐著，偶爾點一下頭；每 7.2 秒隨機換一段，可能在做夢（頭上冒雲泡泡，輪流夢到靈石、仙桃、雞腿、元寶），也可能打盹冒 z 字加鼻涕泡。灰階與減少動態時泡泡停在一格']],
   ['0.04.68','2026-12-11',['數值放大：每個大境界的生命、傷害、防禦倍率從 ×1.6 改為 ×4，第 1 到 10 層每層再 ×1.12；渡劫期圓滿的生命約 17 億、傷害約 3.6 億、靈氣上限超過 1 兆','靈氣改為每個大境界 ×12：修煉所得、各種消耗與突破所需一起放大，每個境界要花的時間不變','妖獸、丹藥回復與天劫跟著放大；同境界同層數時打一隻妖獸掉的生命比例和之前一樣','境界壓制併入新的境界倍率：比妖獸高一個大境界時，傷害約 ×2.4、每次挨打掉的生命比例約剩四分之一，和之前相同','大數字改用萬、億、兆顯示（英文版仍是 K、M、B、T）','突破成功時列出生命、傷害、靈氣上限的前後數字與倍數，新數字會一路跳上去；傷害數字越大字越大','舊存檔會自動換算現有的靈氣與生命']],
   ['0.04.67','2026-12-11',['技能頁上方的技能名稱、等級和經驗條縮成一行小字加細條，騰出空間；頂部動畫框放大約兩成（手機上約 198 → 240 點寬），標題字在手機上略縮']],
   ['0.04.66','2026-12-11',['升層金光改成「金身顯現」：升層或突破成功時，天尊全身金色描邊、身子一閃一閃泛成金色，光點往上飄，最後頭頂一亮，約 1.8 秒；剪影畫面是剪影染金，灰階是白光，減少動態時不播']],
@@ -1563,11 +1564,42 @@ function drawSil(c,k){
 }
 // 洞府像素場景：修行、煉丹、閒著時，頂部改畫洞府（img/room-dongfu.webp，320×180 格）與像素天尊（img/px-tz.webp，兩格 69×69：睜眼、閉眼）。原圖身子微微朝右（觀者右手邊），往左走時左右翻轉。
 // 一格放大 3 倍、不平滑，鏡頭 128×96 格跟著天尊。天尊不做逐格動作：走到該修行的位置，再出特效。其他行動仍用剪影，之後逐一換成自己的場景
-const ROOMK={meditate:'cult',alch:'alch',idle:'roam'},ROOM_SPOT={cult:146,alch:206,roam:150},rmIm={},
+const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146},rmIm={},
   RM={tx:150,goal:150,face:1,t:0,roamAt:0,P:[],cl:[{x:30,y:52},{x:62,y:66},{x:10,y:80}],off:null};
 const rmImg=n=>rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));
 // 柔和光暈：放射漸層壓成橢圓，放大後自然變成一圈圈像素色階
 function rmGlow(o,x,y,rx,ry,col,al){o.save();o.translate(x,y);o.scale(rx,ry);const g=o.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba('+col+','+al+')');g.addColorStop(.55,'rgba('+col+','+al*.45+')');g.addColorStop(1,'rgba('+col+',0)');o.fillStyle=g;o.beginPath();o.arc(0,0,1,0,7);o.fill();o.restore();}
+// 神遊：天尊閉眼打盹，每 7.2 秒隨機一段「做夢泡泡」（雲裡輪流夢到兩樣東西）或「打盹」（頭頂飄 z 字、鼻子冒鼻涕泡）。座標以天尊左上角 (ox,oy) 起算，像素逐格畫
+const NAP_PAL={a:'#1f7f74',b:'#5fe0c8',c:'#d8fff6',g:'#3f9a4a',p:'#f48aa6',h:'#ffd6e0',q:'#c95b7a',m:'#b8662e',n:'#e9a05a',w:'#f4efe6',k:'#8a7f70',y:'#f2c23a',z:'#fff0a0',d:'#b8862a'},
+  NAP_ICON=[['...aa...','..abba..','.abbbca.','abbbbcca','abbbbcca','.abbbba.','..abba..','...aa...'],// 靈石
+   ['....g....','...gg....','..ppppp..','.pphpppp.','pphhppppq','ppppppppq','.ppppppq.','..ppppq..','...pqq...'],// 仙桃
+   ['..mmmm.......','.mnnnmm......','mnnnmmmm.....','mnnmmmmmm....','mmmmmmmmm....','.mmmmmmmmk...','..mmmmmmkwk..','....mmm..kwkk','.........kwwk','..........kk.'],// 雞腿
+   ['...zzzz...','..zzyyzz..','yyyyyyyyyy','.yyyyyyyy.','..dddddd..']],// 元寶
+  NAP_TRAIL=[[40,-3,['.##.','#oo#','#oo#','.##.']],[44,-7,['.###.','#ooo#','#ooo#','#ooo#','.###.']],[49,-12,['..###..','.#ooo#.','#ooooo#','#ooooo#','#ooooo#','.#ooo#.','..###..']]],
+  NAP_FILL='#f8f6ee',NAP_LINE='#3a3640';
+const napRnd=k=>{const v=Math.sin(k*12.9898+3)*43758.5453;return v-Math.floor(v);};
+function napBlob(o,cs,fill,line,el){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(x,y,rx,ry)=>{x0=Math.min(x0,x-rx-1);y0=Math.min(y0,y-ry-1);x1=Math.max(x1,x+rx+1);y1=Math.max(y1,y+ry+1);};
+  for(const [x,y,r] of cs)add(x,y,r,r);if(el)add(...el);
+  const ins=(X,Y)=>(el&&((X+.5-el[0])/el[2])**2+((Y+.5-el[1])/el[3])**2<=1)||cs.some(([x,y,r])=>(X+.5-x)**2+(Y+.5-y)**2<=r*r);
+  for(let Y=Math.floor(y0);Y<=y1;Y++)for(let X=Math.floor(x0);X<=x1;X++)if(ins(X,Y)){o.fillStyle=!ins(X-1,Y)||!ins(X+1,Y)||!ins(X,Y-1)||!ins(X,Y+1)?line:fill;o.fillRect(X,Y,1,1);}}
+function napPix(o,x0,y0,m,pal){m.forEach((r,j)=>[...r].forEach((ch,i)=>{const c=pal[ch];if(c){o.fillStyle=c;o.fillRect(x0+i,y0+j,1,1);}}));}
+function drawNap(o,t,ox,oy,still,nod){
+  const k=Math.floor(t/7.2),t0=k*7.2;o.globalAlpha=1;
+  if(still||napRnd(k)<.5){// 做夢泡泡：一輪 3.6 秒，小泡泡一顆顆冒、雲長大、夢到一樣東西、啵一聲破掉
+    const p=still?1.2:t%3.6,m=NAP_ICON[Math.floor(t/3.6)%NAP_ICON.length],cx=ox+75,cy=oy-11;
+    NAP_TRAIL.forEach(([x,y,d],i)=>{if(p>=i*.15&&p<3.2)napPix(o,ox+x,oy+y,d,{'#':NAP_LINE,o:NAP_FILL});});
+    if(p>=.35&&p<3.15){const q=Math.min(1,(p-.35)/.3),s=.35+.65*q*q*(3-2*q),cs=[];
+      for(let i=0;i<12;i++){const a=i/12*6.2832;cs.push([cx+Math.cos(a)*13*s,cy+Math.sin(a)*5.5*s,3.8*s]);}// 鼓起的橢圓外緣一圈小圓弧，上下左右正中都不凹
+      napBlob(o,cs,NAP_FILL,NAP_LINE,[cx,cy,13.5*s,6.5*s]);
+      if(p>=.62){o.globalAlpha=Math.min(1,(p-.62)/.15);napPix(o,Math.round(cx-m[0].length/2),Math.round(cy-m.length/2+(p>.65?Math.sin((p-.65)*3)*.6:0)),m,NAP_PAL);o.globalAlpha=1;}}
+    if(p>=3.15&&p<3.5){const q=(p-3.15)/.35;o.fillStyle=NAP_FILL;o.globalAlpha=1-q;for(let i=0;i<8;i++){const a=i/8*6.283,d=8+10*q;o.fillRect(Math.round(cx+Math.cos(a)*d*1.3),Math.round(cy+Math.sin(a)*d*.5),1,1);}o.globalAlpha=1;}
+  }else{const lt=t-t0,p=lt%7,x=ox+37,y=oy+23+nod;// 打盹：鼻涕泡跟著呼吸一大一小、約 7 秒破一次；頭頂飄 z 字，越飄越大越淡
+    if(p<6){const r=1+(p/6)*1.4+(.5+.5*Math.sin(t*2.4));o.globalAlpha=.85;napBlob(o,[[x+r*.9,y+.5-r*.1,r]],'#bfe6ff','#6a9ec4');o.fillStyle='#ffffff';o.globalAlpha=.9;o.fillRect(Math.round(x+r*.5),Math.round(y-r*.7),1,1);}
+    else{const q=p-6;o.fillStyle='#bfe6ff';o.globalAlpha=1-q;for(let i=0;i<5;i++){const a=i/5*6.283,d=2+5*q;o.fillRect(Math.round(x+3+Math.cos(a)*d),Math.round(y-1+Math.sin(a)*d),1,1);}}
+    o.fillStyle='#e8f0ff';for(let i=0;i<3;i++){const q=(t/1.2+i/3)%1;if(lt<q*1.2)continue;const n=3+Math.round(q*2),zx=Math.round(ox+50+q*14+Math.sin(q*7)*2),zy=Math.round(oy-1-q*20);
+      o.globalAlpha=Math.min(1,q*5)*(1-q*q);for(let j=0;j<n;j++){o.fillRect(zx+j,zy,1,1);o.fillRect(zx+j,zy+n-1,1,1);o.fillRect(zx+n-1-j,zy+j,1,1);}}
+    o.globalAlpha=1;}
+}
 const rmStill=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function drawRoom(c,k){
   const room=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!room.naturalWidth||!tz.naturalWidth)return false;
@@ -1598,14 +1630,16 @@ function drawRoom(c,k){
     if(qi&&!calm){if(Math.random()<dt*7)add({k:3,x:qx+R(-30,30),y:R(128,150),vx:0,vy:-R(5,10),ph:R(0,6),life:3.4});// 靈氣・身後：暗、大，直直往上
       if(Math.random()<dt*8)add({k:2,x:qx+R(-24,24),y:R(134,152),vx:0,vy:-R(10,18),ph:R(0,6),life:2.6});}}// 靈氣・身前：亮、拖尾
   for(const p of RM.P){p.a+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k===3){o.globalAlpha=Math.min(.7,1-p.a/p.life);px(p.x,p.y,p.ph>3?'#2fa89a':'#3d8fc0',2,2);}}o.globalAlpha=1;
-  RM.spr={sx:m==='cult'&&!moving?69:0,x:Math.round(tx),y:81-(moving&&Math.floor(now/180)%2?1:0),face:RM.face};// 升層金身要照著同一個姿勢描
-  o.save();o.translate(Math.round(tx)+(RM.face<0?69:0),81-(moving&&Math.floor(now/180)%2?1:0));o.scale(RM.face,1);
-  o.drawImage(tz,m==='cult'&&!moving?69:0,0,69,69,0,0,69,69);o.restore();// 修行站定時閉眼
+  const shut=(m==='cult'||m==='nap')&&!moving,nod=m==='nap'&&!moving&&!calm&&t%3.2>2.6?1:0;// 修行、神遊站定時閉眼；神遊每 3.2 秒點一下頭
+  RM.spr={sx:shut?69:0,x:Math.round(tx),y:81-(moving&&Math.floor(now/180)%2?1:0)+nod,face:RM.face};// 升層金身要照著同一個姿勢描
+  o.save();o.translate(Math.round(tx)+(RM.face<0?69:0),RM.spr.y);o.scale(RM.face,1);
+  o.drawImage(tz,RM.spr.sx,0,69,69,0,0,69,69);o.restore();// 修行站定時閉眼
   for(const p of RM.P){const f=1-p.a/p.life;
     if(p.k===0){o.globalAlpha=.55*f;const s=p.a>1.5?3:2;px(p.x,p.y,'#f4f6f3',s,s);}
     else if(p.k===1){p.vy+=30*dt;o.globalAlpha=f;px(p.x,p.y,'#ffd36b');}
     else if(p.k===2){const a=Math.min(1,f*1.5);o.globalAlpha=a*.45;px(p.x,p.y+1,'#3fe0bd',1,2);o.globalAlpha=a;px(p.x,p.y,p.ph>3?'#c8fbff':'#9ff5e0');}}
   o.globalAlpha=1;RM.P=RM.P.filter(p=>p.a<p.life&&p.y<154);
+  if(m==='nap'&&!moving)drawNap(o,t,Math.round(tx),81,calm,nod);// 灰階、減少動態：泡泡停在一格
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
   const x=c.getContext('2d'),cx=Math.max(0,Math.min(192,Math.round(tx+34-64)));RM.cx=cx;
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
