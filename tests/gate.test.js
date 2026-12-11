@@ -38,10 +38,21 @@ const old=n=>{const st={},{d}=load(st);d.S.nick='墨塵';d.S.ttl=1;d.S.t=Date.no
  go({a:'gSheet',v:'exp'});assert(els.gate.innerHTML.includes('id="gexp"'),'export sheet');
  go({a:'gSheet',v:'rst'});assert(els.gate.innerHTML.includes('刪除存檔，重新開始？')&&els.gate.innerHTML.includes('先匯出存檔'),'reset sheet');
  go({a:'gSheet',v:''});go({a:'gEnter'});assert(d.gate===null&&els.gate.innerHTML==='','enter');}
-{const st={[KEY]:old(2*3600e3)},{d,els}=load(st);assert(d.gate===null&&els.modal.innerHTML.includes('閉關歸來'),'2h keeps modal');}
+{const st={[KEY]:old(110*60e3)},{d,els}=load(st);assert(d.gate===null&&els.modal.innerHTML.includes('閉關歸來'),'under 2h keeps modal');}
+{const st={[KEY]:old(3*3600e3)},{d,els}=load(st);assert(d.gate&&d.gate.k==='back','2h+ opens the gate');const h=els.gate.innerHTML;
+ assert(h.includes('已結算 3 小時 0 分鐘')&&!h.includes('沒有計入'),'3h settled in full '+h.match(/已結算[^<]*/));}
+// 4b. no 道號: called 無名天尊 (greeting, title chips, settings); the save keeps no nick
+{const st={[KEY]:(()=>{const s2={},{d}=load(s2);d.S.t=Date.now()-5*3600e3;return JSON.stringify(d.S);})()},{d,els,go}=load(st);
+ assert(els.gate.innerHTML.includes('無名天尊</span>，出關了')&&!d.S.nick,'no-name greeting');
+ go({a:'gEnter'});go({tab:'set'});assert(els.panel.innerHTML.includes('data-raw>無名天尊</span>'),'settings shows 無名天尊');}
+{const st={},{els,go}=load(st);go({a:'gStep',v:'name'});assert(els.gate.innerHTML.includes('data-raw>數值修仙傳之無名天尊傳說<'),'chip placeholder');}
 // 5. reset from the back gate deletes the save and opens the first gate
 {const st={[KEY]:old(10*3600e3)},{d,go}=load(st);go({a:'gSheet',v:'rst'});go({a:'gReset'});
  assert(!(KEY in st)&&d.gate.k==='first'&&!d.S.nick,'reset');}
+// 5b. settings 重新開始 (twice to confirm) deletes the save and opens the first gate; nothing saved until 進入洞府
+{const st={[KEY]:old(30*60e3)},{d,go}=load(st);d.S.nick='墨塵';go({a:'reset'});assert(KEY in st&&!d.gate,'first press only asks');
+ go({a:'reset'});assert(!(KEY in st)&&d.gate&&d.gate.k==='first'&&d.gate.st==='intro'&&!d.S.nick,'settings reset opens gate');
+ go({tab:'set'});assert(!(KEY in st),'no save before 進入洞府');go({a:'gStep',v:'name'});go({a:'gSkip'});go({a:'gEnter'});assert(KEY in st&&d.gate===null,'enter saves');}
 // 6. English: gate text translated (the page translates on innerHTML; the fake DOM does not, so call trEN)
 {const st={ii_lang:'en'},{d,els}=load(st);const h=d.trEN(els.gate.innerHTML);
  assert(h.includes('<h1>Idle Immortal</h1>')&&h.includes('>Begin<')&&h.includes('Have a save? Import it'),'en '+h.slice(0,400));}
