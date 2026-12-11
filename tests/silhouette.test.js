@@ -16,7 +16,7 @@ assert(ROCK.length===16&&CUP.length===16,'one point per frame');
 for(const [a,k] of [[{t:'hatch'},'hatch'],[{t:'skill',sk:'vit',id:0},'body'],[{t:'skill',sk:'heal',id:1},'heal'],[{t:'skill',sk:'wander',id:0},'wander'],[{t:'skill',sk:'craft',id:650},'coffee'],[{t:'skill',sk:'craft',id:600},'cook']]){setAct(a);assert.strictEqual(petScene(),k);}
 // 洞府像素場景：每個對應的場景都有剪影可退回、有站位，圖檔在，站位不出房間（320 格寬、天尊 69 格）
 for(const k in ROOMK){assert(SILFX[k],k+' fx');const x=ROOM_SPOT[ROOMK[k]];assert(x>=0&&x+69<=320,k+' spot');}
-for(const n of ['room-dongfu','px-tz','herb-field','mine-cave','lake-side','px-zone','px-foe','forge-room'])assert(fs.existsSync(path.join(__dirname,'..','img',n+'.webp')),n+' image');
+for(const n of ['room-dongfu','px-tz','herb-field','mine-cave','lake-side','px-zone','px-foe','forge-room','cook-room'])assert(fs.existsSync(path.join(__dirname,'..','img',n+'.webp')),n+' image');
 setAct(null);assert(ROOMK[petScene()]);setAct({t:'skill',sk:'meditate',id:0});assert.strictEqual(ROOMK[petScene()],'cult');
 const herb=SK.gather.acts.find(a=>a.grp==='靈草');setAct({t:'skill',sk:'gather',id:herb.id});assert.strictEqual(ROOMK[petScene()],'herb');// 採靈草改用像素靈草田
 const ore=SK.gather.acts.find(a=>a.grp==='礦材');setAct({t:'skill',sk:'gather',id:ore.id});assert.strictEqual(ROOMK[petScene()],'mine');// 挖礦改用像素礦洞
