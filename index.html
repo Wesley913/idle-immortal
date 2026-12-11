@@ -58,7 +58,7 @@ small{color:var(--ink2)}
 .sub{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--tint2)}
 .go{flex:none;width:38px;height:38px;margin-left:8px;border:0;border-radius:50%;background:var(--tint0);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}.go .ic{margin:0;width:22px;height:22px}
 .go[aria-disabled=true]{opacity:.4;cursor:not-allowed}.go.on{background:var(--act);color:var(--on-act);animation:breathe2 2.4s ease-in-out infinite}@keyframes breathe2{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--act) 25%,transparent)}}.qb em{position:absolute;top:-4px;right:-2px;font-style:normal;font-size:10.5px;line-height:16px;min-width:16px;padding:0 3px;border-radius:999px;background:var(--accent);color:var(--card)}.qb.on{background:var(--act);color:var(--on-act)}
-.active canvas{display:block;width:clamp(128px,40vw,192px);height:auto;aspect-ratio:4/3;background:var(--track);border-radius:8px}
+.active canvas{display:block;width:clamp(154px,48vw,230px);height:auto;aspect-ratio:4/3;background:var(--track);border-radius:8px}@media(max-width:520px){.active .enl{grid-template-columns:1fr;gap:5px}}
 .enl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px}.en:first-child{grid-column:1/-1}
 .en{display:flex;align-items:center;gap:5px}
 .en small{font-size:12px;line-height:1;min-width:1.2em}
@@ -235,8 +235,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.62';
+const VERSION='0.04.63';
 const PATCH_NOTES=[
+  ['0.04.63','2026-12-11',['頂部洞府小框放大約兩成（寬度螢幕的 48%，最小 154、最大 230 像素），仍放在標題旁；手機上氣、精、神改成一行一條，比較好看清楚']],
   ['0.04.62','2026-12-11',['頂部洞府回到 0.04.58 的小框版排法：小方框放在標題旁，固定在上方的區塊變矮，下方資訊和按鈕更好看到；閒步文字、轉身、閉眼和轉場效果都保留']],
   ['0.04.61','2026-12-11',['退回 0.04.60 的方形場景與日誌對話框，頂部洞府回到 0.04.59 的橫幅版，新排法另外設計中']],
   ['0.04.60','2026-12-11',['頂部洞府改成方形場景，天尊比橫幅版再大約一半','場景上方的對話框顯示最新一則修行日誌，地上寫目前的洞府名']],
