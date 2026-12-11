@@ -238,8 +238,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.76';
+const VERSION='0.04.77';
 const PATCH_NOTES=[
+  ['0.04.77','2026-12-12',['煉體時，頂部畫框換成像素浴房：天尊像泡溫泉一樣泡在木桶藥浴裡，頭頂摺好的白毛巾、頭髮綁成馬尾，水面上只露出肩膀','懸空的藥葫蘆一歪倒出三顆丹藥撲通掉進桶裡；藥力發作三次，每次藥湯一亮、金色光點往上飄，天尊抖一下甩出汗珠，頭頂飄「+1」','一隻小黃鴨從桶的右邊慢慢游到左邊；只改畫面，煉體數值不變']],
   ['0.04.76','2026-12-12',['烹飪（魚料理）時，頂部畫框換成像素灶房：天尊戴上白色高筒廚師帽，魚和兩株靈草從袖子飛上砧板，懸空的大菜刀直上直下剁三下','湯、羹、膾、燉、粥、煲、宴切塊下鍋，勺子自己攪、咕嘟冒泡；烤青鱗、鯤背炙劃三刀放上烤架翻面烤，火舌竄上來、滴油冒火星','起鍋上桌冒香氣，偶爾天尊會先偷吃一口，再收進袖裡。煮咖啡之後另有場景','賽博主題是夜裡的灶房；灰階與減少動態時停在剁菜的畫面不動']],
   ['0.04.75','2026-12-12',['煉器時（武器、護甲、法寶），頂部畫框換成像素煉器房：礦錠飛進爐口、爐火轉旺，燒紅的料飄上鐵砧，打鐵錘敲四下，料一下下成形，每敲一下器物上方飄「+1」；之後靈氣光點繞著器物轉一圈收攏，器物浮起收進袖裡','煉劍、煉甲、煉法寶各有自己的形狀（劍、胸甲、小鐘）；遊戲裡真的煉出極品時，下一輪發金光、閃星，最後一下的 +1 是金色','賽博主題是夜裡的煉器房；灰階與減少動態時停在敲打的畫面不動']],
   ['0.04.74','2026-12-11',['歷練時，頂部畫框換成像素戰場。九個歷練區各有自己的背景與像素妖獸（後山野林、幽暗山谷、妖獸森林、赤炎洞、玄冰淵、魔域邊境、九幽冥河、雷澤、天外戰場），有的區有螢火、火星、雪花、冥火、雷雨或流星。探索時天尊往前走、背景捲動；遇敵頭上冒「!」，妖獸從右邊出現。畫面照真實的攻防演：天尊出手一次，小飛劍飛去砍一下再飛回（暴擊是金色大字、畫面一震），妖獸出手一次就撲上來咬，天尊閃紅。打倒後妖獸冒煙消失，有掉落就飛進袖子，稀有材料帶金光；首領與稀有首領身後有光暈。很大的傷害數字在畫框裡縮成 K、M、B、T，下方戰鬥欄的數字不變。探索和遇敵之間不再播轉場。灰階與減少動態時靜止']],
@@ -1582,7 +1583,7 @@ function drawSil(c,k){
 }
 // 洞府像素場景：修行、煉丹、閒著時，頂部改畫洞府（img/room-dongfu.webp，320×180 格）與像素天尊（img/px-tz.webp，兩格 69×69：睜眼、閉眼）。原圖身子微微朝右（觀者右手邊），往左走時左右翻轉。
 // 一格放大 3 倍、不平滑，鏡頭 128×96 格跟著天尊。天尊不做逐格動作：走到該修行的位置，再出特效。其他行動仍用剪影，之後逐一換成自己的場景
-const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mine:'mine',fish:'fish',combat:'fight',explore:'fight',forge:'forge',cook:'cook'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146,herb:150,mine:150,fish:64,fight:40,forge:82,cook:82},rmIm={},
+const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mine:'mine',fish:'fish',combat:'fight',explore:'fight',forge:'forge',cook:'cook',body:'body'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146,herb:150,mine:150,fish:64,fight:40,forge:82,cook:82,body:82},rmIm={},
   RM={tx:150,goal:150,face:1,t:0,roamAt:0,P:[],cl:[{x:30,y:52},{x:62,y:66},{x:10,y:80}],off:null};
 const rmImg=n=>rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));
 // 柔和光暈：放射漸層壓成橢圓，放大後自然變成一圈圈像素色階
@@ -1903,7 +1904,8 @@ const FG={t0:0,k:'sword',top:0,seenG:0,S:[],E:[],Q:[],U:[],flash:-9},
     arm:[['yyyyyyy','yyyyyyy'],['yyyyyyyyy','yyyyyyyyy','yyyyyyyyy'],['yyy...yyy','yyyyyyyyy','.yyyyyyy.','.yyyyyyy.','.yyyyyyy.'],['yyyy.yyyy','yyyyyyyyy','yyyyyyyyy','.yyyyyyy.','.yyyyyyy.','.yyyyyyy.','..yyyyy..']],
     bell:[['yyyyyyyy','yyyyyyyy','yyyyyyyy'],['..yyyyy..','.yyyyyyy.','yyyyyyyyy','yyyyyyyyy'],['...yyyyy...','..yyyyyyy..','.yyyyyyyyy.','yyyyyyyyyyy','yyyyyyyyyyy'],['....yyyyy....','...yyyyyyy...','..yyyyyyyyy..','.yyyyyyyyyyy.','yyyyyyyyyyyyy','yyyyyyyyyyyyy']]};
 function fgKind(){const a=S.act&&getAct(S.act.sk,S.act.id),o=(a&&a.out)||'';return o[0]==='a'?'arm':o[0]==='t'?'bell':'sword';}
-function fgLerp(a,b,q){const A=a.match(/\w\w/g).map(v=>parseInt(v,16)),B=b.match(/\w\w/g).map(v=>parseInt(v,16));q=Math.max(0,Math.min(1,q));return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*q)).join(',')+')';}
+const fgRgb=c=>c[0]==='#'?c.match(/\w\w/g).map(v=>parseInt(v,16)):c.match(/\d+/g).map(Number);// 接受 #rrggbb 或 rgb(r,g,b)
+function fgLerp(a,b,q){const A=fgRgb(a),B=fgRgb(b);q=Math.max(0,Math.min(1,q));return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*q)).join(',')+')';}
 function drawForge(c){
   const bg=rmImg('forge-room'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
   const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=FG,TX=82,CX=90,AX=158,AY=129,MX=200,MY=124,SX=TX+50,SY=124,R=Math.random;RM.t=now;
@@ -2053,6 +2055,59 @@ function drawCook(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
+// 煉體的像素場景：浴房裡天尊像泡溫泉一樣泡在木桶藥浴裡（頭頂摺好的白毛巾、頭髮綁馬尾，水面上只露出肩膀）。一輪六秒：懸空的藥葫蘆一歪倒出三顆丹藥，撲通掉進桶裡濺水花；
+// 藥力發作三次，每次藥湯一亮、金色光點從水面直直往上飄，天尊抖一下、頭上甩出汗珠，頭頂飄「+1」。小黃鴨頭朝左從桶右邊游到左邊。熱氣和光點都從藥湯冒上來，不從天尊身上拉線。灰階與減少動態時靜止
+const BD={t0:0,hit:[],P:[],D:[],M:[],U:[],W:[],R:[]},BD_PULSE=[2.1,3.3,4.5];
+function drawBody(c){
+  const bg=rmImg('bath-room'),tz=rmImg('px-tz-bath');if(!bg.naturalWidth||!tz.naturalWidth)return false;
+  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=BD,TX=82,CX=90,BX=117,BY=117,BW=27,GX=170,GY0=92,R=Math.random;RM.t=now;
+  if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
+  const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q)),lerpC=fgLerp;
+  function gourd(x,y,tip){x=Math.round(x);y=Math.round(y);// 藥葫蘆：平常直立，倒的時候橫過來、口朝左下對著桶
+    if(!tip){px(x-4,y,'#c8963a',9,7);px(x-3,y-1,'#c8963a',7,1);px(x-3,y+7,'#a87a2a',7,1);px(x-3,y+1,'#f0c870',2,3);px(x-2,y-5,'#c8963a',5,4);px(x-1,y-6,'#c8963a',3,1);px(x-1,y-4,'#f0c870',1,2);px(x-1,y-8,'#8a2a1a',3,2);px(x-4,y+3,'#b8382a',9,1);return;}
+    px(x-1,y-4,'#c8963a',7,9);px(x-2,y-3,'#c8963a',1,7);px(x+6,y-3,'#a87a2a',1,7);px(x,y-3,'#f0c870',3,2);px(x+2,y-4,'#b8382a',1,9);
+    px(x-6,y-1,'#c8963a',4,5);px(x-7,y,'#c8963a',1,3);px(x-5,y,'#f0c870',2,1);px(x-9,y+1,'#8a2a1a',2,3);}
+  function duck(x,y){x=Math.round(x);px(x,y,'#f2c23a',5,3);px(x-1,y-3,'#f2c23a',3,3);px(x-3,y-2,'#e8803a',2,1);px(x,y-2,'#1d1a22');px(x+2,y,'#ffe27a',2,1);px(x+4,y-1,'#f2c23a');}// 頭朝左
+  function plus(x,y,col){const P=[[1,0],[0,1],[1,1],[2,1],[1,2],[5,0],[4,1],[5,1],[5,2],[4,3],[5,3],[6,3]],x0=Math.round(x-3);
+    for(const [i,j] of P){px(x0+i-1,y+j,'#1d1a22',3,1);px(x0+i,y+j-1,'#1d1a22',1,3);}for(const [i,j] of P)px(x0+i,y+j,col);}
+  if(RM.m!=='body'){RM.m='body';F.t0=0;F.P=[];F.D=[];F.M=[];F.U=[];F.W=[];F.R=[];}
+  if(!F.t0){F.t0=t;F.hit=[];}let p=t-F.t0;if(p>6||p<0){F.t0=t;F.hit=[];p=0;}if(still){p=1.6;F.P=[];F.D=[];F.M=[];F.U=[];F.W=[];F.R=[];}
+  const ph=p<1.4?'pour':p<1.9?'soak':p<5.1?'temper':'rest';
+  o.globalAlpha=1;o.globalCompositeOperation='source-over';o.drawImage(bg,0,0);
+  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,146,66,14,12,'255,120,80',.35);}// 賽博：夜裡燈籠亮著
+  // 藥力發作：每次藥湯一亮，天尊抖一下
+  let flash=0,shake=0;if(!still)for(const pt of BD_PULSE){const a=p-pt;if(a>=0&&a<.5){flash=Math.max(flash,1-a/.5);if(a<.25)shake=Math.round(Math.sin(a*80));}}
+  rmGlow(o,BX,BY+2,BW+8,10,'190,150,70',.25+flash*.45);
+  px(BX-BW,BY-3,'#7a5636',BW*2+1,2);px(BX-BW,BY-3,'#9a7450',BW*2+1,1);// 桶的後緣
+  RM.spr={sx:0,x:TX+shake,y:81,face:1,img:'px-tz-bath'};RM.ft=BY-58;RM.hd=0;o.drawImage(tz,0,0,69,69,TX+shake,81,69,69);
+  // 藥湯水面和桶身（蓋住天尊肩膀以下）
+  const water=lerpC('#6aa890','#9a7a3a',still?1:p<.4?0:(p-.4)/1.2);
+  px(BX-BW,BY-1,lerpC(water,'#ffe08a',flash),BW*2+1,3);px(BX-BW+2,BY-1,lerpC('#a89058','#fff0b0',flash),BW*2-12,1);
+  px(BX-BW-1,BY+2,'#8a6440',BW*2+3,151-BY-2);for(let x=BX-BW+3;x<BX+BW;x+=6)px(x,BY+3,'#6a4a30',1,151-BY-4);
+  px(BX-BW-1,BY+2,'#a07a50',BW*2+3,1);for(const y of [BY+8,BY+24]){px(BX-BW-1,y,'#4a4a56',BW*2+3,2);px(BX-BW-1,y,'#8a8a9a',BW*2+3,1);}
+  px(BX-BW-1,150,'#4a321e',BW*2+3,1);
+  {const L=BX-BW+5,Rx=BX+BW-6,dq=still?.35:(t/9)%1;duck(Rx-(Rx-L)*dq,BY-2+(still?0:Math.round(Math.sin(t*2.6)*.6)));}// 鴨子從右游到左，到左邊再從右邊出來
+  // 藥葫蘆飄在桶右上方，倒丹藥時一歪
+  gourd(GX,GY0+(still?0:Math.sin(t*2)*1.5),!still&&p>.15&&p<1.2);
+  if(!still)for(let i=0;i<3;i++){const q=(p-.3-i*.25)/.5;if(q<0||q>1)continue;const x=ease(GX-10,BX-6+i*6,q),y=ease(GY0+2,BY,q)-Math.sin(q*Math.PI)*10;
+    px(x,y,'#d8463a',3,3);px(x,y,'#ff9a7a');if(q>.92&&!F.hit[i]){F.hit[i]=1;F.R.push({x:BX-6+i*6,t0:t});for(let k=0;k<6;k++)F.D.push({x:BX-6+i*6,y:BY-1,vx:(R()-.5)*20,vy:-10-R()*14,t0:t,c:'#d8f0ff'});}}
+  if(!still&&ph!=='pour'&&R()<.3)F.P.push({x:BX-BW+3+R()*(BW*2-6),t0:t});// 冒泡
+  if(!still&&R()<.18)F.W.push({x:BX-BW+4+R()*(BW*2-8),y:BY-2,t0:t});// 熱氣
+  if(!still)BD_PULSE.forEach((pt,i)=>{const a=p-pt;if(a>=0&&a<.25&&!F.hit[3+i]){F.hit[3+i]=1;
+    for(let k=0;k<10;k++)F.M.push({x:BX-BW+3+R()*(BW*2-6),y:BY-1,v:14+R()*12,t0:t+R()*.25});// 金色光點從藥湯直直往上
+    for(const s of [-1,1])for(let k=0;k<2;k++)F.D.push({x:TX+34+s*6,y:86,vx:s*(10+R()*14),vy:-8-R()*8,t0:t,c:'#a8e0ff'});// 汗珠往兩邊甩出去
+    F.U.push({t0:t});}});
+  F.R=F.R.filter(r=>{const a=t-r.t0;if(a>.6||a<0)return a<0;o.globalAlpha=1-a/.6;const d=2+a*14;for(let i=0;i<10;i++){const g=i/10*6.283;px(r.x+Math.cos(g)*d,BY+Math.sin(g)*d*.25,'#e8f4f0');}o.globalAlpha=1;return true;});
+  F.P=F.P.filter(b=>{const a=t-b.t0;if(a>.5||a<0)return a<0;if(a<.4)px(b.x,BY-a*2,'#fff4d0');else{px(b.x-1,BY-1,'#fff4d0');px(b.x+1,BY-1,'#fff4d0');}return true;});
+  F.W=F.W.filter(w=>{const a=t-w.t0;if(a>1.6||a<0)return a<0;o.globalAlpha=.4*(1-a/1.6);for(let j=0;j<3;j++)px(w.x+Math.sin(a*4+j*.8+w.x)*1.5,w.y-a*14-j,'#f4f0ea');o.globalAlpha=1;return true;});
+  F.M=F.M.filter(m=>{const a=t-m.t0;if(a<0)return true;if(a>1.4)return false;o.globalAlpha=Math.min(1,a*5)*(1-a/1.4);px(m.x,m.y-m.v*a*2,'#ffe08a');px(m.x,m.y-m.v*a*2-1,'#fff6c8');o.globalAlpha=1;return true;});
+  F.D=F.D.filter(s=>{const a=t-s.t0;if(a>.5||a<0)return a<0;o.globalAlpha=1-a/.5;px(s.x+s.vx*a,s.y+s.vy*a+70*a*a,s.c);o.globalAlpha=1;return true;});
+  F.U=F.U.filter(u=>{const a=t-u.t0;if(a>.9||a<0)return a<0;o.globalAlpha=a<.6?1:(.9-a)/.3;plus(TX+46,Math.round(76-a*12),'#ffb050');o.globalAlpha=1;return true;});// 體魄 +1
+  if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
+  const x=c.getContext('2d');RM.cx=CX;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  return true;
+}
 function drawRoom(c,k){
   RM.ft=RM.hd=null;
   if(ROOMK[k]==='fight')return drawBattle(c);
@@ -2061,6 +2116,7 @@ function drawRoom(c,k){
   if(ROOMK[k]==='fish')return drawLakeBoat(c);
   if(ROOMK[k]==='forge')return drawForge(c);
   if(ROOMK[k]==='cook')return drawCook(c);
+  if(ROOMK[k]==='body')return drawBody(c);
   const room=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!room.naturalWidth||!tz.naturalWidth)return false;
   const m=ROOMK[k],live=theme!=='gray',now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000),R=(a,b)=>a+Math.random()*(b-a);RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
@@ -2129,7 +2185,7 @@ function upFx(){UP.t0=rmStill()?0:Date.now();}
 // 升層金身：升層或突破成功時，天尊全身金色描邊、身子一閃一閃泛成金色，四周光點往上飄，最後頭頂一亮。剪影畫面就把剪影染金。灰階是白光，減少動態時不播
 function upTint(key,c,rm,col){let v=UP[key];if(!v){v=UP[key]=document.createElement('canvas');}if(v.width!==c.width||v.height!==c.height){v.width=c.width;v.height=c.height;}
   const g=v.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,v.width,v.height);g.imageSmoothingEnabled=false;
-  if(rm){const s=RM.spr,tz=rmImg('px-tz'),k=c.width/128;if(!s||!tz.naturalWidth)return null;g.save();g.translate((s.x-(RM.cx||0)+(s.face<0?69:0))*k,(s.y-58)*k);g.scale(s.face*k,k);g.drawImage(tz,s.sx,0,69,69,0,0,69,69);g.restore();}
+  if(rm){const s=RM.spr,tz=rmImg(s&&s.img||'px-tz'),k=c.width/128;if(!s||!tz.naturalWidth)return null;g.save();g.translate((s.x-(RM.cx||0)+(s.face<0?69:0))*k,(s.y-58)*k);g.scale(s.face*k,k);g.drawImage(tz,s.sx,0,69,69,0,0,69,69);g.restore();}
   else{const s=SIL_CUR;if(!s||!s.im.naturalWidth)return null;g.drawImage(s.im,s.f%4*SILW,(s.f>>2)*SILH,SILW,SILH,s.ox,0,SILW,SILH);}
   g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,v.width,v.height);g.globalCompositeOperation='source-over';return v;}
 function drawUp(c,rm,now){const p=(now-UP.t0)/UP_MS;if(!UP.t0||p>=1||p<0){UP.t0=0;return;}
@@ -3072,7 +3128,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind};}
+if(window.__TEST){window.__dbg={get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
