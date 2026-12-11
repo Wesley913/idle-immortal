@@ -235,8 +235,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.55';
+const VERSION='0.04.56';
 const PATCH_NOTES=[
+  ['0.04.56','2026-12-11',['洞府裡的天尊往右走時會轉身，不再倒退走；煉丹時面向丹爐','修行時天尊閉眼打坐']],
   ['0.04.55','2026-12-11',['頂部人物畫面改成像素洞府：修行時天尊走到蒲團，身邊靈氣光點上升；煉丹時走到丹爐旁，爐火變旺、冒火星；沒在做事時在洞府裡閒逛','天尊不做逐格動作，靠走到不同位置加特效表現；其他行動暫時維持剪影，之後逐一換成自己的場景','灰階主題下洞府轉成黑白、靜止；賽博主題下是夜裡的洞府']],
   ['0.04.53','2026-12-11',['底部狀態欄放不下時改排到下一行，「武運昌隆」等較長的狀態不再被切成「武運」']],
   ['0.04.52','2026-12-11',['武曲改為給狀態「武運昌隆」5 分鐘，跟丹藥一樣顯示在狀態欄，點一下看說明：期間歷練每次探索都遇本區首領，熱度滿時為稀有首領','武運昌隆依現實時間倒數，不戰鬥、離線也照樣倒數，用之前想清楚；再取用一顆加 5 分鐘，時間到會提醒「武運昌隆效力已盡」','歷練開放後任何時候都能取用；上一版點將還沒用完的時間直接轉成武運昌隆']],
@@ -1524,10 +1525,10 @@ function drawSil(c,k){
   x.globalCompositeOperation='source-in';x.fillStyle=v('--ink');x.fillRect(0,0,SILW,SILH);
   x.globalCompositeOperation='destination-over';x.translate(ox,0);SILFX[k](x,t,v,ff);
 }
-// 洞府像素場景：修行、煉丹、閒著時，頂部改畫洞府（img/room-dongfu.webp，320×180 格）與像素天尊（img/px-tz.webp，69×69 格）。
+// 洞府像素場景：修行、煉丹、閒著時，頂部改畫洞府（img/room-dongfu.webp，320×180 格）與像素天尊（img/px-tz.webp，兩格 69×69：睜眼、閉眼）。原圖面朝左，往右走或面向右邊的擺設時左右翻轉。
 // 一格放大 3 倍、不平滑，鏡頭 128×96 格跟著天尊。天尊不做逐格動作：走到該修行的位置，再出特效。其他行動仍用剪影，之後逐一換成自己的場景
-const ROOMK={meditate:'cult',alch:'alch',idle:'roam'},ROOM_SPOT={cult:146,alch:206,roam:150},rmIm={},
-  RM={tx:150,goal:150,t:0,roamAt:0,P:[],cl:[{x:30,y:52},{x:62,y:66},{x:10,y:80}],off:null};
+const ROOMK={meditate:'cult',alch:'alch',idle:'roam'},ROOM_SPOT={cult:146,alch:206,roam:150},ROOM_FACE={alch:-1},rmIm={},
+  RM={tx:150,goal:150,face:1,t:0,roamAt:0,P:[],cl:[{x:30,y:52},{x:62,y:66},{x:10,y:80}],off:null};
 const rmImg=n=>rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));
 function drawRoom(c,k){
   const room=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!room.naturalWidth||!tz.naturalWidth)return false;
@@ -1539,6 +1540,7 @@ function drawRoom(c,k){
   else{if(m==='roam'&&Math.abs(RM.tx-RM.goal)<1&&now>RM.roamAt){RM.goal=Math.round(R(70,215));RM.roamAt=now+R(4000,7000);}
     const d=RM.goal-RM.tx,sp=(m==='roam'?22:48)*dt;RM.tx+=Math.abs(d)<=sp?d:Math.sign(d)*sp;}
   const tx=RM.tx,moving=Math.abs(RM.goal-tx)>=1,hot=m==='alch'&&!moving;
+  if(moving)RM.face=RM.goal>tx?-1:1;else if(m!=='roam')RM.face=ROOM_FACE[m]||1;// 走路面向前進方向；站定時面向該修行的擺設
   o.globalCompositeOperation='source-over';o.globalAlpha=1;o.drawImage(room,0,0);
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 賽博：夜裡的洞府
   if(live)for(const q of RM.cl){q.x+=1.2*dt;if(q.x>90)q.x=12;for(const [a,b,w] of [[0,0,5],[-3,1,11],[-5,2,15],[-3,3,11]])for(let i=0;i<w;i++){const X=Math.round(q.x+a+i),Y=q.y+b;if(inWin(X,Y))px(X,Y,b===3?'#dfe9e7':'#fbfdfc');}}
@@ -1551,7 +1553,8 @@ function drawRoom(c,k){
     if(Math.random()<dt*(hot?6:1.6))add({k:0,x:288+R(-1,1),y:108,vx:R(-1,2),vy:-R(5,9),life:hot?4:3});// 煙
     if(hot&&Math.random()<dt*5)add({k:1,x:288+R(-3,3),y:124,vx:R(-6,6),vy:-R(10,22),life:.9});// 火星
     if(m==='cult'&&!moving&&Math.random()<dt*9)add({k:2,x:tx+34+R(-26,26),y:R(132,150),vx:0,vy:-R(8,16),ph:R(0,6),life:3});}// 靈氣
-  o.drawImage(tz,0,0,69,69,Math.round(tx),81-(moving&&Math.floor(now/180)%2?1:0),69,69);
+  o.save();o.translate(Math.round(tx)+(RM.face<0?69:0),81-(moving&&Math.floor(now/180)%2?1:0));o.scale(RM.face,1);
+  o.drawImage(tz,m==='cult'&&!moving?69:0,0,69,69,0,0,69,69);o.restore();// 修行站定時閉眼
   for(const p of RM.P){p.a+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const f=1-p.a/p.life;
     if(p.k===0){o.globalAlpha=.55*f;const s=p.a>1.5?3:2;px(p.x,p.y,'#f4f6f3',s,s);}
     else if(p.k===1){p.vy+=30*dt;o.globalAlpha=f;px(p.x,p.y,'#ffd36b');}
