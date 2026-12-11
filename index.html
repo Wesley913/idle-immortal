@@ -235,8 +235,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.56';
+const VERSION='0.04.57';
 const PATCH_NOTES=[
+  ['0.04.57','2026-12-11',['換修行方式時，頂部畫面加上像素方塊轉場']],
   ['0.04.56','2026-12-11',['洞府裡的天尊往右走時會轉身，不再倒退走；煉丹時面向丹爐','修行時天尊閉眼打坐','頂部洞府畫面放大，手機上約大 25%']],
   ['0.04.55','2026-12-11',['頂部人物畫面改成像素洞府：修行時天尊走到蒲團，身邊靈氣光點上升；煉丹時走到丹爐旁，爐火變旺、冒火星；沒在做事時在洞府裡閒逛','天尊不做逐格動作，靠走到不同位置加特效表現；其他行動暫時維持剪影，之後逐一換成自己的場景','灰階主題下洞府轉成黑白、靜止；賽博主題下是夜裡的洞府']],
   ['0.04.53','2026-12-11',['底部狀態欄放不下時改排到下一行，「武運昌隆」等較長的狀態不再被切成「武運」']],
@@ -1565,7 +1566,17 @@ function drawRoom(c,k){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
-function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene();if(ROOMK[k]&&drawRoom(c,k))return;drawSil(c,k);}
+// 換修行方式時的轉場：像素方塊（每格 3 點，4×4 Bayer 次序）先把舊畫面一格格蓋成墨色，再一格格掀開新畫面，共 0.56 秒。灰階與減少動態時不做
+const PT={k:null,t0:0,old:null,pat:[]},PT_MS=560,PT_B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],ptQuiet=()=>theme==='gray'||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function ptPat(x,n){if(!PT.pat[n]){const t=document.createElement('canvas');t.width=t.height=12;const g=t.getContext('2d');g.fillStyle='#1d1a22';PT_B.forEach((b,i)=>{if(b<n)g.fillRect(i%4*3,(i>>2)*3,3,3);});PT.pat[n]=t;}return x.createPattern(PT.pat[n],'repeat');}
+function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene(),key=(ROOMK[k]?'r':'s')+k,now=Date.now();
+  if(PT.k&&key!==PT.k&&!ptQuiet()){if(!PT.old){PT.old=document.createElement('canvas');PT.old.width=c.width;PT.old.height=c.height;}const g=PT.old.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(c,0,0);PT.t0=now;}
+  PT.k=key;if(!(ROOMK[k]&&drawRoom(c,k)))drawSil(c,k);
+  const p=(now-PT.t0)/PT_MS;if(!PT.t0||p>=1){PT.t0=0;return;}
+  const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;
+  if(p<.5){x.clearRect(0,0,c.width,c.height);x.drawImage(PT.old,0,0);}// 前半：舊畫面被蓋掉；後半：新畫面露出來
+  const n=p<.5?Math.ceil(p*32):16-Math.floor((p-.5)*32);if(n>0){x.fillStyle=ptPat(x,Math.min(16,n));x.fillRect(0,0,c.width,c.height);}
+}
 /* ---------- 角色頁的動態立繪：一張透明圖（img/tz.webp）用 WebGL 網格變形讓它動；不支援時留著 portrait.webp ---------- */
 // 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素
 const TZ_VS=`attribute vec2 p;uniform vec2 view;uniform float t,wind,lift,yaw,pitch,nod;varying vec2 uv;
