@@ -1,4 +1,4 @@
-// 0.04.50 數值表現力: 境界 ×4 + 層數 ×1.12, 靈氣 ×12 a realm (QK), 萬億兆 display, old saves rescaled, breakthrough numbers
+// 0.04.51 數值表現力: 境界 ×4 + 層數 ×1.12, 靈氣 ×12 a realm (QK), 萬億兆 display, old saves rescaled, breakthrough numbers
 const fs=require('fs'),assert=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),js=src.split('<script>')[1].split('</script>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
