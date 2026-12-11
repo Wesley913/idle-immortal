@@ -238,8 +238,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.73';
+const VERSION='0.04.74';
 const PATCH_NOTES=[
+  ['0.04.74','2026-12-11',['歷練時，頂部畫框換成像素戰場。九個歷練區各有自己的背景與像素妖獸（後山野林、幽暗山谷、妖獸森林、赤炎洞、玄冰淵、魔域邊境、九幽冥河、雷澤、天外戰場），有的區有螢火、火星、雪花、冥火、雷雨或流星。探索時天尊往前走、背景捲動；遇敵頭上冒「!」，妖獸從右邊出現。畫面照真實的攻防演：天尊出手一次，小飛劍飛去砍一下再飛回（暴擊是金色大字、畫面一震），妖獸出手一次就撲上來咬，天尊閃紅。打倒後妖獸冒煙消失，有掉落就飛進袖子，稀有材料帶金光；首領與稀有首領身後有光暈。很大的傷害數字在畫框裡縮成 K、M、B、T，下方戰鬥欄的數字不變。探索和遇敵之間不再播轉場。灰階與減少動態時靜止']],
   ['0.04.73','2026-12-11',['釣魚時，頂部畫框換成湖的剖面：上半是湖中央的小船，下半看得到水裡。浮標和船身切在同一條水面線上，水下看得到魚線和魚鉤。畫面跟著每一竿的真實結果演：空軍時有時魚游過來聞一聞又走掉，收空鉤冒「…」；垃圾、快樂水、咖啡豆、靈草礦材是魚鉤沉到湖底勾上來的，垃圾看一眼冒「？」甩回湖裡沉到湖底；上鉤的魚游來咬鉤、在水裡掙扎，拉出水面飛進袖子（高階魚是大魚）。每四竿船划到另一個位置。灰階與減少動態時靜止','新增垃圾：釣魚沒上鉤、原本什麼都沒撈到時，有 10% 機會撈起破草鞋、生鏽空罐或水草（約佔全部拋竿的 8%）。不扣氣與靈氣、不給額外經驗；咖啡豆、快樂水、靈草礦材的機率不變。坊市賣 1 靈石，放在儲物戒「其他」分頁，也算進圖鑑']],
   ['0.04.72','2026-12-11',['採集礦材時，頂部畫框換成像素礦洞：天尊走到礦脈旁用指力點三下，每下礦石一閃、碎石噴出，第三下礦晶蹦出來飛進袖子，礦脈再慢慢長回來；礦有靈石、金礦、赤銅三種，油燈會閃、偶爾落塵','賽博是更暗的礦洞，礦晶發光；灰階與減少動態時天尊站定不動']],
   ['0.04.71','2026-12-11',['採集靈草時，頂部畫框換成山腳下的像素靈草田：天尊沿田埂走到長好的靈草旁停下，靈草發亮，葉子飛進袖子裡（袖裡乾坤），草縮回嫩芽再慢慢長回來；發青光的是靈草','賽博是夜裡的田，靈草微微發光；灰階與減少動態時天尊站定不動']],
@@ -728,7 +729,8 @@ ITEMS.cb={n:'咖啡豆',k:'byp',p:20};
 const JUNK=[['junk0','破草鞋','不知哪位前輩御劍時甩掉的，只有左腳'],['junk1','生鏽空罐','肥宅快樂水的前世，罐底還印著「再來一罐」'],['junk2','水草','纏在魚鉤上的水草，一絲靈氣也沒有']],JUNK_P=0.1;
 JUNK.forEach(([id,n,d])=>{ITEMS[id]={n,k:'junk',p:1,d};});
 // 釣魚場景用：每一竿的結果（空軍 sk、垃圾 junk、快樂水 cola、咖啡豆 cb、勾到靈草礦材 snag、上鉤 fish）
-const FEV={n:0,r:'sk',k:0,j:0};const COFFEE_P=0.01, COLA_P=0.01, RCP_COST=1000, STRONG_P=0.1;// 煮咖啡 sometimes turns out a 特濃咖啡 (30 精)
+const FEV={n:0,r:'sk',k:0,j:0},BEV={n:0,r:0,g:0};// BEV：最近一次打倒妖獸，有沒有掉落、有沒有稀有材料（給戰鬥場景演）
+const COFFEE_P=0.01, COLA_P=0.01, RCP_COST=1000, STRONG_P=0.1;// 煮咖啡 sometimes turns out a 特濃咖啡 (30 精)
 const isBrood=a=>!!a.out&&a.out.startsWith('bg'), colN=a=>(S.col||{})[a.id]||0;
 // 釣魚 (採集) → 烹飪 (煉製): fish cook into dishes that heal like a weaker, cheaper pill
 const FISH=['青鱗魚','銀線鯉','赤鰭魚','寒潭鱘','靈紋鱖','玄背鯤','冥河鮫','雷紋鰻','混沌鰲'],DISH=['烤青鱗','銀鯉湯','赤鰭羹','鱘魚膾','燉靈鱖','鯤背炙','鮫珠粥','雷鰻煲','混沌鰲宴'];
@@ -1126,6 +1128,7 @@ function kill(z){
   const got=[],lost=[],rare=[];
   for(const d of z.drop){if(Math.random()<d[1]*luckDrop()*fb){const n=rnd(d[2],d[3]);if(hasRoom(d[0])){addItem(d[0],n);got.push(ITEMS[d[0]].n+'×'+n);if(/^[bc]\d$|^vb/.test(d[0]))rare.push(ITEMS[d[0]].n);}else lost.push(ITEMS[d[0]].n);}}
   // normal kills stay out of the log so it keeps 突破/功底/unlock lines; bosses, rare drops and a full ring still show
+  BEV.n++;BEV.r=rare.length||z.isBoss&&got.length?1:0;BEV.g=got.length?1:0;
   if(z.isBoss)L('擊敗'+(z.e==='rare'?'稀有首領':'首領')+z.m+(got.length?'，得到 '+got.join('、'):''),'up');
   else if(rare.length)L('擊敗'+z.m+'，得到稀有材料：'+rare.join('、'),'up');
   if(lost.length&&!ringWarn){ringWarn=true;L('儲物戒已滿，歷練掉落無法收取（'+lost.join('、')+'）','bad');}else if(got.length)ringWarn=false;
@@ -1576,7 +1579,7 @@ function drawSil(c,k){
 }
 // 洞府像素場景：修行、煉丹、閒著時，頂部改畫洞府（img/room-dongfu.webp，320×180 格）與像素天尊（img/px-tz.webp，兩格 69×69：睜眼、閉眼）。原圖身子微微朝右（觀者右手邊），往左走時左右翻轉。
 // 一格放大 3 倍、不平滑，鏡頭 128×96 格跟著天尊。天尊不做逐格動作：走到該修行的位置，再出特效。其他行動仍用剪影，之後逐一換成自己的場景
-const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mine:'mine',fish:'fish'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146,herb:150,mine:150,fish:64},rmIm={},
+const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mine:'mine',fish:'fish',combat:'fight',explore:'fight'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146,herb:150,mine:150,fish:64,fight:40},rmIm={},
   RM={tx:150,goal:150,face:1,t:0,roamAt:0,P:[],cl:[{x:30,y:52},{x:62,y:66},{x:10,y:80}],off:null};
 const rmImg=n=>rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));
 // 柔和光暈：放射漸層壓成橢圓，放大後自然變成一圈圈像素色階
@@ -1794,8 +1797,100 @@ function drawLakeBoat(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
+// 戰鬥與探索：九區各自的像素背景（img/px-zone.webp，每區一列：左遠景、右近景，各 320×180，可以無縫接著捲）與像素妖獸（img/px-foe.webp，九隻橫排）。
+// 探索時天尊往右走、背景捲動；遇敵冒「!」、妖獸從右邊滑進來、鏡頭跟過去。照遊戲真實的攻防演：天尊出手一次，小飛劍飛去砍一下再飛回（暴擊金色大字、畫面一震），
+// 妖獸出手一次就撲上來咬，天尊閃紅。打倒冒煙消失，有掉落就飛進袖子（稀有材料帶金光）。首領與稀有首領身後有光暈。灰階與減少動態時靜止
+const FT={ph:'walk',t0:0,z:-1,scroll:0,mx:330,cx:10,hp:1,ref:null,e:'mob',dead:0,drop:null,SW:[],N:[],S:[],P:[],bite:null,hurt:-9,flash:-9,shake:-9,seenH:0,seenT:0,seenB:0,tc:{}},
+  FT_PX=[[0,34,30],[36,27,32],[65,24,30],[91,26,30],[119,32,40],[153,27,42],[182,26,42],[210,29,38],[241,31,44]],FT_FLY=[0,0,0,0,1,0,1,1,0],
+  FT_FX=['','fly','','ember','snow','void','wisp','rain','star'],FT_BL=['','170,190,210','','','','200,140,255','140,255,220','170,190,255','255,140,160'],FT_DC=['#8a8478','#a07a52','#f0b85a','#e8743a','#b8e0f8','#8a5aa8','#8ad8c8','#8aa8f0','#c84a5a'],
+  FT_DIG={'0':['###','#.#','#.#','#.#','###'],'1':['.#.','##.','.#.','.#.','###'],'2':['###','..#','###','#..','###'],'3':['###','..#','###','..#','###'],'4':['#.#','#.#','###','..#','..#'],
+   '5':['###','#..','###','..#','###'],'6':['###','#..','###','#.#','###'],'7':['###','..#','.#.','.#.','.#.'],'8':['###','#.#','###','#.#','###'],'9':['###','#.#','###','..#','###'],'!':['.#.','.#.','.#.','...','.#.'],
+   '.':['...','...','...','...','.#.'],K:['#.#','##.','#..','##.','#.#'],M:['#.#','###','###','#.#','#.#'],B:['##.','#.#','##.','#.#','##.'],T:['###','.#.','.#.','.#.','.#.']};
+// 大數字縮短：1234 → 1.2K、56789012 → 56M（K 千、M 百萬、B 十億、T 兆）
+function ftNum(v){v=Math.max(0,Math.round(v));if(v<1e4)return ''+v;for(const [u,d] of [['T',1e12],['B',1e9],['M',1e6],['K',1e3]])if(v>=d){const n=v/d;return (n<10?(Math.floor(n*10)/10+''):n<1e4?''+Math.floor(n):'9999')+u;}return ''+v;}
+function ftTint(key,im,sx,w,h,col,a){if(FT.tc[key])return FT.tc[key];const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,sx,0,w,h,0,0,w,h);
+  g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,w,h);return FT.tc[key]=c;}
+function drawBattle(c){
+  const bg=rmImg('px-zone'),tz=rmImg('px-tz'),fi=rmImg('px-foe');if(!bg.naturalWidth||!tz.naturalWidth||!fi.naturalWidth)return false;
+  const live=theme!=='gray',calm=!live||rmStill(),now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000);RM.t=now;
+  const A=S.act,z=Math.max(0,Math.min(8,(A&&A.z)|0)),cm=S.cm,F=FT,TX=40,GY=149,MXT=TX+74,R=Math.random,fly=FT_FLY[z],[fsx,fw,fh]=FT_PX[z];
+  if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
+  const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);};
+  const hpf=()=>{const f=foe();return cm&&f?Math.max(0,Math.min(1,cm.hp/f.hp)):0;},go=ph=>{F.ph=ph;F.t0=t;},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
+  if(RM.m!=='fight'||F.z!==z){RM.m='fight';F.z=z;F.ph=cm?'fight':'walk';F.t0=t;F.ref=cm;F.e=cm?cm.e:'mob';F.mx=cm?MXT:330;F.cx=cm?TX:10;F.hp=cm?hpf():1;F.dead=0;F.drop=null;
+    F.SW=[];F.N=[];F.S=[];F.P=[];F.bite=null;F.seenH=lastHit?lastHit.n:0;F.seenT=lastTaken?lastTaken.n:0;F.seenB=BEV.n;}// 換進來時不重播以前的攻防
+  let walking=0,mOff=0;const swH=[TX+60,104+(calm?0:Math.sin(t*3)*2)];
+  if(F.ref&&F.ref!==cm)F.dead=1;// 這隻已經被打倒（或換成下一隻）
+  if(BEV.n!==F.seenB){F.seenB=BEV.n;F.drop={r:BEV.r,g:BEV.g};}
+  if(lastHit&&lastHit.n!==F.seenH){F.seenH=lastHit.n;if(!calm&&F.ref){const s={t0:t,v:lastHit.v,c:lastHit.c,hp:F.dead?0:hpf()};if(F.SW.length<4)F.SW.push(s);else{F.hp=s.hp;F.N.push({s:ftNum(s.v),x:F.mx+fw/2,y:GY-fh-(fly?28:20),t0:t,c:s.c?'#ffd24a':'#ffffff',sc:s.c?2:1});}}}
+  if(lastTaken&&lastTaken.n!==F.seenT){F.seenT=lastTaken.n;if(!calm&&(F.ph==='fight'||F.ph==='spot')){if(!F.bite)F.bite={t0:t,v:lastTaken.v};else{F.hurt=t;F.N.push({s:ftNum(lastTaken.v),x:TX+14,y:GY-58,t0:t,c:'#ff6a6a',sc:1});}}}
+  if(calm){F.SW=[];F.N=[];F.S=[];F.P=[];F.bite=null;F.ref=cm;F.dead=0;F.ph=cm?'fight':'walk';F.mx=MXT;F.cx=cm?TX:10;F.hp=cm?hpf():1;F.e=cm?cm.e:'mob';}
+  else{const p=t-F.t0;
+    if(F.ph==='walk'){walking=1;F.scroll+=16*dt;F.cx=ease(F.cx,10,dt*3);if(cm&&cm!==F.ref){F.ref=cm;F.e=cm.e;F.hp=hpf();F.dead=0;F.drop=null;F.mx=330;go('spot');}}
+    else if(F.ph==='spot'){walking=p<.9;F.scroll+=16*dt*Math.max(0,1-p/.9);F.mx=ease(330,MXT,p);F.cx=ease(10,TX,(p-.3)/.9);if(p>1.3)go('fight');}
+    else if(F.ph==='fight'){F.mx=MXT;F.cx=ease(F.cx,TX,dt*6);if(F.dead&&!F.SW.length&&!F.bite){go('win');F.hp=0;
+        for(let i=0;i<26;i++)F.S.push({x:F.mx+R()*fw,y:GY-(fly?8:0)-R()*fh*.9,vx:(R()-.5)*30,vy:-10-R()*25,t0:t,c:i%3?'#d8d4cc':'#8d877e',life:.9});}}
+    else if(F.ph==='win'){F.mx=MXT;if(p>(cm&&cm!==F.ref?1.2:1.7)){F.ref=null;F.dead=0;go('walk');}}
+    if(F.bite){const q=t-F.bite.t0;mOff=q<.25?3*q/.25:q<.4?3-16*(q-.25)/.15:q<.75?-13+13*(q-.4)/.35:0;
+      if(q>=.4&&!F.bite.hit){F.bite.hit=1;F.hurt=t;F.N.push({s:ftNum(F.bite.v),x:TX+14,y:GY-58,t0:t,c:'#ff6a6a',sc:1});}if(q>.75||F.ph==='win')F.bite=null;}}
+  // 背景：遠景慢、近景快，接兩張捲
+  o.setTransform(1,0,0,1,0,0);o.globalAlpha=1;o.globalCompositeOperation='source-over';
+  const sk=!calm&&t-F.shake<.18?Math.round(Math.sin(t*90)):0;o.save();o.translate(sk,0);
+  const fx=-Math.floor((F.scroll*.35)%320),nx=-Math.floor(F.scroll%320),zy=z*180;
+  for(const d of [0,320]){o.drawImage(bg,0,zy,320,180,fx+d,0,320,180);}for(const d of [0,320])o.drawImage(bg,320,zy,320,180,nx+d,0,320,180);
+  const kind=FT_FX[z];if(!calm){// 各區小特效
+    if(kind==='ember'||kind==='void'||kind==='wisp')for(let i=0;i<(kind==='wisp'?6:4);i++){const x=(i*83+t*(kind==='wisp'?4:7))%320,y=GY-10-((t*(kind==='wisp'?6:9)+i*17)%60);o.globalAlpha=kind==='wisp'?.7:1;px(x,y,kind==='ember'?'#ffb060':kind==='void'?'#e0a0ff':'#9af8e0');}
+    if(kind==='snow')for(let i=0;i<10;i++){const x=((i*37+t*(5+i%3)-F.scroll*.6)%320+320)%320,y=(i*29+t*12)%150;px(x,y,'#ffffff');}
+    if(kind==='fly')for(let i=0;i<5;i++){const x=((i*61+Math.sin(t*.7+i)*12-F.scroll*.5)%320+320)%320,y=110+i*7+Math.sin(t*1.3+i*2)*5;o.globalAlpha=.4+.6*Math.max(0,Math.sin(t*2+i*1.7));px(x,y,'#f4e48a');}
+    if(kind==='rain'){o.globalAlpha=.45;for(let i=0;i<22;i++){const x=((i*53+t*-40)%320+320)%320,y=(i*41+t*150)%170;px(x,y,'#b8c2d8');px(x-1,y+1,'#b8c2d8');px(x-2,y+2,'#b8c2d8');}
+      const k=Math.floor(t/5.3),q=t-k*5.3;if(napRnd(k)<.5&&q<.14){o.globalAlpha=q<.05||q>.09?.18:.06;px(0,0,'#ffffff',320,GY);}}// 雷澤：偶爾打一道閃電
+    if(kind==='star'){const k=Math.floor(t/4),q=(t-k*4)/.7;if(q<1){const x0=40+napRnd(k)*240-q*50,y0=14+napRnd(k+9)*40+q*20;for(let j=0;j<6;j++){o.globalAlpha=(1-q)*(1-j/6);px(x0+j*2.5,y0-j,'#fff6d8');}}}// 天外戰場：流星
+    o.globalAlpha=1;}
+  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(-2,0,324,180);o.globalCompositeOperation='source-over';}
+  // 天尊
+  const by=81-(walking&&Math.floor(now/180)%2?1:0),hurt=!calm&&t-F.hurt<.25;
+  o.drawImage(tz,0,0,69,69,TX-(hurt?2:0),by,69,69);if(hurt)o.drawImage(ftTint('tz',tz,0,69,69,'#ff3a3a',.45),TX-2,by);// 被咬到閃紅
+  RM.spr={sx:0,x:TX,y:by,face:1};
+  // 妖獸
+  if(F.ph!=='walk'){const fl=!calm&&t-F.flash<.12&&F.ph==='fight',mx=Math.round(F.mx+mOff+(fl?3:0)),my=GY-fh+1+(fly?(calm?0:Math.round(Math.sin(t*2.4)*2))-6:0);
+    if(F.ph==='win'){const q=t-F.t0;if(q<.35&&Math.floor(q*20)%2===0)o.drawImage(fi,fsx,0,fw,fh,mx,my,fw,fh);}
+    else{o.globalAlpha=.25;px(mx+(fly?6:4),GY,'#1d1a22',fw-(fly?10:8),fly?2:1);o.globalAlpha=1;
+      if(F.e!=='mob')rmGlow(o,mx+fw/2,my+fh*.55,fw*.9,fh*.75,F.e==='rare'?'255,214,110':'255,90,70',calm?.35:.3+.12*Math.sin(t*3));// 首領、稀有首領的光暈
+      else if(FT_BL[z])rmGlow(o,mx+fw/2,my+fh*.55,fw*.8,fh*.7,FT_BL[z],.22);// 暗的區域：妖獸身後一點微光，免得融進背景
+      o.drawImage(fl?ftTint('f'+z,fi,fsx,fw,fh,'#ffffff',.85):fi,fl?0:fsx,0,fw,fh,mx,my,fw,fh);// 被砍中閃白
+      const w=24,hx=mx+Math.round(fw/2)-w/2,hy=my-6;px(hx-1,hy-1,F.e==='mob'?'#1d1a22':'#c89a2a',w+2,4);px(hx,hy,'#4a2a2a',w,2);px(hx,hy,F.hp>.3?'#d8404a':'#ff7a3a',Math.max(0,Math.round(w*F.hp)),2);}
+    if(fl){o.globalAlpha=.5;rmGlow(o,mx+fw/2,my+fh/2,14,14,'255,255,255',.9);o.globalAlpha=1;}}
+  // 飛劍：平常懸在天尊前面，出手一次就飛去砍一下再飛回來
+  const sword=(x,y,a,al)=>{const cs=Math.cos(a),sn=Math.sin(a);o.globalAlpha=al;for(let i=0;i<13;i++){const X=x+cs*(i-4),Y=y+sn*(i-4);px(X,Y,i<3?'#e3b64b':i===3?'#b88a2a':i>11?'#ffffff':'#dfe8ee');if(i>3&&i<12)px(X-sn,Y+cs,'#9fb0bc');}
+    px(x-cs-sn*2,y-sn+cs*2,'#b88a2a');px(x-cs+sn*2,y-sn-cs*2,'#b88a2a');o.globalAlpha=1;};
+  F.P=F.P.filter(q=>{const a=t-q.t0;if(a>.15)return false;sword(q.x,q.y,q.a,(1-a/.15)*.35);return true;});
+  const tx2=F.mx+fw/2,ty2=GY-(fly?14:10)-fh/3,a0=Math.atan2(ty2-swH[1],tx2-swH[0]);
+  F.SW=F.SW.filter((s,i)=>{const q=t-s.t0-i*.08;let x,y,a;if(q<0){x=swH[0];y=swH[1];a=-1.2;}
+    else if(q<.22){const u=q/.22;x=ease(swH[0],tx2,u);y=ease(swH[1],ty2,u)-Math.sin(u*Math.PI)*10;a=a0;if(R()<.8)F.P.push({x,y,a,t0:t});}
+    else if(q<.55){if(!s.hit){s.hit=1;F.hp=s.hp;F.flash=t;F.N.push({s:ftNum(s.v),x:tx2,y:GY-fh-(fly?28:20),t0:t,c:s.c?'#ffd24a':'#ffffff',sc:s.c?2:1});if(s.c)F.shake=t;
+        for(let j=0;j<(s.c?12:6);j++)F.S.push({x:tx2,y:ty2,vx:(R()-.3)*60,vy:-20-R()*40,t0:t,c:s.c?'#ffd24a':'#ffffff'});}
+      const u=(q-.22)/.33;x=ease(tx2,swH[0],u);y=ease(ty2,swH[1],u)-Math.sin(u*Math.PI)*6;a=ease(a0,-1.2,u);}
+    else return false;
+    if(theme==='cyber')rmGlow(o,x,y,8,8,'120,220,255',.35);sword(x,y,a,1);return true;});
+  if(!F.SW.length&&(F.ph!=='win'||t-F.t0>.2)){if(theme==='cyber')rmGlow(o,swH[0],swH[1],8,8,'120,220,255',.35);sword(swH[0],swH[1],-1.2,1);}
+  if(F.ph==='spot'&&t-F.t0>.3&&t-F.t0<1.3){const x=TX+40,y=84;px(x,y,'#fffdf6',7,8);px(x+1,y-1,'#fffdf6',5,1);px(x+1,y+8,'#fffdf6',5,1);px(x+2,y+9,'#fffdf6',2,1);px(x+1,y+10,'#fffdf6',1,1);
+    FT_DIG['!'].forEach((r,j)=>{for(let q=0;q<3;q++)if(r[q]==='#')px(x+2+q,y+1+j,'#d8404a');});}// 遇敵冒「!」
+  // 掉落物飛進袖子
+  if(F.ph==='win'&&F.drop&&F.drop.g){const q=t-F.t0;if(q>.4){const u=Math.min(1,(q-.9)/.5),x0=F.mx+fw/2-2,y0=GY-4,ex=TX+50,ey=124,x=q<.9?x0:ease(x0,ex,u),y=q<.9?y0-Math.sin(Math.min(1,(q-.4)/.5)*Math.PI)*10:ease(y0,ey,u)-Math.sin(u*Math.PI)*12;
+    if(u<1){const col=FT_DC[z];if(F.drop.r)rmGlow(o,x+2,y+1,8,8,'255,214,120',.6);px(x,y,col,5,3);px(x+1,y-1,col,3,1);px(x,y+3,'#1d1a22',5,1);}
+    else if(q<1.6){o.globalAlpha=Math.max(0,Math.min(1,1-(q-1.4)/.2));for(let i=0;i<4;i++){const a=i*1.57+t*4;px(ex+Math.cos(a)*5,ey+Math.sin(a)*5,F.drop.r?'#ffe08a':'#ffffff');}o.globalAlpha=1;}}}
+  F.S=F.S.filter(s=>{const a=t-s.t0,L=s.life||.45;if(a>L)return false;o.globalAlpha=1-a/L;px(s.x+s.vx*a,s.y+s.vy*a+60*a*a,s.c);o.globalAlpha=1;return true;});
+  const num=(s,x,y,col,sc)=>{const w=s.length*4*sc,dr=(c2,ol)=>[...s].forEach((ch,i)=>(FT_DIG[ch]||[]).forEach((r,j)=>{for(let q=0;q<3;q++)if(r[q]==='#'){const X=x-w/2+(i*4+q)*sc,Y=y+j*sc;if(ol){px(X-1,Y,c2,sc+2,sc);px(X,Y-1,c2,sc,sc+2);}else px(X,Y,c2,sc,sc);}}));dr('#1d1a22',1);dr(col,0);};
+  F.N=F.N.filter(n=>{const a=t-n.t0;if(a>.9)return false;o.globalAlpha=a<.7?1:(.9-a)/.2;num(n.s,n.x,n.y-a*14-(n.sc>1&&a<.12?(.12-a)*40:0),n.c,n.sc);o.globalAlpha=1;return true;});
+  o.restore();
+  if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
+  const x=c.getContext('2d'),cx=Math.max(0,Math.min(192,Math.round(F.cx)));RM.cx=cx;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  return true;
+}
 function drawRoom(c,k){
   RM.ft=RM.hd=null;
+  if(ROOMK[k]==='fight')return drawBattle(c);
   if(ROOMK[k]==='herb')return drawHerbField(c);
   if(ROOMK[k]==='mine')return drawMineCave(c);
   if(ROOMK[k]==='fish')return drawLakeBoat(c);
@@ -1887,7 +1982,7 @@ function drawUp(c,rm,now){const p=(now-UP.t0)/UP_MS;if(!UP.t0||p>=1||p<0){UP.t0=
   if(p>.75){const f=(p-.75)/.25;rmGlow(o,X,H+2,8+12*f,5+8*f,col,.75*(1-f*f));o.globalAlpha=1-f;o.fillStyle=hi;// 到頂頭頂一亮
     for(let i=0;i<8;i++){const a=i/8*6.283+.4,d=3+13*f;o.fillRect(Math.round(X+Math.cos(a)*d),Math.round(H+2+Math.sin(a)*d*.5-5*f),1,1);}}
   x.globalAlpha=1;x.drawImage(UP.c,0,0,128,96,0,0,c.width,c.height);x.imageSmoothingEnabled=true;}
-function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene(),key=(ROOMK[k]?'r':'s')+k,now=Date.now();
+function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene(),key=ROOMK[k]?'r'+ROOMK[k]:'s'+k,now=Date.now();// 探索與遇敵同一個場景，不轉場
   if(PT.k&&key!==PT.k&&!ptQuiet()){const [v,g]=ptCv('old',c.width,c.height);g.clearRect(0,0,c.width,c.height);g.drawImage(c,0,0);PT.t0=now;const f=PT_FX.filter(n=>n!==PT.fx);PT.fx=f[Math.floor(Math.random()*f.length)];}// 不連續兩次用同一種
   PT.k=key;const rm=ROOMK[k]&&drawRoom(c,k);if(!rm)drawSil(c,k);drawUp(c,rm,now);
   const p=(now-PT.t0)/PT_MS;if(!PT.t0||p>=1){PT.t0=0;return;}
@@ -2810,7 +2905,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK};}
+if(window.__TEST){window.__dbg={get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
