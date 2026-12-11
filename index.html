@@ -235,8 +235,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.53';
+const VERSION='0.04.54';
 const PATCH_NOTES=[
+  ['0.04.54','2026-12-11',['角色靜坐時改為彩色像素天尊，四格呼吸動畫，造型跟角色頁立繪一致；灰階主題下自動轉成黑白','其他行動暫時維持剪影，之後逐一換成像素版']],
   ['0.04.53','2026-12-11',['底部狀態欄放不下時改排到下一行，「武運昌隆」等較長的狀態不再被切成「武運」']],
   ['0.04.52','2026-12-11',['武曲改為給狀態「武運昌隆」5 分鐘，跟丹藥一樣顯示在狀態欄，點一下看說明：期間歷練每次探索都遇本區首領，熱度滿時為稀有首領','武運昌隆依現實時間倒數，不戰鬥、離線也照樣倒數，用之前想清楚；再取用一顆加 5 分鐘，時間到會提醒「武運昌隆效力已盡」','歷練開放後任何時候都能取用；上一版點將還沒用完的時間直接轉成武運昌隆']],
   ['0.04.50','2026-12-11',['武曲改為「點將 5 分鐘」：取用後 5 分鐘內每次探索都遇本區首領，熱度滿時為稀有首領；只在歷練中計時，離開歷練就暫停，卡片顯示剩餘秒數','上一版已點將、還沒遇到首領的，直接給滿 5 分鐘']],
@@ -1469,7 +1470,7 @@ function petScene(){
   if(a.t==='hatch')return 'hatch';
   return {vit:'body',heal:'heal',wander:'wander'}[a.sk]||(a.sk==='craft'&&a.id===650?'coffee':GRP_SIL[actGrp()]||'meditate');
 }
-// 剪影動作：img/sil-<場景>.webp 是 16 格（4×4，每格 384×288）只含透明度的圖，由 Blender 算出；顏色取自主題，特效畫在剪影後面。座標以一格的像素計
+// 剪影動作：img/sil-<場景>.webp 是 16 格（4×4，每格 384×288）只含透明度的圖，由 Blender 算出；顏色取自主題，特效畫在剪影後面。座標以一格的像素計。靜坐改用彩色像素主角（見 PXSIL）
 const SILW=384,SILH=288,silIm={},SILFPS={idle:4,meditate:4,fish:5,scribe:5,body:6,heal:4,hatch:5,wander:4,coffee:5},
   SILSRC={wander:'idle',combat:'duel'},SILX={wander:-34,explore:-10},// 神遊：肉身沿用靜坐的圖、往左挪，元神另外畫；歷練是主角（duel）加該區妖獸（foe<區域>）兩張圖
   ROCK=[[192,37],[192,38],[192,40],[192,43],[192,48],[192,52],[192,56],[192,59],[192,60],[192,59],[192,56],[192,52],[192,48],[192,43],[192,40],[192,38]],CUP=[[210,128],[205,125],[188,111],[171,102],[157,95],[151,93],[151,92],[151,91],[150,90],[150,90],[159,94],[179,105],[203,123],[210,128],[210,128],[210,128]],// 石頭中心、杯口的逐格座標，sil.py 算圖時印出
@@ -1512,11 +1513,21 @@ function fxFire(x,t,v,px,g){const fl=(a,w,h,k)=>{x.fillStyle=v(k);x.beginPath();
 function fxSteam(x,t,v,px,y0,s=20){x.strokeStyle=v('--accent');x.lineWidth=5;x.lineCap='round';
   for(let i=0;i<3;i++){const p=(t*.35+i/3)%1,y=y0-p*95;x.globalAlpha=.55*Math.sin(Math.PI*p);x.beginPath();for(let j=0;j<=10;j++){const b=y-j*3.4;x.lineTo(px+(i-1)*s+Math.sin(b/13+i*2)*5,b);}x.stroke();}x.globalAlpha=1;}
 let silTmp;const silImg=k=>{if(!silIm[k]){silIm[k]=new Image();silIm[k].src='img/sil-'+k+'.webp';}return silIm[k];};
+// 像素主角：img/px-<場景>.webp 是一排 69×69 的彩色像素格，放大 3 倍、不平滑；起點對齊 3 的倍數，手機上像素才不會糊。有像素圖的場景先畫它，圖還沒載好就照舊畫剪影
+const PXSIL={idle:{n:4,x:87,y:63,seq:[0,1,2,3,2,1]}},pxIm={},PXS=69,PXK=3;
+const pxImg=k=>{if(!pxIm[k]){pxIm[k]=new Image();pxIm[k].src='img/px-'+k+'.webp';}return pxIm[k];};
+function drawPx(x,k,t,v,ff){
+  const P=PXSIL[k],p=pxImg(k);if(!p.complete||!p.naturalWidth)return false;
+  const n=P.seq[Math.floor(t*(SILFPS[k]||8))%P.seq.length],sx=n*PXS,w=PXS*PXK,put=()=>x.drawImage(p,sx,0,PXS,PXS,P.x,P.y,w,w);
+  x.imageSmoothingEnabled=false;put();
+  if(theme==='gray'){x.globalCompositeOperation='saturation';x.fillStyle='#808080';x.fillRect(0,0,SILW,SILH);x.globalCompositeOperation='destination-in';put();}// 灰階：去色後再用原圖遮回人形
+  x.imageSmoothingEnabled=true;x.globalCompositeOperation='destination-over';x.translate(10+(SILX[k]||0),0);SILFX[k](x,t,v,ff);return true;
+}
 const foeK=()=>S.cm&&S.cm.e!=='mob'?FOEBIG[S.act.z]:1;
 function drawSil(c,k){
   const im=silImg(SILSRC[k]||k),ox=10+(SILX[k]||0);
   const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n),t=theme==='gray'?1.25:Date.now()/1000,ff=t*(SILFPS[k]||8)%16,f=Math.floor(ff);// 灰階不動：停在第 10 格
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,SILW,SILH);if(!im.complete||!im.naturalWidth)return;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,SILW,SILH);if(PXSIL[k]&&drawPx(x,k,t,v,ff))return;if(!im.complete||!im.naturalWidth)return;
   x.drawImage(im,f%4*SILW,(f>>2)*SILH,SILW,SILH,ox,0,SILW,SILH);
   if(k==='combat'){const g=silImg('foe'+S.act.z),m=foeK();if(g.naturalWidth)x.drawImage(g,f%4*SILW,(f>>2)*SILH,SILW,SILH,ox+372*(1-m),265*(1-m),SILW*m,SILH*m);}// 以右下角地面為準放大
   if(k==='explore'){silImg('duel');silImg('foe'+S.act.z);}// 先載好，遇敵時不閃空白
