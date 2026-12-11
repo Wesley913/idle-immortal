@@ -26,7 +26,7 @@ S.ul.market=true;S.stones=5000;Math.random=()=>0;S.mk={t:0,g:[]};go({tab:'market
 assert(S.mk.gl&&els.panel.innerHTML.includes('歸元術'),'offered');go({a:'buygl'});
 assert(S.hl[1]===1&&S.stones===2000&&!els.panel.innerHTML.includes('購買功法'),'bought');
 // each use: −靈氣 (5× one 修煉 of the realm), +5% 生命上限; 氣精神 untouched; keeps going at full 生命; stops when 靈氣 is short
-S.en={q:45,j:90,s:90};S.hp=10;S.qi=1e6;d.stop();d.start('heal',1);const c=5*45;d.advance(3000);
+S.en={q:45,j:90,s:90};S.hp=10;S.qi=1e6;d.stop();d.start('heal',1);const c=5*45*d.QK[S.realm];d.advance(3000);
 assert(S.qi<=1e6-c+1&&S.qi>1e6-c-2&&S.en.q>=45&&S.en.j===90&&S.hp>=10+d.maxHp()*0.05-1e-6,'gl heal '+S.qi+' '+S.hp);
 S.hp=d.maxHp();const q1=S.qi;d.advance(3000);assert(S.act&&S.qi<q1&&S.hp===d.maxHp(),'keeps training at full');
 S.qi=100;d.advance(3000);assert(S.act===null&&S.log.slice(0,3).some(e=>e.m.startsWith('靈氣不足')),'stops on 靈氣');

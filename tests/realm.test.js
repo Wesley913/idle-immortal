@@ -12,7 +12,7 @@ for(let i=0;i<9;i++){const l=S().layer;S().qi=d.layerCost();assert(S().qi===Math
 assert(S().layer===10&&S().qi===0,'pressed to 10, left '+S().qi);
 {S().layer=3;const c=d.layerCost();S().dt=2;S().en.s=0;assert(d.layerCost()===c,'bonuses left out');S().en.s=100;
  S().layer=10;S().dt=0;const p=d.layerCost();assert(Math.abs(p/d.qiMax()-0.95)<0.01,'壓境 95%');S().dt=2;assert(Math.abs(d.layerCost()-p)<=1,'壓境 without 洞府');S().dt=0;}
-assert(S().log[0].m.endsWith('根骨 +3、靈力 +4、身法 +2、神識 +1')&&!S().log[0].m.includes('全屬性'),'milestone log '+S().log[0].m);
+assert(S().log[0].m.endsWith('根骨 +3、靈力 +4、身法 +2、神識 +1，生命、傷害、防禦 ×1.12')&&!S().log[0].m.includes('全屬性'),'milestone log '+S().log[0].m);
 S().layer=3;S().qi=0;go({a:'layer'});assert(S().layer===3,'no qi no layer');
 // breakthrough gating: needs layer 10 and meditate lv
 S().layer=9;S().qi=1e9;(d.mats(),d.breakthrough());assert(S().realm===0,'need layer 10');
@@ -54,5 +54,6 @@ console.log('壓境 ok');
 // 0.01.32: nine 修行 steps, one per realm, unlocked at each realm's starting level
 {const a=d.SK.meditate.acts;assert(a.length===9&&a.map(x=>x.lv).join()==='1,15,30,45,60,72,82,90,95'&&a[8].n==='融合規則','nine steps');}
 console.log('steps ok');
-{const f=d.fmt;assert(f(9999)==='9,999'&&f(12345)==='12.3K'&&f(58330000)==='58.3M'&&f(1.3e9)==='1.3B'&&f(1.234e12)==='1.23T'&&f(999999)==='999K','kmbt '+[f(12345),f(58330000),f(1.3e9)]);}
+// 萬進位: 萬、億、兆…, 3 significant digits (4 for 1000–9999 萬)
+{const f=d.fmt;assert(f(9999)==='9,999'&&f(12345)==='1.23萬'&&f(999999)==='99.9萬'&&f(58330000)==='5833萬'&&f(1.3e9)==='13億'&&f(1e8)==='1億'&&f(1.234e12)==='1.23兆'&&f(1.66e16)==='1.66京','萬億兆 '+[f(12345),f(999999),f(58330000),f(1.3e9),f(1e8),f(1.234e12),f(1.66e16)]);}
 {const s=d.S;s.realm=0;go({tab:'meditate'});assert(/data-a="need" data-why="液化淬體：需要 [^"]*築基期"/.test(els.panel.innerHTML),'locked hint');go({a:'need',why:'液化淬體：需要 築基期'});assert(els.toasts.innerHTML.includes('液化淬體：需要'),'toast');}
