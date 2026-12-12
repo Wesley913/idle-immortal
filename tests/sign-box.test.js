@@ -1,5 +1,5 @@
 // 突破提示框：標題下的框（框和字是圖，img/sg-*.png）。平常灰色「突破／否決」；靈氣夠升層（含壓境）變金色，點一下升層；
-// 可以突破時紅黑閃爍、兩張圖「突破」「承認」輪流蓋章，點一下打開境界突破卡片（不直接突破）；渡劫圓滿後不顯示；修煉卡片併成一條十段層數條
+// 修煉卡片只剩兩行（方案 B），升層按鈕拿掉；可以突破時紅黑閃爍、兩張圖「突破」「承認」輪流蓋章，點一下打開境界突破卡片（不直接突破）；渡劫圓滿後不顯示；修煉卡片併成一條十段層數條
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false})};global.matchMedia=window.matchMedia;
@@ -16,7 +16,7 @@ S.realm=0;S.layer=3;S.qi=0;let t=top();assert(t.includes('class="sig off"')&&!/c
 S.qi=1e9;t=top();assert(t.includes('class="sig lv" data-a="layer"'),'lv');go({a:'layer'});assert(S.layer===4,'layer up from the box');
 // 修煉卡片：一條十段，修完 4 段、目前那一段填金色進度，沒有「4 / 10」標籤
 S.qi=0;go({tab:'meditate'});let p=els.panel.innerHTML;const m=p.match(/<div class="lseg"[^>]*>(.*?)<\/div>/);
-assert(m&&m[1].split('class="on"').length-1===4&&m[1].includes('class="cur"')&&!p.includes('tag num">4 / 10')&&p.includes('修煉　四層 → 五層'),'one bar');
+assert(m&&m[1].split('class="on"').length-1===4&&m[1].includes('class="cur"')&&!p.includes('tag num">4 / 10')&&p.includes('修煉　四層 → 五層')&&p.includes('class="card wide lvc"')&&!/class="card wide lvc"(?:(?!<div class="card).)*data-a="layer"/.test(p),'one bar, two rows, no button');
 // 十層、條件都夠：紅框閃爍，兩張圖輪流
 S.layer=10;S.qi=1e12;S.xp.meditate=1e9;d.mats();t=top();assert(t.includes('class="sig bk" data-a="sgo"')&&t.includes('class="a"')&&t.includes('class="b"'),'bk');
 // 點紅框：切到修行頁、打開境界突破卡片，層數與境界不變

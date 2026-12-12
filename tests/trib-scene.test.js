@@ -33,5 +33,5 @@ assert(swirl(at(mk('roll',1),d.tbTE(mk('roll',1))+1)),'swirl eyes when qi lasted
 assert(!swirl(at(mk('roll',0),d.tbTE(mk('roll',0))+1)),'no swirl eyes without 護體');
 assert(!swirl(at(mk('trib',1),d.tbTE(mk('trib',1))+1)),'no swirl eyes on 天劫未過');
 // 靜止：直接畫結局，不放閃電與火花
-r=at(mk('trib',0),0,true);assert(r.some(e=>e[0]==='rot'&&Math.abs(e[1]+Math.PI/2)<1e-9)&&!d.TB.FX.length,'still shows the fall');
+d.TB.FX=[];r=at(mk('trib',0),0,true);assert(r.some(e=>e[0]==='rot'&&Math.abs(e[1]+Math.PI/2)<1e-9)&&!d.TB.FX.length,'still shows the fall');
 console.log('trib scene ok');
