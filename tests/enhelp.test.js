@@ -1,6 +1,6 @@
-// every text of 3+ Chinese characters translates with no Chinese left; KEEP never reaches the screen in English (切換為中文 stays on purpose)
+// every text of 3+ Chinese characters translates with no Chinese left; KEEP never reaches the screen in English (切換為中文 and 天道版本 stay on purpose)
 const fs=require('fs'),assert=require('assert'),{scan}=require('./tools/enscan.js');
-const KEEP=/^(一二三四五六七八九十|天劫降臨|切換為中文|.*\{n\}.*)$/;
+const KEEP=/^(一二三四五六七八九十|天劫降臨|切換為中文|天道版本|.*\{n\}.*)$/;
 const bad=scan(fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),3).filter(x=>!KEEP.test(x));
 assert(!bad.length,'untranslated text:\n'+bad.join('\n'));
 // sub-tab keys must survive translation, or the tabs stop switching in English
