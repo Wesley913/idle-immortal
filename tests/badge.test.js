@@ -5,7 +5,7 @@ global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 // 十格層數條: one cell per layer, filled up to the current one
-S.layer=3;go({tab:'meditate'});{const m=els.panel.innerHTML.match(/<div class="seg"[^>]*>(.*?)<\/div>/);assert(m&&m[1].split('<i').length-1===10&&m[1].split('class="on"').length-1===3,'seg');}
+S.layer=3;go({tab:'meditate'});{const m=els.panel.innerHTML.match(/<div class="lseg"[^>]*>(.*?)<\/div>/);assert(m&&m[1].split('<i').length-1===10&&m[1].split('class="on"').length-1===3&&m[1].split('class="cur"').length-1===1,'seg');}
 // 名號: none yet → no card; boss first kill and 功底 show as badges
 go({tab:'char'});assert(!els.panel.innerHTML.includes('名號'),'no badges yet');
 S.ul.combat=true;S.realm=1;S.bs={0:{f:1}};S.gd={0:81*9};go({tab:'char'});
