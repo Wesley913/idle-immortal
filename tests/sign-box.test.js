@@ -1,0 +1,28 @@
+// 突破提示框：標題下的框（框和字是圖，img/sg-*.png）。平常灰色「突破／否決」；靈氣夠升層（含壓境）變金色，點一下升層；
+// 可以突破時紅黑閃爍、兩張圖「突破」「承認」輪流蓋章，點一下打開境界突破卡片（不直接突破）；渡劫圓滿後不顯示；修煉卡片併成一條十段層數條
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false})};global.matchMedia=window.matchMedia;
+global.Image=function(){};
+global.document={documentElement:{dataset:{}},createElement:()=>({getContext:()=>new Proxy({},{get:()=>()=>({addColorStop(){}})}),style:{}}),getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
+let clk;global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};
+eval(h.split('<script>')[1].split('</script>')[0]);
+const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
+for(const f of ['off','lv','bk1','bk2'])assert(fs.existsSync(path.join(__dirname,'..','img','sg-'+f+'.png')),'image '+f);
+const top=()=>{go({tab:'meditate'});return els.top.innerHTML;};
+// 平常：灰框、不能按
+S.realm=0;S.layer=3;S.qi=0;let t=top();assert(t.includes('class="sig off"')&&!/class="sig off"[^>]*data-a/.test(t),'off');
+// 可升層：金色、點一下升層
+S.qi=1e9;t=top();assert(t.includes('class="sig lv" data-a="layer"'),'lv');go({a:'layer'});assert(S.layer===4,'layer up from the box');
+// 修煉卡片：一條十段，修完 4 段、目前那一段填金色進度，沒有「4 / 10」標籤
+S.qi=0;go({tab:'meditate'});let p=els.panel.innerHTML;const m=p.match(/<div class="lseg"[^>]*>(.*?)<\/div>/);
+assert(m&&m[1].split('class="on"').length-1===4&&m[1].includes('class="cur"')&&!p.includes('tag num">4 / 10')&&p.includes('修煉　四層 → 五層'),'one bar');
+// 十層、條件都夠：紅框閃爍，兩張圖輪流
+S.layer=10;S.qi=1e12;S.xp.meditate=1e9;d.mats();t=top();assert(t.includes('class="sig bk" data-a="sgo"')&&t.includes('class="a"')&&t.includes('class="b"'),'bk');
+// 點紅框：切到修行頁、打開境界突破卡片，層數與境界不變
+go({tab:'bag'});const r=S.realm,l=S.layer;go({a:'sgo'});assert(d.tab==='meditate'||els.panel.innerHTML.includes('id="brkcard"'),'goes to meditate');assert(els.panel.innerHTML.includes('id="brkcard"')&&els.panel.innerHTML.includes('突破資源')&&S.realm===r&&S.layer===l,'opens the card, no break');
+// 十層但修行不夠、壓境靈氣夠：金色升層（壓境）
+S.xp.meditate=0;t=top();assert(t.includes('class="sig lv"'),'over-layer counts as lv');
+// 渡劫圓滿：不顯示
+S.realm=8;S.layer=10;t=top();assert(!t.includes('class="sig'),'hidden at the peak');
+console.log('sign box ok');
