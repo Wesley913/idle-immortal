@@ -25,4 +25,7 @@ go({tab:'bag'});const r=S.realm,l=S.layer;go({a:'sgo'});assert(d.tab==='meditate
 S.xp.meditate=0;t=top();assert(t.includes('class="sig lv"'),'over-layer counts as lv');
 // 渡劫圓滿：不顯示
 S.realm=8;S.layer=10;t=top();assert(!t.includes('class="sig'),'hidden at the peak');
+// 境界突破卡也縮矮：標題＋成功率一行、靈氣條旁寫數字、壓境收成一行小字加小按鈕
+S.realm=0;S.layer=11;S.qi=0;S.xp.meditate=1e9;go({tab:'meditate'});p=els.panel.innerHTML;
+assert(p.includes('id="brkcard"')&&p.includes('class="card wide lvc')&&p.includes('突破　煉氣期 → 築基期')&&/<div class="bq">.*?靈氣 0 \/ /.test(p)&&/<div class="bx">.*?壓境 11 \/ 13.*?class="btn sm"[^>]*data-a="layer"/.test(p),'compact break card');
 console.log('sign box ok');
