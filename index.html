@@ -10,7 +10,7 @@
 <style>
 :root{
   /* 主題：山水（預設，宣紙青綠）、賽博、灰階；以 html[data-theme] 切換，所有顏色只從這些變數取 */
-  --page:#e3eae2; --surface:#edf2ea; --card:#f5f8f1; --track:#d0dbd0; --ink:#22332d; --ink2:#4c5f57; --accent:#2c7558; --act:#2f5f7e; --act-a:#234b66; --act-b:#5a8fab; --good:#27704e; --warn:#9f3923; --warn-a:#d9775c; --gold:#c99a3c; --gold-a:#a87e2c; --gold-b:#e6c370; --tint0:rgba(34,51,45,.05); --tint:rgba(34,51,45,.07); --tint2:rgba(34,51,45,.12); --warn-tint:rgba(173,65,41,.12); --tag-bg:rgba(44,117,88,.13); --tag-ink:#1f4c3b; --seal-bg:#b23a2a; --seal-ink:#fbf1e6; --up-ink:#74530f; --overlay:rgba(30,45,40,.45); --on-act:#f4f7f2; --mtn:1; --en-j:#c0503a; --en-q:#2f5f7e; --en-s:#8f6a1f; color-scheme:light;
+  --page:#e3eae2; --surface:#edf2ea; --card:#f5f8f1; --track:#d0dbd0; --ink:#22332d; --ink2:#4c5f57; --accent:#2c7558; --act:#2f5f7e; --act-a:#234b66; --act-b:#5a8fab; --good:#27704e; --warn:#9f3923; --warn-a:#d9775c; --gold:#c99a3c; --gold-a:#8a6414; --gold-b:#e6c370; --tint0:rgba(34,51,45,.05); --tint:rgba(34,51,45,.07); --tint2:rgba(34,51,45,.12); --warn-tint:rgba(173,65,41,.12); --tag-bg:rgba(44,117,88,.13); --tag-ink:#1f4c3b; --seal-bg:#b23a2a; --seal-ink:#fbf1e6; --up-ink:#74530f; --overlay:rgba(30,45,40,.45); --on-act:#f4f7f2; --mtn:1; --en-j:#c0503a; --en-q:#2f5f7e; --en-s:#8f6a1f; color-scheme:light;
   --font-b:Inter,'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,-apple-system,sans-serif;
   --font-d:'Noto Serif TC','Songti TC','PMingLiU',serif;
 }
@@ -253,8 +253,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.90';
+const VERSION='0.04.91';
 const PATCH_NOTES=[
+  ['0.04.91','2026-12-12',['山水主題白天的亮場景（洞府、靈田、蟲園等），升層與突破的金身改成深金色金像：深琥珀色描邊，衣服和頭髮的細節看得見，光點改成琥珀色；賽博夜景與灰階不變','山水主題的金色字調深：升層提示框、極品字、徽章更清楚']],
   ['0.04.90','2026-12-12',['英文版用詞：壓境改成 Limit Break；北斗七星改成 1st Star 到 7th Star（貪狼到破軍）；修為改成 Cultivation Base，和修煉 Cultivation 分開；神通改成 Star Arts，和奇功 Arcane Arts 分開','英文版頂部的版本號照舊寫「天道版本」','中文版不變']],
   ['0.04.89','2026-12-12',['英文版用詞：神遊改成 Zone Out；大境界突破改成 Ascension／Ascend，小境界升層改成 Unleash','英文版手機排版：境界突破卡標題改成「Ascend to 下一境界」並只顯示成功率百分比，修煉卡標題改成「Layer 7 → 8」，天劫與壓境那行縮短，行動卡的「Tier · Rank」縮成「T · R」','英文版子分頁按鈕改用短名稱（例如 Temper、Arcana、Mats），儲物戒格子名稱可顯示兩行，登入頁小圖的境界直書改小一號字','中文版不變']],
   ['0.04.88','2026-12-12',['升層與突破成功的「金身顯現」加快，從約 1.8 秒縮到約 1.2 秒：金色描邊、身子泛金閃動、光點上飄、頭頂一亮都等比例變快']],
@@ -2585,28 +2586,32 @@ function ptDraw(x,c,p,rm){const W=c.width,H=c.height,k=W/128,half=p<.5,q=half?p*
   x.imageSmoothingEnabled=true;}
 // 升層、突破成功：天尊身上爆出一輪金光（約 1.2 秒）。先畫在 128×96 的小畫布再放大，維持像素感；灰階是白光，減少動態時不做
 const UP={t0:0,c:null,g:null,h:null},UP_MS=1200;
-function upFx(){UP.t0=rmStill()?0:Date.now();}
+function upFx(){UP.t0=rmStill()?0:Date.now();UP.lt=null;}
 // 升層金身：升層或突破成功時，天尊全身金色描邊、身子一閃一閃泛成金色，四周光點往上飄，最後頭頂一亮。剪影畫面就把剪影染金。灰階是白光，減少動態時不播
 function upTint(key,c,rm,col){let v=UP[key];if(!v){v=UP[key]=document.createElement('canvas');}if(v.width!==c.width||v.height!==c.height){v.width=c.width;v.height=c.height;}
   const g=v.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,v.width,v.height);g.imageSmoothingEnabled=false;
   if(rm){const s=RM.spr,tz=rmImg(s&&s.img||'px-tz'),k=c.width/128;if(!s||!tz.naturalWidth)return null;g.save();g.translate((s.x-(RM.cx||0)+(s.face<0?69:0))*k,(s.y-58)*k);g.scale(s.face*k,k);g.drawImage(tz,s.sx,0,69,69,0,0,69,69);g.restore();}
   else{const s=SIL_CUR;if(!s||!s.im.naturalWidth)return null;g.drawImage(s.im,s.f%4*SILW,(s.f>>2)*SILH,SILW,SILH,s.ox,0,SILW,SILH);}
-  g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,v.width,v.height);g.globalCompositeOperation='source-over';return v;}
+  if(col){g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,v.width,v.height);g.globalCompositeOperation='source-over';}return v;}
 function drawUp(c,rm,now){const p=(now-UP.t0)/UP_MS;if(!UP.t0||p>=1||p<0){UP.t0=0;return;}
   if(!UP.c){UP.c=document.createElement('canvas');UP.c.width=128;UP.c.height=96;}
-  const gr=theme==='gray',col=gr?'255,255,255':'255,214,110',gold=gr?'#ffffff':'#ffc93c',hi=gr?'#ffffff':'#fff3c4';
-  const s=RM.spr,X=rm&&s?s.x+(s.face<0?37:32)-(RM.cx||0):67,F=rm?(RM.ft??90):88,H=rm?(RM.hd??26):20;
-  const fade=p<.8?1:(1-p)/.2,pu=Math.sin(Math.min(1,p/.85)*Math.PI*3)*.5+.5,k=c.width/128;
+  const s=RM.spr,X=rm&&s?s.x+(s.face<0?37:32)-(RM.cx||0):67,F=rm?(RM.ft??90):88,H=rm?(RM.hd??26):20,k=c.width/128;
+  const x=c.getContext('2d');
+  if(UP.lt==null){UP.lt=0;if(theme==='shan')try{const d=x.getImageData(Math.max(0,(X-34)*k)|0,Math.max(0,(H-6)*k)|0,(68*k)|0,((F-H+12)*k)|0).data;let L=0,n=0;for(let i=0;i<d.length;i+=16){L+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];n++;}UP.lt=n?L/n/255:0;}catch(e){}}
+  const gr=theme==='gray',lt=!gr&&UP.lt>.5;// 山水白天的亮場景：改成深金色的金像，衣服細節看得見
+  const col=gr?'255,255,255':lt?'222,140,20':'255,214,110',gold=gr?'#ffffff':lt?'#f2a412':'#ffc93c',hi=gr?'#ffffff':'#fff3c4',mo=lt?['#b45f00','#e89410']:[gold,hi];
+  const fade=p<.8?1:(1-p)/.2,pu=Math.sin(Math.min(1,p/.85)*Math.PI*3)*.5+.5;
   const o=UP.c.getContext('2d');o.setTransform(1,0,0,1,0,0);o.globalAlpha=1;o.globalCompositeOperation='source-over';o.clearRect(0,0,128,96);
-  rmGlow(o,X,(F+H)/2,26,42,col,.35*fade);// 全身金光
-  const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.imageSmoothingEnabled=false;
+  rmGlow(o,X,(F+H)/2,26,42,col,(lt?.45:.35)*fade);// 全身金光
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.imageSmoothingEnabled=false;
   x.globalAlpha=1;x.drawImage(UP.c,0,0,128,96,0,0,c.width,c.height);
-  const ht=upTint('h',c,rm,hi),gt=upTint('g',c,rm,gold);
-  if(ht&&gt){for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){x.globalAlpha=.9*fade;x.drawImage(ht,dx*k,dy*k);}// 金色描邊
-    x.globalAlpha=(gr?.25+.35*pu:.35+.5*pu)*fade;x.drawImage(gt,0,0);}// 身子泛金
+  const ht=upTint('h',c,rm,lt?'#8a4a00':hi),gt=upTint('g',c,rm,gold),ot=lt&&upTint('o',c,rm,null);
+  if(ht&&gt){for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){x.globalAlpha=.9*fade;x.drawImage(ht,dx*k,dy*k);}// 金色描邊（亮場景是深琥珀色）
+    if(ot){x.globalAlpha=fade;x.drawImage(ot,0,0);}// 亮場景：描邊只留外圈，身子露出原本的衣服
+    x.globalAlpha=(gr?.25+.35*pu:lt?.45+.4*pu:.35+.5*pu)*fade;x.drawImage(gt,0,0);}// 身子泛金
   o.clearRect(0,0,128,96);
-  for(let i=0;i<22;i++){const st=(i*.618)%1*.5,q=(p-st)/.5;if(q<0||q>1)continue;o.globalAlpha=(1-q)*fade;o.fillStyle=i%2?gold:hi;o.fillRect(Math.round(X+Math.sin(i*4.7)*20),Math.round(F-4-q*50),1,i%4?1:2);}// 光點往上飄
-  if(p>.75){const f=(p-.75)/.25;rmGlow(o,X,H+2,8+12*f,5+8*f,col,.75*(1-f*f));o.globalAlpha=1-f;o.fillStyle=hi;// 到頂頭頂一亮
+  for(let i=0;i<22;i++){const st=(i*.618)%1*.5,q=(p-st)/.5;if(q<0||q>1)continue;o.globalAlpha=(1-q)*fade;o.fillStyle=mo[i%2?0:1];o.fillRect(Math.round(X+Math.sin(i*4.7)*20),Math.round(F-4-q*50),1,i%4?1:2);}// 光點往上飄
+  if(p>.75){const f=(p-.75)/.25;rmGlow(o,X,H+2,8+12*f,5+8*f,col,.75*(1-f*f));o.globalAlpha=1-f;o.fillStyle=lt?mo[0]:hi;// 到頂頭頂一亮
     for(let i=0;i<8;i++){const a=i/8*6.283+.4,d=3+13*f;o.fillRect(Math.round(X+Math.cos(a)*d),Math.round(H+2+Math.sin(a)*d*.5-5*f),1,1);}}
   x.globalAlpha=1;x.drawImage(UP.c,0,0,128,96,0,0,c.width,c.height);x.imageSmoothingEnabled=true;}
 function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene(),key=ROOMK[k]?'r'+ROOMK[k]:'s'+k,now=Date.now();// 探索與遇敵同一個場景，不轉場
