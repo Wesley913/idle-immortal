@@ -253,8 +253,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.87';
+const VERSION='0.04.88';
 const PATCH_NOTES=[
+  ['0.04.88','2026-12-12',['升層與突破成功的「金身顯現」加快，從約 1.8 秒縮到約 1.2 秒：金色描邊、身子泛金閃動、光點上飄、頭頂一亮都等比例變快']],
   ['0.04.87','2026-12-12',['境界突破卡片縮矮：標題旁是成功率，靈氣條旁直接寫數字；天劫風險、修行不足與壓境收成一行小字，壓境按鈕縮小放在同一行']],
   ['0.04.86','2026-12-12',['修煉卡片縮成兩行：標題旁邊就是靈氣數字，下面一條層數條，卡片矮一半','卡片裡的升層按鈕拿掉，靈氣夠時點標題下的金色提示框升層']],
   ['0.04.85','2026-12-12',['標題下面加了突破提示框：平常灰色寫「突破／否決」；靈氣夠升層時變金色「升層」，點一下就升層；可以突破時紅黑閃爍，「突破」和「承認」輪流蓋章跳出，點一下打開境界突破卡片','修煉卡片簡化：層數條和金色靈氣條併成一條，正在修的那一層直接用金色顯示靈氣進度，拿掉「9 / 10」標籤']],
@@ -1402,7 +1403,7 @@ function drawTrib(cv,b,t,still){
   const px=(X,Y,c,w=1,h=1)=>{o.fillStyle=c;o.fillRect(Math.round(X),Math.round(Y),w,h);},cl=q=>Math.max(0,Math.min(1,q));
   const disc=(x,y,r,c)=>{for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r-j*j));px(x-w,y+j,c,w*2+1,1);}};
   const line=(a,z,c)=>{const m=Math.max(Math.abs(z[0]-a[0]),Math.abs(z[1]-a[1]),1);for(let i=0;i<=m;i++)px(a[0]+(z[0]-a[0])*i/m,a[1]+(z[1]-a[1])*i/m,c);};
-  if(still)t=Math.max(t,TE+(res==='ok'?1.8:2.2));
+  if(still)t=Math.max(t,TE+(res==='ok'?1.4:2.2));
   const k=t<1.2?0:Math.min(n,Math.floor((t-1.2)/1.3)+1),done=t>=TE,tb=k>0&&!done?t-tbTS(k):9;
   // 新的一雷：定好閃電形狀，雷落處噴火花；光罩這一雷碎掉的話碎片往外飛；直接劈中的話頭上冒幾縷煙
   if(k!==TB.last&&k>0&&!still&&!done){const sh=tbSh(b,k),brk=!sh&&k>1&&tbSh(b,k-1),ty=sh?SC[1]-RY:G-66;
@@ -1443,7 +1444,7 @@ function drawTrib(cv,b,t,still){
   if(tint){so.globalCompositeOperation='source-atop';so.fillStyle=tint;so.fillRect(0,0,69,80);so.globalCompositeOperation='source-over';}
   const dx=burnt?(fall<=0&&!still?Math.round(Math.sin(t*9)*1.5):0):k>0&&!done&&tb<.25?Math.round(Math.sin(tb*60)):0;
   o.save();o.translate(TB_TX+34+dx,G+1);o.rotate(-fall*fall*Math.PI/2);o.drawImage(TB.spr,-34,-79);o.restore();
-  if(res==='ok'&&done&&t>TE+.6){const p=cl((t-TE-.6)/1.8),pu=Math.sin(p*Math.PI*3)*.5+.5;// 金身：金色描邊，本人上面一層金光一明一暗，金色光點往上飄
+  if(res==='ok'&&done&&t>TE+.6){const p=cl((t-TE-.6)/1.2),pu=Math.sin(p*Math.PI*3)*.5+.5;// 金身：金色描邊，本人上面一層金光一明一暗，金色光點往上飄
     const gold=()=>{so.globalCompositeOperation='source-atop';so.fillStyle='#ffc93c';so.fillRect(0,0,69,80);so.globalCompositeOperation='source-over';};
     gold();o.globalAlpha=(1-p)*.9;for(const [a,c] of [[-1,0],[1,0],[0,-1],[0,1]])o.drawImage(TB.spr,TB_TX+a,G-78+c);
     o.globalAlpha=1;so.clearRect(0,0,69,80);so.drawImage(im,0,0,69,69,0,11,69,69);o.drawImage(TB.spr,TB_TX,G-78);gold();o.globalAlpha=(.15+.3*pu)*(1-p);o.drawImage(TB.spr,TB_TX,G-78);
@@ -2581,7 +2582,7 @@ function ptDraw(x,c,p,rm){const W=c.width,H=c.height,k=W/128,half=p<.5,q=half?p*
     else{const w=Math.max(2,Math.round(128*(1-(e-.7)/.3)));x.fillStyle='#f4f1ea';x.fillRect((128-w>>1)*k,47*k,w*k,2*k);}}
   x.imageSmoothingEnabled=true;}
 // 升層、突破成功：天尊身上爆出一輪金光（約 1.2 秒）。先畫在 128×96 的小畫布再放大，維持像素感；灰階是白光，減少動態時不做
-const UP={t0:0,c:null,g:null,h:null},UP_MS=1800;
+const UP={t0:0,c:null,g:null,h:null},UP_MS=1200;
 function upFx(){UP.t0=rmStill()?0:Date.now();}
 // 升層金身：升層或突破成功時，天尊全身金色描邊、身子一閃一閃泛成金色，四周光點往上飄，最後頭頂一亮。剪影畫面就把剪影染金。灰階是白光，減少動態時不播
 function upTint(key,c,rm,col){let v=UP[key];if(!v){v=UP[key]=document.createElement('canvas');}if(v.width!==c.width||v.height!==c.height){v.width=c.width;v.height=c.height;}
