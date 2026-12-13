@@ -14,6 +14,10 @@ const top=()=>{go({tab:'meditate'});return els.top.innerHTML;};
 S.realm=0;S.layer=3;S.qi=0;let t=top();assert(t.includes('class="sig off"')&&!/class="sig off"[^>]*data-a/.test(t),'off');
 // 可升層：金色、點一下升層
 S.qi=1e9;t=top();assert(t.includes('class="sig lv" data-a="layer"'),'lv');go({a:'layer'});assert(S.layer===4,'layer up from the box');
+// 可升層要閃：金光脈動＋放大＋亮光掃過；灰階與減少動態時改成不動的加強提示
+assert(t.includes('<i class="s"></i>'),'sweep layer');
+assert(/@keyframes sgLv\{[^}]*\}[^@]*50%\{transform:scale\(1\.0\d\)/.test(h)&&/\.sig\.lv\{[^}]*animation:sgLv 1\.2s/.test(h)&&h.includes('@keyframes sgSw'),'lv flashes');
+assert(/html\[data-theme=gray\] \.sig\.lv\{[^}]*outline:2px/.test(h)&&/prefers-reduced-motion:reduce\)\{[^@]*\.sig\.lv\{filter:drop-shadow/.test(h),'static cue in gray / reduced motion');
 // 修煉卡片：一條十段，修完 4 段、目前那一段填金色進度，沒有「4 / 10」標籤
 S.qi=0;go({tab:'meditate'});let p=els.panel.innerHTML;const m=p.match(/<div class="lseg"[^>]*>(.*?)<\/div>/);
 assert(m&&m[1].split('class="on"').length-1===4&&m[1].includes('class="cur"')&&!p.includes('tag num">4 / 10')&&p.includes('修煉　四層 → 五層')&&p.includes('class="card wide lvc"')&&!/class="card wide lvc"(?:(?!<div class="card).)*data-a="layer"/.test(p),'one bar, two rows, no button');
