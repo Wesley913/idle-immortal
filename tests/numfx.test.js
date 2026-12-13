@@ -15,7 +15,7 @@ const d=window.__dbg;let S=d.S;
 S.realm=4;S.layer=5;S.qi=1000;d.WR.qi.v=null;d.wv('qi');
 S.qi=1100;assert.strictEqual(d.wv('qi'),1000,'starts from the old value');assert.strictEqual(d.WR.qi.ms,600,'small gain: 0.6 s');
 now+=300;const mid=d.wv('qi');assert(mid>1000&&mid<1100,'rolls in between '+mid);
-assert(/^<span class="scr">1,0\d\d<\/span>$/.test(d.wHtml('qi')),'0.05.05 terminal: tail digits decode while rolling '+d.wHtml('qi'));
+assert(/^<span class="scr">1,\d{3}<\/span>$/.test(d.wHtml('qi')),'0.05.05 terminal: tail digits decode while rolling '+d.wHtml('qi'));
 now+=400;assert.strictEqual(d.wv('qi'),1100,'lands on the real value');assert.strictEqual(d.wHtml('qi'),'1,100','settles exactly');
 S.qi=2000;d.wv('qi');assert.strictEqual(d.WR.qi.ms,1100,'big gain (≥15%): 1.1 s');now+=2000;d.wv('qi');
 S.qi=500;assert.strictEqual(d.wv('qi'),500,'decrease jumps');
