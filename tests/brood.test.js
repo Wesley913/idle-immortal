@@ -23,7 +23,7 @@ for(const a of brood){const r=run(30,{t:'skill',sk:'gather',id:a.id,prog:0});ass
 S.pet=S.pet||{};
 for(let i=0;i<3;i++)for(const q of [.2,.6,.95]){S.pet.h={i,q:q*30000};const r=run(8,{t:'hatch',prog:0});assert(r.maxP>0,'egg '+i+' moves');assert.strictEqual(d.RM.m,'hatch');assert.strictEqual(d.RM.spr.sx,69,'eyes closed');assert.strictEqual(r.plus,0);}
 // 靈氣光點只從右邊和上方的空中出發，不從天尊身上（x 146–215、y ≥ 76 之下）出來
-S.pet.h={i:1,q:15000};run(5,{t:'hatch',prog:0});for(const m of H.M)assert(m.y<76||m.x>=200,'mote starts off her body '+m.x+','+m.y);
+S.pet.h={i:1,q:15000};run(5,{t:'hatch',prog:0});for(const m of H.M)assert(m.y<76||m.x>=184,'mote starts off her body '+m.x+','+m.y);
 d.setTheme('gray');let r=run(10,{t:'skill',sk:'gather',id:300,prog:0});assert(!r.maxP&&!r.plus,'gray still');r=run(10,{t:'hatch',prog:0});assert(!r.maxP,'gray hatch still');d.setTheme('shan');
 RMO=true;r=run(10,{t:'skill',sk:'gather',id:301,prog:0});assert(!r.maxP&&!r.plus,'reduced motion still');RMO=false;
 console.log('brood ok');

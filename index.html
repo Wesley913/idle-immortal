@@ -253,8 +253,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.95';
+const VERSION='0.04.96';
 const PATCH_NOTES=[
+  ['0.04.96','2026-12-13',['洞府整個重畫：石窟裡開一扇圓窗看得到雲海群山，案几上擺著卷軸、盆景和茶具，牆上掛山水、燈籠亮著，地上一個蒲團','修行、神遊、孵化、治療時天尊改坐在蒲團上；煉丹時走到右邊的香爐旁，爐底炭火燒旺、爐頂冒煙','香爐兼丹爐是本門傳統，掌門說省一個爐子就是省一份靈石']],
   ['0.04.95','2026-12-13',['歷練的妖獸換成黑影：每區四種小怪加一隻首領，外形固定，雙眼發著該區的光，站著也會換腳、拍翅、晃觸手','體型照各區正主來：野狼一帶四足、山魈與魔將人形、冰蛟蛇形、鬼將遊魂飄著、雷鵬振翅、天魔觸手亂舞','據說是天道省下了畫師的工錢，改請妖獸自己站在逆光處']],
   ['0.04.94','2026-12-13',['可以升層時，標題下的金色「升層」提示框會明顯閃爍：金光一明一暗、框微微放大，還有一道亮光從左到右掃過，一眼就看到哪裡可以按','灰階主題與系統「減少動態」設定下不閃，改成框底加深、外圍加框（灰階）或常亮金光']],
   ['0.04.93','2026-12-12',['英文版天劫改成 Thunder Trial（原本 Heavenly Trial）；突破卡標籤、天劫減免與傷害照舊寫 Trial','中文版不變']],
@@ -1700,10 +1701,10 @@ function drawSil(c,k){
   x.globalCompositeOperation='source-in';x.fillStyle=v('--ink');x.fillRect(0,0,SILW,SILH);
   x.globalCompositeOperation='destination-over';x.translate(ox,0);SILFX[k](x,t,v,ff);
 }
-// 洞府像素場景：修行、煉丹、閒著時，頂部改畫洞府（img/room-dongfu.webp，320×180 格）與像素天尊（img/px-tz.webp，兩格 69×69：睜眼、閉眼）。原圖身子微微朝右（觀者右手邊），往左走時左右翻轉。
+// 洞府像素場景：修行、煉丹、閒著時，頂部改畫洞府（img/room-dongfu.webp，320×180 格，AI 繪圖再像素化：左圓窗、案几、蒲團、掛軸、燈籠、右邊香爐當丹爐）與像素天尊（img/px-tz.webp，兩格 69×69：睜眼、閉眼）。原圖身子微微朝右（觀者右手邊），往左走時左右翻轉。
 // 一格放大 3 倍、不平滑，鏡頭 128×96 格跟著天尊。天尊不做逐格動作：走到該修行的位置，再出特效。其他行動仍用剪影，之後逐一換成自己的場景
-const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mine:'mine',fish:'fish',combat:'fight',explore:'fight',forge:'forge',cook:'cook',body:'body',brood:'brood',hatch:'hatch',heal:'heal',scribe:'array',coffee:'coffee'},ROOM_SPOT={cult:146,alch:206,roam:150,nap:146,herb:150,mine:150,fish:64,fight:40,forge:82,cook:82,body:82,brood:82,hatch:146,heal:146,array:82,coffee:82},rmIm={},
-  RM={tx:150,goal:150,face:1,t:0,roamAt:0,P:[],cl:[{x:30,y:52},{x:62,y:66},{x:10,y:80}],off:null};
+const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mine:'mine',fish:'fish',combat:'fight',explore:'fight',forge:'forge',cook:'cook',body:'body',brood:'brood',hatch:'hatch',heal:'heal',scribe:'array',coffee:'coffee'},ROOM_SPOT={cult:125,alch:184,roam:150,nap:125,herb:150,mine:150,fish:64,fight:40,forge:82,cook:82,body:82,brood:82,hatch:125,heal:125,array:82,coffee:82},rmIm={},
+  RM={tx:150,goal:150,face:1,t:0,roamAt:0,P:[],cl:[{x:58,y:74},{x:80,y:86},{x:44,y:96}],off:null};
 const rmImg=n=>rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));
 // 柔和光暈：放射漸層壓成橢圓，放大後自然變成一圈圈像素色階
 function rmGlow(o,x,y,rx,ry,col,al){o.save();o.translate(x,y);o.scale(rx,ry);const g=o.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba('+col+','+al+')');g.addColorStop(.55,'rgba('+col+','+al*.45+')');g.addColorStop(1,'rgba('+col+',0)');o.fillStyle=g;o.beginPath();o.arc(0,0,1,0,7);o.fill();o.restore();}
@@ -2407,7 +2408,7 @@ const HTE=[{c:'#a0703c',hi:'#d0a070',dk:'#6a4420'},{c:'#2f8f9a',hi:'#7ad0d8',dk:
   HT={t0:0,M:[],X:[],W:[],e:-1},HT_ROWS=Array.from({length:21},(_,j)=>{const m=12.2,y=j+.5,r=y<m?Math.sqrt(1-((m-y)/m)**2):Math.sqrt(1-((y-m)/(21-m))**2),h=Math.round(r*7.6);return [8-h,7+h];});
 function drawHatch(c){
   const bg=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
-  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=HT,TX=146,CX=120,EX=216,EY=125,R=Math.random;RM.t=now;
+  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=HT,TX=125,CX=104,EX=200,EY=125,R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
   const h=S.pet&&S.pet.h,ei=h&&HTE[h.i]?h.i:0,E=HTE[ei],prog=h?Math.min(1,h.q/PET_QI):0;
@@ -2416,7 +2417,7 @@ function drawHatch(c){
   o.globalAlpha=1;o.globalCompositeOperation='source-over';o.drawImage(bg,0,0);
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
   RM.spr={sx:69,x:TX,y:81,face:1};o.drawImage(tz,69,0,69,69,TX,81,69,69);// 閉眼打坐
-  if(!still&&R()<.35){const top=R()<.4;F.M.push({x:top?150+R()*98:200+R()*48,y:top?60+R()*16:62+R()*78,t0:t,d:1+R()*.6});}
+  if(!still&&R()<.35){const top=R()<.4;F.M.push({x:top?134+R()*98:186+R()*46,y:top?60+R()*16:62+R()*78,t0:t,d:1+R()*.6});}
   let pulse=0;F.M=F.M.filter(m=>{const g=(t-m.t0)/m.d;if(g<0)return true;if(g>1){pulse=1;return false;}const q=g*g;o.globalAlpha=Math.min(1,g*4);
     const mx=ease(m.x,EX+8,q),my=ease(m.y,EY+10,q);px(mx-1,my,'#7ad8c0',3,1);px(mx,my-1,'#7ad8c0',1,3);px(mx,my,'#ffffff');o.globalAlpha=1;return true;});
   const gl=still?.35:.3+.25*Math.sin(t*3)+(pulse?.15:0);
@@ -2446,7 +2447,7 @@ function drawHatch(c){
 const HL={t0:0,m:'',L:[],M:[],W:[],X:[],hit:[],hv:-1,g:0,cr:0};
 function drawHeal(c){
   const bg=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
-  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=HL,TX=146,CX=120,CH=[TX+32,126],TB=214,TY=139,MO=[TX+42,103],R=Math.random;RM.t=now;
+  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=HL,TX=125,CX=104,CH=[TX+32,126],TB=190,TY=139,MO=[TX+42,103],R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
   const a=S.act,mode=a&&a.id===1?'gy':'qd';
@@ -2459,7 +2460,7 @@ function drawHeal(c){
   if(still){p=2.2;F.L=[];F.M=[];F.X=[];F.W=[];}
   const crit=mode==='qd'&&F.cr&&!still;
   o.globalAlpha=1;o.globalCompositeOperation='source-over';o.drawImage(bg,0,0);
-  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,246,100,12,10,'255,220,140',.5);}
+  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,221,70,12,12,'255,220,140',.5);}
   px(TB-2,TY,'#7a5636',22,2);px(TB-2,TY,'#9a7450',22,1);px(TB,TY+2,'#5a3a22',2,7);px(TB+16,TY+2,'#5a3a22',2,7);// 小茶几
   RM.spr={sx:0,x:TX,y:81,face:1};o.drawImage(tz,0,0,69,69,TX,81,69,69);
   if(mode==='qd'){// 天降甘霖
@@ -2534,7 +2535,7 @@ function drawFormation(c){
     for(const [x,y,k] of pts){const col=k&&lit>0?E.lit:E.ink;px(PX+x,PY+y,col);if(k)px(PX+x+1,PY+y,col);}
     if(lit>0&&win.length&&!still)for(let i=0;i<4;i++){const k=win[Math.floor(((t*1.5+i/4)%1)*(win.length-1))];px(PX+k[0],PY+k[1]-1,'#ffffff');}}// 光點沿陣紋跑
   o.globalAlpha=1;o.globalCompositeOperation='source-over';o.drawImage(bg,0,0);
-  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,246,100,12,10,'255,220,140',.5);}
+  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,221,70,12,12,'255,220,140',.5);}
   RM.spr={sx:0,x:TX,y:81,face:1};o.drawImage(tz,0,0,69,69,TX,81,69,69);
   px(IX-8,IY,'#7a5636',18,2);px(IX-8,IY,'#9a7450',18,1);px(IX-6,IY+2,'#5a3a22',2,11);px(IX+8,IY+2,'#5a3a22',2,11);// 小几
   px(IX-5,IY-4,'#3a3a44',12,4);px(IX-5,IY-4,'#5a5a66',12,1);px(IX-3,IY-3,ph==='mat'?'#2a2a30':E.ink,8,2);// 硯台
@@ -2582,7 +2583,7 @@ function drawCoffee(c){
     px(x-3,y-1,'#ffffff',7,2);px(x-2,y-2,'#e8e4dc',5,1);if(sp)px(x-3,y,'#f0c040',7,1);
     px(x-3,y+1,'#f4f0e8',7,7);px(x-3,y+3,'#9a6a3a',7,3);px(x-3,y+3,'#b88050',7,1);px(x-2,y+8,'#d8d0c0',5,1);o.globalAlpha=1;}
   o.globalAlpha=1;o.globalCompositeOperation='source-over';o.drawImage(bg,0,0);
-  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,246,100,12,10,'255,220,140',.5);}
+  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,221,70,12,12,'255,220,140',.5);}
   RM.spr={sx:0,x:TX,y:81,face:1};o.drawImage(tz,0,0,69,69,TX,81,69,69);
   px(TB,TY,'#7a5636',50,2);px(TB,TY,'#9a7450',50,1);px(TB+2,TY+2,'#5a3a22',2,11);px(TB+46,TY+2,'#5a3a22',2,11);// 小几
   {const g=still?.6:(ph==='grind'?(p-.5)/.6*Math.PI*4:ph==='bean'?0:Math.PI*4)-1.57;// 磨豆機：木頭身、鐵斗、頂上搖把
@@ -2638,7 +2639,7 @@ function drawRoom(c,k){
   const room=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!room.naturalWidth||!tz.naturalWidth)return false;
   const m=ROOMK[k],live=theme!=='gray',now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000),R=(a,b)=>a+Math.random()*(b-a);RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
-  const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},inWin=(X,Y)=>((X-52)/26)**2+((Y-78)/42)**2<=1;
+  const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},inWin=(X,Y)=>((X-74)/22)**2+((Y-60)/48)**2<=1;
   if(RM.m!==m){RM.m=m;RM.goal=ROOM_SPOT[m];}
   if(!live)RM.tx=RM.goal;// 灰階不動：直接站定
   else{if(m==='roam'&&Math.abs(RM.tx-RM.goal)<1&&now>RM.roamAt){RM.goal=Math.round(R(70,215));RM.roamAt=now+R(4000,7000);}
@@ -2647,19 +2648,18 @@ function drawRoom(c,k){
   if(moving)RM.face=RM.goal>tx?1:-1;else if(m!=='roam')RM.face=1;// 走路面向前進方向（1 朝右、−1 朝左）；修行、煉丹站定時朝右，丹爐在右邊
   o.globalCompositeOperation='source-over';o.globalAlpha=1;o.drawImage(room,0,0);
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 賽博：夜裡的洞府
-  if(live)for(const q of RM.cl){q.x+=1.2*dt;if(q.x>90)q.x=12;for(const [a,b,w] of [[0,0,5],[-3,1,11],[-5,2,15],[-3,3,11]])for(let i=0;i<w;i++){const X=Math.round(q.x+a+i),Y=q.y+b;if(inWin(X,Y))px(X,Y,b===3?'#dfe9e7':'#fbfdfc');}}
-  const fl=live&&Math.random()<.15?1:0;px(245,98-fl,'#f6d36b',3,4+fl);px(246,99,'#fff4c0',1,2);// 燈火
-  o.globalAlpha=.12;o.fillStyle='#ffe9a8';o.beginPath();o.arc(246,100,10,0,7);o.fill();o.globalAlpha=1;
-  px(284,124,'#5a3a22',9,8);o.fillStyle='rgba(255,'+(hot?150:110)+',60,'+((hot?.75:.45)+(live?.2*Math.sin(t*(hot?7:3)):0))+')';o.fillRect(285,125,7,6);px(287,127,hot?'#fff1a8':'#f4b26a',3,2);// 丹爐火口
-  if(hot){o.globalAlpha=.2;o.fillStyle='#ff9a4a';o.beginPath();o.arc(288,128,16,0,7);o.fill();o.globalAlpha=1;}
+  if(live)for(const q of RM.cl){q.x+=1.2*dt;if(q.x>104)q.x=40;for(const [a,b,w] of [[0,0,5],[-3,1,11],[-5,2,15],[-3,3,11]])for(let i=0;i<w;i++){const X=Math.round(q.x+a+i),Y=q.y+b;if(inWin(X,Y))px(X,Y,b===3?'#dfe9e7':'#fbfdfc');}}
+  const fl=live&&Math.random()<.15?.06:0;rmGlow(o,221,70,13,15,'255,226,160',.22+fl);// 燈籠燭火偶爾晃一下
+  const fa=(hot?.8:.35)+(live?.15*Math.sin(t*(hot?7:3)):0);rmGlow(o,263,144,hot?11:7,3,'255,'+(hot?150:110)+',60',fa);px(260,144,hot?'#fff1a8':'#f4b26a',hot?7:5,1);// 丹爐（香爐）底下的炭火
+  if(hot){rmGlow(o,263,128,20,18,'255,154,74',.18);}
   const qi=m==='cult'&&!moving,calm=!live||rmStill(),qx=tx+34;
   if(qi){// 靈氣：身後兩層藍綠光暈各自呼吸，地上三圈漣漪往外擴
     const r1=calm?.6:.5+.5*Math.sin(t*1.6),r2=calm?.6:.5+.5*Math.sin(t*1.6+2.1);
     rmGlow(o,qx,114,38+3*r1,50+3*r1,'38,196,170',.22+.12*r1);rmGlow(o,qx,118,24+2*r2,36+2*r2,'84,200,255',.26+.14*r2);rmGlow(o,qx,148,30,6,'60,220,190',.45);
     o.lineWidth=1;for(let i=0;i<3;i++){const ph=calm?(i+.5)/3:(t*.45+i/3)%1;o.globalAlpha=(1-ph)*.7;o.strokeStyle=i%2?'#5fd8ff':'#3fe0bd';o.beginPath();o.ellipse(qx,148,10+26*ph,2.5+4*ph,0,0,7);o.stroke();}o.globalAlpha=1;}
   if(live){const add=p=>RM.P.push(Object.assign({a:0},p));
-    if(Math.random()<dt*(hot?6:1.6))add({k:0,x:288+R(-1,1),y:108,vx:R(-1,2),vy:-R(5,9),life:hot?4:3});// 煙
-    if(hot&&Math.random()<dt*5)add({k:1,x:288+R(-3,3),y:124,vx:R(-6,6),vy:-R(10,22),life:.9});// 火星
+    if(Math.random()<dt*(hot?6:1.6))add({k:0,x:263+R(-1,1),y:107,vx:R(-1,2),vy:-R(5,9),life:hot?4:3});// 煙
+    if(hot&&Math.random()<dt*5)add({k:1,x:263+R(-4,4),y:143,vx:R(-6,6),vy:-R(10,22),life:.9});// 火星
     if(qi&&!calm){if(Math.random()<dt*7)add({k:3,x:qx+R(-30,30),y:R(128,150),vx:0,vy:-R(5,10),ph:R(0,6),life:3.4});// 靈氣・身後：暗、大，直直往上
       if(Math.random()<dt*8)add({k:2,x:qx+R(-24,24),y:R(134,152),vx:0,vy:-R(10,18),ph:R(0,6),life:2.6});}}// 靈氣・身前：亮、拖尾
   for(const p of RM.P){p.a+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k===3){o.globalAlpha=Math.min(.7,1-p.a/p.life);px(p.x,p.y,p.ph>3?'#2fa89a':'#3d8fc0',2,2);}}o.globalAlpha=1;
