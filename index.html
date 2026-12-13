@@ -60,19 +60,19 @@ small{color:var(--ink2)}
 .go[aria-disabled=true]{opacity:.4;cursor:not-allowed}.go.on{background:var(--act);color:var(--on-act);animation:breathe2 2.4s ease-in-out infinite}@keyframes breathe2{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--act) 25%,transparent)}}.qb em{position:absolute;top:-4px;right:-2px;font-style:normal;font-size:10.5px;line-height:16px;min-width:16px;padding:0 3px;border-radius:999px;background:var(--accent);color:var(--card)}.qb.on{background:var(--act);color:var(--on-act)}
 .active canvas{display:block;width:clamp(154px,58vw,270px);height:auto;aspect-ratio:4/3;background:var(--track);border-radius:8px}@media(max-width:520px){.active .enl{grid-template-columns:1fr;gap:5px}.brand h1:not(.long):not(.xl){font-size:16px}}
 .enl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px}.en:first-child{grid-column:1/-1}
-/* 突破提示框：框和字是排好的圖（img/sg-*.png），當遮罩上色；動畫只動整張圖，放大縮小排列不變。平常灰「突破／否決」，可升層金色，可突破紅黑閃、「突破」「承認」輪流蓋章 */
+/* 突破提示框：框和字是排好的圖（img/sg-*.png），當遮罩上色；動畫只動整張圖，放大縮小排列不變。平常灰「突破／否決」，可升層金色並閃爍（金光脈動、放大、亮光掃過），可突破紅黑閃、「突破」「承認」輪流蓋章 */
 .sig{position:relative;display:block;width:100%;max-width:150px;margin:2px 0 4px auto;aspect-ratio:120/44;padding:0;border:0;background:none;--c:var(--ink2);overflow:hidden}
 .sig i{position:absolute;inset:0;background:var(--c);-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
 .sig.off{--m:url(img/sg-off.png);opacity:.6}
-.sig.lv{--m:url(img/sg-lv.png);--c:var(--gold-a);cursor:pointer;animation:sgLv 2.4s ease-in-out infinite}@keyframes sgLv{50%{filter:drop-shadow(0 0 4px var(--gold))}}
+.sig.lv{--m:url(img/sg-lv.png);--c:var(--gold-a);cursor:pointer;overflow:visible;animation:sgLv 1.2s ease-in-out infinite}.sig.lv::before{content:'';position:absolute;inset:6% 3%;background:var(--gold);opacity:.1;animation:sgLf 1.2s ease-in-out infinite;animation-delay:inherit}.sig.lv .s{background:linear-gradient(105deg,transparent 42%,#fff 50%,transparent 58%) no-repeat;background-size:300% 100%;animation:sgSw 2.4s ease-in-out infinite;animation-delay:inherit}@keyframes sgLv{0%,100%{transform:scale(1);filter:drop-shadow(0 0 1px var(--gold))}50%{transform:scale(1.07);filter:brightness(1.3) drop-shadow(0 0 3px var(--gold-b)) drop-shadow(0 0 10px var(--gold))}}@keyframes sgLf{0%,100%{opacity:.08}50%{opacity:.38}}@keyframes sgSw{0%{background-position:100% 0}55%,100%{background-position:0 0}}
 .sig.bk{--c:#e0241b;background:#1a0705;cursor:pointer;animation:sgGl 1.1s steps(2,jump-none) infinite}html[data-theme=cyber] .sig.bk{--c:#ff2a3c;background:#12030a}
 .sig.bk .a{--m:url(img/sg-bk1.png);animation:sgSt 2.2s linear infinite}.sig.bk .b{--m:url(img/sg-bk2.png);animation:sgSt 2.2s linear infinite}
 .sig.bk .f{background:#fff;-webkit-mask:none;mask:none;opacity:0;animation:sgFl 1.1s linear infinite}
 @keyframes sgGl{0%{box-shadow:0 0 6px var(--c)}100%{box-shadow:0 0 16px var(--c)}}
 @keyframes sgSt{0%{transform:scale(1.6);opacity:0}6%{opacity:1}12%{transform:scale(1)}49.9%{opacity:1}50%,100%{opacity:0;transform:scale(1)}}
 @keyframes sgFl{0%{opacity:.7}30%,100%{opacity:0}}
-html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .sig,html[data-theme=gray] .sig i{animation:none!important}html[data-theme=gray] .sig.bk .b,html[data-theme=gray] .sig.bk .f{display:none}html[data-theme=gray] .sig.bk .a{opacity:1}
-@media(prefers-reduced-motion:reduce){.sig,.sig i{animation:none!important}.sig.bk .b,.sig.bk .f{display:none}.sig.bk .a{opacity:1}}
+html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .sig,html[data-theme=gray] .sig i,html[data-theme=gray] .sig::before{animation:none!important}html[data-theme=gray] .sig.lv{--c:#000;filter:none;outline:2px solid #000;outline-offset:2px}html[data-theme=gray] .sig.lv::before{background:#000;opacity:.14}html[data-theme=gray] .sig.lv .s{display:none}html[data-theme=gray] .sig.bk .b,html[data-theme=gray] .sig.bk .f{display:none}html[data-theme=gray] .sig.bk .a{opacity:1}
+@media(prefers-reduced-motion:reduce){.sig,.sig i,.sig::before{animation:none!important}.sig.lv{filter:drop-shadow(0 0 3px var(--gold-b)) drop-shadow(0 0 8px var(--gold))}.sig.lv::before{opacity:.3}.sig.lv .s{display:none}.sig.bk .b,.sig.bk .f{display:none}.sig.bk .a{opacity:1}}
 .en{display:flex;align-items:center;gap:5px}
 .en small{font-size:12px;line-height:1;min-width:1.2em}
 .en .bar{flex:1;height:5px}.en:first-child .bar{height:10px}
@@ -253,8 +253,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.93';
+const VERSION='0.04.94';
 const PATCH_NOTES=[
+  ['0.04.94','2026-12-13',['可以升層時，標題下的金色「升層」提示框會明顯閃爍：金光一明一暗、框微微放大，還有一道亮光從左到右掃過，一眼就看到哪裡可以按','灰階主題與系統「減少動態」設定下不閃，改成框底加深、外圍加框（灰階）或常亮金光']],
   ['0.04.93','2026-12-12',['英文版天劫改成 Thunder Trial（原本 Heavenly Trial）；突破卡標籤、天劫減免與傷害照舊寫 Trial','中文版不變']],
   ['0.04.92','2026-12-12',['英文版把撞名的詞分開：天劫改成 Heavenly Trial（突破卡標籤寫 Trial），渡劫期仍是 Tribulation；凝神與凝神丹改成 Alert／Alert Pill；本境偏重改成 Favors；頓悟改成 Epiphany；歷練熱度初級／中級改成 Mild／Hot；圖鑑的開局改成 At start；靈田收成改成 Field Yield','中文版不變']],
   ['0.04.91','2026-12-12',['山水主題白天的亮場景（洞府、靈田、蟲園等），升層與突破的金身改成深金色金像：深琥珀色描邊，衣服和頭髮的細節看得見，光點改成琥珀色；賽博夜景與灰階不變','山水主題的金色字調深：升層提示框、極品字、徽章更清楚']],
@@ -3285,7 +3286,7 @@ function renderActive(){
 function sigSt(){if(S.realm>=TOP&&S.layer>=10)return '';if(S.layer>=10&&S.qi>=breakCost()&&lv('meditate')>=BREQ[S.realm]&&hasMat())return 'bk';return S.layer<LMAX&&S.qi>=layerCost()?'lv':'off';}
 function sigBox(){const s=sigSt();if(!s)return '';const dl=p=>'animation-delay:-'+Date.now()%p+'ms';// 每次重畫都接回同一個節拍，閃爍不會重來
   if(s==='off')return '<div class="sig off" role="img" aria-label="突破：否決"><i></i></div>';
-  if(s==='lv')return '<button class="sig lv" data-a="layer" aria-label="可以升層" style="'+dl(2400)+'"><i></i></button>';
+  if(s==='lv')return '<button class="sig lv" data-a="layer" aria-label="可以升層" style="'+dl(2400)+'"><i></i><i class="s"></i></button>';
   const t=Date.now();return '<button class="sig bk" data-a="sgo" aria-label="可以突破，天道承認" style="'+dl(1100)+'"><i class="a" style="animation-delay:-'+t%2200+'ms"></i><i class="b" style="animation-delay:-'+(t+1100)%2200+'ms"></i><i class="f" style="animation-delay:-'+t%1100+'ms"></i></button>';}
 function renderTop(){
   $('seal').innerHTML=realmName();
