@@ -21,4 +21,7 @@ assert(/if\(T\)T\.qi\+=g;else if\(g>0\)qiFx\+=g;/.test(js),'offline gains skip t
 
 assert(/qfx'\+\(theme==='gray'\|\|rmStill\(\)\?' still':''\)/.test(js),'gray / reduced motion: still');
 assert(/\.qfx\.still\{animation:none/.test(fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8')),'still css');
+// 0.05.01 歷練擊敗妖獸不給靈氣
+{S.realm=1;S.layer=3;S.xp.sword=1e5;S.hp=d.maxHp();S.qi=Math.round(d.qiMax()/2);d.qiFx=0;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1;
+ const k0=S.xp.sword;for(let i=0;i<20&&S.cm;i++)d.advance(500);assert(S.xp.sword>k0,'killed one '+[k0,S.xp.sword,!!S.cm]);assert.strictEqual(d.qiFx,0,'a kill adds no 靈氣');}
 console.log('qifx ok');

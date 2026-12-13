@@ -256,8 +256,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.99';
+const VERSION='0.05.01';
 const PATCH_NOTES=[
+  ['0.05.01','2026-12-13',['歷練擊敗妖獸不再給靈氣，只給經驗、因果與掉落；靈氣回到修行的本分','歷練出手與挨打照舊消耗靈氣']],
   ['0.04.99','2026-12-13',['靈氣入帳時，靈氣數字上方飄出「+增加量」，照萬、億、兆顯示，連續入帳合成一筆，最多每半秒一個','靈氣已滿時不飄，閉關期間的收穫照舊列在閉關歸來','灰階與減少動態時改成不動，短暫顯示後消失']],
   ['0.04.98','2026-12-13',['靈草田重畫：三個木框菜圃圍著籬笆，籬笆上掛著葫蘆，背後是雲霧山水和瀑布，田邊一只竹籃','可以採的靈草長在每圃最前排，發青光的那株照舊會亮、採完縮回嫩芽再長回來','後排那些菜是天尊自己要吃的，不算靈草，請勿採收']],
   ['0.04.97','2026-12-13',['歷練九區的背景全部重畫：霧松林、暮色山谷、古木森林、熔岩洞、冰窟、魔城廢墟、幽火冥河、雷澤、天外浮島','走路時遠景慢慢捲、腳下的地面跟著走，各區原本的螢火、火星、飄雪、雨和流星照舊','妖獸們表示新家比較有氣氛，但還是比較想住在你的洞府']],
@@ -1173,7 +1174,7 @@ function fateEvent(){
 function draw(k){const c=k===10?DRAW10:DRAW;if((S.yg||0)<c)return;S.yg-=c;drawn=[];for(let i=0;i<k;i++){const m=fateEvent();drawn.push(m);L('仙緣・'+m,/靈獸蛋/.test(m)?'up':'good');}}
 function kill(z){
   const dis=distracted(),fb=(fmOn('f2')?1.5:1)*(dis?0.5:1);
-  const zx=dis?z.xp/2:z.xp;addXp('sword',zx);addXp('vit',zx);addQi(Math.max(1,Math.round(z.xp*0.2*qk())));
+  const zx=dis?z.xp/2:z.xp;addXp('sword',zx);addXp('vit',zx);// 歷練不給靈氣（0.05.01 拿掉）
   clSeen('m',S.act.z+(z.e||'mob'));
   const yg=z.yg||1;S.yg=(S.yg||0)+yg;if(T){T.kills=(T.kills||0)+1;T.yg=(T.yg||0)+yg;}
   spend('combat');updCond();
