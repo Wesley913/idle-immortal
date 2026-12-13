@@ -114,7 +114,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .bkup .gain{color:var(--ink2);font-weight:600}
 .qfx{position:fixed;z-index:40;pointer-events:none;font-size:13px;font-weight:600;line-height:1;color:var(--good);white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 0 3px var(--card),0 1px 0 var(--card);animation:qfx 1s ease-out forwards}
 @keyframes qfx{0%{opacity:0;transform:translateY(2px)}15%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
-.qfx.still{animation:none;transform:translateY(-10px)}
+.qfx.still{animation:none!important;transform:translateY(-10px)}
 .qfx.big{font-size:17px;font-weight:800;color:var(--gold-a)}html[data-theme=cyber] .qfx.big{color:var(--gold)}
 .wallet b .u{display:inline-block}.wallet b .u.seal{background:var(--seal-bg);color:var(--seal-ink);border-radius:4px;padding:0 3px;margin-left:1px;font-family:var(--font-d);font-weight:700;animation:wseal .9s ease-out forwards}
 @keyframes wseal{0%{transform:scale(2.2) rotate(-12deg);opacity:0}14%{transform:scale(.92) rotate(0);opacity:1}24%{transform:scale(1.06)}34%{transform:scale(1)}80%{background:var(--seal-bg);color:var(--seal-ink)}100%{background:transparent;color:inherit}}
@@ -127,25 +127,61 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .dfx.take{color:var(--warn);font-weight:600;font-size:.95em}
 @keyframes dfx{0%{opacity:0;transform:translate(-50%,6px)}12%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
 @keyframes dfxc{0%{opacity:0;transform:translate(-50%,0) scale(2.2)}10%{opacity:1;transform:translate(-50%,0) scale(.9)}18%{transform:translate(-50%,-2px) scale(1.05)}26%{transform:translate(-50%,-3px) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px) scale(1)}}
-.dfx.still{animation:none;transform:translate(-50%,-14px)}
+.dfx.still{animation:none!important;transform:translate(-50%,-14px)}
 .dflash{position:fixed;z-index:39;pointer-events:none;width:120px;height:44px;margin:-22px 0 0 -60px;border-radius:50%;background:radial-gradient(closest-side,var(--gold-b),transparent);animation:dflash .45s ease-out forwards}@keyframes dflash{0%{opacity:.85}100%{opacity:0}}
 .shk{animation:shk .28s linear}@keyframes shk{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
 .combo{margin-left:6px;font-size:12px;font-weight:700;color:var(--gold-a);display:inline-block;font-variant-numeric:tabular-nums;animation:cpop .3s ease-out both}.combo.t2{color:var(--warn)}.combo.t3{color:var(--warn);font-size:14px;font-weight:900}html[data-theme=cyber] .combo{color:var(--gold)}html[data-theme=cyber] .combo.t2,html[data-theme=cyber] .combo.t3{color:var(--warn)}
 @keyframes cpop{0%{transform:scale(1.6)}100%{transform:scale(1)}}
 .mile{position:fixed;z-index:41;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);font:700 22px/1 var(--font-d);color:var(--seal-ink);background:var(--seal-bg);padding:6px 10px;border-radius:6px;white-space:nowrap;animation:mile 1.6s ease-out forwards}
 @keyframes mile{0%{opacity:0;transform:translate(-50%,-50%) scale(2) rotate(-8deg)}12%{opacity:1;transform:translate(-50%,-50%) scale(.95) rotate(-3deg)}22%{transform:translate(-50%,-50%) scale(1) rotate(-3deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(-3deg)}}
-.mile.still{animation:none}
+.mile.still{animation:none!important}
 .qhero{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--tint);text-align:center;cursor:pointer}
 .qhero small{display:block;font-size:13px;color:var(--ink2)}
 .qhero b{display:block;font-size:32px;line-height:1.2;font-weight:700;color:var(--gold-a);font-variant-numeric:tabular-nums}html[data-theme=cyber] .qhero b{color:var(--gold)}
 .qin li{opacity:0;animation:qin .25s ease-out forwards}@keyframes qin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .qin.done li{animation:none;opacity:1}
 @media(prefers-reduced-motion:reduce){.wallet b .u.seal,.wring,.dfx,.dflash,.shk,.combo,.mile,.qin li{animation:none}.wring,.dflash{display:none}.qin li{opacity:1}.dfx{transform:translate(-50%,-14px)}}
-html[data-theme=gray] .wallet b .u.seal,html[data-theme=gray] .combo,html[data-theme=gray] .shk,html[data-theme=gray] .qin li{animation:none}html[data-theme=gray] .qin li{opacity:1}@media(prefers-reduced-motion:reduce){.qfx{animation:none;transform:translateY(-10px)}}
+html[data-theme=gray] .wallet b .u.seal,html[data-theme=gray] .combo,html[data-theme=gray] .shk,html[data-theme=gray] .qin li{animation:none}html[data-theme=gray] .qin li{opacity:1}
+/* 0.05.05 系統介面終端機風：玩家是未來人，在終端機上讀取天尊的狀態；數字等寬、像讀資料一樣跳動，系統訊息以 > 開頭；古風場景不動 */
+:root{--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,'Roboto Mono',monospace}
+.wallet b,.wallet #qim,.qfx,.dfx,.combo,.qhero b,.qin li .num,.toast{font-family:var(--mono);letter-spacing:-.02em}
+.wallet b .scr{color:var(--act)}
+.qfx::before{content:'▲';font-size:.7em;margin-right:2px;vertical-align:.12em}
+.qfx{animation:qfxT .9s steps(9) forwards;text-shadow:0 0 3px var(--card)}
+@keyframes qfxT{0%{opacity:0;transform:translateY(0)}12%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+.wallet b .u.seal{background:transparent;color:var(--act);border:1px solid var(--act);border-radius:2px;padding:0 2px;margin-left:2px;font-family:var(--mono);font-weight:700;animation:blinkT 1.2s steps(1) forwards}
+.wallet b .u.seal::before{content:'['}.wallet b .u.seal::after{content:']'}
+@keyframes blinkT{0%,24%,50%,74%{background:var(--act);color:var(--card)}12%,37%,62%,87%{background:transparent;color:var(--act)}100%{background:transparent;color:inherit;border-color:transparent}}
+.wscan{position:fixed;z-index:39;height:2px;background:var(--act);box-shadow:0 0 6px var(--act);pointer-events:none;animation:wscan .5s linear forwards}
+@keyframes wscan{from{transform:translateY(0);opacity:.9}to{transform:translateY(24px);opacity:0}}
+.toast{border-radius:3px;background:var(--surface);color:var(--ink);border:1px solid var(--act);border-left-width:3px;font-size:12.5px}
+.toast::before{content:'> ';color:var(--act)}
+.toast .tt{display:inline;animation:ttype .45s steps(12) both}@keyframes ttype{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.dfx{font-weight:600}
+.dfx.crit{animation:dfxT 1.1s ease-out forwards}
+.dfx.crit em{letter-spacing:.05em;font-family:var(--mono);color:var(--warn)}html[data-theme=cyber] .dfx.crit em{color:var(--warn)}
+.dfx.crit em::before{content:'['}.dfx.crit em::after{content:']'}
+@keyframes dfxT{0%{opacity:0;transform:translate(-50%,0);text-shadow:-3px 0 var(--act),3px 0 var(--warn)}8%{opacity:1;transform:translate(calc(-50% + 3px),0)}14%{transform:translate(calc(-50% - 2px),-1px);text-shadow:2px 0 var(--act),-2px 0 var(--warn)}22%{transform:translate(-50%,-2px);text-shadow:0 1px 0 var(--card),0 0 4px var(--card)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
+.shk{animation:jit .24s steps(4)}@keyframes jit{25%{transform:translateX(-2px)}50%{transform:translateX(2px)}75%{transform:translateX(-1px)}}
+.dflash{border-radius:2px;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--act) 35%,transparent) 0 1px,transparent 1px 4px);animation:dflT .4s steps(4) forwards}@keyframes dflT{0%{opacity:.9}100%{opacity:0}}
+.combo{font-size:12px;font-weight:600;color:var(--act);border:1px solid currentColor;border-radius:2px;padding:0 4px;line-height:1.35;animation:cpopT .25s steps(3) both}html[data-theme=cyber] .combo{color:var(--act)}
+.combo.t2,.combo.t3,html[data-theme=cyber] .combo.t2,html[data-theme=cyber] .combo.t3{color:var(--warn)}.combo.t3{font-size:12px;font-weight:800}
+@keyframes cpopT{0%{background:color-mix(in srgb,currentColor 35%,transparent)}100%{background:transparent}}
+.mile{font:700 18px/1 var(--mono);color:var(--act);background:var(--card);border:1px solid var(--act);border-radius:2px;box-shadow:0 0 0 2px var(--card),0 0 10px color-mix(in srgb,var(--act) 50%,transparent);transform:translate(-50%,-50%);animation:mileT 1.6s steps(1,end) forwards}
+.mile::before{content:'[ '}.mile::after{content:' ]'}
+@keyframes mileT{0%{opacity:0;clip-path:inset(0 100% 0 0)}6%{opacity:1;clip-path:inset(0 66% 0 0)}12%{clip-path:inset(0 33% 0 0)}18%{clip-path:inset(0 0 0 0)}24%{text-shadow:-2px 0 var(--warn),2px 0 var(--act)}30%{text-shadow:none}85%{opacity:1}100%{opacity:0}}
+.dlg.qback{border:1px solid color-mix(in srgb,var(--act) 55%,transparent);background:repeating-linear-gradient(0deg,var(--card) 0 3px,color-mix(in srgb,var(--card) 92%,var(--act)) 3px 4px)}
+.qhero{border-radius:4px;background:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--act) 7%,transparent) 3px 4px);border:1px dashed color-mix(in srgb,var(--act) 60%,transparent)}
+.qhero b,html[data-theme=cyber] .qhero b{color:var(--act)}
+.qhero b .cur,.toast .cur{display:inline-block;width:.45em;height:.85em;background:var(--act);margin-left:3px;vertical-align:-.05em;animation:curT .8s steps(1) infinite}@keyframes curT{50%{opacity:0}}
+.qin li::before{content:'> ';color:var(--act);font-family:var(--mono)}
+@media(prefers-reduced-motion:reduce){.qfx,.wallet b .u.seal,.toast .tt,.dfx.crit,.combo,.mile,.qhero b .cur{animation:none}.wscan{display:none}.mile{transform:translate(-50%,-50%)}.wallet b .u.seal{background:transparent;color:var(--act)}}
+html[data-theme=gray] .qfx,html[data-theme=gray] .wallet b .u.seal,html[data-theme=gray] .toast .tt,html[data-theme=gray] .combo,html[data-theme=gray] .qhero b .cur{animation:none}html[data-theme=gray] .wallet b .u.seal{background:transparent;color:var(--act)}html[data-theme=gray] .wscan{display:none}
+html[data-theme=gray] .toast{background:#fff;color:#000;border-color:#000}html[data-theme=gray] .toast::before{color:#000}@media(prefers-reduced-motion:reduce){.qfx{animation:none;transform:translateY(-10px)}}
 @keyframes hitup{from{opacity:1;transform:translateY(0)}to{opacity:.15;transform:translateY(-10px)}}
 @media(prefers-reduced-motion:reduce){.bar.hp.low>i,.toast,.tag.breathe,.btn.breathe,.go.on,.wallet b.full{animation:none}.hit{animation:none}}
 html[data-theme=gray] .bar.hp.low>i,html[data-theme=gray] .toast,html[data-theme=gray] .wallet b.full,html[data-theme=gray] .btn.breathe,html[data-theme=gray] .tag.breathe,html[data-theme=gray] .go.on,html[data-theme=gray] .hit{animation:none}
-html[data-theme=gray] .toast{background:#000;color:#fff}
+
 .btn{background:var(--tint);border:0;border-radius:10px;padding:8px 16px;min-height:44px;color:var(--ink)}
 .btn:hover{background:var(--tint2)}
 .btn.pri{background:var(--act);color:var(--on-act);font-weight:500}
@@ -287,8 +323,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.04';
+const VERSION='0.05.05';
 const PATCH_NOTES=[
+  ['0.05.05','2026-12-13',['系統介面改成「未來人讀取天尊狀態」的終端機風：數字一律等寬字，古風場景不變','靈氣、靈石滾動時尾數像解碼一樣亂跳再定格，入帳跳字前加 ▲、一格一格往上','破萬、億、兆時單位字加方框閃三下、一條掃描線掃過；角落訊息改成 > 開頭、逐字打出','閉關歸來加細掃描紋，靈氣大字後有閃爍游標，每行收穫前加 >','暴擊標成 [暴擊]，出現時紅藍錯位像訊號干擾，破萬閃一下掃描紋；連斬數放進細框，百斬、千斬、萬斬改成逐格展開的系統框','灰階主題與系統減少動態時都不動']],
   ['0.05.04','2026-12-13',['頂部「目前在做什麼」那行的行動名稱兩側加上終端機式的 >>> <<< 箭頭，像載入中一樣一格一格往內推，一眼看出現在在做什麼','灰階主題與系統減少動態時，箭頭全亮不動']],
   ['0.05.03','2026-12-13',['礦洞重畫：木樑撐著岩壁，掛兩盞燈籠，洞口外是山水和瀑布，鐵軌一路通到外面','礦脈改長在兩側岩壁上，天尊走過去點三下照舊','右邊那車靈石是礦主的，不算你的，請勿伸手']],
   ['0.05.02','2026-12-13',['靈氣與靈石增加時數字往上滾，一次多很多時滾得久一點','靈氣、靈石第一次破萬、破億、破兆時，單位字會蓋印落下，角落記一筆','閉關歸來的靈氣收益放大置頂，從零滾上去，其他收穫一行一行進來；點一下直接看結果','裝備、強化與角色頁的攻擊、防禦顯示乘上境界後的實際加成（角色頁另附基礎值），戰鬥數值不變','歷練傷害改成從血條上方跳出的數字，越大字越大；暴擊放大回彈、畫面抖一下，破萬再閃金光','歷練連續擊敗妖獸會顯示連斬數，連斬百、千、萬隻蓋印並記入日誌；撤退、重傷、停下或換區歸零','灰階主題與系統減少動態時，以上效果都不動']],
@@ -1103,7 +1140,7 @@ const TOAST_MS=3500,TOAST_MAX=3;let toasts=[],toastN=0;
 const toastKey=m=>{const k=m.match(/^(\S+) 升至 Lv/);return k?'lv'+k[1]:/^修為精進/.test(m)?'layer':m;};
 function toast(m){const k=toastKey(m);toasts=toasts.filter(x=>x.k!==k);toasts.push({m,k,t:Date.now(),n:++toastN});if(toasts.length>TOAST_MAX)toasts.shift();drawToasts();}
 // while 天劫 plays, toasts wait (hidden, clock held) so they do not give the outcome away
-function drawToasts(){const el=$('toasts');if(!el)return;el.innerHTML=bkPlaying?'':toasts.map(x=>'<div class="toast">'+x.m+'</div>').join('');}
+function drawToasts(){const el=$('toasts');if(!el)return;const now=Date.now();el.innerHTML=bkPlaying?'':toasts.map(x=>'<div class="toast"><span class="tt" style="animation-delay:-'+(now-x.t)+'ms">'+x.m+'</span></div>').join('');}// 系統訊息逐字打出；重畫時接回進度
 function expireToasts(){if(bkPlaying)return;const n=toasts.length;toasts=toasts.filter(x=>Date.now()-x.t<TOAST_MS);if(toasts.length!==n)drawToasts();}
 function addItem(id,n){clSeen('i',id);(S.ia||(S.ia={}))[id]=simNow??Date.now();S.inv[id]=(S.inv[id]||0)+n;if(T)T.items[id]=(T.items[id]||0)+n;}
 function addStones(n){S.stones+=n;if(T)T.stones+=n;}
@@ -1120,6 +1157,7 @@ function qiFloat(){if(qiFx<=0||bkPlaying)return;const now=Date.now();if(now-qiFx
   f.style.left=Math.round(r.left)+'px';f.style.top=Math.round(r.top-6)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1100);}
 /* 0.05.02 數字爽感：錢包滾動、跨萬億兆蓋印、裝備顯示實際加成、傷害跳字與暴擊、連斬、閉關歸來靈氣放大；灰階與減少動態一律不動 */
 const fxStill=()=>theme==='gray'||rmStill(), fxDom=()=>!!(document.body&&document.createElement);
+const scr=s=>s.replace(/\d(?=[\d.,]{0,2}$)/g,()=>String(Math.floor(Math.random()*10)));// 終端機：滾動中尾數像解碼一樣亂跳，停下才定格
 const gx=v=>fmt(Math.round(v*realmM()));// 裝備加成乘上境界：戰鬥本來就這樣算，只是顯示出來
 // 錢包：顯示值追著真值跑，增加時 0.6 秒滾上去（一次多 15% 以上 1.1 秒），減少直接跳；閉關結算中、灰階、減少動態不滾
 const WR={qi:{v:null,f:0,to:0,t0:0,ms:600},stones:{v:null,f:0,to:0,t0:0,ms:600}},WSEAL={qi:0,stones:0};
@@ -1133,11 +1171,12 @@ const uIx=n=>n<1e4?0:Math.floor(Math.log10(n)/4+1e-9);
 function wHtml(k){const v=wv(k),s=fmt(v),m=s.match(/^([\d.,]+)(.*)$/),now=Date.now(),nu=S.nu||(S.nu={});
   if(nu[k]==null)nu[k]=uIx(S[k]);
   else if(!T&&uIx(v)>nu[k]){nu[k]=uIx(v);WSEAL[k]=now;wRing(k);toast((k==='qi'?'靈氣破':'靈石破')+(LANG==='en'?fmt(Math.pow(10,4*nu[k])):UNITS_ZH[nu[k]])+'，天道記上一筆');}
-  if(!m||!m[2])return s;
-  const sl=now-WSEAL[k]<(fxStill()?1500:900);
-  return m[1]+'<i class="u'+(sl?' seal':'')+'"'+(sl?' style="animation-delay:-'+(now-WSEAL[k])+'ms"':'')+'>'+m[2]+'</i>';}
-function wRing(k){const b=$(k);if(fxStill()||!fxDom()||!b||!b.getBoundingClientRect)return;const r=b.getBoundingClientRect();if(!r.width)return;
-  const g=document.createElement('i');g.className='wring';g.style.left=Math.round(r.right-6)+'px';g.style.top=Math.round(r.top+r.height/2)+'px';document.body.appendChild(g);setTimeout(()=>g.remove(),700);}
+  const rl=wRolling(k)&&!fxStill(),num=m?m[1]:s,nh=rl?'<span class="scr">'+scr(num)+'</span>':num;
+  if(!m||!m[2])return nh;
+  const sl=now-WSEAL[k]<(fxStill()?1500:1200);
+  return nh+'<i class="u'+(sl?' seal':'')+'"'+(sl?' style="animation-delay:-'+(now-WSEAL[k])+'ms"':'')+'>'+m[2]+'</i>';}
+function wRing(k){const b=$(k);if(fxStill()||!fxDom()||!b||!b.getBoundingClientRect)return;const a=b.parentNode&&b.parentNode.getBoundingClientRect?b.parentNode:b,r=a.getBoundingClientRect();if(!r.width)return;
+  const g=document.createElement('i');g.className='wscan';g.style.left=Math.round(r.left-4)+'px';g.style.width=Math.round(r.width+8)+'px';g.style.top=Math.round(r.top)+'px';document.body.appendChild(g);setTimeout(()=>g.remove(),600);}// 掃描線掃過錢包那格
 // 傷害跳字：從血條上方跳出往上飄，越大字越大；暴擊放大回彈、那一側抖一下，破萬再閃一點金光
 let dmgSeen=0,takeSeen=0;
 function dmgFx(side,h,c,take){const el=$(side),bar=$(side==='mside'?'mhb':'phb');if(!el||!fxDom())return;const a=bar&&bar.parentNode&&bar.parentNode.getBoundingClientRect?bar.parentNode:el;if(!a.getBoundingClientRect)return;
@@ -1157,7 +1196,8 @@ const cbHtml=()=>(S.cb||0)>1?'<span class="combo'+(S.cb>=50?' t3':S.cb>=10?' t2'
 let qh=null;
 const qhVal=()=>!qh?0:fxStill()||!window.requestAnimationFrame?qh.v:qh.v*(1-Math.pow(1-Math.min(1,(Date.now()-qh.t0)/1300),4));
 const qhDone=()=>!qh||fxStill()||!window.requestAnimationFrame||Date.now()-qh.t0>1300+qh.n*170+300;
-const qhHero=()=>qh&&qh.v>0?'<div class="qhero" data-a="qhSkip" aria-label="靈氣 +'+fmt(qh.v)+'"><small>靈氣</small><b class="num" id="qhv">+'+fmt(qhVal())+'</b></div>':'';
+const qhNum=()=>{const s='+'+fmt(qhVal());return (!qhDone()&&Date.now()-qh.t0<1300?scr(s):s)+(fxStill()?'':'<i class="cur"></i>');};
+const qhHero=()=>qh&&qh.v>0?'<div class="qhero" data-a="qhSkip" aria-label="靈氣 +'+fmt(qh.v)+'"><small>靈氣</small><b class="num" id="qhv">'+qhNum()+'</b></div>':'';
 const qhList=(li,cls)=>'<ul class="'+cls+(qh&&qh.v>0?' qin'+(qhDone()?' done':''):'')+'">'+li.map((x,i)=>'<li'+(qh&&qh.v>0&&!qhDone()?' style="animation-delay:'+(1300+i*170-(Date.now()-qh.t0))+'ms"':'')+'>'+x+'</li>').join('')+'</ul>';
 const xpN=base=>Math.max(1,Math.round(base*XP_SCALE*xpMult()));
 function addXp(sk,base){
@@ -2902,7 +2942,7 @@ function tzDraw(n){const o=tz;if(!o||!o.on||!o.box||!o.box.isConnected)return;co
   const z=Math.min(w/880,h/1110);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(U.view,2*z/w,2*z/h);gl.uniform1f(U.t,o.T);for(const k in o.s)gl.uniform1f(U[k],o.s[k]);gl.drawArrays(gl.TRIANGLES,0,o.n);
   c2.clearRect(0,0,w,h);c2.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--act-b');
   for(const m of o.m){c2.globalAlpha=Math.sin(Math.PI*m.l/m.e)*.85;c2.beginPath();c2.ellipse((m.x-432+Math.sin(m.l*3+m.r)*5)*z+w/2,(m.y-600)*z+h/2,m.r*z*1.1,m.r*z*2.6,0,0,7);c2.fill();}c2.globalAlpha=1;}
-function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';const n=Date.now();for(const k of ['qi','stones'])if(wRolling(k)||n-WSEAL[k]<1000){const e=$(k);if(e)e.innerHTML=wHtml(k);}if(qh&&n-qh.t0<1500){const e=$('qhv');if(e)e.textContent='+'+fmt(qhVal());}if(n-petLast>=60){petLast=n;drawPet();if(gate)for(const id of ['gsil','gsil2']){const c=$(id);if(c&&c.getContext)drawSil(c,'meditate');}}tzDraw(n);requestAnimationFrame(frame);}
+function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';const n=Date.now();for(const k of ['qi','stones'])if(wRolling(k)||n-WSEAL[k]<1000){const e=$(k);if(e)e.innerHTML=wHtml(k);}if(qh&&n-qh.t0<1500){const e=$('qhv');if(e)e.innerHTML=qhNum();}if(n-petLast>=60){petLast=n;drawPet();if(gate)for(const id of ['gsil','gsil2']){const c=$(id);if(c&&c.getContext)drawSil(c,'meditate');}}tzDraw(n);requestAnimationFrame(frame);}
 function xpBar(sk){
   const l=lv(sk),cur=S.xp[sk]-lvXp[l],need=l>=99?1:lvXp[l+1]-lvXp[l];
   const pct=l>=99?100:Math.min(100,cur/need*100);
@@ -3553,7 +3593,7 @@ function showOffline(t,ms){
   const li=offLines(t,true);
   if(!li.length&&!t.qi)return;
   if(!qh||qh.t!==t)qh={v:t.qi||0,t0:Date.now(),n:li.length,t};qh.redraw=()=>showOffline(t,ms);
-  $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>閉關歸來</h3><small>離開 '+(hh?hh+' 小時 ':'')+mm+' 分鐘（最多結算 8 小時）</small>'+qhHero()+(li.length?qhList(li,''):'')+'<button class="btn pri" data-a="closeModal">收下</button></div>';
+  $('modal').innerHTML='<div class="dlg qback" role="dialog" aria-modal="true"><h3>閉關歸來</h3><small>離開 '+(hh?hh+' 小時 ':'')+mm+' 分鐘（最多結算 8 小時）</small>'+qhHero()+(li.length?qhList(li,''):'')+'<button class="btn pri" data-a="closeModal">收下</button></div>';
 }
 
 /* ---------- 登入頁：沒有存檔時先看開場、取道號；離開滿 2 小時先看存檔摘要與閉關收穫 ---------- */

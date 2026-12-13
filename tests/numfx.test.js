@@ -15,7 +15,8 @@ const d=window.__dbg;let S=d.S;
 S.realm=4;S.layer=5;S.qi=1000;d.WR.qi.v=null;d.wv('qi');
 S.qi=1100;assert.strictEqual(d.wv('qi'),1000,'starts from the old value');assert.strictEqual(d.WR.qi.ms,600,'small gain: 0.6 s');
 now+=300;const mid=d.wv('qi');assert(mid>1000&&mid<1100,'rolls in between '+mid);
-now+=400;assert.strictEqual(d.wv('qi'),1100,'lands on the real value');
+assert(/^<span class="scr">1,0\d\d<\/span>$/.test(d.wHtml('qi')),'0.05.05 terminal: tail digits decode while rolling '+d.wHtml('qi'));
+now+=400;assert.strictEqual(d.wv('qi'),1100,'lands on the real value');assert.strictEqual(d.wHtml('qi'),'1,100','settles exactly');
 S.qi=2000;d.wv('qi');assert.strictEqual(d.WR.qi.ms,1100,'big gain (≥15%): 1.1 s');now+=2000;d.wv('qi');
 S.qi=500;assert.strictEqual(d.wv('qi'),500,'decrease jumps');
 
@@ -55,10 +56,17 @@ d.stop();assert.strictEqual(S.cb,0,'stop resets');S.cb=5;d.fight(0);assert.stric
 // 4 閉關歸來：靈氣放大置頂、從零滾上去、清單裡不重複；點一下跳到結果
 const t={qi:123456,hp:0};const li=d.offLines(t,true);assert(!li.some(x=>/靈氣 \+/.test(x)),'no 靈氣 line when shown big');assert(d.offLines(t).some(x=>/靈氣 \+/.test(x)),'plain list keeps it');
 document.documentElement.dataset.theme='';d.qh={v:123456,t0:now,n:2};
-let hh=d.qhHero();assert(/class="qhero" data-a="qhSkip"/.test(hh)&&/>\+0</.test(hh),'starts at 0 '+hh);
+let hh=d.qhHero();assert(/class="qhero" data-a="qhSkip"/.test(hh)&&d.qhVal()===0&&/id="qhv">\+\d<i class="cur"><\/i><\/b>/.test(hh),'starts at 0 (last digit decoding) with a cursor '+hh);
 now+=650;const v1=d.qhVal();assert(v1>0&&v1<123456,'rolling '+v1);
 assert(/animation-delay:/.test(d.qhList(['a','b'],'gli'))&&/class="gli qin"/.test(d.qhList(['a','b'],'gli')),'lines come in one by one');
 d.qh.t0=0;assert.strictEqual(d.qhVal(),123456,'skip → final');assert(/qin done/.test(d.qhList(['a'],'')),'skip → list shown');
 S.realm=1;S.layer=1;d.showOffline({qi:5000},3*3600e3);assert(/qhero/.test(els.modal.innerHTML)&&/閉關歸來/.test(els.modal.innerHTML),'dialog has the hero');
 assert(/if\(d\.a==='qhSkip'\)/.test(js),'tap handler');
+// 0.05.05 終端機風：系統訊息 > 開頭逐字打出、重畫接回進度；破單位掃描線；閉關視窗掃描紋；等寬字
+els.toasts=mk('toasts');d.toast('測試訊息');now+=200;d.toast('第二則');assert(/<div class="toast"><span class="tt" style="animation-delay:-200ms">測試訊息<\/span><\/div>/.test(els.toasts.innerHTML),'toast types out and keeps its place on redraw '+els.toasts.innerHTML);
+made.length=0;els.qi.parentNode=mk('qicell');d.S.nu={qi:1};document.documentElement.dataset.theme='';d.S.qi=3e8;d.WR.qi.v=null;d.wHtml('qi');assert(made.some(e=>e.className==='wscan'&&e.style.width==='208px'),'scan line across the wallet cell');
+assert(/class="dlg qback"/.test(els.modal.innerHTML),'offline dialog gets the scan texture');
+assert(/\.toast::before\{content:'> '/.test(html)&&/\.wallet b,\.wallet #qim,\.qfx,\.dfx,\.combo,\.qhero b,\.qin li \.num,\.toast\{font-family:var\(--mono\)/.test(html),'mono numbers, > prompt');
+assert(/\.dfx\.crit em::before\{content:'\['\}/.test(html)&&/\.mile::before\{content:'\[ '\}/.test(html),'[暴擊] and [ 百斬 ]');
+assert(/html\[data-theme=gray\] \.qfx,html\[data-theme=gray\] \.wallet b \.u\.seal,html\[data-theme=gray\] \.toast \.tt/.test(html)&&/prefers-reduced-motion:reduce\)\{\.qfx,\.wallet b \.u\.seal,\.toast \.tt,\.dfx\.crit,\.combo,\.mile,\.qhero b \.cur\{animation:none\}\.wscan\{display:none\}/.test(html),'gray / reduced motion: still');
 Date.now=realNow;console.log('numfx ok');
