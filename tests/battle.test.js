@@ -7,12 +7,13 @@ const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({match
 global.Image=function(){this.naturalWidth=320;this.naturalHeight=180;};
 global.document={documentElement:{dataset:{}},createElement:cv,getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};
-eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={drawBattle,FT,FT_PX,hit,round,petScene,ROOMK,setTheme:v=>{theme=v},'));
+eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={drawBattle,FT,FOEG,ftFoe,hit,round,petScene,ROOMK,setTheme:v=>{theme=v},'));
 const d=window.__dbg,S=d.S,F=d.FT;
 assert.strictEqual(d.ftNum(0),'0');assert.strictEqual(d.ftNum(9999),'9999');assert.strictEqual(d.ftNum(12345),'12K');assert.strictEqual(d.ftNum(5678),'5678');assert.strictEqual(d.ftNum(56789012),'56M');assert.strictEqual(d.ftNum(1250000),'1.2M');
 assert.strictEqual(d.ftNum(3.2e9),'3.2B');assert.strictEqual(d.ftNum(4.5e13),'45T');assert(d.ftNum(1e20).length<=5);
-for(let z=0;z<9;z++){const r=d.FT_PX[z];assert(r[1]>0&&r[2]<=44&&r[0]+r[1]<=272,'foe rect '+z);}
-assert(fs.existsSync(path.join(__dirname,'..','img','px-zone.webp'))&&fs.existsSync(path.join(__dirname,'..','img','px-foe.webp')));
+for(let z=0;z<9;z++)for(let i=0;i<5;i++){const f=d.FOEG(z,i);assert(f.fr.length===2&&f.w>4&&f.h>4&&f.w<=(i===4?58:50)&&f.h<=(i===4?66:52),'foe size '+z+'/'+i+' '+f.w+'x'+f.h);assert(d.FOEG(z,i)===f,'foe cached');}
+{const m={e:'mob'},b={e:'boss'};const k=d.ftFoe(3,m).k;assert(k>=0&&k<4&&d.ftFoe(3,m).k===k,'mob kind fixed per fight');assert(d.ftFoe(3,b).k===4,'boss uses 4th');}
+assert(fs.existsSync(path.join(__dirname,'..','img','px-zone.webp')));
 S.act={t:'combat',z:0,prog:0};S.cm=null;assert.strictEqual(d.ROOMK[d.petScene()],'fight');d.encounter('mob');assert.strictEqual(d.ROOMK[d.petScene()],'fight');
 // 打倒妖獸：BEV 記一筆
 const b0=d.BEV.n;S.cm.hp=1;S.hp=1e12;S.qi=1e12;d.hit();assert.strictEqual(S.cm,null);assert.strictEqual(d.BEV.n,b0+1);

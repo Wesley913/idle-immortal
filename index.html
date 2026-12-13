@@ -253,8 +253,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.04.94';
+const VERSION='0.04.95';
 const PATCH_NOTES=[
+  ['0.04.95','2026-12-13',['歷練的妖獸換成黑影：每區四種小怪加一隻首領，外形固定，雙眼發著該區的光，站著也會換腳、拍翅、晃觸手','體型照各區正主來：野狼一帶四足、山魈與魔將人形、冰蛟蛇形、鬼將遊魂飄著、雷鵬振翅、天魔觸手亂舞','據說是天道省下了畫師的工錢，改請妖獸自己站在逆光處']],
   ['0.04.94','2026-12-13',['可以升層時，標題下的金色「升層」提示框會明顯閃爍：金光一明一暗、框微微放大，還有一道亮光從左到右掃過，一眼就看到哪裡可以按','灰階主題與系統「減少動態」設定下不閃，改成框底加深、外圍加框（灰階）或常亮金光']],
   ['0.04.93','2026-12-12',['英文版天劫改成 Thunder Trial（原本 Heavenly Trial）；突破卡標籤、天劫減免與傷害照舊寫 Trial','中文版不變']],
   ['0.04.92','2026-12-12',['英文版把撞名的詞分開：天劫改成 Heavenly Trial（突破卡標籤寫 Trial），渡劫期仍是 Tribulation；凝神與凝神丹改成 Alert／Alert Pill；本境偏重改成 Favors；頓悟改成 Epiphany；歷練熱度初級／中級改成 Mild／Hot；圖鑑的開局改成 At start；靈田收成改成 Field Yield','中文版不變']],
@@ -1919,11 +1920,10 @@ function drawLakeBoat(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
-// 戰鬥與探索：九區各自的像素背景（img/px-zone.webp，每區一列：左遠景、右近景，各 320×180，可以無縫接著捲）與像素妖獸（img/px-foe.webp，九隻橫排）。
+// 戰鬥與探索：九區各自的像素背景（img/px-zone.webp，每區一列：左遠景、右近景，各 320×180，可以無縫接著捲）與妖獸黑影（下面的 FOEG 依固定種子現畫，每區四種小怪、一隻首領）。
 // 探索時天尊往右走、背景捲動；遇敵冒「!」、妖獸從右邊滑進來、鏡頭跟過去。照遊戲真實的攻防演：天尊出手一次，小飛劍飛去砍一下再飛回（暴擊金色大字、畫面一震），
 // 妖獸出手一次就撲上來咬，天尊閃紅。打倒冒煙消失，有掉落就飛進袖子（稀有材料帶金光）。首領與稀有首領身後有光暈。灰階與減少動態時靜止
 const FT={ph:'walk',t0:0,z:-1,scroll:0,mx:330,cx:10,hp:1,ref:null,e:'mob',dead:0,drop:null,SW:[],N:[],S:[],P:[],bite:null,hurt:-9,flash:-9,shake:-9,seenH:0,seenT:0,seenB:0,tc:{}},
-  FT_PX=[[0,34,30],[36,27,32],[65,24,30],[91,26,30],[119,32,40],[153,27,42],[182,26,42],[210,29,38],[241,31,44]],FT_FLY=[0,0,0,0,1,0,1,1,0],
   FT_FX=['','fly','','ember','snow','void','wisp','rain','star'],FT_BL=['','170,190,210','','','','200,140,255','140,255,220','170,190,255','255,140,160'],FT_DC=['#8a8478','#a07a52','#f0b85a','#e8743a','#b8e0f8','#8a5aa8','#8ad8c8','#8aa8f0','#c84a5a'],
   FT_DIG={'0':['###','#.#','#.#','#.#','###'],'1':['.#.','##.','.#.','.#.','###'],'2':['###','..#','###','#..','###'],'3':['###','..#','###','..#','###'],'4':['#.#','#.#','###','..#','..#'],
    '5':['###','#..','###','..#','###'],'6':['###','#..','###','#.#','###'],'7':['###','..#','.#.','.#.','.#.'],'8':['###','#.#','###','#.#','###'],'9':['###','#.#','###','..#','###'],'!':['.#.','.#.','.#.','...','.#.'],
@@ -1932,15 +1932,125 @@ const FT={ph:'walk',t0:0,z:-1,scroll:0,mx:330,cx:10,hp:1,ref:null,e:'mob',dead:0
 function ftNum(v){v=Math.max(0,Math.round(v));if(v<1e4)return ''+v;for(const [u,d] of [['T',1e12],['B',1e9],['M',1e6],['K',1e3]])if(v>=d){const n=v/d;return (n<10?(Math.floor(n*10)/10+''):n<1e4?''+Math.floor(n):'9999')+u;}return ''+v;}
 function ftTint(key,im,sx,w,h,col,a){if(FT.tc[key])return FT.tc[key];const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,sx,0,w,h,0,0,w,h);
   g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,w,h);return FT.tc[key]=c;}
+// 妖獸黑影：程式依「固定種子 × 區域體型」畫像素黑影怪（取代 img/px-foe.webp）。每區四種小怪、一隻首領，外形固定；兩個姿勢輪流，眼睛發該區的光
+// 體型：quad 四足、bird 飛禽、serpent 蛇形、humanoid 人形、ghost 遊魂、tentacle 觸手（另有 blob、insect 備用）。面向左（朝天尊），鏡頭只看 128 寬，所以寬度有上限
+const FOEG=(()=>{
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function mk(W){const H=W,M=new Uint8Array(W*H),G=[];
+ const P=(x,y,v=1)=>{x=Math.floor(x);y=Math.floor(y);if(x>=0&&y>=0&&x<W&&y<H)M[y*W+x]=v};
+ const disc=(cx,cy,r,v=1)=>{if(r<.75){P(cx,cy,v);return}for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if((x+.5-cx)**2+(y+.5-cy)**2<=r*r)P(x,y,v)};
+ const ell=(cx,cy,rx,ry,v=1)=>{rx=Math.max(rx,.6);ry=Math.max(ry,.6);for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++)if(((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1)P(x,y,v)};
+ const seg=(x0,y0,x1,y1,r0,r1=r0,v=1)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2)+1;for(let i=0;i<=n;i++){const t=i/n;disc(x0+(x1-x0)*t,y0+(y1-y0)*t,r0+(r1-r0)*t,v)}};
+ const path=(pts,r0,r1)=>{let L=0;const d=[0];for(let i=1;i<pts.length;i++){L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);d.push(L)}for(let i=1;i<pts.length;i++)seg(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],r0+(r1-r0)*d[i-1]/(L||1),r0+(r1-r0)*d[i]/(L||1))};
+ const tri=(a,b,c,v=1)=>{const x0=Math.floor(Math.min(a[0],b[0],c[0])),x1=Math.ceil(Math.max(a[0],b[0],c[0])),y0=Math.floor(Math.min(a[1],b[1],c[1])),y1=Math.ceil(Math.max(a[1],b[1],c[1]));
+  const s=(p,q,r)=>(p[0]-r[0])*(q[1]-r[1])-(q[0]-r[0])*(p[1]-r[1]);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const p=[x+.5,y+.5],d1=s(p,a,b),d2=s(p,b,c),d3=s(p,c,a);if(!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0)))P(x,y,v)}};
+ const glow=(x,y,k=1)=>G.push([Math.floor(x),Math.floor(y),k]);
+ return {W,H,M,G,P,disc,ell,seg,path,tri,glow,gy:H-3}}
+const BODY={
+ quad(g,R,s,ph){const L=(16+R()*12)*s,Hb=(6+R()*5)*s,leg=(5+R()*8)*s,cx=g.W*.56,cy=g.gy-leg-Hb*.45,lt=Math.max(1.2,(1.3+R()*1.2)*s);
+  g.ell(cx,cy,L/2,Hb/2);g.disc(cx-L*.3,cy-s,Hb*.55);
+  for(const [k,f] of [[-.36,0],[-.2,1],[.22,0],[.36,1]]){const x=cx+L*k,sw=(f^ph?1:-1)*s;g.seg(x,cy,x+sw,g.gy,lt,lt*.8)}
+  const hr=(3.5+R()*3)*s,hx=cx-L/2-hr*.4,hy=cy-Hb*.5-hr*(.4+R()*.8)+ph*.5*s,sn=R();
+  g.seg(cx-L*.35,cy-Hb*.2,hx,hy,Hb*.4,hr*.7);g.ell(hx,hy,hr*1.1,hr);if(sn>.25)g.ell(hx-hr*(.6+sn*.6),hy+hr*.35,hr*(.4+sn*.5),hr*.45);
+  const top=[];for(let i=0;i<6;i++){const x=cx-L*.25+i*L*.13;top.push([x,cy-Hb*(.5-.06*Math.abs(i-2.5))])}
+  return {hx,hy,hr,eyes:[[hx-hr*.45,hy-hr*.25]],top,tail:[cx+L/2-s,cy-Hb*.25],ears:1}},
+ bird(g,R,s,ph){const br=(5+R()*4)*s,cx=g.W*.55,cy=g.gy-(16+R()*10)*s+ph*s,hr=br*.6,hx=cx-br*1.15,hy=cy-br*.75,sp=(13+R()*10)*s,hook=R();
+  g.ell(cx,cy,br*1.25,br);g.disc(hx,hy,hr);g.tri([hx-hr*.5,hy-hr*.35],[hx-hr*.5,hy+hr*.45],[hx-hr-(2+hook*4)*s,hy+hr*(hook>.5?.6:.1)]);
+  const sh=[cx+br*.1,cy-br*.4],up=ph?.35:1,tip=[cx+sp*.55,cy-sp*.75*up],tip2=[cx-sp*.1,cy-sp*.8*up];
+  g.tri(sh,tip,[cx+br*1.1,cy+br*.2]);g.tri(sh,tip2,[cx-br*.3,cy-br*.1]);
+  for(let k=1;k<=3;k++){const t=k/4;g.seg(sh[0]+(tip[0]-sh[0])*t,sh[1]+(tip[1]-sh[1])*t,sh[0]+(tip[0]-sh[0])*t+2*s,sh[1]+(tip[1]-sh[1])*t+(3+k)*s,.9*s,.5)}
+  g.tri([cx+br,cy-br*.2],[cx+br+(7+R()*5)*s,cy-3*s],[cx+br+(7+R()*5)*s,cy+4*s]);
+  for(const dx of [-2,2])g.seg(cx+dx*s,cy+br*.8,cx+dx*s-s,cy+br*.8+5*s,.7*s,.6);
+  return {hx,hy,hr,eyes:[[hx-hr*.35,hy-hr*.2]],top:[[hx,hy-hr]],tail:null,float:1}},
+ serpent(g,R,s,ph){const th=(2.4+R()*1.6)*s,amp=(2+R()*3)*s,rise=(14+R()*10)*s,k=1.5+R()*1.5,N=26,pts=[];
+  for(let i=0;i<=N;i++){const t=i/N;pts.push([g.W*.92-t*g.W*.62,g.gy-th*.6-Math.sin(t*Math.PI*k+ph*1.2)*amp*(1-t)-t*t*rise])}
+  for(let i=1;i<pts.length;i++){const t=i/N;g.seg(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],th*(.25+.75*Math.min(1,t*1.6))*(t>.85?.85:1))}
+  const [hx,hy]=pts[N],hr=th*1.25;g.ell(hx,hy,hr*1.1,hr);g.ell(hx-hr,hy+hr*.3,hr*.8,hr*.5);if(R()<.4)g.ell(hx+hr*.6,hy+hr*.4,hr*1.4,hr*1.6);
+  return {hx,hy,hr,eyes:[[hx-hr*.5,hy-hr*.3]],top:pts.filter((p,i)=>i%5===2&&i<N-3).map(p=>[p[0],p[1]-th]),tail:null}},
+ humanoid(g,R,s,ph){const leg=(9+R()*6)*s,tH=(10+R()*6)*s,tW=(6+R()*5)*s,hu=R()*.5,hx0=g.W*.56,hy0=g.gy-leg,lt=Math.max(1.2,1.6*s);
+  g.seg(hx0-2*s,hy0,hx0-3*s,g.gy,lt,lt*.9);g.seg(hx0+2*s,hy0,hx0+3*s,g.gy,lt,lt*.9);
+  g.ell(hx0,hy0-tH/2,tW/2,tH/2);const sx=hx0-hu*3*s,sy=hy0-tH*.85;g.ell(sx,sy,tW*.75,tH*.25);
+  const hr=(3+R()*2.5)*s,hx=sx-hu*4*s-s,hy=sy-hr*.9+ph*.5*s;g.disc(hx,hy,hr);
+  const fa=[sx-tW*.6,sy+s];const hand=[fa[0]-(4+R()*3)*s,fa[1]+(6+R()*3)*s-ph*s];g.seg(fa[0],fa[1],hand[0],hand[1],1.3*s,s);g.seg(sx+tW*.5,sy+s,sx+tW*.7,sy+8*s,1.2*s,s);
+  const w=R();if(w<.3){g.seg(hand[0],hand[1]-14*s,hand[0],g.gy,.6*s,.6*s);g.tri([hand[0]-1.5*s,hand[1]-14*s],[hand[0]+1.5*s,hand[1]-14*s],[hand[0],hand[1]-19*s])}
+  else if(w<.55){const px=sx+tW*.6;g.seg(px,sy-12*s,px,g.gy,.6*s,.6*s);g.tri([px,sy-12*s],[px+(8+ph)*s,sy-11*s],[px,sy-5*s]);g.ell(px+4*s,sy-8.5*s,4*s,3*s)}
+  else if(w<.75){g.seg(hand[0],hand[1],hand[0]-3*s,hand[1]-9*s,s,2*s)}
+  return {hx,hy,hr,eyes:[[hx-hr*.55,hy-hr*.1],[hx-hr*.05,hy-hr*.1]],top:[[sx-tW*.5,sy-tH*.2],[sx+tW*.4,sy-tH*.2]],tail:R()<.3?[hx0+tW*.4,hy0-2*s]:null}},
+ blob(g,R,s,ph){const r=(9+R()*7)*s,cx=g.W*.55,cy=g.gy-r*.5;g.ell(cx,cy,r*(1.1+ph*.05),r*(.85-ph*.05));
+  for(let y=g.gy+1;y<g.H;y++)for(let x=0;x<g.W;x++)g.P(x,y,0);
+  const nb=3+Math.floor(R()*4);for(let i=0;i<nb;i++){const a=Math.PI*(1.1+R()*.8);g.disc(cx+Math.cos(a)*r*.95,cy+Math.sin(a)*r*.8,(1.5+R()*2.5)*s)}
+  const ne=1+Math.floor(R()*5),eyes=[];for(let i=0;i<ne;i++)eyes.push([cx-r*(.15+R()*.7),cy-r*(.1+R()*.45)]);
+  const my=cy+r*.25;for(let x=-4;x<=4;x++)g.P(cx-r*.45+x*s*.8,my+Math.abs(x)*.25*s-(R()<.2?s:0),0);
+  return {hx:cx-r*.3,hy:cy-r*.6,hr:r*.4,eyes,top:[[cx-r*.3,cy-r*.8],[cx+r*.2,cy-r*.8]],tail:null}},
+ tentacle(g,R,s,ph){const r=(7+R()*5)*s,cx=g.W*.55,cy=g.gy-r-(9+R()*6)*s+ph*s;g.disc(cx,cy,r);const n=4+Math.floor(R()*4);
+  for(let i=0;i<n;i++){const bx=cx-r*.75+i*(r*1.5/(n-1)),len=(9+R()*10)*s,f=R()*6,pts=[];for(let k=0;k<=8;k++){const t=k/8;pts.push([bx+Math.sin(t*3+f+ph)*2.5*s*t,cy+r*.6+t*len])}g.path(pts,1.6*s,.5)}
+  const eyes=[[cx-r*.35,cy-r*.05,2]];const m=Math.floor(R()*4);for(let i=0;i<m;i++)eyes.push([cx-r*(-.4+R()*1.1),cy-r*(.3+R()*.4)]);
+  return {hx:cx,hy:cy,hr:r,eyes,top:[[cx-r*.5,cy-r*.85],[cx,cy-r],[cx+r*.5,cy-r*.85]],tail:null,float:1}},
+ insect(g,R,s,ph){const ar=(6+R()*4)*s,ax=g.W*.66,ay=g.gy-7*s-ar*.6,tx=ax-ar*1.2,ty=ay+ar*.2,tr=ar*.5,hx=tx-tr*1.4,hy=ty-tr*.3,hr=tr*.8;
+  g.ell(ax,ay,ar*1.2,ar*.85);g.disc(tx,ty,tr);g.disc(hx,hy,hr);const legs=R()<.5?3:4;
+  for(let i=0;i<legs;i++){const bx=tx-tr*.6+i*tr*1.2/(legs-1)+i*s,kx=bx+(i-1)*4*s,ky=ty-(5+R()*3)*s,fx=bx+(i-1.2)*6*s+((i+ph)%2?s:-s);g.seg(bx,ty,kx,ky,.9*s,.8*s);g.seg(kx,ky,fx,g.gy,.8*s,.6*s)}
+  g.seg(hx-hr*.5,hy+hr*.4,hx-hr-3*s,hy+hr+s,.8*s,.5);g.seg(hx-hr*.2,hy-hr*.7,hx-hr-4*s,hy-hr-6*s+ph*s,.5*s,.5);
+  return {hx,hy,hr,eyes:[[hx-hr*.5,hy-hr*.2],[hx-hr*.1,hy-hr*.4]],top:[[ax-ar*.4,ay-ar*.8],[ax,ay-ar*.85],[ax+ar*.4,ay-ar*.8]],tail:null}},
+ ghost(g,R,s,ph){const hr=(6+R()*3)*s,cx=g.W*.5,cy=g.gy-(22+R()*6)*s+ph*s,len=(16+R()*8)*s,pts=[];g.ell(cx,cy,hr,hr*1.1);
+  for(let k=0;k<=10;k++){const t=k/10;pts.push([cx+t*len*.7+Math.sin(t*5+ph*1.5)*2*s*t,cy+t*len])}g.path(pts,hr*.95,.6);
+  g.seg(cx-hr*.7,cy+hr*.6,cx-hr*1.6,cy+hr*1.6,1.6*s,1.2*s);const lan=R()<.5;if(lan){const lx=cx-hr*1.7,ly=cy+hr*1.6;g.seg(lx,ly,lx,ly+3*s,.4,.4);g.ell(lx,ly+5*s,1.6*s,2*s)}
+  return {hx:cx,hy:cy,hr,eyes:[[cx-hr*.55,cy-hr*.05],[cx-hr*.05,cy-hr*.05]],top:[[cx,cy-hr*1.1]],tail:null,float:1,lantern:lan?[cx-hr*1.7,cy+hr*1.6+5*s]:null}}};
+function make(seed,type,boss,ph,s){const g=mk(Math.ceil(64*s)),R=mul(seed),b=BODY[type](g,R,s,ph),f={};
+ const hornP={quad:.5,serpent:.6,humanoid:.45,blob:.25,tentacle:.15,insect:.1,bird:.15,ghost:.2}[type];
+ f.horn=boss||R()<hornP?(R()<.4?1:2):0;if(boss)R();
+ f.spike=R()<(type==='quad'||type==='serpent'||type==='blob'?.45:.15);f.wing=(type==='quad'||type==='humanoid')&&R()<(boss?.45:.2);
+ f.tail=b.tail?['thin','bush','spike','fork','flame'][Math.floor(R()*5)]:null;f.extra=R()<.25?1+Math.floor(R()*2):0;f.ears=b.ears&&!f.horn&&R()<.7;
+ const {hx,hy,hr}=b;
+ if(f.wing){const bp=b.top[Math.floor(b.top.length/2)]||[hx+8*s,hy],up=ph?.4:1;g.tri(bp,[bp[0]+14*s,bp[1]-14*s*up],[bp[0]+16*s,bp[1]+2*s]);g.tri(bp,[bp[0]+4*s,bp[1]-15*s*up],[bp[0]+9*s,bp[1]-2*s])}
+ if(f.spike)for(const [x,y] of b.top)g.tri([x-1.6*s,y+s],[x+1.6*s,y+s],[x+.8*s,y-3.2*s]);
+ if(f.ears){g.tri([hx-hr*.2,hy-hr*.6],[hx+hr*.6,hy-hr*.5],[hx+hr*.3,hy-hr*1.7]);}
+ const hn=f.horn;for(let i=0;i<hn;i++){const ox=hn===1?0:(i?hr*.45:-hr*.3),bx=hx+ox,by=hy-hr*.75,len=(4+R()*4)*s*(boss?1.3:1),cv=R()<.5?1:-1;
+  g.path([[bx,by],[bx+cv*len*.25+len*.15,by-len*.6],[bx+len*.55,by-len]],1.1*s,.45)}
+ if(boss){for(let i=0;i<5;i++){const x=hx-hr*.7+i*hr*.35;g.tri([x-1.2*s,hy-hr*.85],[x+1.2*s,hy-hr*.85],[x,hy-hr*.85-(i%2?3:5)*s])}}
+ if(b.tail){const [tx,ty]=b.tail,len=(8+R()*8)*s,sw=ph?1.5*s:-1.5*s,pts=[[tx,ty],[tx+len*.5,ty-len*.2+sw],[tx+len*.8,ty-len*.7],[tx+len*.75,ty-len]];g.path(pts,1.4*s,.5);const e=pts[3];
+  if(f.tail==='bush')g.ell(e[0],e[1]+s,2.6*s,3.4*s);if(f.tail==='spike')g.tri([e[0]-2*s,e[1]+s],[e[0]+2*s,e[1]+s],[e[0],e[1]-4*s]);
+  if(f.tail==='fork'){g.seg(e[0],e[1],e[0]-2*s,e[1]-3*s,.6,.5);g.seg(e[0],e[1],e[0]+2*s,e[1]-3*s,.6,.5)}
+  if(f.tail==='flame')for(let i=0;i<5;i++)g.glow(e[0]+(i%3-1)*s,e[1]-i*s*.8-(ph?s:0),.8)}
+ const eyes=b.eyes.slice();for(let i=0;i<f.extra;i++)eyes.push([hx-hr*(.1+i*.3),hy-hr*(.6+i*.1)]);
+ for(const [x,y,k] of eyes){const z=(k||1)*(boss?1.6:1);if(z>=1.5){g.glow(x,y);g.glow(x+1,y);g.glow(x,y+1,.6);g.glow(x+1,y+1,.6)}else{g.glow(x,y);if(s>1.2||R()<.3)g.glow(x+1,y,.7)}}
+ if(b.lantern)g.glow(b.lantern[0],b.lantern[1],.9);
+ return {g,f,float:!!b.float}}
+
+
+const TY=[['quad','quad','quad','quad','quad'],['humanoid','humanoid','humanoid','humanoid','humanoid'],['quad','quad','quad','quad','quad'],['quad','serpent','quad','serpent','quad'],
+  ['serpent','serpent','serpent','serpent','serpent'],['humanoid','humanoid','humanoid','humanoid','humanoid'],['ghost','ghost','humanoid','ghost','ghost'],['bird','bird','bird','bird','bird'],['tentacle','humanoid','tentacle','humanoid','tentacle']],
+  EYE=['#ffd34a','#ff6a3a','#b8ff4a','#ffb020','#8ff0ff','#ff4ad8','#5affc8','#a8c8ff','#ff3a5a'],RIM=['#8a8478','#a07a52','#c8a050','#e8743a','#b8e0f8','#8a5aa8','#8ad8c8','#8aa8f0','#c84a5a'],
+  SEED=[[11,12,13,14,15],[21,22,23,24,25],[31,32,33,34,35],[41,42,43,44,45],[51,52,53,54,55],[61,62,63,64,65],[71,72,73,74,75],[81,82,83,84,85],[91,92,93,94,95]],
+  MAXW=[46,54],MAXH=[48,62],C={};
+function frame(z,i,ph){const boss=i===4;let s=boss?1.25:1,m,bb;
+  for(let k=0;k<6;k++){m=make(SEED[z][i]*7919,TY[z][i],boss,ph,s);const g=m.g;let x0=g.W,x1=-1,y0=g.H,y1=-1;for(let y=0;y<g.H;y++)for(let x=0;x<g.W;x++)if(g.M[y*g.W+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+    bb=[x0,y0,x1,y1];if(x1-x0+1<=MAXW[+boss]&&y1-y0+1<=MAXH[+boss])break;s*=.9;}
+  return {m,bb,s};}
+function build(z,i){const f0=frame(z,i,0),s=f0.s,f1={m:make(SEED[z][i]*7919,TY[z][i],i===4,1,s)},P=2;
+  const all=[f0.m.g,f1.m.g];let [x0,y0,x1,y1]=f0.bb;for(const g of all)for(let y=0;y<g.H;y++)for(let x=0;x<g.W;x++)if(g.M[y*g.W+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  const w=x1-x0+1,h=y1-y0+1,rim=RIM[z],mix=(a,b)=>'#'+[1,3,5].map(k=>Math.round(parseInt(a.substr(k,2),16)*.5+parseInt(b.substr(k,2),16)*.5).toString(16).padStart(2,'0')).join(''),edge=mix(rim,'#0d0b12');
+  const fr=all.map(g=>{const c=document.createElement('canvas');c.width=w+P*2;c.height=h+P*2;const x=c.getContext('2d'),M=g.M,W=g.W;
+    for(let y=y0;y<=y1;y++)for(let i2=x0;i2<=x1;i2++){if(!M[y*W+i2])continue;const e=y===0||!M[(y-1)*W+i2]||(i2<W-1&&!M[y*W+i2+1]&&y<g.H*.8);x.fillStyle=e?edge:'#0d0b12';x.fillRect(i2-x0+P,y-y0+P,1,1);}
+    x.fillStyle=EYE[z];for(const [gx,gy,k] of g.G){x.globalAlpha=.28*k;x.fillRect(gx-x0+P-1,gy-y0+P,3,1);x.fillRect(gx-x0+P,gy-y0+P-1,1,3);}
+    for(const [gx,gy,k] of g.G){x.globalAlpha=k;x.fillRect(gx-x0+P,gy-y0+P,1,1);}x.globalAlpha=1;return c;});
+  return {fr,w:w+P*2,h:h+P*2,fly:!!f0.m.float,ty:TY[z][i]};}
+// 取第 z 區第 i 隻（0–3 小怪、4 首領）；第一次用到才畫，之後重用
+return (z,i)=>C[z*5+i]||(C[z*5+i]=build(z,i));
+})();
+// 這一場遇到的是哪一隻：首領、稀有首領用第 4 隻，小怪從四種裡隨機挑一種，同一場不換
+const FT_K=new WeakMap();
+function ftFoe(z,m){if(!m)return FT.sp&&FT.sp.z===z?FT.sp:FOEG(z,0);let k=FT_K.get(m);if(k==null){k=m.e!=='mob'?4:Math.floor(Math.random()*4);FT_K.set(m,k);}
+  const sp=FOEG(z,k);FT.sp=sp;sp.z=z;sp.k=k;return sp;}
 function drawBattle(c){
-  const bg=rmImg('px-zone'),tz=rmImg('px-tz'),fi=rmImg('px-foe');if(!bg.naturalWidth||!tz.naturalWidth||!fi.naturalWidth)return false;
+  const bg=rmImg('px-zone'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
   const live=theme!=='gray',calm=!live||rmStill(),now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000);RM.t=now;
-  const A=S.act,z=Math.max(0,Math.min(8,(A&&A.z)|0)),cm=S.cm,F=FT,TX=40,GY=149,MXT=TX+74,R=Math.random,fly=FT_FLY[z],[fsx,fw,fh]=FT_PX[z];
+  const A=S.act,z=Math.max(0,Math.min(8,(A&&A.z)|0)),cm=S.cm,F=FT,TX=40,GY=149,MXT=TX+74,R=Math.random;
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);};
   const hpf=()=>{const f=foe();return cm&&f?Math.max(0,Math.min(1,cm.hp/f.hp)):0;},go=ph=>{F.ph=ph;F.t0=t;},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
   if(RM.m!=='fight'||F.z!==z){RM.m='fight';F.z=z;F.ph=cm?'fight':'walk';F.t0=t;F.ref=cm;F.e=cm?cm.e:'mob';F.mx=cm?MXT:330;F.cx=cm?TX:10;F.hp=cm?hpf():1;F.dead=0;F.drop=null;
     F.SW=[];F.N=[];F.S=[];F.P=[];F.bite=null;F.seenH=lastHit?lastHit.n:0;F.seenT=lastTaken?lastTaken.n:0;F.seenB=BEV.n;}// 換進來時不重播以前的攻防
+  const sp=ftFoe(z,F.ref||cm),fly=sp.fly,fw=sp.w,fh=sp.h,fi=sp.fr[calm?0:Math.floor(t*2)%2];
   let walking=0,mOff=0;const swH=[TX+60,104+(calm?0:Math.sin(t*3)*2)];
   if(F.ref&&F.ref!==cm)F.dead=1;// 這隻已經被打倒（或換成下一隻）
   if(BEV.n!==F.seenB){F.seenB=BEV.n;F.drop={r:BEV.r,g:BEV.g};}
@@ -1974,12 +2084,12 @@ function drawBattle(c){
   o.drawImage(tz,0,0,69,69,TX-(hurt?2:0),by,69,69);if(hurt)o.drawImage(ftTint('tz',tz,0,69,69,'#ff3a3a',.45),TX-2,by);// 被咬到閃紅
   RM.spr={sx:0,x:TX,y:by,face:1};
   // 妖獸
-  if(F.ph!=='walk'){const fl=!calm&&t-F.flash<.12&&F.ph==='fight',mx=Math.round(F.mx+mOff+(fl?3:0)),my=GY-fh+1+(fly?(calm?0:Math.round(Math.sin(t*2.4)*2))-6:0);
-    if(F.ph==='win'){const q=t-F.t0;if(q<.35&&Math.floor(q*20)%2===0)o.drawImage(fi,fsx,0,fw,fh,mx,my,fw,fh);}
+  if(F.ph!=='walk'){const fl=!calm&&t-F.flash<.12&&F.ph==='fight',mx=Math.round(F.mx+mOff+(fl?3:0)),my=GY-fh+3+(fly?(calm?0:Math.round(Math.sin(t*2.4)*2))-6:0);
+    if(F.ph==='win'){const q=t-F.t0;if(q<.35&&Math.floor(q*20)%2===0)o.drawImage(fi,mx,my);}
     else{o.globalAlpha=.25;px(mx+(fly?6:4),GY,'#1d1a22',fw-(fly?10:8),fly?2:1);o.globalAlpha=1;
       if(F.e!=='mob')rmGlow(o,mx+fw/2,my+fh*.55,fw*.9,fh*.75,F.e==='rare'?'255,214,110':'255,90,70',calm?.35:.3+.12*Math.sin(t*3));// 首領、稀有首領的光暈
       else if(FT_BL[z])rmGlow(o,mx+fw/2,my+fh*.55,fw*.8,fh*.7,FT_BL[z],.22);// 暗的區域：妖獸身後一點微光，免得融進背景
-      o.drawImage(fl?ftTint('f'+z,fi,fsx,fw,fh,'#ffffff',.85):fi,fl?0:fsx,0,fw,fh,mx,my,fw,fh);// 被砍中閃白
+      o.drawImage(fl?ftTint('f'+z+'_'+sp.k+'_'+sp.fr.indexOf(fi),fi,0,fw,fh,'#ffffff',.85):fi,mx,my);// 被砍中閃白
       const w=24,hx=mx+Math.round(fw/2)-w/2,hy=my-6;px(hx-1,hy-1,F.e==='mob'?'#1d1a22':'#c89a2a',w+2,4);px(hx,hy,'#4a2a2a',w,2);px(hx,hy,F.hp>.3?'#d8404a':'#ff7a3a',Math.max(0,Math.round(w*F.hp)),2);}
     if(fl){o.globalAlpha=.5;rmGlow(o,mx+fw/2,my+fh/2,14,14,'255,255,255',.9);o.globalAlpha=1;}}
   // 飛劍：平常懸在天尊前面，出手一次就飛去砍一下再飛回來
