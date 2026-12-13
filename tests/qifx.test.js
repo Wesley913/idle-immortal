@@ -8,7 +8,7 @@ global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};const to=[];global.setTimeout=(f,ms)=>to.push([f,ms]);eval(js);
 const d=window.__dbg,S=d.S;
 S.realm=4;S.layer=5;S.qi=0;d.qiFx=0;assert(d.qiMax()>2e4);d.addQi(1234);d.addQi(8766);assert(d.qiFx>=10000&&d.qiFx===S.qi,'gains pile up: the real gain '+d.qiFx);const g1=d.qiFx;
-d.qiFxT=0;d.qiFloat();assert(made.length===1&&made[0].textContent==='+'+d.fmt(g1)&&/萬$/.test(made[0].textContent)&&made[0].className==='qfx','one float, 萬 format '+JSON.stringify(made[0]));
+d.qiFxT=0;d.qiFloat();assert(made.length===1&&made[0].textContent==='+'+d.fmt(g1)&&/萬$/.test(made[0].textContent)&&made[0].className==='qfx big','one float (big: gain is most of 靈氣), 萬 format '+JSON.stringify(made[0]));
 assert(made[0].style.left==='200px'&&made[0].style.top==='114px'&&made[0].attrs['aria-hidden']==='true','placed above the 靈氣 number');
 assert(d.qiFx===0&&to.some(([,ms])=>ms===1100),'cleared, removed after ~1s');
 // at most one every 0.5 s
@@ -19,7 +19,7 @@ S.qi=d.qiMax();d.addQi(1e6);assert(d.qiFx===0,'full: no float');
 assert(/if\(T\)T\.qi\+=g;else if\(g>0\)qiFx\+=g;/.test(js),'offline gains skip the float');
 // gray theme: still
 
-assert(/qfx'\+\(theme==='gray'\|\|rmStill\(\)\?' still':''\)/.test(js),'gray / reduced motion: still');
+assert(/\+\(theme==='gray'\|\|rmStill\(\)\?' still':''\)/.test(js.split('function qiFloat')[1].split('\n')[3]),'gray / reduced motion: still');
 assert(/\.qfx\.still\{animation:none/.test(fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8')),'still css');
 // 0.05.01 歷練擊敗妖獸不給靈氣
 {S.realm=1;S.layer=3;S.xp.sword=1e5;S.hp=d.maxHp();S.qi=Math.round(d.qiMax()/2);d.qiFx=0;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1;
