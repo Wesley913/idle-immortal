@@ -283,8 +283,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.02';
+const VERSION='0.05.03';
 const PATCH_NOTES=[
+  ['0.05.03','2026-12-13',['礦洞重畫：木樑撐著岩壁，掛兩盞燈籠，洞口外是山水和瀑布，鐵軌一路通到外面','礦脈改長在兩側岩壁上，天尊走過去點三下照舊','右邊那車靈石是礦主的，不算你的，請勿伸手']],
   ['0.05.02','2026-12-13',['靈氣與靈石增加時數字往上滾，一次多很多時滾得久一點','靈氣、靈石第一次破萬、破億、破兆時，單位字會蓋印落下，角落記一筆','閉關歸來的靈氣收益放大置頂，從零滾上去，其他收穫一行一行進來；點一下直接看結果','裝備、強化與角色頁的攻擊、防禦顯示乘上境界後的實際加成（角色頁另附基礎值），戰鬥數值不變','歷練傷害改成從血條上方跳出的數字，越大字越大；暴擊放大回彈、畫面抖一下，破萬再閃金光','歷練連續擊敗妖獸會顯示連斬數，連斬百、千、萬隻蓋印並記入日誌；撤退、重傷、停下或換區歸零','灰階主題與系統減少動態時，以上效果都不動']],
   ['0.05.01','2026-12-13',['歷練擊敗妖獸不再給靈氣，只給經驗、因果與掉落；靈氣回到修行的本分','歷練出手與挨打照舊消耗靈氣']],
   ['0.04.99','2026-12-13',['靈氣入帳時，靈氣數字上方飄出「+增加量」，照萬、億、兆顯示，連續入帳合成一筆，最多每半秒一個','靈氣已滿時不飄，閉關期間的收穫照舊列在閉關歸來','灰階與減少動態時改成不動，短暫顯示後消失']],
@@ -1862,10 +1863,10 @@ function drawHerbField(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
-// 挖礦：礦洞（img/mine-cave.webp，320×180）。六條礦脈分靈石（藍）、金礦（金）、赤銅（紅）；天尊走到長滿的礦脈旁用指力點三下，每下礦石一閃、碎石噴出、礦脈抖一下，第三下礦晶蹦出飛進袖子，礦脈留下空洞、約 16 秒長回來。油燈會閃、偶爾落塵。灰階與減少動態時站定不動
+// 挖礦：礦洞（img/mine-cave.webp，320×180，AI 繪圖像素化：兩側岩壁、木樑掛兩盞燈籠，中間洞口看得到外面的山水，右邊一台裝滿靈石的礦車）。六條礦脈長在兩側岩壁上分靈石（藍）、金礦（金）、赤銅（紅）；天尊走到長滿的礦脈旁用指力點三下，每下礦石一閃、碎石噴出、礦脈抖一下，第三下礦晶蹦出飛進袖子，礦脈留下空洞、約 16 秒長回來。油燈會閃、偶爾落塵。灰階與減少動態時站定不動
 const MC={tx:150,goal:150,face:1,want:1,ph:'walk',t0:0,tgt:-1,oi:0,hits:0,C:[],M:[],D:[],O:[]},MC_ORDER=[1,2,4,0,3,5],
   MC_PAL=[['#7fd8ff','#3f9fd0','#c8f2ff','127,216,255'],['#f0c75a','#b8892c','#fff0b0','240,199,90'],['#e8806a','#a8483a','#ffc4b0','232,128,106']];
-[[48,114,0],[86,106,1],[152,116,0],[184,108,2],[238,114,1],[272,106,0]].forEach(([x,y,k],i)=>MC.O.push({x,y,k,g:.7+i*.06,hit:0,sh:0}));
+[[22,112,0],[70,110,1],[222,102,0],[248,98,2],[290,112,1],[308,98,0]].forEach(([x,y,k],i)=>MC.O.push({x,y,k,g:.7+i*.06,hit:0,sh:0}));
 function mcOre(px,o,e,t,calm){const [c,dk,hi]=MC_PAL[e.k],x=e.x+(e.sh?(Math.round(t*40)%2?1:-1):0),y=e.y;
   px(x-9,y-3,'#2f2b36',19,12);px(x-7,y-5,'#2f2b36',14,2);px(x-6,y+9,'#2f2b36',12,2);px(x-9,y-3,'#26222c',19,1);// 礦脈的洞
   const n=e.g<.25?0:e.g<.5?1:e.g<.75?2:e.g<1?3:4,sh=[[-2,-4,4,11],[-6,0,3,7],[3,-1,3,9],[6,3,2,5]];
@@ -1887,10 +1888,10 @@ function drawMineCave(c){
       if(MC.hits<3&&p>.5+MC.hits*.5){MC.hits++;e.hit=1;for(let i=0;i<5;i++)MC.C.push({x:e.x,y:e.y+1,vx:(MC.face>0?-1:1)*(4+Math.random()*16)*(Math.random()<.3?-1:1),vy:-10-Math.random()*16,t0:t,c:Math.random()<.5?'#77708a':'#5d5769'});
         if(MC.hits===3){e.g=.05;for(let i=0;i<4;i++)MC.M.push({x:e.x,y:e.y,t0:t+.15+i*.1,k:e.k});}}
       if(p>2.6||p<0){MC.ph='walk';MC.tgt=-1;e.sh=0;}}
-    if(Math.random()<dt*.8)MC.D.push({x:20+Math.random()*280,y:62,v:6+Math.random()*6,t0:t});}
+    if(Math.random()<dt*.8){const r=Math.random();MC.D.push({x:r<.5?5+r*180:205+(r-.5)*220,y:62,v:6+Math.random()*6,t0:t});}}// 落塵只從兩側岩頂掉，中間是洞口
   o.globalCompositeOperation='source-over';o.globalAlpha=1;o.drawImage(bg,0,0);
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 賽博：更暗的礦洞
-  for(const x of [58,250])rmGlow(o,x,78,34,34,'255,200,110',calm?.3:.26+.06*Math.sin(t*9+x)+(Math.random()<.05?.05:0));// 油燈光暈
+  for(const [x,y] of [[84,62],[244,70]])rmGlow(o,x,y,30,30,'255,200,110',calm?.3:.26+.06*Math.sin(t*9+x)+(Math.random()<.05?.05:0));// 油燈光暈
   for(const e of O){mcOre(px,o,e,t,calm);if(e.g>=1&&(theme==='cyber'||e.k===0))rmGlow(o,e.x,e.y+2,theme==='cyber'?12:8,theme==='cyber'?12:8,MC_PAL[e.k][3],theme==='cyber'?.35:.18);}
   const tx=Math.round(MC.tx),moving=MC.ph==='walk'&&Math.abs(MC.goal-MC.tx)>.5,tap=MC.ph==='mine'&&O[MC.tgt]&&O[MC.tgt].hit>.6;
   RM.spr={sx:0,x:tx,y:81-(moving&&Math.floor(now/180)%2?1:0)+(tap?1:0),face:MC.face};
