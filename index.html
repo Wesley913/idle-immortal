@@ -78,6 +78,10 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .en .bar{flex:1;height:5px}.en:first-child .bar{height:10px}
 .bar.en-j>i{background:var(--en-j)} .bar.en-q>i{background:var(--en-q)} .bar.en-s>i{background:var(--en-s)}
 .active .grow{flex:1;min-width:0}
+.active .lbl .ah .sk{color:var(--ink2);font-size:13px;margin-right:6px}.active .lbl .ah b{font-weight:600;letter-spacing:.04em}
+.active .lbl .ah .ar{color:var(--act);font:700 14px/1 ui-monospace,'SF Mono',Menlo,Consolas,'Roboto Mono',monospace;letter-spacing:0;margin:0 4px}html[data-theme=cyber] .active .lbl .ah .ar{text-shadow:0 0 6px var(--act-b)}
+.active .lbl .ah .ar s{text-decoration:none;opacity:.18;animation:ahc 1.2s linear infinite}@keyframes ahc{0%,40%{opacity:1}55%,100%{opacity:.18}}
+@media(prefers-reduced-motion:reduce){.active .lbl .ah .ar s{animation:none;opacity:1}}html[data-theme=gray] .active .lbl .ah .ar s{animation:none;opacity:1}
 .active .lbl{font-size:15px;margin-top:8px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:40px}.active .lbl .go{margin:0}
 .bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
 .active .lbl+.bar{margin:-14px 52px 0 0}
@@ -283,8 +287,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.03';
+const VERSION='0.05.04';
 const PATCH_NOTES=[
+  ['0.05.04','2026-12-13',['頂部「目前在做什麼」那行的行動名稱兩側加上終端機式的 >>> <<< 箭頭，像載入中一樣一格一格往內推，一眼看出現在在做什麼','灰階主題與系統減少動態時，箭頭全亮不動']],
   ['0.05.03','2026-12-13',['礦洞重畫：木樑撐著岩壁，掛兩盞燈籠，洞口外是山水和瀑布，鐵軌一路通到外面','礦脈改長在兩側岩壁上，天尊走過去點三下照舊','右邊那車靈石是礦主的，不算你的，請勿伸手']],
   ['0.05.02','2026-12-13',['靈氣與靈石增加時數字往上滾，一次多很多時滾得久一點','靈氣、靈石第一次破萬、破億、破兆時，單位字會蓋印落下，角落記一筆','閉關歸來的靈氣收益放大置頂，從零滾上去，其他收穫一行一行進來；點一下直接看結果','裝備、強化與角色頁的攻擊、防禦顯示乘上境界後的實際加成（角色頁另附基礎值），戰鬥數值不變','歷練傷害改成從血條上方跳出的數字，越大字越大；暴擊放大回彈、畫面抖一下，破萬再閃金光','歷練連續擊敗妖獸會顯示連斬數，連斬百、千、萬隻蓋印並記入日誌；撤退、重傷、停下或換區歸零','灰階主題與系統減少動態時，以上效果都不動']],
   ['0.05.01','2026-12-13',['歷練擊敗妖獸不再給靈氣，只給經驗、因果與掉落；靈氣回到修行的本分','歷練出手與挨打照舊消耗靈氣']],
@@ -1714,6 +1719,16 @@ function actLabel(){
   if(S.act.t==='combat')return '歷練　'+ZONES[S.act.z].n+(S.cm?'　'+foe().m:'　探索中');
   if(S.act.t==='hatch')return '孵化　'+(S.pet.h?ITEMS['eg'+S.pet.h.i].n:'');
   return SK[S.act.sk].n+'　'+getAct(S.act.sk,S.act.id).n;
+}
+// 0.05.04 行動提示：頂部那行的行動名稱兩側加終端機式 >>> <<< 箭頭（系統介面走賽博數字風，內容古風），像載入中一格一格往內推；重畫時接回同一個節拍；灰階與減少動態全亮不動
+function actHint(){
+  if(!S.act)return null;
+  let sk,pre='',nm;
+  if(S.act.t==='combat'){sk='歷練';pre=ZONES[S.act.z].n+'　';nm=S.cm?foe().m:'探索中';}
+  else if(S.act.t==='hatch'){sk='孵化';nm=S.pet.h?ITEMS['eg'+S.pet.h.i].n:'';}
+  else{sk=SK[S.act.sk].n;nm=getAct(S.act.sk,S.act.id).n;}
+  const ph=Date.now()%1200,ar=l=>'<span class="ar" aria-hidden="true">'+[0,1,2].map(i=>{const k=l?i:2-i;return '<s style="animation-delay:'+(k*400-1200-ph)+'ms">'+(l?'&gt;':'&lt;')+'</s>';}).join('')+'</span>';
+  return '<span class="ah"><span class="sk">'+sk+'</span>'+pre+ar(1)+'<b>'+nm+'</b>'+ar(0)+'</span>';
 }
 function actPct(){
   if(!S.act)return 0;
@@ -3468,9 +3483,9 @@ const stLine=full=>{const warn=(t,k)=>'<button class="tag" data-a="cond" data-i=
   if(!S.cond.j&&busy&&distractP()>0)on.push(warn('分心 '+Math.round(distractP()*100)+'%','d'));
   return on.length?'<div class="stl">'+(full?'<small>狀態</small>':'')+on.join('')+'</div>':'';};// all well: no row
 function renderActive(){
-  const lbl=actLabel();
+  const lbl=actHint();
   $('active').innerHTML=(lbl
-    ?'<div class="lbl"><span>'+lbl+'</span><button class="go on" data-a="stop" aria-label="停止目前行動">'+(S.act.t==='hatch'?'<svg class="ic" aria-hidden="true"><use href="#k-egg"/></svg>':ic(S.act.t==='combat'?'combat':skIc(S.act.sk,getAct(S.act.sk,S.act.id))))+'</button></div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'
+    ?'<div class="lbl">'+lbl+'<button class="go on" data-a="stop" aria-label="停止目前行動">'+(S.act.t==='hatch'?'<svg class="ic" aria-hidden="true"><use href="#k-egg"/></svg>':ic(S.act.t==='combat'?'combat':skIc(S.act.sk,getAct(S.act.sk,S.act.id))))+'</button></div><div class="bar"><i id="abar" style="width:'+actPct()+'%"></i></div>'
     :'<div class="lbl" style="color:var(--ink2)">洞府閒步，尚未選擇行動</div><div class="bar" aria-hidden="true"><i style="width:0"></i></div>')
     +'<div class="wallet"><div><small>靈石</small><b id="stones">'+wHtml('stones')+'</b></div><div><small>靈氣</small><b id="qi"'+(S.qi>=qiMax()?' class="full" style="animation-delay:-'+Date.now()%2400+'ms"':S.qi>=qiMax()*0.95?' class="near"':'')+'>'+wHtml('qi')+'</b><small id="qim">/ '+fmt(qiMax())+'</small></div></div>'
     +'<div class="foot"><div class="qt">'+TABS.filter(t=>INFO_TABS.includes(t[0])&&isOpen(t[0])).map(t=>{const b=t[0]==='home'&&petAlert()?[LANG==='en'?'!':petAlert(),petMsg()+(farmReadyN()?'，靈田可收成 '+farmReadyN():'')]:t[0]==='home'&&farmReadyN()?[farmReadyN(),'靈田可收成 '+farmReadyN()]:t[0]==='bag'&&ringUsed()>=ringCap()?['滿','已滿']:null;
@@ -3756,7 +3771,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,dmgFx,cbHtml,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,set dmgSeen(v){dmgSeen=v},get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
+if(window.__TEST){window.__dbg={actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,dmgFx,cbHtml,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,set dmgSeen(v){dmgSeen=v},get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();

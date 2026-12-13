@@ -1,0 +1,24 @@
+// 0.05.04 行動提示：行動名稱兩側箭頭往內追；重畫接回同一節拍；灰階與減少動態不動；閉關頁的「離線前」仍是純文字
+const fs=require('fs'),assert=require('assert'),path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const js=html.split('<script>')[1].split('</script>')[0];
+const els={};let now=1e12+500;const realNow=Date.now;Date.now=()=>now;
+global.window={__TEST:1,addEventListener(){},innerHeight:900};global.requestAnimationFrame=()=>{};
+const mk=i=>({id:i,innerHTML:'',textContent:'',style:{},dataset:{},classList:{toggle(){},add(){},remove(){}},querySelectorAll:()=>[],getBoundingClientRect:()=>({width:0})});
+global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=mk(i)),addEventListener(){},body:{appendChild(){}},createElement:()=>({style:{},setAttribute(){}})};
+global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};global.setTimeout=()=>{};eval(js);
+const d=window.__dbg,S=d.S;
+assert.strictEqual(d.actHint(),null,'idle: no hint');
+S.act={t:'meditate',sk:'meditate',id:2,prog:0};
+const h=d.actHint();
+assert(/<span class="sk">修行<\/span><span class="ar" aria-hidden="true">(<s[^>]*>&gt;<\/s>){3}<\/span><b>固化靈力<\/b><span class="ar" aria-hidden="true">(<s[^>]*>&lt;<\/s>){3}<\/span>/.test(h),'修行 >>>固化靈力<<< '+h);
+const dl=[...h.matchAll(/animation-delay:(-?\d+)ms/g)].map(m=>+m[1]);
+const ph=now%1200;assert.deepStrictEqual(dl,[0,400,800,800,400,0].map(v=>v-1200-ph),'outer arrows first, both sides in step, joined to the clock: '+dl);
+now+=300;assert.notStrictEqual(d.actHint(),h,'phase follows the clock so a redraw keeps the beat');
+assert.strictEqual(d.actLabel(),'修行　固化靈力','plain label kept for the 閉關 page');
+S.act={t:'combat',z:2,prog:0,mp:0,rp:0,heat:0};S.cm=null;assert(/<span class="sk">歷練<\/span>妖獸森林　<span class="ar".*<b>探索中<\/b>/.test(d.actHint()),'combat exploring');
+d.encounter('mob');assert(/<b>[^<]+<\/b>/.test(d.actHint())&&!/探索中/.test(d.actHint())&&d.actLabel().endsWith(d.actHint().match(/<b>([^<]+)<\/b>/)[1]),'combat: beast name');
+assert(/monospace/.test(html.split('.active .lbl .ah .ar{')[1].split('}')[0]),'terminal-style arrows');
+assert(/\.ah \.ar s\{text-decoration:none;opacity:\.18;animation:ahc 1\.2s linear infinite\}/.test(html),'chase css');
+assert(/prefers-reduced-motion:reduce\)\{\.active \.lbl \.ah \.ar s\{animation:none;opacity:1\}\}/.test(html)&&/html\[data-theme=gray\] \.active \.lbl \.ah \.ar s\{animation:none;opacity:1\}/.test(html),'gray / reduced motion: all lit, still');
+d.stop();Date.now=realNow;console.log('acthint ok');
