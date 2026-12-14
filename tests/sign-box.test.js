@@ -32,4 +32,9 @@ S.realm=8;S.layer=10;t=top();assert(!t.includes('class="sig'),'hidden at the pea
 // 境界突破卡也縮矮：標題＋成功率一行、靈氣條旁寫數字、壓境收成一行小字加小按鈕
 S.realm=0;S.layer=11;S.qi=0;S.xp.meditate=1e9;go({tab:'meditate'});p=els.panel.innerHTML;
 assert(p.includes('id="brkcard"')&&p.includes('class="card wide lvc')&&p.includes('突破　煉氣期 → 築基期')&&/<div class="bq">.*?靈氣 0 \/ /.test(p)&&/<div class="bx">.*?壓境 11 \/ 13.*?class="btn sm"[^>]*data-a="layer"/.test(p),'compact break card');
+// 十層、靈氣與修行都夠但缺突破資源：卡片收起時也寫「資源不足」，點一下展開
+S.realm=3;S.layer=10;S.qi=1e12;S.xp.meditate=1e9;S.inv={};go({tab:'meditate'});p=els.panel.innerHTML;
+assert(/<div class="bx">.*?class="nm short" data-a="brk"[^>]*>資源不足<\/button>/.test(p),'missing mats shown when collapsed');
+d.mats();go({tab:'meditate'});assert(!els.panel.innerHTML.includes('>資源不足</button>'),'no hint when mats are there');
+S.xp.meditate=0;S.inv={};go({tab:'meditate'});p=els.panel.innerHTML;assert(p.includes('修行 Lv')&&!p.includes('>資源不足</button>'),'Lv shortfall first');
 console.log('sign box ok');
