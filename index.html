@@ -267,6 +267,8 @@ html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 .log ul{list-style:none;margin:0;padding:4px 16px;max-height:200px;overflow:auto;background:var(--surface);border-radius:16px}
 .log li{padding:8px 0;font-size:13.5px;border-bottom:1px solid var(--track)}
 .log li:last-child{border-bottom:0}
+.log li .lt{display:inline-block;font:500 10.5px/1 var(--mono);color:var(--ink2);font-weight:500;margin-right:7px;padding:2px 4px;border-radius:2px;background:var(--tint0);letter-spacing:.02em;vertical-align:1px}.log li .lt.same{opacity:.45}
+html[lang=en] .log li .lt{font-size:9.5px}
 .log li.up{color:var(--up-ink)} .log li.unlock,.log li.unlk{color:var(--up-ink);font-weight:700;border-left:3px solid var(--accent);padding-left:6px} .log li.bad{color:var(--warn)} .log li.good{color:var(--good)}
 textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);border:0;border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:12px}
 #modal:empty{display:none}
@@ -347,8 +349,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.12';
+const VERSION='0.05.13';
 const PATCH_NOTES=[
+  ['0.05.13','2026-12-15',['修行日誌每則前面加上時辰小標籤（例如「辰時」），往回翻看得出先後；跟上一則同一個時辰的標籤淡一點','更新前的舊日誌沒有記時間，不顯示標籤']],
   ['0.05.12','2026-12-14',['動作框右上角新增場景名標籤：顯示目前所在地點和現在的時辰，例如「礦洞・辰時」；歷練時顯示區域名，在洞府裡的行動顯示「洞府」','時辰照真實時間算，兩小時換一次（子時是晚上 11 點到凌晨 1 點）；英文版顯示 Mine · Dragon Hour 這樣的寫法']],
   ['0.05.11','2026-12-14',['新遊戲與重新開始時可以選主角：開場頁畫面左右箭頭（或鍵盤左右鍵）在天尊與玄命之間切換，像素溶解換人，下面一行「> 觀測對象 01/02」','只換外觀，數值與玩法完全相同；進入洞府後寫進存檔，舊存檔一律是天尊','選玄命的話，各場景的像素小人、煉體藥浴、角色頁動態立繪與出關大圖都換成玄命；天劫黑臉、圈圈眼、鼻涕泡、廚師帽也對準玄命的臉','玄命的角色頁立繪暫時不會眨眼']],
   ['0.05.10','2026-12-14',['十層以後，標題下的提示框只看能不能突破大境界：條件都夠時紅黑閃爍「突破」，點一下打開境界突破卡；靈氣、修行等級或突破資源還差時維持灰色「突破／否決」','壓境不再讓提示框變金色寫「升層」，要壓境請按境界突破卡裡的小按鈕','一到九層照舊：靈氣夠升層時金色閃爍，點一下升層']],
@@ -1165,7 +1168,7 @@ function fmt(n){n=Math.floor(n);if(n<1e4)return n.toLocaleString('en-US');
   const en=LANG==='en',U=en?UNITS_EN:UNITS_ZH,d=en?3:4,e=Math.min(U.length-1,Math.floor(Math.log10(n)/d+1e-9)),v=n/Math.pow(10,d*e);
   return (v>=100?Math.floor(v):v>=10?Math.floor(v*10)/10:Math.floor(v*100)/100)+U[e];}
 function newT(){return{xp:{},items:{},stones:0,qi:0,kills:0,lvup:{},died:false};}
-function L(m,c){if(T)return;S.log.unshift({m,c:c||''});if(S.log.length>40)S.log.length=40;dirty=true;if(c==='up'||c==='unlock')toast(m);}
+function L(m,c){if(T)return;S.log.unshift({m,c:c||'',t:Date.now()});if(S.log.length>40)S.log.length=40;dirty=true;if(c==='up'||c==='unlock')toast(m);}
 // 爽度: every 'up' log line also pops a corner toast for TOAST_MS; repeats of the same kind (a skill's level, 修為) replace each other
 const TOAST_MS=3500,TOAST_MAX=3;let toasts=[],toastN=0;
 const toastKey=m=>{const k=m.match(/^(\S+) 升至 Lv/);return k?'lv'+k[1]:/^修為精進/.test(m)?'layer':m;};
@@ -3617,8 +3620,10 @@ function renderTop(){
   $('seal').innerHTML=realmName();renderLoc();
   $('top').innerHTML='<div class="brand"><div class="vr"><small>天道版本</small><b class="num">'+VERSION+'</b></div><h1'+(gameTitle().length>13?' class="xl"':gameTitle().length>8?' class="long"':'')+'>'+esc(gameTitle())+'</h1></div>'+sigBox()+enLine();
 }
+// 日誌時間：每則前面一個小時辰標籤；跟上一則同一個時辰就淡一點。舊存檔沒有時間的不顯示
+function logTime(e,prev){if(!e.t)return '';const t=shichen(new Date(e.t));return '<span class="lt'+(prev&&prev.t&&shichen(new Date(prev.t))===t?' same':'')+'">'+t+'</span>';}
 function renderLog(){
-  $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map(e=>'<li class="'+e.c+'">'+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
+  $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map((e,i)=>'<li class="'+e.c+'">'+logTime(e,S.log[i-1])+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
 }
 function render(){if(bkPlaying)return;updCond();if(!isOpen(tab))tab="meditate";if(nwOn(tab))delete S.nw[tab];
   renderTop();renderActive();renderTabs();
