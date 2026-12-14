@@ -25,8 +25,11 @@ assert(m&&m[1].split('class="on"').length-1===4&&m[1].includes('class="cur"')&&!
 S.layer=10;S.qi=1e12;S.xp.meditate=1e9;d.mats();t=top();assert(t.includes('class="sig bk" data-a="sgo"')&&t.includes('class="a"')&&t.includes('class="b"'),'bk');
 // 點紅框：切到修行頁、打開境界突破卡片，層數與境界不變
 go({tab:'bag'});const r=S.realm,l=S.layer;go({a:'sgo'});assert(d.tab==='meditate'||els.panel.innerHTML.includes('id="brkcard"'),'goes to meditate');assert(els.panel.innerHTML.includes('id="brkcard"')&&els.panel.innerHTML.includes('突破資源')&&S.realm===r&&S.layer===l,'opens the card, no break');
-// 十層但修行不夠、壓境靈氣夠：金色升層（壓境）
-S.xp.meditate=0;t=top();assert(t.includes('class="sig lv"'),'over-layer counts as lv');
+// 十層以後只看能否突破：修行不夠、壓境靈氣夠時維持灰色，不亮金色升層（壓境從突破卡按）
+S.xp.meditate=0;t=top();assert(t.includes('class="sig off"')&&!t.includes('class="sig lv"'),'over-layer does not light the box');
+// 十一層、條件都夠：照樣紅黑閃；缺資源：灰色
+S.xp.meditate=1e9;S.layer=11;t=top();assert(t.includes('class="sig bk"'),'bk at layer 11');
+S.inv={};t=top();assert(t.includes('class="sig off"'),'off when mats missing');d.mats();S.layer=10;
 // 渡劫圓滿：不顯示
 S.realm=8;S.layer=10;t=top();assert(!t.includes('class="sig'),'hidden at the peak');
 // 境界突破卡也縮矮：標題＋成功率一行、靈氣條旁寫數字、壓境收成一行小字加小按鈕

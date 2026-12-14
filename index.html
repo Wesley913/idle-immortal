@@ -336,8 +336,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.09';
+const VERSION='0.05.10';
 const PATCH_NOTES=[
+  ['0.05.10','2026-12-14',['十層以後，標題下的提示框只看能不能突破大境界：條件都夠時紅黑閃爍「突破」，點一下打開境界突破卡；靈氣、修行等級或突破資源還差時維持灰色「突破／否決」','壓境不再讓提示框變金色寫「升層」，要壓境請按境界突破卡裡的小按鈕','一到九層照舊：靈氣夠升層時金色閃爍，點一下升層']],
   ['0.05.09','2026-12-14',['修正：十層以後缺突破資源時，境界突破卡收起來也看得出來：那一行多一個紅字「資源不足」，點一下展開看缺哪些；原本收起時靈氣條是滿的、成功率也有，看起來像能突破卻按不了','修行等級不夠時照舊先顯示修行等級']],
   ['0.05.08','2026-12-14',['青帝印每次回血，動作框裡天尊頭頂跳出淡綠色的「▲+回復量」，等寬數字，尾數先跳幾下才定住，再往上飄掉','爆擊那次變金色，上面多一行 [暴擊]，帶一下錯位','場景畫面不變；灰階主題與系統減少動態時數字不動，只在原地出現一下','只改畫面，數值不變']],
   ['0.05.07','2026-12-13',['湖畔重畫：遠山雲霧、松樹竹林，湖面倒映山影，睡蓮開了一朵，右岸一叢香蒲','水面高度一格沒動，小船和浮標照舊切在水面上','湖底的垃圾還是會勾上來，山水再美也一樣']],
@@ -3563,8 +3564,8 @@ function renderActive(){
     return '<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-label="'+t[1]+(b?'，'+b[1]:'')+'" title="'+t[1]+'">'+ic(t[0])+(b?'<em class="num" aria-hidden="true">'+b[0]+'</em>':nwOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':'')+'</button>';}).join('')+'</div>'+stLine()+'</div>';
   drawPet();
 }
-// 突破提示框的狀態：可突破 bk、可升層（含壓境）lv、平常 off；渡劫圓滿後不顯示
-function sigSt(){if(S.realm>=TOP&&S.layer>=10)return '';if(S.layer>=10&&S.qi>=breakCost()&&lv('meditate')>=BREQ[S.realm]&&hasMat())return 'bk';return S.layer<LMAX&&S.qi>=layerCost()?'lv':'off';}
+// 突破提示框的狀態：一到九層看能否升層（lv）；十層起只看能否突破大境界（bk），壓境不佔這個框，從突破卡按；其他 off；渡劫圓滿後不顯示
+function sigSt(){if(S.realm>=TOP&&S.layer>=10)return '';if(S.layer>=10)return S.qi>=breakCost()&&lv('meditate')>=BREQ[S.realm]&&hasMat()?'bk':'off';return S.qi>=layerCost()?'lv':'off';}
 function sigBox(){const s=sigSt();if(!s)return '';const dl=p=>'animation-delay:-'+Date.now()%p+'ms';// 每次重畫都接回同一個節拍，閃爍不會重來
   if(s==='off')return '<div class="sig off" role="img" aria-label="突破：否決"><i></i></div>';
   if(s==='lv')return '<button class="sig lv" data-a="layer" aria-label="可以升層" style="'+dl(2400)+'"><i></i><i class="s"></i></button>';
