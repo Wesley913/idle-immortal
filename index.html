@@ -360,8 +360,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.17';
+const VERSION='0.05.18';
 const PATCH_NOTES=[
+  ['0.05.18','2026-12-15',['坊市這次換貨有靈獸蛋，而且身上沒有蛋、也沒在孵化時，坊市分頁會亮提醒點，跟收購提醒一樣；買下或換貨後沒蛋就熄掉','養著靈寵時坊市本來就不賣蛋，所以不會亮；出蛋機率和價格不變']],
   ['0.05.17','2026-12-15',['兩欄精簡卡的 Tier 和精通 Rank 互換位置：右上角是 Tier，左下角是 Rank（R44），跟持有數同一列']],
   ['0.05.16','2026-12-15',['採集、煉製改成兩欄精簡卡，一個畫面看得到的項目約多一倍：右上角是精通 Rank（R12），中間一行靈氣消耗、材料與伴生機率，最下面是階級和持有數量','點名稱展開成整列的完整卡，產出、耗時、品質機率、精通進度都在裡面；材料不足或靈氣不夠照樣標紅']],
   ['0.05.15','2026-12-15',['修行、採集、煉製、儲物戒的子分頁按鈕前加上小圖示（靈草、礦材、丹藥、武器……），分類一眼認得出；神通是新畫的四芒星','按鈕左右留白稍微收窄，加了圖示也不會變寬太多']],
@@ -1682,6 +1683,8 @@ const bidOf=id=>{mkCheck();return (S.mk.b||[]).find(x=>x.i===id&&x.n>0);};
 const saleSplit=(id,c)=>{const b=isOpen('market')&&bidOf(id),k=b?Math.min(c,b.n):0;return {b,k,v:k*Math.round(ITEMS[id].p*(b?b.m:1))+(c-k)*ITEMS[id].p};};
 function sellOut(id,c){const x=saleSplit(id,c);if(x.b)x.b.n-=x.k;S.inv[id]-=c;if(S.inv[id]<=0)delete S.inv[id];S.stones+=x.v;return x;}
 const bidReady=()=>{mkCheck();return (S.mk.b||[]).some(b=>b.n>0&&S.inv[b.i]>0);};
+// 0.05.18 坊市這次換貨有靈獸蛋，而且身上沒蛋、沒在孵化時，坊市分頁亮提醒點（比照收購提醒）；養著靈寵時坊市本來就不賣蛋，也就不提醒
+const eggReady=()=>{if(!isOpen('market')||!isOpen('pet')||S.realm<2)return false;mkCheck();return S.mk.eg>=0&&S.pet.cur==null&&!S.pet.h&&!eggN();};
 function sellBid(k,n){mkCheck();const b=(S.mk.b||[])[k];if(!b)return;const have=S.inv[b.i]||0,c=Math.min(have,b.n,n==='all'?Infinity:+n);if(c<=0)return;
   const v=Math.round(ITEMS[b.i].p*b.m)*c;S.inv[b.i]-=c;if(S.inv[b.i]<=0)delete S.inv[b.i];b.n-=c;S.stones+=v;
   L('坊市收購 '+ITEMS[b.i].n+'×'+c+'，靈石 +'+fmt(v),'good');}
@@ -3579,7 +3582,7 @@ const INFO_TABS=['char','codex','bag','home'];
 const TABS=[['meditate','修行'],['gather','採集'],['craft','煉製'],['combat','歷練'],['char','角色'],['codex','圖鑑'],['bag','儲物戒'],['market','坊市'],['home','洞府'],['set','設定']];
 // pages sit in a bar fixed to the bottom of the screen, one tap each, within thumb reach on a phone
 function renderTabs(){
-  $('tabs').innerHTML=TABS.filter(t=>isOpen(t[0])&&!INFO_TABS.includes(t[0])).map(t=>'<button class="nb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-current="'+(tab===t[0]?'page':'false')+'">'+icf(t[0])+t[1]+(nwOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':t[0]==='market'&&bidReady()?'<i class="ndot" aria-label="有可交的收購"></i>':'')+'</button>').join('');
+  $('tabs').innerHTML=TABS.filter(t=>isOpen(t[0])&&!INFO_TABS.includes(t[0])).map(t=>'<button class="nb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-current="'+(tab===t[0]?'page':'false')+'">'+icf(t[0])+t[1]+(nwOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':t[0]==='market'&&bidReady()?'<i class="ndot" aria-label="有可交的收購"></i>':t[0]==='market'&&eggReady()?'<i class="ndot" aria-label="坊市有靈獸蛋"></i>':'')+'</button>').join('');
 }
 function renderPanel(){
   let h='';

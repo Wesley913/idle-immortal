@@ -42,3 +42,15 @@ console.log('bids ok');
   assert(t>=3&&t<=5,'tier '+b.i);assert(b.n>=lo*m&&b.n<=hi*m,'qty '+b.i+' '+b.n);}
  S.realm=r0;}
 console.log('bid tiers ok');
+// 靈獸蛋提醒：這次換貨有蛋、身上沒蛋、沒在孵化、沒養靈寵時，坊市分頁亮點（比照收購提醒）
+{const d=window.__dbg,S=d.S;S.realm=4;S.layer=11;S.ul.pet=true;S.pet={cur:null,h:null};S.inv={};S.mk=null;d.mkCheck();S.mk.b=[];
+ const dot=()=>{go({tab:'bag'});return els.tabs.innerHTML.includes('aria-label="坊市有靈獸蛋"');};
+ S.mk.eg=-1;assert(!dot(),'no egg on sale, no dot');
+ S.mk.eg=1;assert(dot(),'egg on sale, dot');
+ S.inv.eg0=1;assert(!dot(),'holding an egg, no dot');delete S.inv.eg0;
+ S.pet.h={i:0,q:0};assert(!dot(),'hatching, no dot');S.pet.h=null;
+ S.pet.cur=2;assert(!dot(),'pet kept, no dot');S.pet.cur=null;
+ S.realm=1;assert(!dot(),'before 金丹, no dot');S.realm=4;
+ S.stones=0;assert(dot(),'dot even when short of stones');
+ S.stones=1e9;go({tab:'market'});go({a:'buyegg',i:'1'});assert(S.inv.eg1===1&&!dot(),'bought, dot gone');}
+console.log('egg dot ok');
