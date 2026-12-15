@@ -23,8 +23,15 @@ S.qi=0;go({tab:'meditate'});let p=els.panel.innerHTML;const m=p.match(/<div clas
 assert(m&&m[1].split('class="on"').length-1===4&&m[1].includes('class="cur"')&&!p.includes('tag num">4 / 10')&&p.includes('修煉　四層 → 五層')&&p.includes('class="card wide lvc"')&&!/class="card wide lvc"(?:(?!<div class="card).)*data-a="layer"/.test(p),'one bar, two rows, no button');
 // 十層、條件都夠：紅框閃爍，兩張圖輪流
 S.layer=10;S.qi=1e12;S.xp.meditate=1e9;d.mats();t=top();assert(t.includes('class="sig bk" data-a="sgo"')&&t.includes('class="a"')&&t.includes('class="b"'),'bk');
-// 點紅框：切到修行頁、打開境界突破卡片，層數與境界不變
-go({tab:'bag'});const r=S.realm,l=S.layer;go({a:'sgo'});assert(d.tab==='meditate'||els.panel.innerHTML.includes('id="brkcard"'),'goes to meditate');assert(els.panel.innerHTML.includes('id="brkcard"')&&els.panel.innerHTML.includes('突破資源')&&S.realm===r&&S.layer===l,'opens the card, no break');
+// 點紅框：先跳確認框（成功率、消耗、取消／突破），按取消什麼都不動（他選的）
+go({tab:'meditate'});const r=S.realm,l=S.layer,q0=S.qi;go({a:'sgo'});let mo=els.modal.innerHTML;
+assert(mo.includes('role="dialog"')&&mo.includes('成功率')&&mo.includes('消耗')&&mo.includes('data-a="closeModal"')&&mo.includes('data-a="sgoOk"')&&S.realm===r&&S.layer===l&&S.qi===q0,'confirm dialog, no break yet');
+go({a:'closeModal'});assert(!els.modal.innerHTML&&S.realm===r&&S.layer===l&&S.qi===q0,'cancel does nothing');
+// 元嬰期起確認框列出天劫預估
+S.realm=3;d.mats();go({a:'sgo'});assert(els.modal.innerHTML.includes('道天雷')&&els.modal.innerHTML.includes('預計損失生命'),'trial preview');go({a:'closeModal'});S.realm=r;d.mats();
+// 按「突破」就嘗試突破：資源用掉，跳出突破結果
+go({a:'sgo'});go({a:'sgoOk'});assert(S.realm===r+1||S.realm===r&&S.qi<q0,'breaks on confirm');assert(els.modal.innerHTML.includes('role="dialog"')&&!els.modal.innerHTML.includes('data-a="sgoOk"'),'result shown');
+go({a:'closeModal'});S.realm=r;S.layer=l;S.qi=q0;d.mats();
 // 十層以後只看能否突破：修行不夠、壓境靈氣夠時維持灰色，不亮金色升層（壓境從突破卡按）
 S.xp.meditate=0;t=top();assert(t.includes('class="sig off"')&&!t.includes('class="sig lv"'),'over-layer does not light the box');
 // 十一層、條件都夠：照樣紅黑閃；缺資源：灰色
