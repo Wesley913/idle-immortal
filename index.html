@@ -360,9 +360,10 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.29';
+const VERSION='0.05.30';
 const PATCH_NOTES=[
-  ['0.05.29','2026-12-16',['洞府擴建看得出來了：擴建到雲霧山莊，洞府從石窟換成木造廳堂，圓窗外是雲海','各階多一樣擺件：荒山是破碗接漏水和生鏽空罐，青竹小築有竹子盆栽，靈泉別院多一座石砌小靈泉，紫府仙居擺紫晶簇，玄天福地再來一隻仙鶴','演武場在洞府裡有一座兵器架，演武場等級越高，架上的劍越多（最多三把）','擺件出現在修行、煉丹、閒著、神遊的洞府畫面；太虛洞天以後的仙宮之後再換']],
+  ['0.05.30','2026-12-16',['擴建到太虛洞天，洞府換成仙宮：白玉牆、金邊，圓窗外是星空、月亮和浮空仙島，牆上掛北斗星圖','九霄仙宮擺一座渾天儀，混元聖境再加一盆混沌青蓮','仙宮的圓窗是夜裡，飄過的雲改成暗藍色','到這裡，洞府九階的外觀和擺件都換成新畫的了']],
+  ['0.05.29','2026-12-16',['洞府擴建看得出來了：擴建到雲霧山莊，洞府從石窟換成木造廳堂，圓窗外是雲海','各階多一樣擺件：荒山是破碗接漏水和生鏽空罐，青竹小築有竹子盆栽，靈泉別院多一座石砌小靈泉，紫府仙居擺紫晶簇，玄天福地再來一隻仙鶴','演武場在洞府裡有一座兵器架，演武場等級越高，架上的劍越多（最多三把）','擺件出現在修行、煉丹、閒著、神遊的洞府畫面']],
   ['0.05.28','2026-12-15',['養殖園換上新畫的背景：雲霧繚繞的山峰和瀑布、竹籬笆、一排花叢、石燈籠和石板路','蟲箱、容器和石燈籠位置照舊，蟲子一樣會飛去花叢再回來','到這裡，繪圖清單上的場景背景全部換成新畫的了']],
   ['0.05.27','2026-12-15',['神通要修到大乘期再重新開始才帶得走；還沒到大乘期就重新開始，已醒的神通會一併散去','設定頁和開場頁的重新開始視窗會先寫明這次帶不帶得走神通；神通頁也多一句提醒','覺醒照舊：每一世踏入化神期醒一道']],
   ['0.05.26','2026-12-15',['神通改成轉世收集：新開的局一開始沒有神通，每一世踏入化神期，北斗七星醒一道還沒得到的神通，依序是貪狼、祿存、廉貞、破軍、巨門、文曲、武曲（影響由弱到強）','重新開始就是轉世：已醒的神通帶著走，境界、資源、洞府、靈寵、圖鑑全部歸零；轉世六次集滿七道','還沒醒任何神通時，神通分頁灰掉，點了提示「化神期覺醒」；神通頁最上面寫著北斗七星醒了幾道','這一版以前的存檔，七道神通全部保留','重新開始照樣要輸入 2887，刪除前照樣自動留一份備份；在開場頁關掉或切換語言，帶著的神通也不會丟']],
@@ -1964,12 +1965,13 @@ const HEROES={tz:{n:'天尊',l:'仙氣飄飄，看起來什麼都懂。'},xm:{n:
 // 臉上的特效（天劫黑臉、爆炸頭、圈圈眼、鼻涕泡、喝水的嘴、廚師帽）以天尊格子座標寫成；玄命的臉偏左 5 格、低 1 格，頭頂中心偏左 3 格
 const HOF=()=>HERO()==='xm'?{f:-5,y:1,h:-3,sw:[23,34],sk:'#fff6c8'}:{f:0,y:0,h:0,sw:[28,40],sk:'#fee8d6'};
 const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);return rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));};
-// 洞府外觀跟著擴建換（0.05.29）：雲霧山莊（第 4 階）起換成雅緻居所 img/room-dongfu2.webp（木造廳堂、雲海圓窗）；仙宮底圖之後再加。各底圖的圓窗、燈籠、香爐位置不同，特效照表對位
-const RMBG=[{n:'room-dongfu',win:[74,60,22,48],lamp:[221,70],smk:[263,107],coal:[263,144]},{n:'room-dongfu2',win:[75,56,22,42],lamp:[222,72],smk:[263,109],coal:[263,141]}],rmBase=()=>RMBG[((typeof S!=='undefined'&&S&&S.dt)||0)>=3?1:0];
+// 洞府外觀跟著擴建換：雲霧山莊（第 4 階）起換成雅緻居所 img/room-dongfu2.webp（木造廳堂、雲海圓窗，0.05.29）；太虛洞天（第 7 階）起換成仙宮 img/room-dongfu3.webp（白玉金邊、星空圓窗、北斗星圖，0.05.30）。各底圖的圓窗、燈籠、香爐位置不同，特效照表對位；cc 是圓窗裡飄過的雲（仙宮是夜裡，雲偏暗藍）
+const RMBG=[{n:'room-dongfu',win:[74,60,22,48],lamp:[221,70],smk:[263,107],coal:[263,144]},{n:'room-dongfu2',win:[75,56,22,42],lamp:[222,72],smk:[263,109],coal:[263,141]},{n:'room-dongfu3',win:[75,56,22,42],lamp:[221,74],smk:[264,109],coal:[264,141],cc:['#b8c6e2','#93a4c8']}],
+  rmBase=()=>{const d=(typeof S!=='undefined'&&S&&S.dt)||0;return RMBG[d>=6?2:d>=3?1:0];};
 // 擺件（0.05.29）：一張算圖的道具圖集 img/dongfu-props.webp，各階放不同擺件；位置是 [左緣, 落地那一列]。荒山：破碗接漏水＋生鏽空罐；青竹：竹子盆栽；靈泉：再加石砌小靈泉；雲霧山莊換底圖；紫府：紫晶簇；玄天：再加仙鶴。
-// 渾天儀、混沌青蓮盆留給仙宮底圖。演武場：兵器架一直在，劍照演武場等級插上 1～3 把（有等級、四成、八成上限）
-const DFP={bowl:[0,0,19,21],bamboo:[20,0,16,26],spring:[37,0,34,22],crystal:[72,0,15,18],crane:[88,0,21,31],armil:[110,0,18,22],lotus:[129,0,18,24],rack:[148,0,23,27],sword:[172,0,10,21]},DFP_AT={bowl:[233,152],bamboo:[235,152],spring:[93,155],crystal:[235,151],crane:[100,154],rack:[192,138]},
-  DFP_TIER=[['bowl'],['bamboo'],['bamboo','spring'],[],['crystal'],['crystal','crane'],['crystal','crane'],['crystal','crane'],['crystal','crane']];
+// 太虛洞天換仙宮底圖；九霄仙宮：渾天儀；混元聖境：再加混沌青蓮盆。演武場：兵器架一直在，劍照演武場等級插上 1～3 把（有等級、四成、八成上限）
+const DFP={bowl:[0,0,19,21],bamboo:[20,0,16,26],spring:[37,0,34,22],crystal:[72,0,15,18],crane:[88,0,21,31],armil:[110,0,18,22],lotus:[129,0,18,24],rack:[148,0,23,27],sword:[172,0,10,21]},DFP_AT={bowl:[233,152],bamboo:[235,152],spring:[93,155],crystal:[235,151],crane:[100,154],armil:[233,151],lotus:[100,154],rack:[192,138]},
+  DFP_TIER=[['bowl'],['bamboo'],['bamboo','spring'],[],['crystal'],['crystal','crane'],[],['armil'],['armil','lotus']];
 const dfProps=()=>DFP_TIER[Math.min(8,S.dt||0)],dfSwords=()=>{const d=S.up&&S.up.dojo||0,m=upMax();return d<=0?0:d>=m*.8?3:d>=m*.4?2:1;};
 function drawDfProps(o){const im=rmImg('dongfu-props');if(!im.naturalWidth)return;
   const put=(n,x,b)=>{const [sx,sy,w,h]=DFP[n];o.drawImage(im,sx,sy,w,h,x,b-h,w,h);};
@@ -2933,7 +2935,7 @@ function drawRoom(c,k){
   if(moving)RM.face=RM.goal>tx?1:-1;else if(m!=='roam')RM.face=1;// 走路面向前進方向（1 朝右、−1 朝左）；修行、煉丹站定時朝右，丹爐在右邊
   o.globalCompositeOperation='source-over';o.globalAlpha=1;o.drawImage(room,0,0);drawDfProps(o);
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 賽博：夜裡的洞府
-  if(live)for(const q of RM.cl){q.x+=1.2*dt;if(q.x>104)q.x=40;for(const [a,b,w] of [[0,0,5],[-3,1,11],[-5,2,15],[-3,3,11]])for(let i=0;i<w;i++){const X=Math.round(q.x+a+i),Y=q.y+b;if(inWin(X,Y))px(X,Y,b===3?'#dfe9e7':'#fbfdfc');}}
+  if(live)for(const q of RM.cl){q.x+=1.2*dt;if(q.x>104)q.x=40;for(const [a,b,w] of [[0,0,5],[-3,1,11],[-5,2,15],[-3,3,11]])for(let i=0;i<w;i++){const X=Math.round(q.x+a+i),Y=q.y+b;if(inWin(X,Y))px(X,Y,b===3?(B.cc?B.cc[1]:'#dfe9e7'):(B.cc?B.cc[0]:'#fbfdfc'));}}
   const fl=live&&Math.random()<.15?.06:0;rmGlow(o,lx,ly,13,15,'255,226,160',.22+fl);// 燈籠燭火偶爾晃一下
   const fa=(hot?.8:.35)+(live?.15*Math.sin(t*(hot?7:3)):0);rmGlow(o,kx,ky,hot?11:7,3,'255,'+(hot?150:110)+',60',fa);px(kx-3,ky,hot?'#fff1a8':'#f4b26a',hot?7:5,1);// 丹爐（香爐）底下的炭火
   if(hot){rmGlow(o,kx,ky-16,20,18,'255,154,74',.18);}

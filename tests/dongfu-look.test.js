@@ -4,14 +4,16 @@ const els={};global.window={__TEST:1,addEventListener(){}};
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S;
-// 底圖：荒山～靈泉是石窟，雲霧山莊起換成雅緻居所
-for(let t=0;t<9;t++){S.dt=t;assert.strictEqual(d.rmBase().n,t<3?'room-dongfu':'room-dongfu2','base '+t);}
+// 底圖：荒山～靈泉是石窟，雲霧山莊起換成雅緻居所，太虛洞天起換成仙宮
+for(let t=0;t<9;t++){S.dt=t;assert.strictEqual(d.rmBase().n,t<3?'room-dongfu':t<6?'room-dongfu2':'room-dongfu3','base '+t);}
+assert(fs.existsSync(require('path').join(__dirname,'..','img','room-dongfu3.webp')),'stage 3 image');
 assert(fs.existsSync(require('path').join(__dirname,'..','img','room-dongfu2.webp')),'stage 2 image');
 assert(fs.existsSync(require('path').join(__dirname,'..','img','dongfu-props.webp')),'props atlas');
 // 擺件：各階不同，雲霧山莊只換底圖
 const P=t=>{S.dt=t;return d.dfProps().join();};
 assert.strictEqual(P(0),'bowl');assert.strictEqual(P(1),'bamboo');assert.strictEqual(P(2),'bamboo,spring');assert.strictEqual(P(3),'');
 assert.strictEqual(P(4),'crystal');assert.strictEqual(P(5),'crystal,crane');
+assert.strictEqual(P(6),'');assert.strictEqual(P(7),'armil');assert.strictEqual(P(8),'armil,lotus');
 for(const n of ['bowl','bamboo','spring','crystal','crane','rack','sword','armil','lotus'])assert(d.DFP[n]&&d.DFP[n][2]>0,'sprite '+n);
 for(const n in d.DFP_AT)assert(d.DFP[n],'placed sprite exists '+n);
 // 擺件落在鏡頭看得到的地板帶（y 58–154 之間落地）
