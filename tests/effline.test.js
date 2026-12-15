@@ -21,5 +21,5 @@ if(all().includes('功法：歸元術'))has('學會後：耗靈氣回生命','�
 go({tab:'combat'});go({a:'md',i:'fm'});has('布陣後：歷練增益','陣圖');
 S.fm={i:'f0',left:600000};go({tab:'combat'});has(d.ITEMS.f0.fe,'陣圖（已布陣）');S.fm=null;
 // 靈寵派遣
-S.pet={cur:1,h:null,fz:Date.now()+6*3600e3,sy:50,st:Date.now(),am:75,ad:Date.now()};go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'靈寵'});has('最多 8 小時','派遣');
+S.pet={cur:1,h:null,fz:Date.now()+6*3600e3,sy:50,st:Date.now(),am:75,ad:Date.now()};go({tab:'home'});has('最多 8 小時','派遣');
 console.log('effline ok');
