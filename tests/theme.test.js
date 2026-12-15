@@ -9,7 +9,7 @@ assert(root.dataset.theme==='shan'&&(go({tab:'set'}),els.panel.innerHTML.include
 go({a:'theme'});assert(root.dataset.theme==='cyber'&&(go({tab:'set'}),els.panel.innerHTML.includes('<span class="tag">賽博</span>')),'->cyber');go({a:'theme'});assert(root.dataset.theme==='gray'&&store.ii_theme==='gray'&&(go({tab:'set'}),els.panel.innerHTML.includes('<span class="tag">灰階</span>')),'->gray');
 go({a:'theme'});assert(root.dataset.theme==='shan'&&(go({tab:'set'}),els.panel.innerHTML.includes('<span class="tag">山水</span>')));go({a:'theme'});assert(root.dataset.theme==='cyber');
 // reset keeps theme
-go({a:'reset'});go({a:'reset'});assert(store.ii_theme==='cyber'&&root.dataset.theme==='cyber','reset keeps theme');
+els.rstCode={value:'2887'};go({a:'reset'});assert(d.gate&&d.gate.k==='first','reset happened');assert(store.ii_theme==='cyber'&&root.dataset.theme==='cyber','reset keeps theme');
 // css has blocks for every theme
 const css=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');['cyber','gray'].forEach(t=>assert(css.includes('html[data-theme='+t+']')));assert(!css.includes('data-theme=fairy'),'童話 removed');
 // a saved 童話 theme falls back to 山水 on load

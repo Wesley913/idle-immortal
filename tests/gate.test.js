@@ -46,12 +46,20 @@ const old=n=>{const st={},{d}=load(st);d.S.nick='墨塵';d.S.ttl=1;d.S.t=Date.no
  assert(els.gate.innerHTML.includes('無名天尊</span>，出關了')&&!d.S.nick,'no-name greeting');
  go({a:'gEnter'});go({tab:'set'});assert(els.panel.innerHTML.includes('data-raw>無名天尊</span>'),'settings shows 無名天尊');}
 {const st={},{els,go}=load(st);go({a:'gStep',v:'name'});assert(els.gate.innerHTML.includes('data-raw>數值修仙傳之無名天尊傳說<'),'chip placeholder');}
-// 5. reset from the back gate deletes the save and opens the first gate
-{const st={[KEY]:old(10*3600e3)},{d,go}=load(st);go({a:'gSheet',v:'rst'});go({a:'gReset'});
+// 5. reset from the back gate needs the fixed code 2887, then deletes the save and opens the first gate
+{const st={[KEY]:old(10*3600e3)},{d,els,go}=load(st);go({a:'gSheet',v:'rst'});
+ assert(els.gate.innerHTML.includes('id="grst"')&&els.gate.innerHTML.includes('輸入 2887 確認刪除'),'code field on the reset sheet');
+ go({a:'gReset'});assert(KEY in st&&d.gate.k==='back'&&els.gate.innerHTML.includes('確認碼不對'),'no code: nothing deleted');
+ els.grst.value='1234';go({a:'gReset'});assert(KEY in st&&d.gate.k==='back','wrong code: nothing deleted');
+ go({a:'gSheet',v:''});go({a:'gSheet',v:'rst'});assert(!els.gate.innerHTML.includes('確認碼不對'),'reopening clears the error');
+ els.grst.value=' 2887 ';go({a:'gReset'});
  assert(!(KEY in st)&&d.gate.k==='first'&&!d.S.nick,'reset');}
-// 5b. settings 重新開始 (twice to confirm) deletes the save and opens the first gate; nothing saved until 進入洞府
-{const st={[KEY]:old(30*60e3)},{d,go}=load(st);d.S.nick='墨塵';go({a:'reset'});assert(KEY in st&&!d.gate,'first press only asks');
- go({a:'reset'});assert(!(KEY in st)&&d.gate&&d.gate.k==='first'&&d.gate.st==='intro'&&!d.S.nick,'settings reset opens gate');
+// 5b. settings 重新開始 needs 2887 typed in, then deletes the save and opens the first gate; nothing saved until 進入洞府
+{const st={[KEY]:old(30*60e3)},{d,els,go}=load(st);d.S.nick='墨塵';go({tab:'set'});
+ assert(els.panel.innerHTML.includes('id="rstCode"')&&els.panel.innerHTML.includes('輸入 2887 再按重置遊戲。'),'code field in settings');
+ go({a:'reset'});assert(KEY in st&&!d.gate&&els.panel.innerHTML.includes('確認碼不對'),'no code: only warns');
+ els.rstCode.value='2888';go({a:'reset'});go({a:'reset'});assert(KEY in st&&!d.gate,'wrong code twice: still nothing deleted');
+ els.rstCode.value='2887';go({a:'reset'});assert(!(KEY in st)&&d.gate&&d.gate.k==='first'&&d.gate.st==='intro'&&!d.S.nick,'settings reset opens gate');
  go({tab:'set'});assert(!(KEY in st),'no save before 進入洞府');go({a:'gStep',v:'name'});go({a:'gSkip'});go({a:'gEnter'});assert(KEY in st&&d.gate===null,'enter saves');}
 // 6. English: gate text translated (the page translates on innerHTML; the fake DOM does not, so call trEN)
 {const st={ii_lang:'en'},{d,els}=load(st);const h=d.trEN(els.gate.innerHTML);

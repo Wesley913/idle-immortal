@@ -55,7 +55,7 @@ const A=game('墨塵',111),B=game('韓立',222);
  assert(bak(st).some(x=>x.w==='rcv'&&JSON.parse(x.r).nick==='韓立'),'restore keeps a before-restore backup');}
 
 // 5. 重新開始前留備份；開場頁有「從備份還原」，一按就接著玩
-{const st={[KEY]:A},{d,els,go}=load(st);go({a:'reset'});go({a:'reset'});
+{const st={[KEY]:A},{d,els,go}=load(st);go({a:'reset'});assert(KEY in st&&!bak(st).some(x=>x.w==='rst'),'no code: no reset');els.rstCode.value='2887';go({a:'reset'});
  assert(!(KEY in st)&&d.gate.k==='first','reset');const rb=bak(st).find(x=>x.w==='rst');assert(rb&&JSON.parse(rb.r).nick==='墨塵','reset backup');
  assert(els.gate.innerHTML.includes('從備份還原'),'restore link on the start screen');
  go({a:'gStep',v:'bak'});assert(els.gate.innerHTML.includes('重新開始前')&&els.gate.innerHTML.includes('data-a="gBak"'),'backup sheet');
