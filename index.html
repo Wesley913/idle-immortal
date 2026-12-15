@@ -360,8 +360,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.18';
+const VERSION='0.05.19';
 const PATCH_NOTES=[
+  ['0.05.19','2026-12-15',['孵化時主角邊守著蛋邊唱歌：唱六拍停兩拍，嘴一開一合、人跟著拍子左右輕晃，每拍從嘴邊飄出一個音符往上散去','蛋也跟著拍子搖，停下來的時候蛋頂回一個小音符；天尊和玄命都會唱','只有畫面，沒有聲音；灰階與減少動態時靜止，嘴邊留兩個音符','歌詞失傳，只剩旋律。靈獸認親從胎教開始']],
   ['0.05.18','2026-12-15',['坊市這次換貨有靈獸蛋，而且身上沒有蛋、也沒在孵化時，坊市分頁會亮提醒點，跟收購提醒一樣；買下或換貨後沒蛋就熄掉','養著靈寵時坊市本來就不賣蛋，所以不會亮；出蛋機率和價格不變']],
   ['0.05.17','2026-12-15',['兩欄精簡卡的 Tier 和精通 Rank 互換位置：右上角是 Tier，左下角是 Rank（R44），跟持有數同一列']],
   ['0.05.16','2026-12-15',['採集、煉製改成兩欄精簡卡，一個畫面看得到的項目約多一倍：右上角是精通 Rank（R12），中間一行靈氣消耗、材料與伴生機率，最下面是階級和持有數量','點名稱展開成整列的完整卡，產出、耗時、品質機率、精通進度都在裡面；材料不足或靈氣不夠照樣標紅']],
@@ -2614,26 +2615,32 @@ function drawBrood(c){
   return true;
 }
 // 孵化：洞府裡天尊閉眼打坐守著草窩裡的靈蛋。靈氣光點從右邊和上方的空中聚到蛋上（不經過天尊身上）；蛋會晃，進度過半出現裂縫，快孵出時透光、跳一下；三種蛋各有小動靜
+// 0.05.19 邊孵邊唱歌（搖頭晃腦）：一拍 0.62 秒，唱六拍停兩拍。唱的時候嘴一開一合、人跟拍子左右晃 1 格、每拍從嘴邊冒一個像素音符往右上飄（只往上）；蛋跟著拍子搖，停拍時蛋頂回一個小音符。沒有聲音
 const HTE=[{c:'#a0703c',hi:'#d0a070',dk:'#6a4420'},{c:'#2f8f9a',hi:'#7ad0d8',dk:'#1a5a62'},{c:'#c8d4ec',hi:'#ffffff',dk:'#6f8fc0'}],
-  HT={t0:0,M:[],X:[],W:[],e:-1},HT_ROWS=Array.from({length:21},(_,j)=>{const m=12.2,y=j+.5,r=y<m?Math.sqrt(1-((m-y)/m)**2):Math.sqrt(1-((y-m)/(21-m))**2),h=Math.round(r*7.6);return [8-h,7+h];});
+  HT={t0:0,M:[],X:[],W:[],N:[],e:-1,lb:-1},HT_NOTE=[['..1..','..11.','..1.1','..1..','111..','11...'],['.1111','.1..1','.1..1','11.11','11.11']],HT_BEAT=.62,HT_ROWS=Array.from({length:21},(_,j)=>{const m=12.2,y=j+.5,r=y<m?Math.sqrt(1-((m-y)/m)**2):Math.sqrt(1-((y-m)/(21-m))**2),h=Math.round(r*7.6);return [8-h,7+h];});
 function drawHatch(c){
   const bg=rmImg('room-dongfu'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
   const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=HT,TX=125,CX=104,EX=200,EY=125,R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
   const h=S.pet&&S.pet.h,ei=h&&HTE[h.i]?h.i:0,E=HTE[ei],prog=h?Math.min(1,h.q/PET_QI):0;
-  if(RM.m!=='hatch'||F.e!==ei){RM.m='hatch';F.e=ei;F.t0=0;F.M=[];F.X=[];F.W=[];}
-  if(!F.t0)F.t0=t;let p=t-F.t0;if(p>6||p<0){F.t0=t;p=0;}if(still){p=1;F.M=[];F.X=[];F.W=[];}
+  if(RM.m!=='hatch'||F.e!==ei){RM.m='hatch';F.e=ei;F.t0=0;F.M=[];F.X=[];F.W=[];F.N=[];}
+  if(!F.t0)F.t0=t;let p=t-F.t0;if(p>6||p<0){F.t0=t;p=0;}if(still){p=1;F.M=[];F.X=[];F.W=[];F.N=[];}
+  const bt=t/HT_BEAT,bi=Math.floor(bt),bp=bt-bi,k8=((bi%8)+8)%8,singing=k8<6,newBeat=bi!==F.lb,H=HOF();F.lb=bi;// 拍子：唱六拍、停兩拍
   o.globalAlpha=1;o.globalCompositeOperation='source-over';o.drawImage(bg,0,0);
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
-  RM.spr={sx:69,x:TX,y:81,face:1};o.drawImage(tz,69,0,69,69,TX,81,69,69);// 閉眼打坐
+  const sw=!still&&singing&&bp<.5?(bi%2?1:-1):0;// 跟著拍子左右晃 1 格
+  RM.spr={sx:69,x:TX+sw,y:81,face:1};o.drawImage(tz,69,0,69,69,TX+sw,81,69,69);// 閉眼打坐
+  const MX=TX+37+H.f+sw,MY=81+25+H.y,op=still?1:singing&&bp<.55?(bi%3===2?2:1):0;// 嘴：一開一合，偶爾張大
+  if(op){px(MX-1,MY-(op>1?1:0),'#5a1e22',3,op+1);px(MX,MY-(op>1?1:0)+1,'#c0505a',1,op);}
   if(!still&&R()<.35){const top=R()<.4;F.M.push({x:top?134+R()*98:186+R()*46,y:top?60+R()*16:62+R()*78,t0:t,d:1+R()*.6});}
   let pulse=0;F.M=F.M.filter(m=>{const g=(t-m.t0)/m.d;if(g<0)return true;if(g>1){pulse=1;return false;}const q=g*g;o.globalAlpha=Math.min(1,g*4);
     const mx=ease(m.x,EX+8,q),my=ease(m.y,EY+10,q);px(mx-1,my,'#7ad8c0',3,1);px(mx,my-1,'#7ad8c0',1,3);px(mx,my,'#ffffff');o.globalAlpha=1;return true;});
   const gl=still?.35:.3+.25*Math.sin(t*3)+(pulse?.15:0);
   rmGlow(o,EX+8,EY+11,20,16,E.c.match(/\w\w/g).map(v=>parseInt(v,16)).join(','),gl);rmGlow(o,EX+8,EY+11,11,12,'190,240,224',gl*.6);
   px(EX-4,EY+18,'#8a6a30',24,4);px(EX-3,EY+17,'#c8a050',22,1);for(let i=0;i<24;i+=3)px(EX-4+i,EY+18+(i%2),'#e0c070',2,1);px(EX-6,EY+19,'#a08040',2,2);px(EX+20,EY+19,'#a08040',2,2);// 草窩
-  let dx=0,dy=0;if(!still){for(const w of [2.4,3.8]){const g=p-w;if(g>=0&&g<.4)dx=Math.round(Math.sin(g*40)*(prog>.9?2:1));}
+  let dx=0,dy=0;if(!still){if(singing)dx=bp<.3?(bi%2?1:-1):0;// 蛋跟著拍子搖
+    else for(const w of [2.4,3.8]){const g=p-w;if(g>=0&&g<.4)dx=Math.round(Math.sin(g*40)*(prog>.9?2:1));}
     if(prog>.9&&p>4.8&&p<5.1)dy=-Math.round(Math.sin((p-4.8)/.3*Math.PI)*3);}
   const x0=EX+dx,y0=EY+dy;
   HT_ROWS.forEach(([a,b],j)=>{for(let i=a;i<=b;i++){let col=E.c;const edge=i===a||i===b||j===0||j===20;if(edge)col=E.dk;else if(i<=a+3&&i>a&&j>=3&&j<=10)col=E.hi;
@@ -2647,6 +2654,16 @@ function drawHatch(c){
     if(ei===1&&R()<.05)F.W.push({i:3+Math.floor(R()*10),t0:t});}// 碧殼：水珠沁出來
   F.X=F.X.filter(s=>{const g=t-s.t0;if(g>.5||g<0)return g<0;px(s.x+s.vx*g,s.y+s.vy*g+70*g*g,'#8a6a30');return true;});
   F.W=F.W.filter(w=>{const g=t-w.t0;if(g>1.6||g<0)return g<0;px(x0+w.i,EY+4+Math.min(14,g*g*8),'#e8fcff',1,2);if(g>1.2)px(x0+w.i,EY+18,'#7ad0d8',2,1);return true;});
+  // 音符：從嘴邊（頭髮外側）冒出，左右輕擺往右上飄、淡掉，只往上不往下；一圈深色描邊，壓在頭髮和背景上也看得清
+  const PAL=theme==='cyber'?['#00d8f0','#ff3d9a','#ffd23f']:['#f0d070','#9ee8d4','#f4a0b8'];
+  const note=(x,y,k,col,al)=>{const N=HT_NOTE[k];x=Math.round(x);y=Math.round(y);o.globalAlpha=al;
+    N.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='1')for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1]])px(x+i+a,y+j+b,'#1d1a22');});
+    N.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='1')px(x+i,y+j,col);});o.globalAlpha=1;};
+  if(!still&&newBeat){if(singing)F.N.push({x:MX+12,y:MY-6,t0:t,k:R()<.6?0:1,c:PAL[k8%3],v:9+R()*6,w:R()*6.28,egg:0});
+    if(k8===6)F.N.push({x:EX+6,y:EY-6+dy,t0:t,k:0,c:PAL[(k8+1)%3],v:7,w:R()*6.28,egg:1});}// 停拍時蛋回一聲
+  if(still){note(MX+13,MY-10,0,PAL[0],1);note(MX+20,MY-21,1,PAL[1],1);}
+  F.N=F.N.filter(n=>{const g=t-n.t0,life=n.egg?1.4:2.4;if(g<0)return true;if(g>life)return false;const al=g<.25?g/.25:g>life-.6?(life-g)/.6:1;
+    note(n.x+g*n.v*.9+Math.sin(g*4+n.w)*2,n.y-g*(n.egg?6:17)-g*g*2,n.k,n.c,al);return true;});
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
   const x=c.getContext('2d');RM.cx=CX;
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
