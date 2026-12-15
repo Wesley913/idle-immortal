@@ -14,7 +14,7 @@ d.start('gather',0);assert(S.act===null&&S.log[0].m==='靈氣不足，無法採�
 S.xp.craft=1e6;S.inv={h0:2};S.qi=0;d.start('craft',0);assert(S.act===null&&S.inv.h0===2,'craft refused, inputs kept');
 S.qi=4;S.act={t:'skill',sk:'craft',id:0,prog:0};d.advance(3100);assert(S.act===null&&S.inv.h0===2&&!S.inv.p0,'craft stops, inputs kept '+JSON.stringify(S.inv));
 // card shows the cost and the shortage
-go({tab:'gather'});assert(els.panel.innerHTML.includes('靈氣 −5')&&els.panel.innerHTML.includes('不足，無法進行'));
+go({tab:'gather'});assert(els.panel.innerHTML.includes('靈氣 −5')&&els.panel.innerHTML.includes('靈氣 −5 不足'),'compact card flags missing qi');
 // meditation is free
 S.qi=0;d.start('meditate',0);d.advance(3100);assert(S.qi>0,'meditate gives');
 console.log('qi use ok');
