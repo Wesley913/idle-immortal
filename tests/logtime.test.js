@@ -18,5 +18,5 @@ assert(/<span class="lt">巳時<\/span>第三則/.test(li[0]),li[0]);
 assert(/<span class="lt">辰時<\/span>第二則/.test(li[1]),li[1]);
 assert(/<span class="lt same">辰時<\/span>第一則/.test(li[2]),'same hour as the entry above is dimmed: '+li[2]);
 // 舊存檔沒有時間
-S.log.push({m:'舊的',c:''});d.renderLog();assert(/<li class="">舊的<\/li>/.test(els.log.innerHTML),'old entries show no tag');
+S.log.push({m:'舊的',c:''});d.renderLog();assert(/<li class=""><span class="mk n"[^>]*>›<\/span>舊的<\/li>/.test(els.log.innerHTML),'old entries show no time tag');
 console.log('log time ok');

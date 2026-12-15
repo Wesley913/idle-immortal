@@ -268,6 +268,8 @@ html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 .log li{padding:8px 0;font-size:13.5px;border-bottom:1px solid var(--track)}
 .log li:last-child{border-bottom:0}
 .log li .lt{display:inline-block;font:500 10.5px/1 var(--mono);color:var(--ink2);font-weight:500;margin-right:7px;padding:2px 4px;border-radius:2px;background:var(--tint0);letter-spacing:.02em;vertical-align:1px}.log li .lt.same{opacity:.45}
+.log li .mk{display:inline-block;font:700 11.5px/1 var(--mono);width:1.3em;text-align:center;margin-right:2px}.log li .mk.n{color:var(--ink2);font-weight:500}
+.log li.up .mk{color:var(--gold-a)}html[data-theme=cyber] .log li.up .mk{color:var(--gold)}.log li.unlock .mk,.log li.unlk .mk{color:var(--accent)}.log li.bad .mk{color:var(--warn)}.log li.good .mk{color:var(--good)}
 html[lang=en] .log li .lt{font-size:9.5px}
 .log li.up{color:var(--up-ink)} .log li.unlock,.log li.unlk{color:var(--up-ink);font-weight:700;border-left:3px solid var(--accent);padding-left:6px} .log li.bad{color:var(--warn)} .log li.good{color:var(--good)}
 textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);border:0;border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:12px}
@@ -349,8 +351,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.13';
+const VERSION='0.05.14';
 const PATCH_NOTES=[
+  ['0.05.14','2026-12-15',['修行日誌每則前面加上終端機記號：升層 ▲、解鎖 ★、壞事 !、收穫 ✓、其他 ›，配上時辰往回翻更快找到重要的事']],
   ['0.05.13','2026-12-15',['修行日誌每則前面加上時辰小標籤（例如「辰時」），往回翻看得出先後；跟上一則同一個時辰的標籤淡一點','更新前的舊日誌沒有記時間，不顯示標籤']],
   ['0.05.12','2026-12-14',['動作框右上角新增場景名標籤：顯示目前所在地點和現在的時辰，例如「礦洞・辰時」；歷練時顯示區域名，在洞府裡的行動顯示「洞府」','時辰照真實時間算，兩小時換一次（子時是晚上 11 點到凌晨 1 點）；英文版顯示 Mine · Dragon Hour 這樣的寫法']],
   ['0.05.11','2026-12-14',['新遊戲與重新開始時可以選主角：開場頁畫面左右箭頭（或鍵盤左右鍵）在天尊與玄命之間切換，像素溶解換人，下面一行「> 觀測對象 01/02」','只換外觀，數值與玩法完全相同；進入洞府後寫進存檔，舊存檔一律是天尊','選玄命的話，各場景的像素小人、煉體藥浴、角色頁動態立繪與出關大圖都換成玄命；天劫黑臉、圈圈眼、鼻涕泡、廚師帽也對準玄命的臉','玄命的角色頁立繪暫時不會眨眼']],
@@ -3622,8 +3625,11 @@ function renderTop(){
 }
 // 日誌時間：每則前面一個小時辰標籤；跟上一則同一個時辰就淡一點。舊存檔沒有時間的不顯示
 function logTime(e,prev){if(!e.t)return '';const t=shichen(new Date(e.t));return '<span class="lt'+(prev&&prev.t&&shichen(new Date(prev.t))===t?' same':'')+'">'+t+'</span>';}
+// 日誌記號：依種類在時辰前加一個終端機記號（升層▲、解鎖★、壞事!、收穫✓、其他›）
+const LOG_MK={up:'▲',unlock:'★',unlk:'★',bad:'!',good:'✓'};
+function logMark(c){return '<span class="mk'+(LOG_MK[c]?'':' n')+'" aria-hidden="true">'+(LOG_MK[c]||'›')+'</span>';}
 function renderLog(){
-  $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map((e,i)=>'<li class="'+e.c+'">'+logTime(e,S.log[i-1])+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
+  $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map((e,i)=>'<li class="'+e.c+'">'+logMark(e.c)+logTime(e,S.log[i-1])+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
 }
 function render(){if(bkPlaying)return;updCond();if(!isOpen(tab))tab="meditate";if(nwOn(tab))delete S.nw[tab];
   renderTop();renderActive();renderTabs();
