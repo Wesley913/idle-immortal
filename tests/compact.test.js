@@ -1,4 +1,4 @@
-// 兩欄精簡卡：採集、煉製收合時兩欄；右上精通 R、中間消耗與材料、最下面 Tier 與持有；點名稱展開成整列完整卡；修行不受影響
+// 兩欄精簡卡：採集、煉製收合時兩欄；右上 Tier、中間消耗與材料、最下面精通 R 與持有；點名稱展開成整列完整卡；修行不受影響
 const fs=require('fs'),assert=require('assert');
 const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
@@ -9,10 +9,11 @@ S.ul={gather:true,home:true,craft:true,combat:true,farm:true};S.layer=10;S.qi=10
 go({tab:'gather'});let h=els.panel.innerHTML;
 assert(h.includes('<div class="grid cg">'),'gather uses the two-column grid');
 const card=h.split('<div class="card cc')[1];assert(card,'compact card');
-assert(/<span class="tag num ck">R\d+<\/span><button class="go/.test(card),'rank sits top right, before the start button');
+assert(/<span class="tag num ck">Tier \d+<\/span><button class="go/.test(card),'tier sits top right, before the start button: '+card);
+assert(/<p class="ch num"><span class="cr">R\d+<\/span><span>持有 23<\/span><\/p>/.test(card),'rank bottom left, holdings bottom right');
 assert(card.includes('持有 23'),'holding count at the bottom: '+card);
 assert(!card.includes('×23'),'no ×N badge');
-assert(card.indexOf('R')<card.indexOf('持有'),'rank comes before holdings');
+
 assert(/class="card cc lock"><h3><span class="cn">[^<]+<\/span><span class="tag">Lv \d+<\/span>/.test(h),'next locked item stays compact with its level');
 // 點名稱展開：完整卡跨兩欄
 const mk=card.match(/data-i="([^"]+)"/)[1];go({a:'md',i:mk});h=els.panel.innerHTML;

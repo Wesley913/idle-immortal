@@ -253,7 +253,7 @@ html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 .card.cc{padding:10px 10px 9px 12px;gap:4px;border-radius:12px}
 .card.cc h3{gap:6px;align-items:flex-start}
 .card.cc .cn{flex:1;min-width:0;font-size:15px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;padding-top:5px}
-.card.cc .tag{min-width:0;padding-top:7px}.card.cc .ck{font:600 12px/1 var(--mono);color:var(--act)}
+.card.cc .tag{min-width:0;padding-top:7px}.card.cc .ck{font:600 12px/1 var(--mono);color:var(--ink2)}.card.cc .ch .cr{color:var(--act);font-weight:600}
 .card.cc .go{width:32px;height:32px;margin:0}.card.cc .go .ic{width:18px;height:18px}
 .card.cc .ci{font-size:12px;line-height:1.45}
 .card.cc .ch{display:flex;justify-content:space-between;gap:6px;font:11.5px/1.3 var(--mono);color:var(--ink2);margin-top:auto}.card.cc .ch span:last-child{color:var(--ink)}
@@ -360,8 +360,9 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.16';
+const VERSION='0.05.17';
 const PATCH_NOTES=[
+  ['0.05.17','2026-12-15',['兩欄精簡卡的 Tier 和精通 Rank 互換位置：右上角是 Tier，左下角是 Rank（R44），跟持有數同一列']],
   ['0.05.16','2026-12-15',['採集、煉製改成兩欄精簡卡，一個畫面看得到的項目約多一倍：右上角是精通 Rank（R12），中間一行靈氣消耗、材料與伴生機率，最下面是階級和持有數量','點名稱展開成整列的完整卡，產出、耗時、品質機率、精通進度都在裡面；材料不足或靈氣不夠照樣標紅']],
   ['0.05.15','2026-12-15',['修行、採集、煉製、儲物戒的子分頁按鈕前加上小圖示（靈草、礦材、丹藥、武器……），分類一眼認得出；神通是新畫的四芒星','按鈕左右留白稍微收窄，加了圖示也不會變寬太多']],
   ['0.05.14','2026-12-15',['修行日誌每則前面加上終端機記號：升層 ▲、解鎖 ★、壞事 !、收穫 ✓、其他 ›，配上時辰往回翻更快找到重要的事']],
@@ -3079,7 +3080,7 @@ function actCard(sk,a){
   // action cards fold: title row = name, (修行: qi per action), Lv, round start/stop; tap the name for timing, quality, 功底 and 精通.
   // 採集／煉製 keep output and inputs visible while folded since they decide what to run.
   const fold=!locked,mk=sk==='meditate'?a.id:sk+a.id,open=fold&&mdOpen[mk],med=sk==='meditate';
-  // 採集、煉製：收合時是兩欄精簡卡（名稱、右上精通 Rank、開始鈕；一行消耗與伴生；最下面持有數），點名稱展開成整列的完整卡
+  // 採集、煉製：收合時是兩欄精簡卡（名稱、右上 Tier、開始鈕；一行消耗與伴生；最下面精通 Rank 和持有數），點名稱展開成整列的完整卡
   if(CG[sk]&&!open){
     if(locked)return '<div class="card cc lock"><h3><span class="cn">'+a.n+'</span><span class="tag">Lv '+a.lv+'</span></h3><p class="ci">需要 '+SK[sk].n+' Lv '+a.lv+'</p></div>';
     const ci=[];
@@ -3088,8 +3089,8 @@ function actCard(sk,a){
     if(sk==='gather'&&bypOf(a))ci.push('伴生 '+(bypChance(a)*100).toFixed(1)+'%');
     if(isBrood(a))ci.push('族群 '+colN(a)+' / '+COL_MAX);
     const tn=tierTag(sk,a)?'Tier '+tierN(sk,a):'',hv=a.out&&ITEMS[a.out]?'持有 '+fmt(have(a.out)):'';
-    return '<div class="card cc'+(run?' run':'')+'"><h3><button class="nm cn" data-a="md" data-i="'+mk+'" aria-expanded="false" title="'+a.n+'">'+a.n+'</button><span class="tag num ck">R'+ml+'</span><button class="go'+(run?' on':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button></h3>'
-      +(ci.length?'<p class="ci">'+ci.join('　')+'</p>':'')+(tn||hv?'<p class="ch num"><span>'+tn+'</span><span>'+hv+'</span></p>':'')+'</div>';
+    return '<div class="card cc'+(run?' run':'')+'"><h3><button class="nm cn" data-a="md" data-i="'+mk+'" aria-expanded="false" title="'+a.n+'">'+a.n+'</button>'+(tn?'<span class="tag num ck">'+tn+'</span>':'')+'<button class="go'+(run?' on':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button></h3>'
+      +(ci.length?'<p class="ci">'+ci.join('　')+'</p>':'')+('<p class="ch num"><span class="cr">R'+ml+'</span><span>'+hv+'</span></p>')+'</div>';
   }
   return '<div class="card '+(run?'run':'')+(locked?' lock':'')+(CG[sk]?' wide':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span style="flex:1"></span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag">'+(LANG==='en'?tierTag(sk,a).replace('Tier ','T')+'R'+ml:tierTag(sk,a)+'Rank '+ml)+'</span><button class="go'+(run?' on':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
     +(med?'<p class="num'+(S.qi>=qiMax()?' full':'')+'"'+(S.qi>=qiMax()?' title="靈氣已滿，修行不再增加"':'')+'>'+bits.join('　')+extra+'</p>':'<p>'+(bits.join('　')||'')+extra+'</p>'+(fold?inp:''))+(fold&&!open?'':(fold?'':inp)+'<p class="num">需要'+SK[sk].n+' Lv '+a.lv+'　'+meta+'</p>'+ql+gdl+mast)
