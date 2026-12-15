@@ -1,5 +1,5 @@
 // 神通轉世（0.05.26）：新局沒有神通，神通分頁灰掉；每一世踏入化神期，依 貪狼→祿存→廉貞→破軍→巨門→文曲→武曲 醒一道；
-// 重新開始（輸入 2887）時已醒的神通帶著轉世，其餘歸零；轉世途中關掉或換語言也不會弄丟；舊存檔七道全有
+// 修到大乘期再重新開始（輸入 2887），已醒的神通帶著轉世，其餘歸零；還沒到大乘期就重新開始，神通一併散去（0.05.27）；轉世途中關掉或換語言也不會弄丟；舊存檔七道全有
 const fs=require('fs'),assert=require('assert');
 const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
 const KEY='wendao_dongfu_v1',RB=KEY+'_rb',ORD=['tl','lz','wq','sf','jm','lc','wk'];
@@ -33,11 +33,13 @@ function toHuashen(d){const S=d.S;S.realm=3;S.layer=10;S.qi=1e15;S.xp.meditate=1
  assert(p.includes('貪狼星主慾望')&&!p.includes('巨門星主')&&!p.includes('文曲星主')&&!p.includes('破軍星主'),'only 貪狼 shown');
  assert(p.includes('北斗七星')&&/1 \/ 7/.test(p)&&p.includes('此世已醒一星'),'count and next');
  go({a:'sh',i:'tl'});assert(S.sh.tl===1,'貪狼 works');go({a:'sh',i:'tl'});
- // 3. 重新開始（2887）＝轉世：神通帶著，其餘歸零；進洞府前關掉也不丟
- S.stones=999;S.xp.meditate=5;go({tab:'set'});assert(all(els).includes('轉世重修：已醒的神通（1 / 7）'),'settings says rebirth');
+ assert(p.includes('修到大乘期再轉世'),'page says 大乘期');
+ // 3. 大乘期重新開始（2887）＝轉世：神通帶著，其餘歸零；進洞府前關掉也不丟
+ go({tab:'set'});assert(all(els).includes('尚未修到大乘期：此時重新開始，已醒的神通（1 / 7）會一併散去'),'settings warns before 大乘');
+ S.realm=7;S.layer=1;S.stones=999;S.xp.meditate=5;go({tab:'set'});assert(all(els).includes('轉世重修：已醒的神通（1 / 7）'),'settings says rebirth');
  els.rstCode={value:'2887'};go({a:'reset'});
  assert(d.gate&&d.gate.k==='first','back to opening');assert.deepStrictEqual(d.S.so,['tl'],'arts kept');
- assert(d.S.realm===0&&d.S.stones===0&&!d.S.sa&&d.S.xp.meditate===0,'rest reset');assert(!(KEY in st)&&JSON.parse(st[RB])[0]==='tl','pending kept aside');
+ assert(d.S.realm===0&&d.S.stones===0&&!d.S.sa&&d.S.xp.meditate===0&&!d.S.ul.market,'rest reset');assert(!(KEY in st)&&JSON.parse(st[RB])[0]==='tl','pending kept aside');
  // reload while still on the opening page (closing the app, switching language)
  const r=load(st);assert(r.d.gate&&r.d.gate.k==='first'&&r.d.S.so.join()==='tl','reload keeps arts');
  r.go({a:'gEnter'});assert(JSON.parse(st[KEY]).so.join()==='tl'&&!(RB in st),'saved, pending cleared');
@@ -53,12 +55,18 @@ function toHuashen(d){const S=d.S;S.realm=3;S.layer=10;S.qi=1e15;S.xp.meditate=1
  r.go({tab:'meditate'});r.go({a:'sub',sk:'meditate',g:'神通'});const p=all(r.els);assert(p.includes('貪狼星主慾望')&&p.includes('破軍星主破耗')&&p.includes('七星俱醒'),'all shown');
  const n=r.d.normalize(Object.assign({},o,{so:['wk','tl','zz']}));assert.deepStrictEqual(n.so,['tl','wk'],'unknown keys dropped');
  r.go({tab:'set'});r.els.rstCode={value:'1234'};r.go({a:'reset'});assert(r.d.S.realm===1,'wrong code keeps the save');
- r.els.rstCode={value:'2887'};r.go({a:'reset'});assert.deepStrictEqual(r.d.S.so,ORD,'rebirth keeps all seven');
- assert(JSON.parse(st[KEY+'_bak']).some(b=>b.w==='rst'),'backup before reset');}
+ r.d.S.realm=7;r.els.rstCode={value:'2887'};r.go({a:'reset'});assert.deepStrictEqual(r.d.S.so,ORD,'rebirth at 大乘 keeps all seven');
+ assert(JSON.parse(st[KEY+'_bak']).some(b=>b.w==='rst'),'backup before reset');
+ // 還沒到大乘期就重新開始：神通一併散去，也不留到下一局
+ r.go({a:'gEnter'});r.d.S.realm=6;r.d.S.layer=10;r.go({tab:'set'});r.els.rstCode={value:'2887'};r.go({a:'reset'});
+ assert(!r.d.S.so.length&&!(RB in st),'reset below 大乘 loses the arts');const q=load(st);assert(!q.d.S.so.length,'still none after reload');}
 // 7. 開場頁的刪除視窗寫明轉世；沒有神通時照舊
-{const st={},{d,els,go}=load(st);go({a:'gEnter'});d.S.so=['tl','lz'];d.S.t=Date.now()-3*3600e3;st[KEY]=JSON.stringify(d.S);
+{const st={},{d,els,go}=load(st);go({a:'gEnter'});d.S.so=['tl','lz'];d.S.realm=7;d.S.sa=1;d.S.t=Date.now()-3*3600e3;st[KEY]=JSON.stringify(d.S);
  const r=load(st);assert(r.d.gate&&r.d.gate.k==='back','back gate');r.go({a:'gSheet',v:'rst'});assert(r.els.gate.innerHTML.includes('已醒的神通（2 / 7）帶著轉世'),'gate sheet says rebirth');
  r.els.grst={value:'2887'};r.go({a:'gReset'});assert.deepStrictEqual(r.d.S.so,['tl','lz'],'gate reset keeps arts');
+ {const st3={},a=load(st3);a.go({a:'gEnter'});a.d.S.so=['tl'];a.d.S.realm=5;a.d.S.sa=1;a.d.S.t=Date.now()-3*3600e3;st3[KEY]=JSON.stringify(a.d.S);const b=load(st3);b.go({a:'gSheet',v:'rst'});
+  assert(b.els.gate.innerHTML.includes('尚未修到大乘期：已醒的神通（1 / 7）會一併散去')&&!b.els.gate.innerHTML.includes('帶著轉世'),'gate sheet warns before 大乘');
+  b.els.grst={value:'2887'};b.go({a:'gReset'});assert(!b.d.S.so.length,'gate reset below 大乘 loses arts');}
  const st2={},a=load(st2);a.go({a:'gEnter'});a.d.S.t=Date.now()-3*3600e3;st2[KEY]=JSON.stringify(a.d.S);const b=load(st2);b.go({a:'gSheet',v:'rst'});
  assert(!b.els.gate.innerHTML.includes('帶著轉世'),'no arts: plain reset');b.els.grst={value:'2887'};b.go({a:'gReset'});assert(!(RB in st2)&&!b.d.S.so.length,'nothing carried');}
 console.log('rebirth ok');
