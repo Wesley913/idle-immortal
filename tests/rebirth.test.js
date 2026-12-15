@@ -1,0 +1,64 @@
+// 神通轉世（0.05.26）：新局沒有神通，神通分頁灰掉；每一世踏入化神期，依 貪狼→祿存→廉貞→破軍→巨門→文曲→武曲 醒一道；
+// 重新開始（輸入 2887）時已醒的神通帶著轉世，其餘歸零；轉世途中關掉或換語言也不會弄丟；舊存檔七道全有
+const fs=require('fs'),assert=require('assert');
+const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const KEY='wendao_dongfu_v1',RB=KEY+'_rb',ORD=['tl','lz','wq','sf','jm','lc','wk'];
+function load(store){
+  const els={};let clk;global.window={__TEST:1,addEventListener(){}};
+  global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
+  global.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
+  global.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};global.setInterval=()=>{};
+  eval(js);const d=window.__dbg;return {d,els,go:x=>clk({target:{closest:()=>({dataset:x})}})};
+}
+const all=els=>Object.values(els).map(e=>e.innerHTML).join('\n');
+// 把存檔推到元嬰期十層，突破進化神期
+function toHuashen(d){const S=d.S;S.realm=3;S.layer=10;S.qi=1e15;S.xp.meditate=1e9;S.xp.vit=1e9;S.hp=d.maxHp();d.mats();
+  const R=Math.random;Math.random=()=>0;d.breakthrough();Math.random=R;assert(S.realm===4,'reached 化神 '+S.realm);}
+// 1. 新局：沒有神通，分頁灰掉、點了只提示；開關與計量表都不動
+{const st={},{d,els,go}=load(st),S=d.S;go({a:'gEnter'});
+ assert.deepStrictEqual(S.so,[],'new game owns none');
+ go({tab:'meditate'});const h=all(els);
+ assert(/data-g="神通"[^>]*aria-disabled="true" data-why="神通：化神期覺醒"/.test(h),'tab grayed with 化神期覺醒');
+ go({a:'sub',sk:'meditate',g:'神通'});assert(!all(els).includes('貪狼星主慾望'),'cannot open the tab');
+ S.ul.market=1;S.ul.combat=1;for(const k of ['tl','jm','sf'])go({a:'sh',i:k});assert(!S.sh.tl&&!S.sh.jm&&!S.sh.sf,'switches stay off');
+ S.sh.tl=1;S.sh.sf=1;S.stones=1000;d.advance(3*3600000);assert(S.stones===1000&&!S.sh.lc&&!S.sh.wk,'nothing ticks before awakening');
+ assert(!d.sfOn||!d.sfOn(),'破軍 not on');S.sh.tl=0;S.sh.sf=0;
+ // 2. 煉氣～元嬰不覺醒；踏入化神期醒「貪狼」，日誌記一筆，只醒一次
+ S.realm=2;S.layer=10;S.qi=1e15;S.xp.meditate=1e9;S.hp=d.maxHp();d.mats();{const R=Math.random;Math.random=()=>0;d.breakthrough();Math.random=R;}
+ assert(S.realm===3&&!S.so.length,'元嬰 no art');
+ toHuashen(d);assert.deepStrictEqual(S.so,['tl'],'化神 wakes 貪狼');assert(S.sa===1,'this life used');
+ assert(S.log.some(e=>e.m==='元神初成，北斗應感，神通覺醒：貪狼'),'logged');
+ S.realm=3;S.layer=10;toHuashen(d);assert.deepStrictEqual(S.so,['tl'],'only one per life');
+ go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});const p=all(els);
+ assert(p.includes('貪狼星主慾望')&&!p.includes('巨門星主')&&!p.includes('文曲星主')&&!p.includes('破軍星主'),'only 貪狼 shown');
+ assert(p.includes('北斗七星')&&/1 \/ 7/.test(p)&&p.includes('此世已醒一星'),'count and next');
+ go({a:'sh',i:'tl'});assert(S.sh.tl===1,'貪狼 works');go({a:'sh',i:'tl'});
+ // 3. 重新開始（2887）＝轉世：神通帶著，其餘歸零；進洞府前關掉也不丟
+ S.stones=999;S.xp.meditate=5;go({tab:'set'});assert(all(els).includes('轉世重修：已醒的神通（1 / 7）'),'settings says rebirth');
+ els.rstCode={value:'2887'};go({a:'reset'});
+ assert(d.gate&&d.gate.k==='first','back to opening');assert.deepStrictEqual(d.S.so,['tl'],'arts kept');
+ assert(d.S.realm===0&&d.S.stones===0&&!d.S.sa&&d.S.xp.meditate===0,'rest reset');assert(!(KEY in st)&&JSON.parse(st[RB])[0]==='tl','pending kept aside');
+ // reload while still on the opening page (closing the app, switching language)
+ const r=load(st);assert(r.d.gate&&r.d.gate.k==='first'&&r.d.S.so.join()==='tl','reload keeps arts');
+ r.go({a:'gEnter'});assert(JSON.parse(st[KEY]).so.join()==='tl'&&!(RB in st),'saved, pending cleared');
+ // 4. 第二世：化神期醒「祿存」
+ toHuashen(r.d);assert.deepStrictEqual(r.d.S.so,['tl','lz'],'2nd life wakes 祿存');}
+// 5. 依序醒滿七道，第七道之後不再醒
+{const st={},{d,go}=load(st);go({a:'gEnter'});
+ for(let i=0;i<7;i++){toHuashen(d);assert.strictEqual(d.S.so[i],ORD[i],'order '+i);d.S.sa=0;}
+ toHuashen(d);assert.strictEqual(d.S.so.length,7,'stops at seven');}
+// 6. 舊存檔（沒有 so）七道全有、照常運作；重新開始也帶著七道
+{const st={},{d,els,go}=load(st);go({a:'gEnter'});const o=JSON.parse(JSON.stringify(d.S));delete o.so;delete o.sa;o.realm=1;o.t=Date.now();
+ st[KEY]=JSON.stringify(o);const r=load(st);r.go({a:'gEnter'});assert.deepStrictEqual(r.d.S.so,ORD,'old save owns all');
+ r.go({tab:'meditate'});r.go({a:'sub',sk:'meditate',g:'神通'});const p=all(r.els);assert(p.includes('貪狼星主慾望')&&p.includes('破軍星主破耗')&&p.includes('七星俱醒'),'all shown');
+ const n=r.d.normalize(Object.assign({},o,{so:['wk','tl','zz']}));assert.deepStrictEqual(n.so,['tl','wk'],'unknown keys dropped');
+ r.go({tab:'set'});r.els.rstCode={value:'1234'};r.go({a:'reset'});assert(r.d.S.realm===1,'wrong code keeps the save');
+ r.els.rstCode={value:'2887'};r.go({a:'reset'});assert.deepStrictEqual(r.d.S.so,ORD,'rebirth keeps all seven');
+ assert(JSON.parse(st[KEY+'_bak']).some(b=>b.w==='rst'),'backup before reset');}
+// 7. 開場頁的刪除視窗寫明轉世；沒有神通時照舊
+{const st={},{d,els,go}=load(st);go({a:'gEnter'});d.S.so=['tl','lz'];d.S.t=Date.now()-3*3600e3;st[KEY]=JSON.stringify(d.S);
+ const r=load(st);assert(r.d.gate&&r.d.gate.k==='back','back gate');r.go({a:'gSheet',v:'rst'});assert(r.els.gate.innerHTML.includes('已醒的神通（2 / 7）帶著轉世'),'gate sheet says rebirth');
+ r.els.grst={value:'2887'};r.go({a:'gReset'});assert.deepStrictEqual(r.d.S.so,['tl','lz'],'gate reset keeps arts');
+ const st2={},a=load(st2);a.go({a:'gEnter'});a.d.S.t=Date.now()-3*3600e3;st2[KEY]=JSON.stringify(a.d.S);const b=load(st2);b.go({a:'gSheet',v:'rst'});
+ assert(!b.els.gate.innerHTML.includes('帶著轉世'),'no arts: plain reset');b.els.grst={value:'2887'};b.go({a:'gReset'});assert(!(RB in st2)&&!b.d.S.so.length,'nothing carried');}
+console.log('rebirth ok');
