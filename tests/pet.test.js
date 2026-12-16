@@ -28,8 +28,8 @@ assert(d.ringCap()===cap0+5,'ring +5');assert(S.log.some(e=>e.m.includes('尋寶
 // one pet at a time: a second egg cannot hatch while the pet is kept
 S.inv.eg2=1;go({a:'hatch',i:'2'});assert(!S.pet.h,'one pet');
 go({tab:'home'});assert(els.panel.innerHTML.includes('先遺棄牠')&&!els.panel.innerHTML.includes('修行・靈寵')&&!els.panel.innerHTML.includes('遺棄靈寵'));
-// 0.05.31 the pet page lives in 洞府 now: dispatch, feeding and the pet card, no 修行 sub-tab
-assert(els.panel.innerHTML.includes('要遺棄請到「設定」')&&els.panel.innerHTML.includes('同步率')&&els.panel.innerHTML.includes('>餵食<'),'pet page in 洞府');
+// 0.05.31 the pet page lives in 洞府 now: dispatch, feeding and the pet card, no 修行 sub-tab; 0.05.32 the rules sit in the 習性 tab
+assert(!els.panel.innerHTML.includes('要遺棄請到「設定」'),'rules hidden by default');go({a:'ptab',i:'rule'});assert(els.panel.innerHTML.includes('要遺棄請到「設定」')&&els.panel.innerHTML.includes('同步率')&&els.panel.innerHTML.includes('>餵食<'),'pet page in 洞府');
 go({tab:'meditate'});assert(!els.panel.innerHTML.includes('data-g="靈寵"'),'no 靈寵 sub-tab');
 go({a:'sub',sk:'meditate',g:'靈寵'});assert(!els.panel.innerHTML.includes('要遺棄請到「設定」')&&els.panel.innerHTML.includes('data-g="修煉"'),'an old 靈寵 sub falls back to 修煉');
 // holding an egg: the market only buys it back, no eggs on sale

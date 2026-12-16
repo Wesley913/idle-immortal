@@ -23,7 +23,7 @@ S.pet.fz=Date.now()+12*H+6e4;const hb=S.inv.h1;go({a:'feed',i:'herb'});assert(S.
 S.pet.fz=Date.now()+11.9*H;S.inv.p1=1;go({a:'feed',i:'pill'});assert(near(full(),100),'capped at 100');
 // pet page: paw icon, 飽食度 and feed buttons
 S.pet.fz=Date.now()+H;go({tab:'home'});const h=els.panel.innerHTML;
-assert(h.includes('#i-pet')&&h.includes('飽食度')&&h.includes('data-a="feed" data-i="herb"')&&h.includes('靈草 +5')&&!h.includes('data-i="wpn"'),'pet page');
+assert(h.includes('#i-pet')&&h.includes('飽食度')&&h.includes('data-a="feed" data-i="herb"')&&h.includes('飽食 <i>+5</i>')&&!h.includes('data-i="wpn"'),'pet page');
 // only the three kinds on offer can be fed
 S.pet.fk={t:Date.now()+H,k:['food','fish','ore']};S.pet.fz=0;S.inv.h1=1;go({a:'feed',i:'herb'});assert(S.inv.h1===1,'herb not on offer');
 // on the hour the offer changes, like the market: three different kinds
