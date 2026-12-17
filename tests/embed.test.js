@@ -5,6 +5,9 @@ const css=html.split('<style>')[1].split('</style>')[0],js=html.split('<script>'
 assert(css.includes('html[data-embed]{height:100%;overflow:hidden}'),'embed: root viewport does not scroll');
 assert(/html\[data-embed\] body\{height:100%;overflow-y:auto/.test(css),'embed: body is the scroll container');
 assert(/@media\(max-height:600px\)\{html\[data-embed\] \.pin\{position:static\}\}/.test(css),'embed: short frame unpins the top');
+assert(css.includes('html[data-embed] .active canvas{width:min(clamp(154px,58vw,270px),calc(100vw - 176px))}'),'embed: portrait gives way in a narrow frame');
+assert(css.includes('html[data-embed] .id .grow{min-width:108px}')&&css.includes('html[data-embed] .vr{white-space:nowrap}'),'embed: right column keeps room, version stays on one line');
+assert(/\.active canvas\{display:block;width:clamp\(154px,58vw,270px\)/.test(css),'plain page portrait size unchanged');
 assert(!/^html,body\{[^}]*overflow/m.test(css),'plain page keeps normal document scroll');
 function run(top){
   const els={};const self={};global.window={__TEST:1,addEventListener(){},self,top:top?{}:self};
