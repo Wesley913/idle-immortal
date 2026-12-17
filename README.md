@@ -13,6 +13,10 @@
 
 https://wesley913.github.io/idle-immortal/
 
+## 支持作者
+
+遊戲免費。喜歡的話，可以到 Ko-fi 請作者喝杯咖啡：https://ko-fi.com/wesley999942
+
 ## 回饋
 
 請在本 repo 開 Issue，或使用遊戲內的回報連結。
