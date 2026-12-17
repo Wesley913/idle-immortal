@@ -20,4 +20,4 @@
 
 ## 回饋
 
-請在本 repo 開 Issue，或使用遊戲內的回報連結。
+到 itch.io 頁面留言：https://agscorp.itch.io/idle-immortal（遊戲內「設定」的「回報問題」卡片也會帶你過去）。也可以在本 repo 開 Issue。
