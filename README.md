@@ -11,7 +11,8 @@
 
 ## 遊玩
 
-https://wesley913.github.io/idle-immortal/
+- GitHub Pages：https://wesley913.github.io/idle-immortal/
+- itch.io：https://agscorp.itch.io/idle-immortal（存檔與 GitHub Pages 版分開，可用匯出／匯入搬移）
 
 ## 支持作者
 
