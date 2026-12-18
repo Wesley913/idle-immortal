@@ -73,7 +73,7 @@ html[data-theme=gray] .photo::after{transition:none}
 html[data-theme=gray] .photo .loc{background:#fff;color:#000;box-shadow:inset 0 0 0 1px #000}html[data-theme=gray] .photo .loc::before{color:#000}
 html[lang=en] .photo .loc{font-size:9px}.id .grow{display:flex;flex-direction:column;justify-content:space-between}
 .foot{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;row-gap:6px}.qt{display:flex;gap:6px;flex:none}
-.qb{border:0;background:var(--tint0);border-radius:12px;width:44px;height:40px;color:var(--ink2);display:flex;position:relative;align-items:center;justify-content:center}@keyframes breathe{50%{background:var(--accent);color:var(--card)}}.tag.breathe,.btn.breathe{animation:breathe 2.4s ease-in-out infinite}
+.qb{border:0;background:var(--tint0);border-radius:12px;width:44px;height:40px;color:var(--ink2);display:flex;position:relative;align-items:center;justify-content:center}@keyframes breathe{50%{background:var(--accent);color:var(--card)}}.tag.breathe,.btn.breathe,.go.breathe{animation:breathe 2.4s ease-in-out infinite}
 .qb .ic{margin:0}
 .sub{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--tint2)}
 .go{flex:none;width:38px;height:38px;margin-left:8px;border:0;border-radius:50%;background:var(--tint0);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}.go .ic{margin:0;width:22px;height:22px}
@@ -207,7 +207,7 @@ html[data-theme=gray] .wallet b .u.seal,html[data-theme=gray] .combo,html[data-t
 html[data-theme=gray] .qfx,html[data-theme=gray] .wallet b .u.seal,html[data-theme=gray] .toast .tt,html[data-theme=gray] .combo,html[data-theme=gray] .qhero b .cur{animation:none}html[data-theme=gray] .wallet b .u.seal{background:transparent;color:var(--act)}html[data-theme=gray] .wscan{display:none}
 html[data-theme=gray] .toast{background:#fff;color:#000;border-color:#000}html[data-theme=gray] .toast::before{color:#000}@media(prefers-reduced-motion:reduce){.qfx{animation:none;transform:translateY(-10px)}}
 @keyframes hitup{from{opacity:1;transform:translateY(0)}to{opacity:.15;transform:translateY(-10px)}}
-@media(prefers-reduced-motion:reduce){.bar.hp.low>i,.toast,.tag.breathe,.btn.breathe,.go.on,.wallet b.full{animation:none}.hit{animation:none}}
+@media(prefers-reduced-motion:reduce){.bar.hp.low>i,.toast,.tag.breathe,.btn.breathe,.go.breathe,.go.on,.wallet b.full{animation:none}.hit{animation:none}}
 html[data-theme=gray] .bar.hp.low>i,html[data-theme=gray] .toast,html[data-theme=gray] .wallet b.full,html[data-theme=gray] .btn.breathe,html[data-theme=gray] .tag.breathe,html[data-theme=gray] .go.on,html[data-theme=gray] .hit{animation:none}
 
 .btn{background:var(--tint);border:0;border-radius:10px;padding:8px 16px;min-height:48px;color:var(--ink)}
@@ -406,8 +406,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.41';
+const VERSION='0.05.42';
 const PATCH_NOTES=[
+  ['0.05.42','2026-12-18',['沒有在做任何事時，修行、採集、煉製等清單裡「現在就能開始、等級最高」的那一項，開始鈕會呼吸發光，提醒可以按；一開始行動就停']],
   ['0.05.41','2026-12-18',['修正：上一版之後，按行動卡右側的開始鈕可能沒反應（按下時被旁邊名稱的點擊範圍搶走），無法開始修行','按下按鈕時的變色改用淡淡一層，不再影響按鈕的位置與點擊','可展開的名稱恢復原本的點擊範圍（加大後會蓋到旁邊的按鈕）']],
   ['0.05.40','2026-12-18',['按鈕按下時會變色，手機上看得出有按到','快捷鈕、停止鈕、狀態標籤、可展開的名稱，可點範圍加大到手指好按的大小，外觀不變','一般按鈕稍微加高','儲物戒格子角標與小肖像的境界字稍微放大','手機瀏覽器上方的狀態列顏色會跟著主題變']],
   ['0.05.39','2026-12-18',['肖像下方的快捷鈕（角色、儲物戒、圖鑑、洞府）改成切換鈕：打開後再按一次，就回到原本的修行頁（或你剛才所在的分頁）','修行等行動卡右側的開始按鈕放大，更顯眼也更好按；按鈕跨在名稱和說明兩行旁邊，卡片沒有變高']],
@@ -3188,6 +3189,9 @@ const SUB_IC={'修煉':'i-meditate','煉體':'i-body','奇功':'i-qigong','治�
 const subIc=x=>SUB_IC[x]?'<svg class="ic" aria-hidden="true"><use href="#'+SUB_IC[x]+'"/></svg>':'';
 function tierTag(sk,a){return SK[sk].acts.filter(x=>x.grp===a.grp).length>1?'Tier '+tierN(sk,a)+' · ':'';}
 const CG={gather:1,craft:1};// 兩欄精簡卡的技能
+// idle hint: with nothing running, the highest-level action you can start right now breathes
+let hintA=null;
+const setHint=(sk,l)=>{hintA=S.act?null:l.filter(a=>!actLocked(sk,a)&&!(qiUse(sk,a)>S.qi)&&(!a.inp||hasInputs(a))).sort((x,y)=>y.lv-x.lv||y.id-x.id)[0]||null;};
 function actCard(sk,a){
   const locked=actLocked(sk,a);
   // a 修行手段 not yet reached shows only its name; tapping it tells what it needs
@@ -3228,10 +3232,10 @@ function actCard(sk,a){
     if(sk==='gather'&&bypOf(a))ci.push('伴生 '+(bypChance(a)*100).toFixed(1)+'%');
     if(isBrood(a))ci.push('族群 '+colN(a)+' / '+COL_MAX);
     const tn=tierTag(sk,a)?'T<span class="tw">ier </span>'+tierN(sk,a):'',hv=a.out&&ITEMS[a.out]?'持有 '+fmt(have(a.out)):'';
-    return '<div class="card cc'+(run?' run':'')+'"><h3><button class="nm cn" data-a="md" data-i="'+mk+'" aria-expanded="false" title="'+a.n+'">'+a.n+'</button>'+(tn?'<span class="tag num ck">'+tn+'</span>':'')+'<button class="go'+(run?' on':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button></h3>'
+    return '<div class="card cc'+(run?' run':'')+'"><h3><button class="nm cn" data-a="md" data-i="'+mk+'" aria-expanded="false" title="'+a.n+'">'+a.n+'</button>'+(tn?'<span class="tag num ck">'+tn+'</span>':'')+'<button class="go'+(run?' on':hintA===a?' breathe':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button></h3>'
       +(ci.length?'<p class="ci">'+ci.join('　')+'</p>':'')+('<p class="ch num"><span class="cr">R'+ml+'</span><span>'+hv+'</span></p>')+'</div>';
   }
-  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+(fold?' bg':'')+(CG[sk]?' wide':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span style="flex:1"></span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag">'+(LANG==='en'?tierTag(sk,a).replace('Tier ','T')+'R'+ml:tierTag(sk,a)+'Rank '+ml)+'</span><button class="go'+(run?' on':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
+  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+(fold?' bg':'')+(CG[sk]?' wide':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span style="flex:1"></span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag">'+(LANG==='en'?tierTag(sk,a).replace('Tier ','T')+'R'+ml:tierTag(sk,a)+'Rank '+ml)+'</span><button class="go'+(run?' on':hintA===a?' breathe':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
     +(med?'<p class="num'+(S.qi>=qiMax()?' full':'')+'"'+(S.qi>=qiMax()?' title="靈氣已滿，修行不再增加"':'')+'>'+bits.join('　')+extra+'</p>':'<p>'+(bits.join('　')||'')+extra+'</p>'+(fold?inp:''))+(fold&&!open?'':(fold?'':inp)+'<p class="num">需要'+SK[sk].n+' Lv '+a.lv+'　'+meta+'</p>'+ql+gdl+mast)
     +(fold?'</div>':'<div class="push">'+(locked?'<small>需要 '+(a.lv>lv(sk)?SK[sk].n+' Lv '+a.lv:'')+(a.lv>lv(sk)&&sk==='meditate'&&a.id>S.realm?'、':'')+(sk==='meditate'&&a.id>S.realm?REALMS[a.id]:'')+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>');
@@ -3297,12 +3301,12 @@ function skillPanel(sk){
   if(sk==='meditate'){
     // best step first; only the next locked step is shown as the goal
     const open=acts.filter(a=>!actLocked(sk,a)).reverse(),locked=acts.filter(a=>actLocked(sk,a));
-    acts=(locked.length?[locked[0]]:[]).concat(open);
+    acts=(locked.length?[locked[0]]:[]).concat(open);setHint(sk,open);
     h+=acts.map(a=>actCard(sk,a)).join('')+(locked.length>1?'<p class="wide" style="color:var(--ink2);font-size:13px">還有 '+(locked.length-1)+' 個修行手段未解鎖</p>':'')+'</div>';
     return h;
   }
   // unlocked recipes plus only the next locked one, so later items are not spoiled
-  const open=acts.filter(a=>a.lv<=lv(sk)),locked=acts.filter(a=>a.lv>lv(sk));
+  const open=acts.filter(a=>a.lv<=lv(sk)),locked=acts.filter(a=>a.lv>lv(sk));setHint(sk,open);
   h+=open.concat(locked.slice(0,1)).map(a=>actCard(sk,a)).join('')+moreLine(locked.length-1,'項目')+'</div>';
   return h;
 }
