@@ -33,7 +33,7 @@ body::before{content:'';position:fixed;left:0;right:0;bottom:0;height:34vh;point
 #app{position:relative}
 html,body{color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.6;font-weight:380;-webkit-text-size-adjust:100%}
 b,strong{font-weight:560}
-#app{max-width:980px;margin:0 auto;padding:0 16px 96px}
+#app{max-width:480px;margin:0 auto;padding:0 16px 96px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 small{color:var(--ink2)}
@@ -79,7 +79,7 @@ html[lang=en] .photo .loc{font-size:9px}.id .grow{display:flex;flex-direction:co
 .sub{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--tint2)}
 .go{flex:none;width:38px;height:38px;margin-left:8px;border:0;border-radius:50%;background:var(--tint0);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}.go .ic{margin:0;width:22px;height:22px}
 .go[aria-disabled=true]{opacity:.4;cursor:not-allowed}.go.on{background:var(--act);color:var(--on-act);animation:breathe2 2.4s ease-in-out infinite}@keyframes breathe2{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--act) 25%,transparent)}}.qb em{position:absolute;top:-4px;right:-2px;font-style:normal;font-size:10.5px;line-height:16px;min-width:16px;padding:0 3px;border-radius:999px;background:var(--accent);color:var(--card)}.qb.on{background:var(--act);color:var(--on-act)}
-.active canvas{display:block;width:clamp(154px,58vw,270px);height:auto;aspect-ratio:4/3;background:var(--track);border-radius:8px}@media(max-width:520px){.active .enl{grid-template-columns:1fr;gap:5px}.brand h1:not(.long):not(.xl){font-size:16px}}
+.active canvas{display:block;width:clamp(154px,58vw,270px);height:auto;aspect-ratio:4/3;background:var(--track);border-radius:8px}.active .enl{grid-template-columns:1fr;gap:5px}.brand h1:not(.long):not(.xl){font-size:16px}
 .enl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px}.en:first-child{grid-column:1/-1}
 /* 突破提示框：框和字是排好的圖（img/sg-*.png），當遮罩上色；動畫只動整張圖，放大縮小排列不變。平常灰「突破／否決」，可升層金色並閃爍（金光脈動、放大、亮光掃過），可突破紅黑閃、「突破」「承認」輪流蓋章 */
 .sig{position:relative;display:block;width:100%;max-width:150px;margin:2px 0 4px auto;aspect-ratio:120/44;padding:0;border:0;background:none;--c:var(--ink2);overflow:hidden}
@@ -127,7 +127,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--track)}h3+.mrow{border-top:0;margin-top:4px}.mi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.mi small{color:var(--ink2);font-size:12.5px}.ma{display:flex;gap:6px;flex:none}
 .frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--track);cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
-#toasts{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(360px,86vw);pointer-events:none}
+#toasts{position:fixed;right:max(12px,calc(50% - 228px));bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(360px,86vw);pointer-events:none}
 .toast{background:var(--ink);color:var(--card);padding:8px 14px;border-radius:999px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.18);animation:tin .25s ease-out,tout .4s ease-in 3.1s forwards}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}@keyframes tout{to{opacity:0;transform:translateY(-4px)}}
 .hit{display:inline-block;margin-left:6px;font-weight:600;color:var(--ink2);animation:hitup .7s ease-out forwards}.hit.crit{color:var(--warn);font-size:1.25em;font-weight:800}
@@ -222,7 +222,7 @@ button,[data-a]{-webkit-tap-highlight-color:transparent}:is(button,[data-a]):not
 .pips{flex:none;display:flex;gap:4px;padding:4px;border:0;background:none;cursor:pointer}.pips i{width:10px;height:20px;border-radius:3px;background:color-mix(in srgb,var(--ink2) 25%,transparent)}.pips i.on{background:var(--act)}.pips.arm{border-radius:8px;box-shadow:0 0 0 2px var(--act);background:color-mix(in srgb,var(--act) 12%,transparent)}.pips[aria-disabled=true]{cursor:not-allowed}html[data-theme=gray] .pips i{box-shadow:inset 0 0 0 1px #000;background:#fff}html[data-theme=gray] .pips i.on{background:#000}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.4;cursor:not-allowed}
 
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;background:var(--surface);box-shadow:0 -2px 10px rgba(0,0,0,.08);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#tabs{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;z-index:15;display:flex;background:var(--surface);box-shadow:0 -2px 10px rgba(0,0,0,.08);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 .nb{position:relative}.qb .ndot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--warn)}.nb .ndot{position:absolute;top:4px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--warn)}
 .nb{flex:1;min-width:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;min-height:52px}
 .nb .ic{margin:0;width:30px;height:30px}.nb.on{background:var(--act);color:var(--on-act)}
@@ -237,7 +237,6 @@ html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 .head h2{font-size:18px;font-weight:480;letter-spacing:.3px;margin:0}
 .skl{display:flex;align-items:center;gap:8px;margin:6px 2px 8px;font-size:13px;color:var(--ink2)}.skl h2{font:inherit;font-weight:500;margin:0;white-space:nowrap}.skl .bar{flex:1;height:4px;min-width:40px}.skl small{flex:none;font-size:12.5px}
 .grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
-@media(min-width:768px){.grid{grid-template-columns:1fr 1fr}}
 .card{background:var(--surface);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .card.run{background:var(--card)}
 .card.lock{opacity:.5}
@@ -290,7 +289,7 @@ html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 .stats.s3{grid-template-columns:repeat(3,minmax(0,1fr))}.stats.s3 b small{display:inline;font-size:12px;font-weight:400;margin-left:2px}.eqline{font-size:13px;color:var(--ink2);margin:6px 2px 0;display:flex;gap:14px;align-items:center}.eqline .eq{display:inline-flex;align-items:center;gap:3px;color:var(--ink)}.eqline .eq.off{opacity:.3}.eqline .ic{width:16px;height:16px}
 .stats b{font-size:16px;font-weight:520;font-variant-numeric:tabular-nums}
 .fight{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:520px){.fight{grid-template-columns:1fr}}
+.fight{grid-template-columns:1fr}
 
 .log{margin-top:20px}
 .log h4{margin:0 0 6px;font-size:13px;color:var(--ink2);font-weight:480}
@@ -407,8 +406,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.49';
+const VERSION='0.05.50';
 const PATCH_NOTES=[
+  ['0.05.50','2026-12-18',['電腦寬螢幕也鎖成手機寬度的直欄置中，版面不再跑掉']],
   ['0.05.49','2026-12-18',['修行頁的未解鎖修行手段只留下一個（寫著需要的條件），其餘先隱藏，不佔版面']],
   ['0.05.48','2026-12-18',['修正：在設定頁重新開始後，進入洞府時畫面停在下方，只看得到未解鎖的修行手段，找不到開始按鈕；現在進入時回到頁面最上方']],
   ['0.05.47','2026-12-18',['有神通時，重新開始一定要選「繼承神通」或「遺忘前程」（都要先輸入 2887）','繼承神通：前世帶來的神通一定帶得走；這一世新醒的要修到大乘期再重新開始才帶得走（卡片上寫明能帶走幾道）。遺忘前程：全部散去、完全從頭來過','沒有神通時照舊只有一個重置按鈕']],
