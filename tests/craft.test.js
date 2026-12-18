@@ -12,7 +12,7 @@ assert(S.act.sk==='craft'&&S.act.id===206&&d.SK.craft.acts.find(a=>a.id===206).o
 assert(S.log[0].m.includes('合併為「煉製」')&&S.up.craft===2);
 // one tab, two groups, no id collisions
 assert(els.tabs.innerHTML.includes('data-tab="craft"')&&!els.tabs.innerHTML.includes('煉丹')&&!els.tabs.innerHTML.includes('煉器'));
-go({tab:'craft'});const h=els.panel.innerHTML;assert(h.indexOf('data-g="丹藥"')<h.indexOf('data-g="武器" aria-pressed="true"')&&h.includes('data-id="206"')&&!h.includes('data-id="50"'),'groups');
+S.ul.combat=true;go({tab:'craft'});const h=els.panel.innerHTML;assert(h.indexOf('data-g="丹藥"')<h.indexOf('data-g="武器" aria-pressed="true"')&&h.includes('data-id="206"')&&!h.includes('data-id="50"'),'groups');
 const ids=d.SK.craft.acts.map(a=>a.id);assert(new Set(ids).size===ids.length&&ids.length===9+3+18+9+3+8+9+1,'unique ids');
 console.log('craft ok');
 // 釣魚 → 烹飪: fish cook into a healing dish that works as combat supply
