@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e3eae2">
 <title>數值修仙傳 Idle Immortal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,7 +120,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .tile[class*=k-]{background:color-mix(in srgb,var(--kc) 16%,var(--card))}html[data-theme=gray] .tile[class*=k-]{background:var(--card)}
 .tile.empty{background:color-mix(in srgb,var(--card) 45%,transparent);outline:1.5px dashed color-mix(in srgb,var(--ink2) 45%,transparent);outline-offset:-1.5px;cursor:default}
 .tile .tc{position:absolute;right:6px;top:4px;font-size:11.5px;color:var(--ink2)}
-.tile .bd{position:absolute;left:4px;top:4px;display:flex;gap:2px}.tile .bd b{font-size:10.5px;font-weight:600;padding:0 4px;border-radius:6px;background:var(--track);color:var(--ink)}
+.tile .bd{position:absolute;left:4px;top:4px;display:flex;gap:2px}.tile .bd b{font-size:11px;font-weight:600;padding:0 4px;border-radius:6px;background:var(--track);color:var(--ink)}
 .tile .bd b.hot{background:var(--accent);color:var(--card)}
 .chip.on{background:var(--act);color:#fff}button.chip{border:0;font:inherit;font-size:12.5px;color:inherit}button.chip.on{color:#fff}
 .mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--track)}h3+.mrow{border-top:0;margin-top:4px}.mi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.mi small{color:var(--ink2);font-size:12.5px}.ma{display:flex;gap:6px;flex:none}
@@ -209,7 +210,10 @@ html[data-theme=gray] .toast{background:#fff;color:#000;border-color:#000}html[d
 @media(prefers-reduced-motion:reduce){.bar.hp.low>i,.toast,.tag.breathe,.btn.breathe,.go.on,.wallet b.full{animation:none}.hit{animation:none}}
 html[data-theme=gray] .bar.hp.low>i,html[data-theme=gray] .toast,html[data-theme=gray] .wallet b.full,html[data-theme=gray] .btn.breathe,html[data-theme=gray] .tag.breathe,html[data-theme=gray] .go.on,html[data-theme=gray] .hit{animation:none}
 
-.btn{background:var(--tint);border:0;border-radius:10px;padding:8px 16px;min-height:44px;color:var(--ink)}
+.btn{background:var(--tint);border:0;border-radius:10px;padding:8px 16px;min-height:48px;color:var(--ink)}
+/* Material: pressed feedback + 48px hit area without changing what is drawn */
+button,[data-a]{-webkit-tap-highlight-color:transparent}:is(button,[data-a]):not(:disabled):active{filter:brightness(.9)}html[data-theme=cyber] :is(button,[data-a]):not(:disabled):active{filter:brightness(1.3)}
+.qb,.go,.tag,.nm{position:relative}.qb::after,.go::after,button.tag::after,.nm::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%);z-index:1}
 .btn:hover{background:var(--tint2)}
 .btn.pri{background:var(--act);color:var(--on-act);font-weight:500}
 .btn.stop{background:var(--warn-tint);color:var(--warn)}
@@ -332,7 +336,7 @@ html[data-theme=gray] .gterm i{animation:none}@media(prefers-reduced-motion:redu
 .gchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gchip{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--tint2);background:var(--card);color:var(--ink);font-size:14px;line-height:1.3}.gchip.on{border-color:var(--act);background:var(--act);color:var(--on-act)}
 .gprev{margin-top:16px;background:var(--surface);border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center}.gprev>div:last-child{min-width:0;display:flex;flex-direction:column}
 .gph{position:relative;flex:none;width:112px;height:84px;border-radius:10px;background:var(--tint)}.gph canvas{width:100%;height:100%}
-.gph .realm{position:absolute;left:4px;top:4px;margin:0;font-size:10px;writing-mode:vertical-rl;white-space:nowrap;padding:4px 1px;letter-spacing:.05em;line-height:1.35}html[lang=en] .gph .realm{font-size:8.5px;line-height:1.6;letter-spacing:0}
+.gph .realm{position:absolute;left:4px;top:4px;margin:0;font-size:11px;writing-mode:vertical-rl;white-space:nowrap;padding:4px 1px;letter-spacing:.05em;line-height:1.35}html[lang=en] .gph .realm{font-size:8.5px;line-height:1.6;letter-spacing:0}
 .gpt{font-family:var(--font-d);font-weight:600;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
 .gdone{align-items:center;text-align:center;padding-top:72px}.gdone h2{font-size:24px;margin-top:16px}.gdone .realm{margin-top:10px}
 .ghero{position:relative;min-height:236px}.ghero img{position:absolute;right:-12px;top:-8px;width:183px;height:244px;object-fit:contain;object-position:right top}
@@ -402,8 +406,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.39';
+const VERSION='0.05.40';
 const PATCH_NOTES=[
+  ['0.05.40','2026-12-18',['按鈕按下時會變色，手機上看得出有按到','快捷鈕、停止鈕、狀態標籤、可展開的名稱，可點範圍加大到手指好按的大小，外觀不變','一般按鈕稍微加高','儲物戒格子角標與小肖像的境界字稍微放大','手機瀏覽器上方的狀態列顏色會跟著主題變']],
   ['0.05.39','2026-12-18',['肖像下方的快捷鈕（角色、儲物戒、圖鑑、洞府）改成切換鈕：打開後再按一次，就回到原本的修行頁（或你剛才所在的分頁）','修行等行動卡右側的開始按鈕放大，更顯眼也更好按；按鈕跨在名稱和說明兩行旁邊，卡片沒有變高']],
   ['0.05.38','2026-12-18',['在 itch.io 內嵌遊玩時，採集、煉製的兩欄小卡片名稱不再被擠成一條細縫；右上的「Tier 1」在窄畫面縮寫成「T1」，空出位置給名稱']],
   ['0.05.37','2026-12-17',['在 itch.io 內嵌遊玩時，頂部右邊的「天道版本」和遊戲名稱不再被擠成直排；肖像在窄畫面會稍微縮小，讓出位置，下方也不會多出一大塊空白']],
@@ -1088,7 +1093,7 @@ if(LANG==='en'&&typeof Element!=='undefined'){const D=Object.getOwnPropertyDescr
   Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){return D.get.call(this)},set(v){D.set.call(this,trEN(v))}});document.documentElement.lang='en';
   $('tabs').setAttribute('aria-label','Pages');document.querySelector('footer').textContent='By Wesley';}
 let theme=(()=>{try{return localStorage.getItem(TKEY)}catch(e){}})();if(!THEMES.some(t=>t[0]===theme))theme='shan';
-const applyTheme=()=>{document.documentElement&&(document.documentElement.dataset.theme=theme);};applyTheme();
+const applyTheme=()=>{document.documentElement&&(document.documentElement.dataset.theme=theme);const m=document.querySelector&&document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',{cyber:'#0b0e1c',gray:'#ffffff'}[theme]||'#e3eae2');};applyTheme();
 // embedded in another page's iframe (itch.io): the iframe often can't scroll, so let body scroll instead (CSS html[data-embed])
 if(document.documentElement){let em=1;try{em=window.self!==window.top;}catch(e){}if(em)document.documentElement.dataset.embed='1';}
 const ic=k=>'<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>',icf=k=>'<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#f-oct"/><use href="#i-'+k+'" x="15" y="15" width="34" height="34"/></svg>';
