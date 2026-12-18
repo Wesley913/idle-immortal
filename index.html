@@ -407,8 +407,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.47';
+const VERSION='0.05.48';
 const PATCH_NOTES=[
+  ['0.05.48','2026-12-18',['修正：在設定頁重新開始後，進入洞府時畫面停在下方，只看得到未解鎖的修行手段，找不到開始按鈕；現在進入時回到頁面最上方']],
   ['0.05.47','2026-12-18',['有神通時，重新開始一定要選「繼承神通」或「遺忘前程」（都要先輸入 2887）','繼承神通：前世帶來的神通一定帶得走；這一世新醒的要修到大乘期再重新開始才帶得走（卡片上寫明能帶走幾道）。遺忘前程：全部散去、完全從頭來過','沒有神通時照舊只有一個重置按鈕']],
   ['0.05.46','2026-12-18',['突破面板的每項材料都寫出取得方式（採集／煉製哪一項、哪個歷練區或首領、坊市），不夠的材料旁有「前往」按鈕直接跳到該分頁；還沒開放的分頁會說明','道具說明的「取得」補上首領掉落']],
   ['0.05.45','2026-12-18',['未解鎖的修行手段全部列出，卡片上直接寫需要的境界或修行等級，點了也會說明','神通分頁還沒覺醒時標著「化神期」，點了說明踏入化神期覺醒第一道','奇功：閒置領悟「神遊」從 1 小時縮短為 10 分鐘，說明寫清楚條件並顯示目前閒置了幾分鐘','儲物戒空著時說明道具從哪裡來；採集還沒開放時寫出開放條件']],
@@ -4071,7 +4072,7 @@ function gateClick(d){
       try{const o=decode(v);if(!o||typeof o!=='object'||!o.xp)throw 0;S=normalize(o);S.hp=Math.min(S.hp||maxHp(),maxHp());gate=null;save();docTitle();L('匯入成功','good');}
       catch(err){gate.err=true;}
       break;}
-    case 'gEnter':gate=null;save();keepAsk();break;
+    case 'gEnter':gate=null;save();keepAsk();if(window.scrollTo)scrollTo(0,0);break;// the page may still be scrolled from the 設定 page
     case 'gMore':gate.all=!gate.all;break;
     case 'gSheet':gate.sh=d.v;gate.copied=false;gate.rstErr=false;break;
     case 'gCopy':{const ta=$('gexp'),txt=encode();try{navigator.clipboard.writeText(txt).then(()=>{if(gate){gate.copied=true;renderGate();}},()=>{if(ta&&ta.select)ta.select();});}catch(err){if(ta&&ta.select)ta.select();}return;}
