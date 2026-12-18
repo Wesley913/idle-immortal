@@ -407,8 +407,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.48';
+const VERSION='0.05.49';
 const PATCH_NOTES=[
+  ['0.05.49','2026-12-18',['修行頁的未解鎖修行手段只留下一個（寫著需要的條件），其餘先隱藏，不佔版面']],
   ['0.05.48','2026-12-18',['修正：在設定頁重新開始後，進入洞府時畫面停在下方，只看得到未解鎖的修行手段，找不到開始按鈕；現在進入時回到頁面最上方']],
   ['0.05.47','2026-12-18',['有神通時，重新開始一定要選「繼承神通」或「遺忘前程」（都要先輸入 2887）','繼承神通：前世帶來的神通一定帶得走；這一世新醒的要修到大乘期再重新開始才帶得走（卡片上寫明能帶走幾道）。遺忘前程：全部散去、完全從頭來過','沒有神通時照舊只有一個重置按鈕']],
   ['0.05.46','2026-12-18',['突破面板的每項材料都寫出取得方式（採集／煉製哪一項、哪個歷練區或首領、坊市），不夠的材料旁有「前往」按鈕直接跳到該分頁；還沒開放的分頁會說明','道具說明的「取得」補上首領掉落']],
@@ -3312,7 +3313,7 @@ function skillPanel(sk){
   if(sk==='meditate'){
     // best step first; only the next locked step is shown as the goal
     const open=acts.filter(a=>!actLocked(sk,a)).reverse(),locked=acts.filter(a=>actLocked(sk,a));
-    acts=(locked.length?[locked[0]]:[]).concat(open,locked.slice(1));setHint(sk,open);
+    acts=(locked.length?[locked[0]]:[]).concat(open);setHint(sk,open);// only the next locked step shows; the rest stay hidden to save space
     h+=acts.map(a=>actCard(sk,a)).join('')+'</div>';
     return h;
   }
