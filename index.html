@@ -73,7 +73,11 @@ html[data-theme=gray] .photo::after{transition:none}
 html[data-theme=gray] .photo .loc{background:#fff;color:#000;box-shadow:inset 0 0 0 1px #000}html[data-theme=gray] .photo .loc::before{color:#000}
 html[lang=en] .photo .loc{font-size:9px}.id .grow{display:flex;flex-direction:column;justify-content:space-between}
 .foot{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;row-gap:6px}.qt{display:flex;gap:6px;flex:none}
-.qb{border:0;background:var(--tint0);border-radius:12px;width:44px;height:40px;color:var(--ink2);display:flex;position:relative;align-items:center;justify-content:center}@keyframes breathe{50%{background:var(--accent);color:var(--card)}}.nxu{margin:0;font-size:13px;color:var(--ink2)}.bmr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}.bmr p{margin:0}.bmr small{color:var(--ink2);font-size:12px}.bmr .btn{flex:none}.lkw{font-size:12px;font-weight:400;color:var(--ink2);margin:0}.subs .lkw{margin-left:4px}
+.qb{border:0;background:var(--tint0);border-radius:12px;width:44px;height:40px;color:var(--ink2);display:flex;position:relative;align-items:center;justify-content:center}@keyframes breathe{50%{background:var(--accent);color:var(--card)}}.nxu{margin:0;font-size:13px;color:var(--ink2)}
+/* 資源不足：收合時紅底呼吸＋每 3 秒輕晃一下，提醒點開看缺什麼 */
+.card .nm.lack{padding:2px 10px;border-radius:999px;background:var(--warn-tint);color:var(--warn);font-weight:600}.card .nm.lack.on{animation:lackP 1.6s ease-in-out infinite,lackS 3s ease-in-out infinite}
+@keyframes lackP{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--warn) 25%,transparent)}}@keyframes lackS{0%,86%,100%{transform:none}89%{transform:translateX(-3px)}92%{transform:translateX(3px)}95%{transform:translateX(-2px)}}
+html[data-theme=gray] .card .nm.lack.on{animation:none}@media(prefers-reduced-motion:reduce){.card .nm.lack.on{animation:none}}.bmr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}.bmr p{margin:0}.bmr small{color:var(--ink2);font-size:12px}.bmr .btn{flex:none}.go2{white-space:nowrap}.bmr .go2{min-height:40px;padding:6px 12px}.lkw{font-size:12px;font-weight:400;color:var(--ink2);margin:0}.subs .lkw{margin-left:4px}
 .tag.breathe,.btn.breathe,.go.breathe{animation:breathe 2.4s ease-in-out infinite}
 .qb .ic{margin:0}
 .sub{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--tint2)}
@@ -406,8 +410,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.52';
+const VERSION='0.05.53';
 const PATCH_NOTES=[
+  ['0.05.53','2026-12-19',['突破卡的「資源不足」改成紅底標籤，收合時會呼吸發光、每隔幾秒輕晃一下，提醒點開看缺哪些材料；灰階主題與減少動態時不動','突破材料旁的「前往」改成醒目的實心按鈕，直接寫要去哪（例如「前往採集 ›」）','點開道具說明，也有「前往」按鈕跳到能取得它的分頁']],
   ['0.05.52','2026-12-18',['設定頁的主題改成和開場頁一樣的三個按鈕（山水、賽博、灰階），點哪個就換成哪個，不必輪流切換']],
   ['0.05.51','2026-12-18',['開場頁可以直接選顏色主題（山水、賽博、灰階），之後也能在設定頁切換']],
   ['0.05.50','2026-12-18',['電腦寬螢幕也鎖成手機寬度的直欄置中，版面不再跑掉']],
@@ -3266,13 +3271,13 @@ function realmCard(){
   const c=breakCost(),req=BREQ[S.realm],ok=S.qi>=c&&lv('meditate')>=req&&hasMat(),ch=breakChance();
   // 天劫 risk: 0 safe (生命 ≥ 1.5× the expected loss), 1 tight, 2 likely to fall
   const tp=S.realm>=1?tribPreview():null,rk=tp?(S.hp>=tp.hp*1.5?0:S.hp>tp.hp?1:2):-1;
-  const sub=(rk>=0?'<span class="tag rk'+rk+'">'+(LANG==='en'?'Trial: ':'天劫・')+['安全','驚險','危險'][rk]+'</span>':'')+(lv('meditate')<req?'<span class="short num">修行 Lv '+lv('meditate')+' / '+req+'</span>':!hasMat()?'<button class="nm short" data-a="brk" aria-label="突破資源不足，展開看缺哪些">資源不足</button>':'');
+  const sub=(rk>=0?'<span class="tag rk'+rk+'">'+(LANG==='en'?'Trial: ':'天劫・')+['安全','驚險','危險'][rk]+'</span>':'')+(lv('meditate')<req?'<span class="short num">修行 Lv '+lv('meditate')+' / '+req+'</span>':!hasMat()?'<button class="nm short lack'+(brkOpen?'':' on')+'" data-a="brk" aria-label="突破資源不足，展開看缺哪些">資源不足'+(brkOpen?'':' ▸')+'</button>':'');
   return '<div class="card wide lvc'+(rk>=0?' rk'+rk:'')+'" id="brkcard"><h3><button class="nm" data-a="brk" aria-expanded="'+brkOpen+'">'+(LANG==='en'?'Ascend to '+REALMS[S.realm+1]:'突破　'+REALMS[S.realm]+' → '+REALMS[S.realm+1])+(brkOpen?' ▴':' ▾')+'</button><span class="tag num'+(ok?' breathe" style="animation-delay:-'+Date.now()%2400+'ms':'')+'">'+(LANG==='en'?'':'成功率 ')+Math.max(0,ch)+'%</span></h3>'
     +'<div class="bq"><div class="bar qi"><i data-k="q" style="width:'+Math.min(100,S.qi/c*100)+'%"></i></div><span class="lvq">靈氣 '+fmt(S.qi)+' / '+fmt(c)+'</span></div>'
     +(sub||over?'<div class="bx">'+sub+'<span class="sp"></span>'+over+'</div>':'')
-    +(brkOpen?'<p class="num">突破資源（每次嘗試消耗）：</p>'+Object.entries(breakMat(S.realm)).map(([k,n])=>{const h=have(k),src=itemSrc(k),go=src.find(x=>x[1]&&isOpen(x[1]))||src[0];
+    +(brkOpen?'<p class="num">突破資源（每次嘗試消耗）：</p>'+Object.entries(breakMat(S.realm)).map(([k,n])=>{const h=have(k),src=itemSrc(k);
       return '<div class="bmr"><p><button class="nm" data-a="info" data-i="'+k+'">'+ITEMS[k].n+'</button> <span class="num'+(h>=n?'':' short')+'">'+fmt(h)+' / '+n+'</span><br><small>取得：'+src.slice(0,3).map(x=>x[0]).join('、')+'</small></p>'
-        +(h>=n||!go||!go[1]?'':isOpen(go[1])?'<button class="btn sm" data-tab="'+go[1]+'" aria-label="前往'+TABS.find(t=>t[0]===go[1])[1]+'">前往</button>':'<button class="btn sm" data-a="need" '+off(TABS.find(t=>t[0]===go[1])[1]+'尚未開放')+'>前往</button>')+'</div>';}).join('')
+        +(h>=n?'':goBtn(k))+'</div>';}).join('')
     +(S.realm>=1?(()=>{const t=tribPreview();return '<p class="num">天劫：'+t.n+' 道天雷，每道約 '+Math.round(tribHit())+' 生命、'+fmt(tribQi())+' 靈氣'+(tribRes()?'（法寶減免 '+Math.round(tribRes()*100)+'%）':'')+'；突破後剩餘靈氣可護體 '+t.sh+' 道（生命傷害減半）。預計損失生命約 '+t.hp+'，目前 '+Math.floor(S.hp)+'，'+(S.hp>t.hp?'預計扛得過':'<span class="short">可能扛不過</span>')+'</p>';})():'')
     +(S.layer<LMAX?'<p>壓境：十層後可再修到十三層，每層靈氣加倍：突破成功率 +5%、靈氣上限提高，不加屬性。</p>':'')
     +effP('成功：進入'+REALMS[S.realm+1]+'，生命回滿・失敗：生命剩 30%、氣精神歸零・資源不論成敗都會用掉')+'<p class="lore">成功率 50%，修行每高出需求 1 級 +1%（最高 90%）；壓境每層 +5%'+(bpItem(S.realm)?'；服用'+ITEMS[bpItem(S.realm)].n+'再 +20%':'')+'。成功：踏入下一境界一層，回復全部生命；築基期起每次突破都必遭天劫（不能閃避或服丹）：每道雷扣生命與靈氣，靈氣夠時生命傷害減半，法寶與功底可減輕；扛過才擲成功率，扛不過修為跌落三層。突破資源不論成敗都會消耗。失敗：靈氣照扣，生命降至 30%，層數保留。任何突破失敗都會讓氣精神歸零（疲憊、恍神、神識受損）。</p>'
@@ -3439,6 +3444,9 @@ function itemSrc(id){
   if(it.k==='egg')src.push(['仙緣（金丹期六層起）','market'],['坊市（'+fmt(PET_BUY)+' 靈石）','market']);
   if(it.q)src.push(['煉製「'+ITEMS[it.base].n+'」時有機率煉出'+QN[it.q]+'（效果 ×'+QM[it.q]+'）','craft']);
   return src;}
+// 「前往」：跳到第一個已開放的取得來源分頁（關掉道具視窗）；來源分頁還沒開放就說明
+function goBtn(id){const src=itemSrc(id),g=src.find(x=>x[1]&&isOpen(x[1]))||src.find(x=>x[1]);if(!g)return '';const nm=TABS.find(t=>t[0]===g[1])[1];
+  return isOpen(g[1])?'<button class="btn pri go2" data-a="goTab" data-v="'+g[1]+'">前往'+nm+' ›</button>':'<button class="btn go2" data-a="need" '+off(nm+'尚未開放')+'>前往'+nm+'</button>';}
 function itemInfo(id){
   const it=ITEMS[id],src=itemSrc(id).map(x=>x[0]),uses=[];
   for(const k in SK)for(const a of SK[k].acts)if(a.inp&&a.inp[id])uses.push(NAME[k]+'「'+a.n+'」需 ×'+a.inp[id]);
@@ -3449,6 +3457,7 @@ function itemInfo(id){
   const li=[['分類',KIND_NAME[it.k]],['用途',(id==='cb'?'煮咖啡的材料':it.d?it.d+'。'+USE[it.k]:USE[it.k])+(stat?'：'+stat:'')],realms&&['適用',realms+'突破'],
     uses.length&&['可製作',uses.join('、')],src.length&&['取得',src.join('、')],['售價',it.p+' 靈石　持有 '+fmt(S.inv[id]||0)]].filter(Boolean);
   const n=S.inv[id]||0,bd=isOpen('market')&&bidOf(id),A=[];infoId=id;
+  {const g=goBtn(id);if(g)A.push(g);}
   if(n){if(it.k==='wpn'||it.k==='arm'||it.k==='trs')A.push('<button class="btn pri" data-a="equip" data-i="'+id+'">裝備</button>');
     if(it.k==='pill')A.push('<button class="btn pri" data-a="eat" data-i="'+id+'" '+(S.hp>=maxHp()&&!it.buff&&!it.qiNow?off('生命已滿'):'')+'>服用</button>');
     if(it.en)A.push('<button class="btn pri" data-a="use" data-i="'+id+'">'+(it.k==='drink'?'飲用':'服用')+'</button>');
@@ -4170,6 +4179,7 @@ document.addEventListener('click',function(e){
       try{const o=decode($('imp').value);if(!o||typeof o!=='object'||!o.xp)throw 0;const n=normalize(o);bakPush(JSON.stringify(S),'imp');S=n;S.hp=Math.min(S.hp||maxHp(),maxHp());save();L('匯入成功','good');}
       catch(err){L('存檔文字無法辨識，請確認完整貼上','bad');}
       break;}
+    case 'goTab':$('modal').innerHTML='';infoId=null;if(isOpen(d.v)){tab=d.v;if(!INFO_TABS.includes(tab))mainTab=tab;ptab=null;if(window.scrollTo)scrollTo(0,0);}break;
     case 'reset':
       if(rstOk('rstCode'))resetToGate(d.v==='drop');else confirmReset=true;
       break;
