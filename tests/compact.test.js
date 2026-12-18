@@ -17,7 +17,7 @@ assert(!card.includes('×23'),'no ×N badge');
 assert(/class="card cc lock"><h3><span class="cn">[^<]+<\/span><span class="tag">Lv \d+<\/span>/.test(h),'next locked item stays compact with its level');
 // 點名稱展開：完整卡跨兩欄
 const mk=card.match(/data-i="([^"]+)"/)[1];go({a:'md',i:mk});h=els.panel.innerHTML;
-assert(h.includes('<div class="card  wide">')||/<div class="card (run)? ?wide">/.test(h),'open card spans both columns');
+assert(/<div class="card (run)? ?(bg )?wide">/.test(h)||/<div class="card (run)? ?( bg)? wide">/.test(h),'open card spans both columns');
 assert(h.includes('精通 Rank'),'open card shows full mastery details');
 go({a:'md',i:mk});
 // 煉製：材料列在卡上，不足標紅
