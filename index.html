@@ -312,7 +312,7 @@ html[data-theme=cyber] #gate{background-image:linear-gradient(rgba(0,216,240,.05
 .gt{position:relative;max-width:440px;min-height:100%;margin:0 auto;padding:0 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;box-sizing:border-box}
 .gt.back{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .gt-bar{display:flex;align-items:center;justify-content:space-between;min-height:56px}
-.gt-lang{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--tint)}.gt-lang button{border:0;border-radius:999px;min-width:44px;height:32px;font-size:13px;background:none;color:var(--ink2)}.gt-lang button[aria-pressed=true]{background:var(--act);color:var(--on-act);font-weight:600}
+.gt-lang{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--tint)}.gt-th{margin:12px auto 0;width:max-content}.gt-lang button{border:0;border-radius:999px;min-width:44px;height:32px;font-size:13px;background:none;color:var(--ink2)}.gt-lang button[aria-pressed=true]{background:var(--act);color:var(--on-act);font-weight:600}
 .gt h1{font-family:var(--font-d);font-weight:600;font-size:40px;line-height:1.25;letter-spacing:.12em;margin:24px 0 0;text-align:center}
 .gt h2{font-family:var(--font-d);font-weight:600;font-size:28px;line-height:1.3;margin:8px 0 0}
 .gt h3{font-family:var(--font-d);font-weight:600;font-size:17px;margin:0}
@@ -406,8 +406,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.50';
+const VERSION='0.05.51';
 const PATCH_NOTES=[
+  ['0.05.51','2026-12-18',['開場頁可以直接選顏色主題（山水、賽博、灰階），之後也能在設定頁切換']],
   ['0.05.50','2026-12-18',['電腦寬螢幕也鎖成手機寬度的直欄置中，版面不再跑掉']],
   ['0.05.49','2026-12-18',['修行頁的未解鎖修行手段只留下一個（寫著需要的條件），其餘先隱藏，不佔版面']],
   ['0.05.48','2026-12-18',['修正：在設定頁重新開始後，進入洞府時畫面停在下方，只看得到未解鎖的修行手段，找不到開始按鈕；現在進入時回到頁面最上方']],
@@ -3988,7 +3989,7 @@ function renderGate(){
       h='<div class="gt">'+bar(ver)+'<h1>'+(en?'Idle Immortal':'數值修仙傳')+'</h1><p class="gsub" data-raw>'+(en?'數值修仙傳':'IDLE IMMORTAL')+'</p>'
         +'<div class="gscene"><canvas class="gsil" id="gsil" width="384" height="288" role="img" aria-label="主角站在洞府裡"></canvas><button class="garr l" data-a="gHero" data-v="-1" aria-label="上一位">‹</button><button class="garr r" data-a="gHero" data-v="1" aria-label="下一位">›</button></div>'
         +'<p class="gterm" id="gterm">'+gHeroTerm()+'</p><div class="gdots" id="gdots">'+gHeroDots()+'</div><p class="gline" id="ghl">'+HEROES[HERO()].l+'</p><div class="ggrow"></div>'
-        +'<div class="gact"><button class="gbtn" data-a="gStep" data-v="name">踏入仙途</button><button class="glk" data-a="gStep" data-v="imp">已有存檔？匯入進度</button>'+(bakList().length?'<button class="glk" data-a="gStep" data-v="bak">從備份還原</button>':'')+'<p class="gnote">進度只存在這台裝置的瀏覽器</p></div></div>';
+        +'<div class="gact"><button class="gbtn" data-a="gStep" data-v="name">踏入仙途</button><button class="glk" data-a="gStep" data-v="imp">已有存檔？匯入進度</button>'+(bakList().length?'<button class="glk" data-a="gStep" data-v="bak">從備份還原</button>':'')+'<p class="gnote">進度只存在這台裝置的瀏覽器</p><div class="gt-lang gt-th" role="group" aria-label="主題">'+THEMES.map(t=>'<button data-a="gTheme" data-v="'+t[0]+'" aria-pressed="'+(theme===t[0])+'">'+t[1]+'</button>').join('')+'</div></div></div>';
       if(gate.st==='imp')h+='<div class="gshade" data-a="gStep" data-v="intro"></div><div class="gsheet" role="dialog" aria-modal="true" aria-labelledby="gimpH"><h3 id="gimpH">匯入存檔</h3><p>在舊裝置打開「設定」，複製存檔文字後貼到這裡。</p><label for="gimp">存檔文字</label><textarea id="gimp" placeholder="貼上存檔文字">'+esc(gate.txt||'')+'</textarea>'
         +(gate.err?'<p class="gerr" role="alert">存檔文字無法辨識，請確認完整貼上</p>':'')+'<div class="grow2"><button class="btn" data-a="gStep" data-v="intro">取消</button><button class="btn pri" data-a="gImport">匯入</button></div></div>';
       if(gate.st==='bak')h+='<div class="gshade" data-a="gStep" data-v="intro"></div><div class="gsheet" role="dialog" aria-modal="true" aria-labelledby="gbakH"><h3 id="gbakH">從備份還原</h3><p>這台裝置上留著的備份，選一份接著玩。</p>'+bakRows(false)
@@ -4062,6 +4063,7 @@ function gNameLive(){
 }
 function gateClick(d){
   switch(d.a){
+    case 'gTheme':if(THEMES.some(t=>t[0]===d.v)){theme=d.v;applyTheme();try{localStorage.setItem(TKEY,theme);}catch(e){}}break;
     case 'gLang':if(d.v===LANG)return;gNickIn();if(gate.st==='imp')gate.st='intro';gate.sh='';
       try{sessionStorage.setItem(GKEY,JSON.stringify(gate));localStorage.setItem(LKEY,d.v);}catch(e){}save();location.reload();return;
     case 'gStep':if(gate.st==='name')gNickIn();if(gate.st==='imp'&&$('gimp'))gate.txt=$('gimp').value;gate.st=d.v;gate.err=false;break;
