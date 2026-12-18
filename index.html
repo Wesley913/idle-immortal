@@ -410,8 +410,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.55';
+const VERSION='0.05.56';
 const PATCH_NOTES=[
+  ['0.05.56','2026-12-19',['煉氣期升到 4～10 層的靈氣需求降 20%，第一個小時更快開放煉製、坊市，也比較有機會摸到第一次突破']],
   ['0.05.55','2026-12-19',['「前往」會直接切到對的子分頁（例如凡鐵礦 → 採集的挖礦），並捲到那一項、外框閃一下提示']],
   ['0.05.54','2026-12-19',['沒有天劫的突破（煉氣期）失敗時也有專屬動畫：靈氣往身上旋聚、衝關時紅光一閃、靈氣四散、頭上冒星星，再跳出結果；可按略過']],
   ['0.05.53','2026-12-19',['突破卡的「資源不足」改成紅底標籤，收合時會呼吸發光、每隔幾秒輕晃一下，提醒點開看缺哪些材料；灰階主題與減少動態時不動','突破材料旁的「前往」改成醒目的實心按鈕，直接寫要去哪（例如「前往採集 ›」）','點開道具說明，也有「前往」按鈕跳到能取得它的分頁']],
@@ -1127,7 +1128,7 @@ const lv=s=>levelOf(S.xp[s]);
 // 升層 layers 1–9: 90% of the base 靈氣上限 (realm and layer only, no bonuses; low 神識 can leave it out of reach until 神識 recovers)
 // 壓境: 95% of the current 靈氣上限 without the 洞府 bonus
 const baseQiMax=()=>BCOST[S.realm]*(0.1+0.03*S.layer);
-const LMAX=13, layerCost=()=>Math.round(S.layer<10?baseQiMax()*0.9:qiMax()/(1+0.05*(S.dt||0))*0.95), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
+const LMAX=13, layerCost=()=>Math.round(S.layer<10?baseQiMax()*(S.realm===0&&S.layer>=3?0.72:0.9):qiMax()/(1+0.05*(S.dt||0))*0.95), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
 // 靈氣 is spent by every 採集／煉製 action (about 1/12 of a same-tier 修行 gain); short of it, the action usually fails
 const QI_USE=[1,4,15,36,90,210,440,800,1300];
 const tierOf=a=>LV.filter(l=>l<=a.lv).length-1;

@@ -8,7 +8,7 @@ const d=window.__dbg,S=()=>d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 assert(S().layer===1&&els.seal.innerHTML.includes('築基期 一層'),'old save layer 1');
 // manual layers: qi alone never raises a layer; each 升層 is a press costing 90% of the base 靈氣上限 (no bonuses)
 S().realm=0;S().layer=1;S().qi=0;d.advance(500);assert(S().layer===1,'no auto layer');
-for(let i=0;i<9;i++){const l=S().layer;S().qi=d.layerCost();assert(S().qi===Math.round(5000*(0.1+0.03*l)*0.9),'90% base l'+l);go({a:'layer'});}
+for(let i=0;i<9;i++){const l=S().layer;S().qi=d.layerCost();assert(S().qi===Math.round(5000*(0.1+0.03*l)*(l>=3?0.72:0.9)),'90% base (72% from 煉氣 l3) l'+l);go({a:'layer'});}
 assert(S().layer===10&&S().qi===0,'pressed to 10, left '+S().qi);
 {S().layer=3;const c=d.layerCost();S().dt=2;S().en.s=0;assert(d.layerCost()===c,'bonuses left out');S().en.s=100;
  S().layer=10;S().dt=0;const p=d.layerCost();assert(Math.abs(p/d.qiMax()-0.95)<0.01,'壓境 95%');S().dt=2;assert(Math.abs(d.layerCost()-p)<=1,'壓境 without 洞府');S().dt=0;}
