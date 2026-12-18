@@ -35,8 +35,8 @@ function toHuashen(d){const S=d.S;S.realm=3;S.layer=10;S.qi=1e15;S.xp.meditate=1
  go({a:'sh',i:'tl'});assert(S.sh.tl===1,'貪狼 works');go({a:'sh',i:'tl'});
  assert(p.includes('修到大乘期再轉世'),'page says 大乘期');
  // 3. 大乘期重新開始（2887）＝轉世：神通帶著，其餘歸零；進洞府前關掉也不丟
- go({tab:'set'});assert(all(els).includes('尚未修到大乘期：此時重新開始，已醒的神通（1 / 7）會一併散去'),'settings warns before 大乘');
- S.realm=7;S.layer=1;S.stones=999;S.xp.meditate=5;go({tab:'set'});assert(all(els).includes('轉世重修：已醒的神通（1 / 7）'),'settings says rebirth');
+ go({tab:'set'});assert(all(els).includes('「繼承神通」帶走 0 道（這一世新醒的 1 道要修到大乘期'),'settings warns before 大乘');
+ S.realm=7;S.layer=1;S.stones=999;S.xp.meditate=5;go({tab:'set'});assert(all(els).includes('「繼承神通」帶走 1 道；'),'settings says rebirth');
  els.rstCode={value:'2887'};go({a:'reset'});
  assert(d.gate&&d.gate.k==='first','back to opening');assert.deepStrictEqual(d.S.so,['tl'],'arts kept');
  assert(d.S.realm===0&&d.S.stones===0&&!d.S.sa&&d.S.xp.meditate===0&&!d.S.ul.market,'rest reset');assert(!(KEY in st)&&JSON.parse(st[RB])[0]==='tl','pending kept aside');
@@ -57,9 +57,9 @@ function toHuashen(d){const S=d.S;S.realm=3;S.layer=10;S.qi=1e15;S.xp.meditate=1
  r.go({tab:'set'});r.els.rstCode={value:'1234'};r.go({a:'reset'});assert(r.d.S.realm===1,'wrong code keeps the save');
  r.d.S.realm=7;r.els.rstCode={value:'2887'};r.go({a:'reset'});assert.deepStrictEqual(r.d.S.so,ORD,'rebirth at 大乘 keeps all seven');
  assert(JSON.parse(st[KEY+'_bak']).some(b=>b.w==='rst'),'backup before reset');
- // 還沒到大乘期就重新開始：神通一併散去，也不留到下一局
- r.go({a:'gEnter'});r.d.S.realm=6;r.d.S.layer=10;r.go({tab:'set'});r.els.rstCode={value:'2887'};r.go({a:'reset'});
- assert(!r.d.S.so.length&&!(RB in st),'reset below 大乘 loses the arts');const q=load(st);assert(!q.d.S.so.length,'still none after reload');}
+ // 遺忘前程：神通一併散去，也不留到下一局（前世帶來的繼承規則見 rbchoice.test.js）
+ r.go({a:'gEnter'});r.d.S.realm=6;r.d.S.layer=10;r.go({tab:'set'});r.els.rstCode={value:'2887'};r.go({a:'reset',v:'drop'});
+ assert(!r.d.S.so.length&&!(RB in st),'遺忘前程 loses the arts');const q=load(st);assert(!q.d.S.so.length,'still none after reload');}
 // 7. 開場頁的刪除視窗寫明轉世；沒有神通時照舊
 {const st={},{d,els,go}=load(st);go({a:'gEnter'});d.S.so=['tl','lz'];d.S.realm=7;d.S.sa=1;d.S.t=Date.now()-3*3600e3;st[KEY]=JSON.stringify(d.S);
  const r=load(st);assert(r.d.gate&&r.d.gate.k==='back','back gate');r.go({a:'gSheet',v:'rst'});assert(r.els.gate.innerHTML.includes('已醒的神通（2 / 7）帶著轉世'),'gate sheet says rebirth');
