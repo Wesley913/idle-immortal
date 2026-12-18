@@ -8,6 +8,8 @@ assert(/@media\(max-height:600px\)\{html\[data-embed\] \.pin\{position:static\}\
 assert(css.includes('html[data-embed] .active canvas{width:min(clamp(154px,58vw,270px),calc(100vw - 176px))}'),'embed: portrait gives way in a narrow frame');
 assert(css.includes('html[data-embed] .id .grow{min-width:108px}')&&css.includes('html[data-embed] .vr{white-space:nowrap}'),'embed: right column keeps room, version stays on one line');
 assert(/\.active canvas\{display:block;width:clamp\(154px,58vw,270px\)/.test(css),'plain page portrait size unchanged');
+assert(css.includes('html[data-embed] .card.cc .ck .tw{display:none}')&&css.includes('html[data-embed] .card.cc .cn{min-width:2.2em}'),'embed: compact card tier shortens to T1, name keeps room');
+assert(!/\.card\.cc \.ck \.tw\{display:none/.test(css.replace(/html\[data-embed\] \.card\.cc \.ck \.tw/g,'')),'plain page keeps full Tier label');
 assert(!/^html,body\{[^}]*overflow/m.test(css),'plain page keeps normal document scroll');
 function run(top){
   const els={};const self={};global.window={__TEST:1,addEventListener(){},self,top:top?{}:self};

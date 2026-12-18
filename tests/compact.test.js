@@ -9,7 +9,7 @@ S.ul={gather:true,home:true,craft:true,combat:true,farm:true};S.layer=10;S.qi=10
 go({tab:'gather'});let h=els.panel.innerHTML;
 assert(h.includes('<div class="grid cg">'),'gather uses the two-column grid');
 const card=h.split('<div class="card cc')[1];assert(card,'compact card');
-assert(/<span class="tag num ck">Tier \d+<\/span><button class="go/.test(card),'tier sits top right, before the start button: '+card);
+assert(/<span class="tag num ck">T<span class="tw">ier <\/span>\d+<\/span><button class="go/.test(card),'tier sits top right, before the start button: '+card);
 assert(/<p class="ch num"><span class="cr">R\d+<\/span><span>持有 23<\/span><\/p>/.test(card),'rank bottom left, holdings bottom right');
 assert(card.includes('持有 23'),'holding count at the bottom: '+card);
 assert(!card.includes('×23'),'no ×N badge');
