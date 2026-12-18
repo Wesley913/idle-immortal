@@ -8,10 +8,10 @@ const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});const
 S.realm=2;S.layer=10;S.inv={};S.ul={gather:true,craft:true,combat:true,market:true};go({tab:'meditate'});go({a:'brk'});
 const rows=P().match(/<div class="bmr">.*?<\/div>/g)||[];
 assert.strictEqual(rows.length,5,'one row per material: '+rows.length);
-rows.forEach(r=>assert(/取得：[^<]+/.test(r)&&/data-a="goTab" data-v="(gather|craft|combat|market)">前往/.test(r),'source + jump: '+r.replace(/<[^>]+>/g,' ')));
+rows.forEach(r=>assert(/取得：[^<]+/.test(r)&&/data-a="goTab" data-v="(gather|craft|combat|market)"[^>]*>前往/.test(r),'source + jump: '+r.replace(/<[^>]+>/g,' ')));
 assert(rows.some(r=>r.includes('首領')),'boss drop listed');
 S.ul.combat=false;go({tab:'meditate'});assert(/data-a="need" aria-disabled="true" data-why="[^"]*尚未開放">前往/.test(P())||P().includes('data-a="goTab"'),'locked tab explained');
 // item dialog has the same jump; it closes the dialog and switches tab
-S.ul.combat=true;go({a:'info',i:'o2'});const M=document.getElementById('modal').innerHTML;assert(/data-a="goTab" data-v="gather">前往採集 ›/.test(M),'dialog jump: '+M.slice(-300));
-go({a:'goTab',v:'gather'});assert(document.getElementById('modal').innerHTML===''&&d.tab==='gather'||P().includes('data-sk="gather"'),'jumped to 採集');
+S.ul.combat=true;go({a:'info',i:'o2'});const M=document.getElementById('modal').innerHTML;assert(/data-a="goTab" data-v="gather" data-sk="gather" data-id="\d+" data-g="[^"]+">前往採集 ›/.test(M),'dialog jump: '+M.slice(-300));
+{const m=M.match(/data-sk="gather" data-id="(\d+)" data-g="([^"]+)"/);go({a:'goTab',v:'gather',sk:'gather',id:m[1],g:m[2]});assert(new RegExp('data-g="'+m[2]+'" aria-pressed="true"').test(P()),'sub-tab '+m[2]+' selected');}assert(document.getElementById('modal').innerHTML===''&&d.tab==='gather'||P().includes('data-sk="gather"'),'jumped to 採集');
 console.log('ok brksrc');

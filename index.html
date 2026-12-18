@@ -77,7 +77,7 @@ html[lang=en] .photo .loc{font-size:9px}.id .grow{display:flex;flex-direction:co
 /* 資源不足：收合時紅底呼吸＋每 3 秒輕晃一下，提醒點開看缺什麼 */
 .card .nm.lack{padding:2px 10px;border-radius:999px;background:var(--warn-tint);color:var(--warn);font-weight:600}.card .nm.lack.on{animation:lackP 1.6s ease-in-out infinite,lackS 3s ease-in-out infinite}
 @keyframes lackP{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--warn) 25%,transparent)}}@keyframes lackS{0%,86%,100%{transform:none}89%{transform:translateX(-3px)}92%{transform:translateX(3px)}95%{transform:translateX(-2px)}}
-html[data-theme=gray] .card .nm.lack.on{animation:none}@media(prefers-reduced-motion:reduce){.card .nm.lack.on{animation:none}}.bmr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}.bmr p{margin:0}.bmr small{color:var(--ink2);font-size:12px}.bmr .btn{flex:none}.go2{white-space:nowrap}.bmr .go2{min-height:40px;padding:6px 12px}.lkw{font-size:12px;font-weight:400;color:var(--ink2);margin:0}.subs .lkw{margin-left:4px}
+html[data-theme=gray] .card .nm.lack.on{animation:none}@media(prefers-reduced-motion:reduce){.card .nm.lack.on{animation:none}}.bmr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}.bmr p{margin:0}.bmr small{color:var(--ink2);font-size:12px}.bmr .btn{flex:none}.card.flash{animation:cflash 1.6s ease-out}@keyframes cflash{0%,40%{box-shadow:0 0 0 3px var(--act)}100%{box-shadow:0 0 0 3px transparent}}.go2{white-space:nowrap}.bmr .go2{min-height:40px;padding:6px 12px}.lkw{font-size:12px;font-weight:400;color:var(--ink2);margin:0}.subs .lkw{margin-left:4px}
 .tag.breathe,.btn.breathe,.go.breathe{animation:breathe 2.4s ease-in-out infinite}
 .qb .ic{margin:0}
 .sub{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--tint2)}
@@ -410,8 +410,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.54';
+const VERSION='0.05.55';
 const PATCH_NOTES=[
+  ['0.05.55','2026-12-19',['「前往」會直接切到對的子分頁（例如凡鐵礦 → 採集的挖礦），並捲到那一項、外框閃一下提示']],
   ['0.05.54','2026-12-19',['沒有天劫的突破（煉氣期）失敗時也有專屬動畫：靈氣往身上旋聚、衝關時紅光一閃、靈氣四散、頭上冒星星，再跳出結果；可按略過']],
   ['0.05.53','2026-12-19',['突破卡的「資源不足」改成紅底標籤，收合時會呼吸發光、每隔幾秒輕晃一下，提醒點開看缺哪些材料；灰階主題與減少動態時不動','突破材料旁的「前往」改成醒目的實心按鈕，直接寫要去哪（例如「前往採集 ›」）','點開道具說明，也有「前往」按鈕跳到能取得它的分頁']],
   ['0.05.52','2026-12-18',['設定頁的主題改成和開場頁一樣的三個按鈕（山水、賽博、灰階），點哪個就換成哪個，不必輪流切換']],
@@ -3437,7 +3438,7 @@ let infoId=null;
 // where an item comes from: [text, tab to jump to (or '')]; used by the item dialog and the 突破 panel
 function itemSrc(id){
   const it=ITEMS[id],src=[];
-  for(const k in SK)for(const a of SK[k].acts)if(a.out===id)src.push([NAME[k]+' Lv '+a.lv+'「'+a.n+'」',k==='gather'||k==='craft'?k:'meditate']);
+  for(const k in SK)for(const a of SK[k].acts)if(a.out===id)src.push([NAME[k]+' Lv '+a.lv+'「'+a.n+'」',k==='gather'||k==='craft'?k:'meditate',{sk:k,id:a.id,g:a.grp||''}]);
   ZONES.forEach((z,i)=>{if(z.drop.some(d=>d[0]===id))src.push(['歷練「'+z.n+'」掉落','combat']);
     if(z.boss&&z.boss.drop.some(d=>d[0]===id)&&it.k!=='tc')src.push(['歷練「'+z.n+'」首領'+z.boss.m+'掉落','combat']);});
   if(it.k==='herb')src.push(['靈田收成','home']);
@@ -3452,7 +3453,8 @@ function itemSrc(id){
   return src;}
 // 「前往」：跳到第一個已開放的取得來源分頁（關掉道具視窗）；來源分頁還沒開放就說明
 function goBtn(id){const src=itemSrc(id),g=src.find(x=>x[1]&&isOpen(x[1]))||src.find(x=>x[1]);if(!g)return '';const nm=TABS.find(t=>t[0]===g[1])[1];
-  return isOpen(g[1])?'<button class="btn pri go2" data-a="goTab" data-v="'+g[1]+'">前往'+nm+' ›</button>':'<button class="btn go2" data-a="need" '+off(nm+'尚未開放')+'>前往'+nm+'</button>';}
+  const ac=g[2]?' data-sk="'+g[2].sk+'" data-id="'+g[2].id+'" data-g="'+g[2].g+'"':'';
+  return isOpen(g[1])?'<button class="btn pri go2" data-a="goTab" data-v="'+g[1]+'"'+ac+'>前往'+nm+' ›</button>':'<button class="btn go2" data-a="need" '+off(nm+'尚未開放')+'>前往'+nm+'</button>';}
 function itemInfo(id){
   const it=ITEMS[id],src=itemSrc(id).map(x=>x[0]),uses=[];
   for(const k in SK)for(const a of SK[k].acts)if(a.inp&&a.inp[id])uses.push(NAME[k]+'「'+a.n+'」需 ×'+a.inp[id]);
@@ -4185,7 +4187,9 @@ document.addEventListener('click',function(e){
       try{const o=decode($('imp').value);if(!o||typeof o!=='object'||!o.xp)throw 0;const n=normalize(o);bakPush(JSON.stringify(S),'imp');S=n;S.hp=Math.min(S.hp||maxHp(),maxHp());save();L('匯入成功','good');}
       catch(err){L('存檔文字無法辨識，請確認完整貼上','bad');}
       break;}
-    case 'goTab':$('modal').innerHTML='';infoId=null;if(isOpen(d.v)){tab=d.v;if(!INFO_TABS.includes(tab))mainTab=tab;ptab=null;if(window.scrollTo)scrollTo(0,0);}break;
+    case 'goTab':$('modal').innerHTML='';infoId=null;if(isOpen(d.v)){tab=d.v;if(!INFO_TABS.includes(tab))mainTab=tab;ptab=null;if(d.g)sub[d.sk]=d.g;if(window.scrollTo)scrollTo(0,0);
+      // after the redraw: bring that action's card into view and flash it
+      if(d.sk)setTimeout(()=>{const b=document.querySelector&&document.querySelector('[data-a=start][data-sk="'+d.sk+'"][data-id="'+d.id+'"]'),c=b&&b.closest('.card');if(!c)return;c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');},60);}break;
     case 'reset':
       if(rstOk('rstCode'))resetToGate(d.v==='drop');else confirmReset=true;
       break;
