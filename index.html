@@ -212,8 +212,8 @@ html[data-theme=gray] .bar.hp.low>i,html[data-theme=gray] .toast,html[data-theme
 
 .btn{background:var(--tint);border:0;border-radius:10px;padding:8px 16px;min-height:48px;color:var(--ink)}
 /* Material: pressed feedback + 48px hit area without changing what is drawn */
-button,[data-a]{-webkit-tap-highlight-color:transparent}:is(button,[data-a]):not(:disabled):active{filter:brightness(.9)}html[data-theme=cyber] :is(button,[data-a]):not(:disabled):active{filter:brightness(1.3)}
-.qb,.go,.tag,.nm{position:relative}.qb::after,.go::after,button.tag::after,.nm::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%);z-index:1}
+button,[data-a]{-webkit-tap-highlight-color:transparent}:is(button,[data-a]):not(:disabled):active{box-shadow:inset 0 0 0 999px rgba(0,0,0,.1)}html[data-theme=cyber] :is(button,[data-a]):not(:disabled):active{box-shadow:inset 0 0 0 999px rgba(255,255,255,.14)}
+.qb,.go,.tag{position:relative}.go{z-index:2}.qb::after,.go::after,button.tag::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%);z-index:1}
 .btn:hover{background:var(--tint2)}
 .btn.pri{background:var(--act);color:var(--on-act);font-weight:500}
 .btn.stop{background:var(--warn-tint);color:var(--warn)}
@@ -406,8 +406,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.40';
+const VERSION='0.05.41';
 const PATCH_NOTES=[
+  ['0.05.41','2026-12-18',['修正：上一版之後，按行動卡右側的開始鈕可能沒反應（按下時被旁邊名稱的點擊範圍搶走），無法開始修行','按下按鈕時的變色改用淡淡一層，不再影響按鈕的位置與點擊','可展開的名稱恢復原本的點擊範圍（加大後會蓋到旁邊的按鈕）']],
   ['0.05.40','2026-12-18',['按鈕按下時會變色，手機上看得出有按到','快捷鈕、停止鈕、狀態標籤、可展開的名稱，可點範圍加大到手指好按的大小，外觀不變','一般按鈕稍微加高','儲物戒格子角標與小肖像的境界字稍微放大','手機瀏覽器上方的狀態列顏色會跟著主題變']],
   ['0.05.39','2026-12-18',['肖像下方的快捷鈕（角色、儲物戒、圖鑑、洞府）改成切換鈕：打開後再按一次，就回到原本的修行頁（或你剛才所在的分頁）','修行等行動卡右側的開始按鈕放大，更顯眼也更好按；按鈕跨在名稱和說明兩行旁邊，卡片沒有變高']],
   ['0.05.38','2026-12-18',['在 itch.io 內嵌遊玩時，採集、煉製的兩欄小卡片名稱不再被擠成一條細縫；右上的「Tier 1」在窄畫面縮寫成「T1」，空出位置給名稱']],
