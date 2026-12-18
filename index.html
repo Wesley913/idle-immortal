@@ -407,8 +407,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.43';
+const VERSION='0.05.44';
 const PATCH_NOTES=[
+  ['0.05.44','2026-12-18',['修正：頂欄靈氣、靈石滾動時尾數會亂跳，可能短暫顯示超過上限、和實際不符的數字；現在滾動中顯示的就是逐步增加的真實數字，停下時等於實際值','修正：修行卡片寫的每次靈氣和實際入帳（浮字）差 1，兩邊改用同一個取整算法']],
   ['0.05.43','2026-12-18',['修正開場說明：採集是「煉氣三層」開放，不是修行 Lv 3','修行頁升層卡下方多一行「下一解鎖」：寫出下一個要開放的功能、需要的境界，同一境界內還會寫還差多少靈氣']],
   ['0.05.42','2026-12-18',['沒有在做任何事時，修行、採集、煉製等清單裡「現在就能開始、等級最高」的那一項，開始鈕會呼吸發光，提醒可以按；一開始行動就停']],
   ['0.05.41','2026-12-18',['修正：上一版之後，按行動卡右側的開始鈕可能沒反應（按下時被旁邊名稱的點擊範圍搶走），無法開始修行','按下按鈕時的變色改用淡淡一層，不再影響按鈕的位置與點擊','可展開的名稱恢復原本的點擊範圍（加大後會蓋到旁邊的按鈕）']],
@@ -1308,7 +1309,7 @@ const uIx=n=>n<1e4?0:Math.floor(Math.log10(n)/4+1e-9);
 function wHtml(k){const v=wv(k),s=fmt(v),m=s.match(/^([\d.,]+)(.*)$/),now=Date.now(),nu=S.nu||(S.nu={});
   if(nu[k]==null)nu[k]=uIx(S[k]);
   else if(!T&&uIx(v)>nu[k]){nu[k]=uIx(v);WSEAL[k]=now;wRing(k);toast((k==='qi'?'靈氣破':'靈石破')+(LANG==='en'?fmt(Math.pow(10,4*nu[k])):UNITS_ZH[nu[k]])+'，天道記上一筆');}
-  const rl=wRolling(k)&&!fxStill(),num=m?m[1]:s,nh=rl?'<span class="scr">'+scr(num)+'</span>':num;
+  const rl=wRolling(k)&&!fxStill(),num=m?m[1]:s,nh=rl?'<span class="scr">'+num+'</span>':num;// no random digits here: the rolled value never passes the real one or the cap
   if(!m||!m[2])return nh;
   const sl=now-WSEAL[k]<(fxStill()?1500:1200);
   return nh+'<i class="u'+(sl?' seal':'')+'"'+(sl?' style="animation-delay:-'+(now-WSEAL[k])+'ms"':'')+'>'+m[2]+'</i>';}
@@ -3209,7 +3210,7 @@ function actCard(sk,a){
   if(sk==='vit'&&!locked)bits.push('體魄經驗 +'+fmt(a.xp*XP_SCALE*xpMult()));
   if(isTb(sk,a)&&!locked)bits.push((tbbLeft(a.id)>0?'藥浴剩 '+Math.ceil(tbbLeft(a.id)/60000)+' 分':'<span class="short">未藥浴</span>')+'　每次消耗生命 '+Math.max(1,Math.round(tbCost(a)))+'　每升 1 Rank 根骨 +'+(a.id?1.2:1));
   if(isBrood(a)&&!locked)bits.push('族群 '+colN(a)+' / '+COL_MAX+'　每次 ×'+(1+Math.floor(colN(a)/10)));
-  if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+fmt(a.qi*qk()*(1+0.15*S.up.qi)*(1+gfV('qi')/100)*(1+0.1*(S.dt||0))*(1+petV(1)/100)*shenMul())+'');
+  if(a.qi)bits.push(S.cond.s?'靈氣 +0（神識受損）':'靈氣 +'+fmt(Math.round(qiOf(a)*shenMul())));
   const inp=a.inp?'<p>'+Object.keys(a.inp).map(k=>'<span class="'+(have(k)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'（持有 '+have(k)+'）</span>').join('　')+'</p>':'';
   const iv=interval(sk,a)/1000,meta=(iv>=120?(iv/60).toFixed(1)+' 分鐘':iv.toFixed(1)+' 秒')+'　經驗 '+Math.round(a.xp*XP_SCALE*xpMult())+(sk==='meditate'?'　回復生命 '+mdHeal(a):'');
   let extra='';
