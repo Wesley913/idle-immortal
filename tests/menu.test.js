@@ -15,7 +15,7 @@ const want={煉體:'築基期六層',液化淬體:'修行 Lv 15、築基期',神
 for(const n in want)assert(M().includes('data-why="'+n+'：需要 '+want[n]+'"'),n+' '+want[n]);
 assert(!M().includes('固化靈力')&&!M().includes('神通')&&M().includes('還有 2 個系統未解鎖'),'only the next locked one');
 assert(/data-i="meditate\.0".*?<em[^>]*>靈氣 \+\d/.test(M())&&M().includes('Rank 1'),'key info on the row');
-assert(/<details name="mn" data-n="0" open>/.test(M())&&(M().match(/<details[^>]* open>/g)||[]).length===1,'current system is expanded');
+assert(M().includes('<details name="mn" data-n="0">')&&!/<details[^>]* open>/.test(M()),'every system starts folded');
 nb('meditate');assert(!isOn('meditate'),'tap again closes');
 // 全開：選行動就開始、換到那個系統、收起
 Object.assign(S.xp,{meditate:1e6,gather:1e5,craft:1e5,sword:1e4,vit:1e4});Object.assign(S.ul,{gather:1,craft:1,combat:1,vit:1,market:1,home:1,codex:1,farm:1,pet:1});S.realm=2;S.qi=1e5;S.hp=500;
