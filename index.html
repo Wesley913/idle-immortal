@@ -437,8 +437,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.73';
+const VERSION='0.05.74';
 const PATCH_NOTES=[
+  ['0.05.74','2026-12-20',['修正孵化的剩餘時間：境界越高顯示得越短（例如還要 1 個半小時卻寫 11 分）。全程約 2 小時沒變，錯的只有顯示；靈氣進度也改成實際灌注的數字']],
   ['0.05.73','2026-12-20',['選單的系統與歷練區域改成後期的排在上面，未解鎖的放最後']],
   ['0.05.72','2026-12-20',['從下方打開選單時，系統一律先收合，所有分類一眼看完，點了才展開']],
   ['0.05.71','2026-12-20',['陣圖使用率太低，先下架：不能再煉製，坊市也不再收購。身上已有的陣圖照樣能在歷練布陣，或在儲物戒賣掉；沒拿過的陣圖不再算進圖鑑總數','新系統開放時，選單裡那個系統和它的分類都會亮紅點，打開看過就熄','修行、採集、煉製頁面上的一排分頁鈕，換成一顆「目前系統」鈕，點了就打開選單']],
@@ -3791,7 +3792,7 @@ function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]
   if(!isOpen('pet')&&P.cur==null&&!P.h&&!eggs.length)return '';
   // 0.05.31 靈寵頁從「修行・靈寵」搬來洞府：洞府鈕的「歸／餓」一點就到；0.05.32 有靈寵時換成橫幅小景（petMain）
   let h='<h3 class="grp" style="margin-top:12px">靈寵</h3>'+(P.cur!=null?petMain():'')+'<div class="grid"'+(P.cur!=null?' style="margin-top:10px"':'')+'>';
-  if(P.h){const p=PETS[P.h.i],hatching=S.act&&S.act.t==='hatch';h+='<div class="card'+(hatching?' run':'')+'"><h3><span>孵化中：'+iname('eg'+P.h.i)+'</span><span class="tag hi num">'+Math.floor(P.h.q/PET_QI*100)+'%</span></h3><p>'+p[6]+'……</p><div class="bar qi"><i data-k="egg" style="width:'+P.h.q/PET_QI*100+'%"></i></div><p class="num">靈氣 '+fmt(P.h.q)+' / '+fmt(PET_QI)+'　剩約 '+fmtLeft(Math.ceil((PET_QI-P.h.q)/hatchQi())*HATCH_IV)+'</p><p style="font-size:12.5px">像修煉一樣讀條：每 '+HATCH_IV/1000+' 秒灌注 '+fmt(hatchQi())+' 靈氣，全程約 '+HATCH_N*HATCH_IV/3600000+' 小時；靈氣不足會暫停，換做別的事也會暫停，進度保留。</p><div class="push"><button class="btn '+(hatching?'stop':'pri')+'" data-a="incub" '+(hatching||S.qi>=hatchQi()?'':off('靈氣不足'))+'>'+(hatching?'停止孵化':'繼續孵化')+'</button></div></div>';}
+  if(P.h){const p=PETS[P.h.i],hatching=S.act&&S.act.t==='hatch';h+='<div class="card'+(hatching?' run':'')+'"><h3><span>孵化中：'+iname('eg'+P.h.i)+'</span><span class="tag hi num">'+Math.floor(P.h.q/PET_QI*100)+'%</span></h3><p>'+p[6]+'……</p><div class="bar qi"><i data-k="egg" style="width:'+P.h.q/PET_QI*100+'%"></i></div><p class="num">靈氣 '+fmt(P.h.q*qk())+' / '+fmt(PET_QI*qk())+'　剩約 '+fmtLeft(Math.ceil((PET_QI-P.h.q)/hatchStep())*HATCH_IV)+'</p><p style="font-size:12.5px">像修煉一樣讀條：每 '+HATCH_IV/1000+' 秒灌注 '+fmt(hatchQi())+' 靈氣，全程約 '+HATCH_N*HATCH_IV/3600000+' 小時；靈氣不足會暫停，換做別的事也會暫停，進度保留。</p><div class="push"><button class="btn '+(hatching?'stop':'pri')+'" data-a="incub" '+(hatching||S.qi>=hatchQi()?'':off('靈氣不足'))+'>'+(hatching?'停止孵化':'繼續孵化')+'</button></div></div>';}
   h+=eggs.map(i=>'<div class="card"><h3><span>'+iname('eg'+i)+'</span><span class="num">×'+S.inv['eg'+i]+'</span></h3><p>灌注 '+fmt(PET_QI*qk())+' 靈氣孵化，孵出什麼看蛋殼。</p><div class="push"><button class="btn pri" data-a="hatch" data-i="'+i+'" '+(P.h||P.cur!=null?off(P.cur!=null?'已有靈寵':'正在孵化另一顆蛋'):'')+'>開始孵化</button></div></div>').join('');
   if(eggs.length&&(P.h||P.cur!=null))h+='<p class="wide" style="color:var(--ink2);font-size:13px">'+(P.cur!=null?'已經養了一隻靈寵，要孵新蛋得先遺棄牠。':'一次只能孵一顆。')+'</p>';
   if(P.cur==null&&!P.h&&!eggs.length)h+='<p class="wide" style="color:var(--ink2);font-size:13px">仙緣中可能遇到靈獸蛋，坊市偶爾也會賣。</p>';

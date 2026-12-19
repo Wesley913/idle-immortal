@@ -21,6 +21,8 @@ go({a:'hatch',i:'0'});assert(S.pet.h&&S.pet.h.i===0&&!S.inv.eg0&&S.log[0].m.incl
 assert(S.act&&S.act.t==='hatch','hatching starts as an action');
 // the egg counts 42 a pour; the pour costs that × the realm's 靈氣 unit (金丹 ×4.8 → 202)
 S.qi=1e5;d.advance(3600e3);assert(d.hatchQi()===202&&S.pet.h&&S.pet.h.q===360*42&&S.qi===1e5-360*202,'half way '+(S.pet.h&&S.pet.h.q)+' '+S.qi);
+// the card's 剩約 matches the real clock: 14880 / 42 → 355 pours × 10 s
+go({tab:'set'});go({tab:'home'});{const m=els.panel.innerHTML.match(/剩約 ([^<]+)</);assert(m&&/^(59 分|1 小時)/.test(m[1]),'time left '+(m&&m[1]));}
 go({a:'incub'});assert(!S.act,'stop pauses');d.advance(60e3);assert(S.pet.h.q===360*42,'no progress while paused');
 go({a:'incub'});S.qi=250;d.advance(30e3);assert(!S.act&&S.pet.h.q===361*42&&S.log[0].m.includes('孵化暫停'),'low qi stops');
 S.qi=1e5;go({a:'incub'});d.advance(3600e3);assert(!S.pet.h&&S.pet.cur===0&&!S.act,'hatched');
