@@ -249,6 +249,7 @@ button,[data-a]{-webkit-tap-highlight-color:transparent}:is(button,[data-a]):not
 .mr .ar{flex:none;margin-left:auto;width:9px;height:9px;border:solid var(--ink2);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}details[open]>.mr .ar{transform:rotate(45deg);border-color:var(--act)}details[open]>.mr{color:var(--act)}
 .mi{display:grid;gap:6px;margin:0 8px 0 24px;padding:0 0 10px 10px;border-left:2px solid var(--act)}.mi .mr{min-height:48px;padding:6px 12px;border-radius:10px;background:var(--tint)}
 #mnL .mr.on{background:var(--act);color:var(--on-act)}#mnL .mr.on small{color:inherit}#mnL .mr.no{background:none;border:1px dashed color-mix(in srgb,var(--ink2) 45%,transparent);color:var(--ink2)}#mnL .mr.no small{color:var(--gold-a)}
+.mr:has(em){flex-wrap:wrap;gap:2px 10px;align-content:center}.mr em{flex:0 0 100%;font-style:normal;font-size:12.5px;line-height:1.45;color:var(--ink2);pointer-events:none}#mnL .mr.on em,#mnL .mr.on em .short{color:inherit}#mnL p{margin:2px 4px}
 .nb.lk{opacity:.45}
 @media(prefers-reduced-motion:reduce){#mn,.mr .ar{transition:none}}html[data-theme=gray] #mn,html[data-theme=gray] .mr .ar{transition:none}html[data-theme=gray] #mnL .mr.no small{color:var(--ink2)}
 .nb{position:relative}.qb .ndot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--warn)}.nb .ndot{position:absolute;top:4px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--warn)}
@@ -434,8 +435,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.69';
+const VERSION='0.05.70';
 const PATCH_NOTES=[
+  ['0.05.70','2026-12-20',['選單裡未解鎖的項目只列下一個，其餘收成一行','選單的每個行動加上重點資訊：Rank、靈氣、材料、耗時、持有數；歷練區域加上難度和妖獸數值。完整的資訊卡仍在頁面上，收起面板就看得到']],
   ['0.05.69','2026-12-20',['新選單：點下方的修行、採集、煉製、歷練，會換到那一頁並滑出面板，點系統展開行動，選了就開始並收起。原本的頁面和分類都沒變','收起面板：再點一次分類、點面板外，或把把手往下拉','選單裡未解鎖的分類、系統和行動都會列出來，寫明解鎖條件','最近的行動也改用同一個面板']],
   ['0.05.68','2026-12-20',['新增目前行動列，釘在下方分頁的正上方：看得到正在做什麼與進度，原本頂部的行動名稱和停止鈕移到這裡','一鍵停止、一鍵切換：「切換」鈕上寫著會換成哪個行動，再按一次就換回來','點行動列的名稱，列出最近做過的 7 個行動，不用再翻分頁找','行動自己停下來時，行動列會寫原因（材料不足、靈氣不足、重傷撤退等）']],
   ['0.05.67','2026-12-19',['修正突破卡的「壓境」按鈕在手機上跑出畫面：放不下時，壓境資訊和按鈕一起換到下一行']],
@@ -3394,6 +3396,9 @@ function skillPanel(sk){
   return h;
 }
 const moreLine=(n,w)=>n>0?'<p class="wide" style="color:var(--ink2);font-size:13px">還有 '+n+' 個'+w+'未解鎖</p>':'';
+// per-mob 生命 cost for you now (average hits, no crit swings): <4% easy, <10% fair, else risky
+const zLoss=z=>{const zi=ZONES.indexOf(z),f=z.enc.mob,n=Math.ceil(f.hp/Math.max(1,maxHit()*rgHit(zi)/2*(1+crit()*0.5))),k=100*zMul(zi);return n*Math.max(1,f.spd)/mySpd()*f.atk/2*k/(k+defense())*rgTake(zi)*(fmOn('f1')?0.7:1)/maxHp();},
+    zRk=z=>{const l=zLoss(z);return l<0.04?0:l<0.1?1:2;};
 function combatPanel(){
   const hp=Math.max(0,S.hp),mh=maxHp();
   let h='<div class="head"><h2>'+icf('combat')+'歷練</h2><span class="num">鬥級 Lv '+lv('sword')+'　體魄 Lv '+lv('vit')+'</span></div>';
@@ -3421,9 +3426,6 @@ function combatPanel(){
     h+='<p class="num" style="font-size:12.5px">'+(S.qi>=cQi()?'每次探索、出手與挨打各耗靈氣 '+fmt(cQi()):'<span class="short">靈氣不足，下一擊前會撤退</span>')+'</p>';
     h+='<p style="font-size:12.5px">歷練越久熱度越高（每 '+EXPLORE_MS/1000+' 秒探索 +'+HEAT_STEP+'，擊敗小怪 +'+HEAT_KILL+'）；撤退、重傷或自動撤退，熱度歸零。</p></div>';
   }
-  // per-mob 生命 cost for you now (average hits, no crit swings): <4% easy, <10% fair, else risky
-  const zLoss=z=>{const zi=ZONES.indexOf(z),f=z.enc.mob,n=Math.ceil(f.hp/Math.max(1,maxHit()*rgHit(zi)/2*(1+crit()*0.5))),k=100*zMul(zi);return n*Math.max(1,f.spd)/mySpd()*f.atk/2*k/(k+defense())*rgTake(zi)*(fmOn('f1')?0.7:1)/maxHp();},
-    zRk=z=>{const l=zLoss(z);return l<0.04?0:l<0.1?1:2;};
   const zLock=z=>lv('sword')<z.lv||S.realm<z.rl,firstLocked=ZONES.findIndex(zLock),zHidden=ZONES.filter((z,i)=>zLock(z)&&i!==firstLocked).length;
   h+='<div class="grid">'+ZONES.map((z,i)=>{
     const locked=zLock(z);if(locked&&i!==firstLocked)return '';
@@ -3946,12 +3948,24 @@ function renderRun(){
   renderMenu();
 }
 // 選單面板（0.05.69）：點修行、採集、煉製、歷練時換到那一頁並滑出，第二層是系統、第三層是行動；未解鎖的也列出條件。mnOpen：''、'rc'（最近行動）或分頁名
-const MN_TABS=['meditate','gather','craft','combat'],MN_SUB={meditate:'修煉',vit:'煉體',wander:'奇功',heal:'治療'};let mnOpen='',mnSeen='',mnD=0;
+const MN_TABS=['meditate','gather','craft','combat'],MN_SUB={meditate:'修煉',vit:'煉體',wander:'奇功',heal:'治療'};let mnOpen='',mnSeen='',mnInf={},mnD=0;
 const ulAt=k=>REALMS[UL_AT[k][0]]+layerName(UL_AT[k][1]),setSub=(sk,g)=>{sub[sk]=S.mo[sk]=g;};
 const actNeed=(sk,a)=>[a.lv>lv(sk)&&SK[sk].n+' Lv '+a.lv,sk==='meditate'&&a.id>S.realm&&REALMS[a.id],a.rcp&&!(S.rcp||{})[a.rcp]&&'坊市食譜',sk==='wander'&&!a.id&&!(S.qg||{}).w&&'閒置累計 10 分鐘',sk==='heal'&&!hlLearned(a.id)&&'機緣'].filter(Boolean).join('、')||(actLocked(sk,a)?'奇功 Lv 99':'');
+// 選單列的重點：和資訊卡同一套數字，完整內容仍在頁面的卡片
+function mnInfo(sk,a){
+  const iv=interval(sk,a)/1000,qu=qiUse(sk,a),o=[];
+  if(a.qi)o.push('靈氣 +'+(S.cond.s?0:fmt(Math.round(qiOf(a)*shenMul()))));
+  if(qu)o.push('<span class="'+(S.qi>=qu?'':'short')+'">靈氣 −'+fmt(qu)+'</span>');
+  if(a.inp)o.push(Object.keys(a.inp).map(k=>'<span class="'+(have(k)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'</span>').join('・'));
+  if(sk==='heal')o.push('回復生命 '+(+((a.id===1?glPct(a):HL_PCT)*100).toFixed(2))+'%');
+  if(sk==='wander'){const [p,n]=qgYg(a);o.push(Math.round(p*100)+'% 機率得因果 '+n);}
+  o.push(iv>=120?(iv/60).toFixed(1)+' 分鐘':iv.toFixed(1)+' 秒');
+  if(a.out)o.push('持有 '+fmt(have(a.out)));else o.push('經驗 '+Math.round(a.xp*XP_SCALE*xpMult()));
+  return o.join('　');
+}
 function mnList(t){
-  const A=(sk,l)=>l.map(a=>({k:sk+'.'+a.id,n:a.n,lv:a.lv,need:actNeed(sk,a)}));
-  if(t==='combat')return [{acts:ZONES.map((z,i)=>({k:'combat.'+i,n:z.n,lv:z.lv,need:[lv('sword')<z.lv&&'鬥級 Lv '+z.lv,S.realm<z.rl&&REALMS[z.rl]].filter(Boolean).join('、')}))}];
+  const A=(sk,l)=>l.map(a=>{const need=actNeed(sk,a);return {k:sk+'.'+a.id,n:a.n,need,rcp:a.rcp,s:(LANG==='en'?tierTag(sk,a).replace('Tier ','T')+'R':tierTag(sk,a)+'Rank ')+mLv(sk,a.id),i:need?'':mnInfo(sk,a)};});
+  if(t==='combat')return [{acts:ZONES.map((z,i)=>({k:'combat.'+i,n:z.n,s:['輕鬆','適中','危險'][zRk(z)],i:z.m+'　生命 '+fmt(z.hp)+'　攻擊 '+fmt(z.atk)+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult()),need:[lv('sword')<z.lv&&'鬥級 Lv '+z.lv,S.realm<z.rl&&REALMS[z.rl]].filter(Boolean).join('、')}))}];
   if(t==='meditate')return [{g:'修煉',acts:A('meditate',SK.meditate.acts)},{g:'煉體',need:isOpen('vit')?'':ulAt('vit'),acts:A('vit',SK.vit.acts)},{g:'奇功',acts:A('wander',SK.wander.acts.filter(a=>a.id||!(S.qg||{}).z))},
     {g:'治療',need:S.hurt?'':'歷練戰敗一次',acts:A('heal',SK.heal.acts)},{g:'神通',need:(S.so||[]).length?'':REALMS[SH_REALM],page:1}];
   return [...new Set(SK[t].acts.map(a=>a.grp))].map(g=>({g,need:GRP_UL[g]&&!isOpen(GRP_UL[g])?ulAt(GRP_UL[g]):'',acts:A(t,SK[t].acts.filter(a=>a.grp===g))}));
@@ -3959,14 +3973,19 @@ function mnList(t){
 function renderMenu(){
   const e=$('mn'),t=mnOpen;if(e.classList)e.classList.toggle('on',!!t);e.inert=!t;$('app').style.paddingBottom=t?'calc(154px + 55vh + env(safe-area-inset-bottom))':'';
   if(!t)return;// 收起時內容留著，滑下去才不會先變空白
-  const cur=rcKey(S.act),lock=(n,w,i)=>'<button class="mr no" data-a="need" data-why="'+n+'：需要 '+w+'">'+i+'<span>'+n+'</span><small>需要 '+w+'</small></button>',
-    row=(k,n,s,i)=>'<button class="mr'+(k===cur?' on':'')+'"'+(k===cur?' aria-current="true"':'')+' data-a="mnGo" data-i="'+k+'">'+i+'<span>'+n+'</span><small>'+s+'</small></button>',acts=l=>l.map(a=>a.need?lock(a.n,a.need,''):row(a.k,a.n,'Lv '+a.lv,'')).join('');
+  const cur=rcKey(S.act),inf={},lock=(n,w,i)=>'<button class="mr no" data-a="need" data-why="'+n+'：需要 '+w+'">'+i+'<span>'+n+'</span><small>需要 '+w+'</small></button>',
+    row=(k,n,s,i,m)=>'<button class="mr'+(k===cur?' on':'')+'"'+(k===cur?' aria-current="true"':'')+' data-a="mnGo" data-i="'+k+'">'+i+'<span>'+n+'</span><small>'+s+'</small>'+(m?'<em class="num" data-m="'+k+'">'+(inf[k]=m)+'</em>':'')+'</button>',
+    // 未解鎖的只列下一個，其餘收成一行；要買食譜的排最後
+    next=l=>{const x=l.filter(a=>a.need),nx=x.find(a=>!a.rcp)||x[0];return [l.filter(a=>!a.need||a===nx),x.length-1];},
+    acts=l=>{const [v,n]=next(l);return v.map(a=>a.need?lock(a.n,a.need,''):row(a.k,a.n,a.s,'',a.i)).join('')+moreLine(n,t==='combat'?'歷練區域':'項目');};
   let h;
   if(t==='rc')h='<h3>最近的行動</h3>'+S.rc.filter(rcGet).map(k=>{const r=rcGet(k);return row(k,r.n,r.g,ic(r.ic));}).join('');
-  else{const L=mnList(t),now=grpNow(t);h=L.map((s,i)=>!s.g?acts(s.acts):s.need?lock(subL(s.g),s.need,subIc(s.g)):s.page?'<button class="mr" data-a="mnPg">'+subIc(s.g)+'<span>'+subL(s.g)+'</span><i class="ar"></i></button>'
-    :'<details name="mn" data-n="'+i+'"'+(s.g===now?' open':'')+'><summary class="mr">'+subIc(s.g)+'<span>'+subL(s.g)+'</span><i class="ar"></i></summary><div class="mi">'+acts(s.acts)+'</div></details>').join('');}
-  const key=LANG+t+h.replace(/ open>/g,'>');if(key===mnSeen)return;// 只差展開狀態就不重畫，箭頭動畫才不會斷
-  const l=$('mnL'),same=mnSeen.startsWith(LANG+t),y=same?l.scrollTop:0;mnSeen=key;l.innerHTML=h;l.scrollTop=y;
+  else{const L=mnList(t),now=grpNow(t),[V,n]=next(L);h=V.map(s=>!s.g?acts(s.acts):s.need?lock(subL(s.g),s.need,subIc(s.g)):s.page?'<button class="mr" data-a="mnPg">'+subIc(s.g)+'<span>'+subL(s.g)+'</span><i class="ar"></i></button>'
+    :'<details name="mn" data-n="'+L.indexOf(s)+'"'+(s.g===now?' open':'')+'><summary class="mr">'+subIc(s.g)+'<span>'+subL(s.g)+'</span><i class="ar"></i></summary><div class="mi">'+acts(s.acts)+'</div></details>').join('')+moreLine(n,'系統');}
+  const l=$('mnL'),key=LANG+t+h.replace(/ open>/g,'>').replace(/<em.*?<\/em>/g,''),old=mnInf;mnInf=inf;
+  // 只差展開狀態或數字就不重畫，點擊和箭頭動畫才不會斷；數字原地更新
+  if(key===mnSeen){l.querySelectorAll('em').forEach(e=>{const k=e.dataset.m;if(inf[k]!==old[k])e.innerHTML=inf[k];});return;}
+  const same=mnSeen.startsWith(LANG+t),y=same?l.scrollTop:0;mnSeen=key;l.innerHTML=h;l.scrollTop=y;
   if(!same&&l.querySelector){const o=l.querySelector('details[open]');if(o)mnShow(o);}
 }
 // 分頁目前顯示哪個系統，選單就展開哪個（和 skillPanel 的挑法一致）
