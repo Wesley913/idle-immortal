@@ -416,8 +416,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.63';
+const VERSION='0.05.64';
 const PATCH_NOTES=[
+  ['0.05.64','2026-12-19',['玄命立繪換成正確的短髮束冠造型（上一版誤放成長髮）']],
   ['0.05.63','2026-12-19',['天尊有動作了：修行時坐在蒲團上打坐；歷練時普通攻擊伸手施法御劍，暴擊揮劍，被打會後仰（玄命的動作之後補）','三隻靈寵換上新畫的像素圖，摸頭、餵食時會開心跳起來','玄命換上新立繪，角色頁與閉關歸來都是新造型（場景裡的像素小人之後再換）']],
   ['0.05.62','2026-12-19',['像素小圖改成水墨色調，之後的新圖都照這個風格']],
   ['0.05.61','2026-12-19',['像素小圖改成淡彩色調，和宣紙底色更搭']],
@@ -3125,8 +3126,8 @@ function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene
   const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';ptDraw(x,c,p,rm);
 }
 /* ---------- 角色頁的動態立繪：一張透明圖（img/tz.webp）用 WebGL 網格變形讓它動；不支援時留著 portrait.webp ---------- */
-// 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素，天尊與玄命構圖相同、共用
-const TZ_VS=`attribute vec2 p;uniform vec2 view;uniform float t,wind,lift,yaw,pitch,nod;varying vec2 uv;
+// 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素，天尊與玄命構圖相同、共用；玄命（hero=1）兩腳分開站，靴子不跟著衣襬飄
+const TZ_VS=`attribute vec2 p;uniform vec2 view;uniform float t,wind,lift,yaw,pitch,nod,hero;varying vec2 uv;
 float ss(float a,float b,float x){return smoothstep(a,b,x);}
 float blob(vec2 c,float r){vec2 d=(p-c)/r;return exp(-dot(d,d));}
 void main(){uv=p/vec2(864.,1152.);vec2 q=p,d=vec2(0.);
@@ -3144,6 +3145,7 @@ void main(){uv=p/vec2(864.,1152.);vec2 q=p,d=vec2(0.);
  float sl=ss(360.,190.,p.x)*ss(600.,800.,p.y)*(1.-ss(830.,930.,p.y));
  d+=sl*vec2(sin(t*1.4-.6)*5.-wind*10.,cos(t*1.4)*3.-wind*8.);
  float sk=ss(760.,1010.,p.y)*ss(60.,250.,abs(p.x-455.));
+ if(hero>.5)sk*=1.-ss(930.,990.,p.y)*ss(200.,160.,abs(p.x-455.));
  d+=sk*vec2(sin(t*1.3-p.x*.009)*8.+sign(p.x-455.)*wind*16.,cos(t*1.3-p.x*.009)*4.-wind*14.);
  d.x+=sin(t*2.1)*5.*blob(vec2(440.,755.),48.)+sin(t*1.9+1.)*5.*blob(vec2(290.,895.),48.)
      +sin(t*2.+2.)*5.*blob(vec2(640.,935.),52.)+sin(t*2.3+.5)*4.*blob(vec2(580.,350.),34.)
@@ -3164,13 +3166,13 @@ function tzMake(){
   Promise.all(im.map(i=>i.decode())).then(()=>{
     const g=gl.createProgram();[[gl.VERTEX_SHADER,TZ_VS],[gl.FRAGMENT_SHADER,TZ_FS]].forEach(([t,c])=>{const s=gl.createShader(t);gl.shaderSource(s,c);gl.compileShader(s);gl.attachShader(g,s);});
     gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(g));gl.useProgram(g);
-    for(const n of ['view','t','a','b',...Object.keys(o.s)])o.U[n]=gl.getUniformLocation(g,n);
+    for(const n of ['view','t','a','b','hero',...Object.keys(o.s)])o.U[n]=gl.getUniformLocation(g,n);
     const v=[];for(let j=0;j<96;j++)for(let i=0;i<72;i++){const x=i*12,y=j*12;v.push(x,y,x+12,y,x,y+12,x+12,y,x+12,y+12,x,y+12);}o.n=v.length/2;
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
     const l=gl.getAttribLocation(g,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     im.forEach((i,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);
       for(const w of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);for(const w of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,w,gl.LINEAR);});
-    gl.uniform1i(o.U.a,0);gl.uniform1i(o.U.b,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.on=true;tzMount();
+    gl.uniform1i(o.U.a,0);gl.uniform1i(o.U.b,1);gl.uniform1f(o.U.hero,o.hero==='xm'?1:0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.on=true;tzMount();
   }).catch(()=>{o.box=null;});
   cv.addEventListener('webglcontextlost',()=>{box.remove();tz=null;dirty=true;});
   box.addEventListener('pointerup',()=>{o.cast=0;});
