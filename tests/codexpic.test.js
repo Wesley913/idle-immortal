@@ -15,4 +15,11 @@ assert(/<i class="cx no" aria-hidden="true"><\/i>千年靈芝/.test(h),'no pictu
 assert(!h.includes('凡鐵礦')&&!h.includes('野狼'),'unseen names stay hidden');
 go({a:'info',i:'w0q1'});assert(/background-position:-256px -192px/.test(els.modal.innerHTML),'quality shares the picture');
 go({a:'info',i:'p8'});assert(!/class="cx/.test(els.modal.innerHTML),'no picture: dialog unchanged');
+// 0.05.60 儲物戒、採集卡：只有整類畫齊的（礦材）用小圖
+S.inv={o1:3,h0:2};go({tab:'bag'});const g=P();
+assert(/data-i="o1"[^>]*>(?:(?!<\/div>).)*<i class="cx " aria-hidden="true" style="background-position:-64px -64px">/.test(g),'ore tile');
+assert.strictEqual((g.match(/class="cx/g)||[]).length,1,'herb tile keeps its line icon');
+S.xp.gather=1e9;go({tab:'gather'});go({a:'sub',sk:'gather',g:'礦材'});const og=P();
+assert.strictEqual((og.match(/class="cx /g)||[]).length,9,'every ore card');
+go({a:'sub',sk:'gather',g:'靈草'});assert(!/class="cx/.test(P()),'herb cards wait');
 console.log('codexpic ok');

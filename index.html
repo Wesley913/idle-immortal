@@ -133,6 +133,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 /* 圖鑑小圖：img/codex.webp，9 欄、每格 64；沒收集到的只露剪影 */
 .cxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 4px;margin-top:8px}.cxs.m{grid-template-columns:repeat(3,1fr)}.cxt{text-align:center;font-size:12.5px;cursor:pointer}.cxt.off{color:var(--ink2);cursor:default}
 .cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp) 0 0/576px 320px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
+.tile .cx{zoom:.5625;margin:-6px auto -2px}.card p>.cx{zoom:.5;float:left;margin:0 14px 0 0}
 .cx.boss{filter:drop-shadow(1px 0 #d99a1c) drop-shadow(-1px 0 #d99a1c) drop-shadow(0 1px #d99a1c) drop-shadow(0 -1px #d99a1c)}.cx.rare{filter:drop-shadow(1px 0 #9b4de0) drop-shadow(-1px 0 #9b4de0) drop-shadow(0 1px #9b4de0) drop-shadow(0 -1px #9b4de0)}
 html[data-theme=gray] .cx{filter:grayscale(1)}.cxt.off .cx,html[data-theme=gray] .cxt.off .cx{filter:brightness(0);opacity:.28}html[data-theme=cyber] .cxt.off .cx{filter:brightness(0) invert(1);opacity:.22}.cxt.off .cx.no,html[data-theme] .cxt.off .cx.no{filter:none;opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--track);cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
@@ -415,8 +416,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.59';
+const VERSION='0.05.60';
 const PATCH_NOTES=[
+  ['0.05.60','2026-12-19',['儲物戒與採集頁的礦材換上像素小圖；其他分類等整類的圖畫齊再換']],
   ['0.05.59','2026-12-19',['圖鑑的靈草、礦材、妖獸換上像素小圖，沒收集到的先露剪影；首領描金邊、稀有首領描紫邊','部分道具的說明視窗也有小圖；千年靈芝畫師畫了三次都像蘑菇，暫缺']],
   ['0.05.58','2026-12-19',['修行、煉體、採集、煉製進行中時，頁面頂端多一行每小時收支：靈氣增減、產出數量，以及靈氣多久會滿、或靈氣與材料還能撐多久（依目前狀態估算）']],
   ['0.05.57','2026-12-19',['採集的養殖、釣魚，煉製的武器、陣圖、烹飪，改成用得到時才出現（歷練或煉體開放後），新手前期分頁更少、不會白做']],
@@ -3255,7 +3257,7 @@ function actCard(sk,a){
   const mast=locked?'':'<div class="row"><p class="num">精通 Rank '+ml+'</p><p class="num">耗時 −'+(0.2*(ml-1)).toFixed(1)+'%　雙倍 '+(ml*0.5).toFixed(1)+'%</p></div><div class="bar qi"><i data-k="m'+sk+a.id+'" style="width:'+mp+'%"></i></div>'+(isTb(sk,a)?'<div class="push"><button class="btn" data-a="bath" data-id="'+a.id+'" '+(hasInputs(a)?'':off('材料不足'))+'>藥浴 +30 分</button></div>':'');
   // action cards fold: title row = name, (修行: qi per action), Lv, round start/stop; tap the name for timing, quality, 功底 and 精通.
   // 採集／煉製 keep output and inputs visible while folded since they decide what to run.
-  const fold=!locked,mk=sk==='meditate'?a.id:sk+a.id,open=fold&&mdOpen[mk],med=sk==='meditate';
+  const fold=!locked,mk=sk==='meditate'?a.id:sk+a.id,open=fold&&mdOpen[mk],med=sk==='meditate',pic=sk==='gather'&&!locked&&cxOn(a.out)?cxIc(a.out):'';
   // 採集、煉製：收合時是兩欄精簡卡（名稱、右上 Tier、開始鈕；一行消耗與伴生；最下面精通 Rank 和持有數），點名稱展開成整列的完整卡
   if(CG[sk]&&!open){
     if(locked)return '<div class="card cc lock"><h3><span class="cn">'+a.n+'</span><span class="tag">Lv '+a.lv+'</span></h3><p class="ci">需要 '+SK[sk].n+' Lv '+a.lv+'</p></div>';
@@ -3266,10 +3268,10 @@ function actCard(sk,a){
     if(isBrood(a))ci.push('族群 '+colN(a)+' / '+COL_MAX);
     const tn=tierTag(sk,a)?'T<span class="tw">ier </span>'+tierN(sk,a):'',hv=a.out&&ITEMS[a.out]?'持有 '+fmt(have(a.out)):'';
     return '<div class="card cc'+(run?' run':'')+'"><h3><button class="nm cn" data-a="md" data-i="'+mk+'" aria-expanded="false" title="'+a.n+'">'+a.n+'</button>'+(tn?'<span class="tag num ck">'+tn+'</span>':'')+'<button class="go'+(run?' on':hintA===a?' breathe':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button></h3>'
-      +(ci.length?'<p class="ci">'+ci.join('　')+'</p>':'')+('<p class="ch num"><span class="cr">R'+ml+'</span><span>'+hv+'</span></p>')+'</div>';
+      +(ci.length?'<p class="ci">'+pic+ci.join('　')+'</p>':'')+('<p class="ch num"><span class="cr">R'+ml+'</span><span>'+hv+'</span></p>')+'</div>';
   }
   return '<div class="card '+(run?'run':'')+(locked?' lock':'')+(fold?' bg':'')+(CG[sk]?' wide':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span style="flex:1"></span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag">'+(LANG==='en'?tierTag(sk,a).replace('Tier ','T')+'R'+ml:tierTag(sk,a)+'Rank '+ml)+'</span><button class="go'+(run?' on':hintA===a?' breathe':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
-    +(med?'<p class="num'+(S.qi>=qiMax()?' full':'')+'"'+(S.qi>=qiMax()?' title="靈氣已滿，修行不再增加"':'')+'>'+bits.join('　')+extra+'</p>':'<p>'+(bits.join('　')||'')+extra+'</p>'+(fold?inp:''))+(fold&&!open?'':(fold?'':inp)+'<p class="num">需要'+SK[sk].n+' Lv '+a.lv+'　'+meta+'</p>'+ql+gdl+mast)
+    +(med?'<p class="num'+(S.qi>=qiMax()?' full':'')+'"'+(S.qi>=qiMax()?' title="靈氣已滿，修行不再增加"':'')+'>'+bits.join('　')+extra+'</p>':'<p>'+pic+(bits.join('　')||'')+extra+'</p>'+(fold?inp:''))+(fold&&!open?'':(fold?'':inp)+'<p class="num">需要'+SK[sk].n+' Lv '+a.lv+'　'+meta+'</p>'+ql+gdl+mast)
     +(fold?'</div>':'<div class="push">'+(locked?'<small>需要 '+(a.lv>lv(sk)?SK[sk].n+' Lv '+a.lv:'')+(a.lv>lv(sk)&&sk==='meditate'&&a.id>S.realm?'、':'')+(sk==='meditate'&&a.id>S.realm?REALMS[a.id]:'')+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>');
 }
@@ -3440,7 +3442,7 @@ function sellTab(t){const ids=bagIds(t).filter(id=>!keepId(id));let v=0;for(cons
 function tile(id){const it=ITEMS[id],t=tierOfId(id),bd=[],n=S.inv[id];
   if(isOpen('market')&&bidOf(id))bd.push('<b class="hot">收</b>');if(S.realm<TOP&&(breakMat(S.realm)[id]||id===bpItem(S.realm)))bd.push('<b>突</b>');if((S.lock||{})[id])bd.push('<b>鎖</b>');
   return '<div class="tile k-'+it.k+(t>=6?' t6':t>=3?' t3':'')+'" data-a="info" data-i="'+id+'" role="button" aria-label="'+it.n+' ×'+n+'">'+(bd.length?'<span class="bd">'+bd.join('')+'</span>':'')+'<span class="tc num">'+fmt(n)+'</span>'
-    +'<svg aria-hidden="true"'+(it.col?' style="fill:'+it.col+'"':'')+'><use href="#k-'+it.k+'"/></svg><span class="tn">'+iname(id)+'</span></div>';}
+    +(cxOn(id)?cxIc(id):'<svg aria-hidden="true"'+(it.col?' style="fill:'+it.col+'"':'')+'><use href="#k-'+it.k+'"/></svg>')+'<span class="tn">'+iname(id)+'</span></div>';}
 function bagPanel(){
   const used=ringUsed(),cap=ringCap(),maxed=S.ring>=RING_MAX,c=ringCost(),t=sub.bag||'all',ids=bagIds(t);
   let h='<div class="head"><h2>'+icf('bag')+'儲物戒</h2><span class="num'+(used>=cap?' short':'')+'">'+used+' / '+cap+' 格</span></div>';
@@ -3777,6 +3779,8 @@ function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]
 const CX_M=['l0','b4','t3','p0','w0','w7','a4','fi5','cf','junk0'];
 const cxN=id=>{const k=id.replace(/q\d$/,''),m=/^(h|o|foe)(\d)$/.exec(k),i=CX_M.indexOf(k);return k==='h4'?-1:m?{h:0,o:9,foe:18}[m[1]]+ +m[2]:i<0?-1:27+i;};
 const cxIc=(id,c)=>{const n=cxN(id);return '<i class="cx '+(n<0?'no':c||'')+'" aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px"')+'></i>';};
+// 整類都有圖的分類才在儲物戒與採集卡換上小圖，畫齊一類加一類
+const CX_K=['ore'],cxOn=id=>!!id&&CX_K.includes(ITEMS[id].k);
 function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},tile=(on,txt,ic,id,c)=>'<span class="cxt'+(on?'':' off')+'"'+(on&&id?' role="button" data-a="info" data-i="'+id+'"':'')+'>'+cxIc(ic,c)+(on?txt:'？？？')+'</span>',chip=(on,txt,id)=>'<span class="chip'+(on?'':' off')+'"'+(on&&id?' data-a="info" data-i="'+id+'"':'')+'>'+(on?txt:'？？？')+'</span>';
   let h='<div class="head"><h2>'+icf('codex')+'圖鑑</h2><span class="num">完成度 '+pc.toFixed(1)+'%</span></div><div class="grid">'
     +'<div class="card wide"><h3><span>收集加成</span></h3><div class="bar"><i data-k="cl" style="width:'+pc+'%"></i></div>'+CL_BONUS.map(b=>'<p class="num">'+(pc>=b[0]?'✓ ':'')+b[0]+'%　'+b[2]+' +'+b[3]+b[4]+'</p>').join('')+'</div>';
