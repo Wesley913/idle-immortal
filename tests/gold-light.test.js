@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 let rec=[],lum=230;
-const ctx=()=>{const st={};return new Proxy(st,{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):k==='getImageData'?(x,y,w,hh)=>({data:new Uint8ClampedArray(Math.max(4,w*hh*4)).fill(lum)}):k==='fillRect'?()=>rec.push(t.fillStyle):k==='drawImage'?()=>rec.push('img'):()=>{},set:(t,k,v)=>{t[k]=v;return true}});};
+const ctx=()=>{const st={};return new Proxy(st,{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):k==='getImageData'?(x,y,w,hh)=>({data:new Uint8ClampedArray(Math.max(4,w*hh*4)).fill(lum)}):k==='fillRect'?()=>rec.push(t.fillStyle):k==='drawImage'?(...a)=>rec.push('img',a):()=>{},set:(t,k,v)=>{t[k]=v;return true}});};
 const cv=()=>({width:384,height:288,style:{},getContext:ctx});
 const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false})};global.matchMedia=window.matchMedia;
 global.Image=function(){this.naturalWidth=320;this.naturalHeight=180;};
@@ -17,6 +17,8 @@ r=run('shan',40);assert(r.includes('#fff3c4')&&r.includes('#ffc93c')&&!r.include
 r=run('cyber',230);assert(r.includes('#fff3c4')&&!r.includes('#8a4a00'),'cyber unchanged');
 // 時間還是約 1.2 秒
 assert(d.UP.t0>0);now+=800;d.drawUp(cv(),true,now);assert(d.UP.t0>0,'still playing at 1.1s');now+=200;d.drawUp(cv(),true,now);assert(d.UP.t0===0,'done by 1.3s');
+// 戰鬥動作圖寬 104 格：金光要取整格，並往左多 15 格
+d.RM.spr={x:40,y:81,face:1,sx:208,w:104,ox:15,img:'px-tz-act'};d.RM.cx=10;r=run('shan',40);assert(r.some(a=>Array.isArray(a)&&a[1]===208&&a[3]===104&&a[5]===-15),'glow traces the action pose');
 // 山水的金色字調深
 assert(/--gold-a:#8a6414/.test(h),'山水 gold-a darker');
 console.log('gold light ok');
