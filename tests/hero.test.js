@@ -22,13 +22,13 @@ const KEY='wendao_dongfu_v1';
  go({a:'gStep',v:'name'});go({a:'gSkip'});go({a:'gEnter'});
  assert.strictEqual(JSON.parse(st[KEY]).hero,'xm','saved on enter');
  // 小人與臉上特效座標跟著主角
- assert(d.rmImg('px-tz').src==='img/px-xm.webp'&&d.rmImg('px-tz-bath').src==='img/px-xm-bath.webp'&&d.rmImg('room-dongfu').src==='img/room-dongfu.webp','sprite swap');
- assert(d.HOF().f<0,'face offset');
+ assert(d.rmImg('px-tz').src==='img/px-xm.webp'&&d.rmImg('px-tz-bath').src==='img/px-xm-bath.webp'&&d.rmImg('px-tz-act').src==='img/px-xm-act.webp'&&d.rmImg('room-dongfu').src==='img/room-dongfu.webp','sprite swap');
+ assert(d.HOF().f===1&&d.HOF().y===2,'face offset');
  go({tab:'char'});assert(els.panel.innerHTML.includes('img/portrait-xm.webp'),'xm still picture');}
 // 2. 舊存檔沒有 hero、亂填的 hero：都當天尊
 {const {d}=load({});
  const o=JSON.parse(JSON.stringify(d.S));delete o.hero;assert.strictEqual(d.normalize(o).hero,'tz','old save');
  o.hero='zzz';assert.strictEqual(d.normalize(o).hero,'tz','bad hero');o.hero='xm';assert.strictEqual(d.normalize(o).hero,'xm','xm kept');
  d.S.hero='tz';assert(d.rmImg('px-tz').src==='img/px-tz.webp'&&d.HOF().f===0,'tianzun unchanged');}
-for(const f of ['px-xm','px-xm-bath','xm','portrait-xm'])assert(fs.existsSync(path.join(__dirname,'..','img',f+'.webp')),f);
+for(const f of ['px-xm','px-xm-bath','px-tz-act','px-xm-act','xm','portrait-xm'])assert(fs.existsSync(path.join(__dirname,'..','img',f+'.webp')),f);
 console.log('hero ok');

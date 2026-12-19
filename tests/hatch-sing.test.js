@@ -21,8 +21,8 @@ assert(r.mouth.length>=16&&r.mouth.length<=21,'one note per sung beat, got '+r.m
 assert(r.egg.length>=2&&r.egg.length<=4,'egg answers once per phrase, got '+r.egg.length);
 assert(r.sxs.has(124)&&r.sxs.has(126)&&r.sxs.has(125),'sways 1 px each way '+[...r.sxs]);
 for(const n of r.mouth)assert(n.x>=125+37+12-1&&n.x<=125+37+12+1,'note starts beside the face '+n.x);
-// 玄命：嘴的位置照 HOF 偏左
-S.hero='xm';r=run(5);for(const n of r.mouth)assert(n.x>=125+37-5+12-1&&n.x<=125+37-5+12+1,'玄命 note beside her face '+n.x);S.hero='tz';
+// 玄命：嘴的位置照 HOF 偏右 1 格
+S.hero='xm';r=run(5);for(const n of r.mouth)assert(n.x>=125+37+1+12-1&&n.x<=125+37+1+12+1,'玄命 note beside his mouth '+n.x);S.hero='tz';
 d.setTheme('gray');r=run(6);assert(!r.maxN&&r.sxs.size===1,'gray still');d.setTheme('shan');
 RMO=true;r=run(6);assert(!r.maxN&&r.sxs.size===1,'reduced motion still');RMO=false;
 console.log('hatch sing ok');
