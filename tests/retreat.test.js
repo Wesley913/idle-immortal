@@ -34,5 +34,5 @@ assert(S.inv.p1===1&&S.inv.p2===2,'no auto pill '+JSON.stringify(S.inv));
 go({tab:'combat'});assert(!els.panel.innerHTML.includes('補給丹藥'));
 console.log('supply ok');
 // 修行・治療 shows after the first defeat
-go({tab:'meditate'});assert(els.panel.innerHTML.includes('data-g="治療"'),'治療 tab');go({a:'sub',sk:'meditate',g:'治療'});assert(els.panel.innerHTML.includes('尚未習得任何治療之法'),'治療 empty');
+go({tab:'meditate'});assert(S.ng['meditate.治療'],'治療 dot');go({a:'sub',sk:'meditate',g:'治療'});assert(els.panel.innerHTML.includes('data-g="治療"')&&!S.ng['meditate.治療'],'治療 page, dot gone');assert(els.panel.innerHTML.includes('尚未習得任何治療之法'),'治療 empty');
 console.log('heal tab ok');

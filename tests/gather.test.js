@@ -15,7 +15,7 @@ assert(S.act.sk==='gather'&&S.act.id===103,'act moved');
 assert(S.log[0].m.includes('合併為「採集」'));
 // tab and grouped cards
 assert(els.tabs.innerHTML.includes('data-tab="gather"')&&!els.tabs.innerHTML.includes('採礦'));
-go({tab:'gather'});let h=els.panel.innerHTML;assert(h.includes('data-g="靈草"')&&h.includes('data-g="礦材" aria-pressed="true"'),'defaults to running group');
+go({tab:'gather'});let h=els.panel.innerHTML;assert(h.includes('data-a="mnT" data-g="礦材"'),'defaults to running group');
 assert(h.includes('data-id="103"'),'ore shown');assert(!h.includes('data-id="0"'),'herbs hidden');
 go({a:'sub',sk:'gather',g:'靈草'});h=els.panel.innerHTML;assert(h.includes('data-id="0"')&&!h.includes('data-id="100"'),'switched to herbs');
 assert((h.match(/data-sk="gather"/g)||[]).length>=2);

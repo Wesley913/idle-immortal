@@ -1,3 +1,4 @@
+// （0.05.71 起陣圖下架，場景程式保留；這裡把配方加回來測）
 // 陣圖的像素場景：三種陣圖都進洞府；每輪隨機一盤井字遊戲、一定有人連成一線；畫到一半墨跡變多、亮起時有陣紋；一輪 6 秒飄一次 +1；灰階與減少動態時靜止
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
@@ -7,7 +8,7 @@ const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({match
 global.Image=function(){this.naturalWidth=320;this.naturalHeight=180;};
 global.document={documentElement:{dataset:{}},createElement:cv,getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};
-eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={drawRoom,petScene,ROOMK,ROOM_SPOT,maxHpT:maxHp,get RM(){return RM},setTheme:v=>{theme=v},'));
+eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','SK.craft.acts.push(...fms);window.__dbg={drawRoom,petScene,ROOMK,ROOM_SPOT,maxHpT:maxHp,get RM(){return RM},setTheme:v=>{theme=v},'));
 const d=window.__dbg,S=d.S,F=d.FMW;
 for(const id of [400,401,402]){S.act={t:'skill',sk:'craft',id,prog:0};assert.strictEqual(d.ROOMK[d.petScene()],'array',''+id);}
 assert(d.ROOM_SPOT.array);

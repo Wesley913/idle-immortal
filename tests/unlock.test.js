@@ -22,7 +22,11 @@ S.realm=1;S.layer=1;d.advance(500);assert(S.ul.codex&&!S.ul.combat,'codex at 築
 S.layer=3;d.advance(500);assert(S.ul.combat&&!S.ul.vit,'combat at 築基三層');go({a:'closeModal'});
 assert(S.nw.combat&&els.tabs.innerHTML.includes('aria-label="新功能"'),'new-feature dot');go({tab:'combat'});assert(!S.nw.combat&&!/data-tab="combat"[^]*?<\/button>/.exec(els.tabs.innerHTML)[0].includes('ndot'),'dot cleared on visit');
 go({tab:'meditate'});assert(!els.panel.innerHTML.includes('>煉體<'),'no 煉體 tab yet');
-S.layer=6;d.advance(500);assert(S.ul.vit&&!S.ul.home,'vit at 六層');go({a:'closeModal'});go({tab:'meditate'});assert(els.panel.innerHTML.includes('煉體'),'煉體 tab');
+S.layer=6;d.advance(500);assert(S.ul.vit&&!S.ul.home,'vit at 六層');go({a:'closeModal'});go({tab:'meditate'});
+// 系統紅點：看過煉體才熄，採集的養殖也有自己的點
+{const dot=t=>(els.tabs.innerHTML.split('data-tab="'+t+'"')[1]||'').split('</button>')[0].includes('ndot');assert(dot('meditate')&&dot('gather')&&dot('craft'),'dots wait for the system, not the tab');
+ clk({target:{closest:()=>({dataset:{tab:'meditate'},classList:{contains:()=>true}})}});assert(els.mnL.innerHTML.includes('煉體</span><i class="ndot"')&&!els.mnL.innerHTML.includes('修煉</span><i class="ndot"'),'dot on 煉體 only');
+ go({a:'sub',sk:'meditate',g:'煉體'});go({tab:'meditate'});assert(!dot('meditate')&&dot('gather')&&!S.ng['meditate.煉體'],'seen');go({a:'sub',sk:'meditate',g:'修煉'});}
 S.layer=9;d.advance(500);assert(S.ul.home,'home at 九層');go({a:'closeModal'});
 // 金丹三層 → 靈田 (home shows farm only then)
 go({tab:'home'});assert(!els.panel.innerHTML.includes('靈田'));

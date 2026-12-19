@@ -5,8 +5,11 @@ global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S;S.ul={gather:true,home:true,craft:true,combat:true,farm:true},go=x=>clk({target:{closest:()=>({dataset:x})}});
 d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
-// four craft groups
-go({tab:'craft'});const h=els.panel.innerHTML;['丹藥','武器','法寶','陣圖'].forEach(g=>assert(h.includes('data-g="'+g+'"'),g));
+// craft groups; 陣圖 is off since 0.05.71
+clk({target:{closest:()=>({dataset:{tab:'craft'},classList:{contains:()=>true}})}});const h=els.mnL.innerHTML;['丹藥','武器','法寶'].forEach(g=>assert(h.includes('<span>'+g+'</span>'),g));assert(!h.includes('陣圖'));
+go({tab:'combat'});assert(!els.panel.innerHTML.includes('陣圖'),'no 陣圖 card unless you own one');
+assert.strictEqual(d.normalize({rv:1,nv:2,ms:{},act:{t:'skill',sk:'craft',id:400,prog:0}}).act,null,'a save drawing one stops');
+S.ul.codex=true;go({tab:'codex'});assert(els.panel.innerHTML.includes('>法寶<')&&!els.panel.innerHTML.includes('>陣圖<'),'codex skips them');S.cl={i:{f0:1}};go({tab:'craft'});go({tab:'codex'});assert(/>陣圖<\/b>　<span class="num">1 \/ 1</.test(els.panel.innerHTML),'codex keeps the ones obtained');
 // 法寶: craft from loot + ore, equip raises every attribute
 S.inv={lj0:3,o0:4};S.en={j:100,q:100,s:100};go({a:'start',sk:'craft',id:'300'});{const R=Math.random;Math.random=()=>0.99;d.advance(5000);Math.random=R;}assert(S.inv.t0>=1&&!(S.inv.lj0>0),'crafted '+JSON.stringify(S.inv));
 // 法寶 adds 攻擊／防禦 (20% of same-tier weapon / armor), not attributes

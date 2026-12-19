@@ -12,7 +12,7 @@ h=info('p1');assert(h.includes('煉氣期 及更高境界突破')&&!h.includes('
 h=info('zj');assert(h.includes('還靈丹')&&h.includes('+40 靈氣')&&h.includes('煉製 Lv 15'),'hq pill '+h);
 h=info('pj');assert(h.includes('適用</b>　更高境界突破')&&!h.includes('元嬰'),'pj hidden');S.realm=5;h=info('pj');assert(h.includes('元嬰期、化神期、煉虛期突破'),'pj reached');S.realm=0;
 h=info('l1');assert(h.includes('煉製法寶')&&h.includes('青銅鈴」需 ×3'),'loot '+h);
-h=info('l0');assert(h.includes('殺伐陣圖」需 ×2'),'狼牙 use '+h);
+h=info('l0');assert(!h.includes('陣圖'),'陣圖 is off the recipes '+h);
 h=info('w0');assert(h.includes('攻擊 +')&&h.includes('煉製 Lv 1'),'weapon '+h);
 go({a:'closeModal'});assert(els.modal.innerHTML==='');
 // settings: patch notes collapsed until asked

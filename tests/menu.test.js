@@ -21,12 +21,14 @@ nb('meditate');assert(!isOn('meditate'),'tap again closes');
 Object.assign(S.xp,{meditate:1e6,gather:1e5,craft:1e5,sword:1e4,vit:1e4});Object.assign(S.ul,{gather:1,craft:1,combat:1,vit:1,market:1,home:1,codex:1,farm:1,pet:1});S.realm=2;S.qi=1e5;S.hp=500;
 nb('gather');for(const g of ['靈草','礦材','養殖','釣魚'])assert(text(M()).includes('|'+g+'|'),g);assert(!M().includes('混沌青蓮')&&/還有 \d+ 個項目未解鎖/.test(M()));
 const ore=[...M().matchAll(/data-i="(gather\.\d+)"[^>]*><span>([^<]+)/g)].find(m=>m[2]==='凡鐵礦')[1];
-go({a:'mnGo',i:ore});assert(S.act&&'gather.'+S.act.id===ore&&!isOn('gather'));assert(/data-g="礦材" aria-pressed="true"/.test(els.panel.innerHTML),'page follows the pick');
+go({a:'mnGo',i:ore});assert(S.act&&'gather.'+S.act.id===ore&&!isOn('gather'));assert(/data-a="mnT" data-g="礦材"/.test(els.panel.innerHTML),'page follows the pick');
 // 材料不足：不開始、面板不關
 S.inv={};nb('craft');go({a:'mnGo',i:'craft.0'});assert(S.act.sk==='gather'&&isOn('craft'),'failed start keeps the panel');
 assert(!M().includes('煮咖啡')&&/class="short">[^<]* ×\d/.test(M()),'short materials are marked');
 // 展開系統：後面的頁面一起換，存檔記住
-on.toggle({target:{dataset:{n:'1'},open:true,offsetTop:0}});go({});assert(S.mo.craft&&els.panel.innerHTML.includes('data-g="'+S.mo.craft+'" aria-pressed="true"'));
+on.toggle({target:{dataset:{n:'1'},open:true,offsetTop:0}});go({});assert(S.mo.craft&&els.panel.innerHTML.includes('data-a="mnT" data-g="'+S.mo.craft+'"'));
+// 頁面上的目前系統鈕打開同一個面板
+go({tab:'craft'});assert(!isOn('craft'));go({a:'mnT',g:'x'});assert(isOn('craft'));assert.deepStrictEqual(d.normalize({rv:1,nv:2,ms:{},ng:'x'}).ng,{});
 // 歷練只有一個系統，直接列區域；坊市、設定直接換頁
 nb('combat');assert(isOn('combat')&&!M().includes('<details')&&M().includes('後山野林')&&/輕鬆|適中|危險/.test(M())&&(M().match(/需要 /g)||[]).length===2&&M().includes('個歷練區域未解鎖'));
 nb('market');assert(!/aria-expanded="true"/.test(T()));

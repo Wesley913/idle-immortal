@@ -18,7 +18,7 @@ S.inv={t2:1};go({a:'equip',i:'t2'});go({tab:'bag'});has('每級：攻擊、防�
 S.hurt=1;S.inv.cb=2;go({tab:'market'});const m=d.S.mk;m.gl=1;go({tab:'market'});has('學會後：咖啡豆','咖啡');
 if(all().includes('功法：歸元術'))has('學會後：耗靈氣回生命','歸元術');else console.log('(歸元術 not on sale this hour)');
 // 陣圖, with and without one deployed
-go({tab:'combat'});go({a:'md',i:'fm'});has('布陣後：歷練增益','陣圖');
+S.inv.f0=1;go({tab:'combat'});go({a:'md',i:'fm'});has('布陣後：歷練增益','陣圖');
 S.fm={i:'f0',left:600000};go({tab:'combat'});has(d.ITEMS.f0.fe,'陣圖（已布陣）');S.fm=null;
 // 靈寵派遣
 S.pet={cur:1,h:null,fz:Date.now()+6*3600e3,sy:50,st:Date.now(),am:75,ad:Date.now()};go({tab:'home'});go({a:'ptab',i:'rule'});has('最多 8 小時','派遣');

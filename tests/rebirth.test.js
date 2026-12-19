@@ -18,7 +18,7 @@ function toHuashen(d){const S=d.S;S.realm=3;S.layer=10;S.qi=1e15;S.xp.meditate=1
 {const st={},{d,els,go}=load(st),S=d.S;go({a:'gEnter'});
  assert.deepStrictEqual(S.so,[],'new game owns none');
  go({tab:'meditate'});const h=all(els);
- assert(/data-g="神通"[^>]*aria-disabled="true" data-why="神通：踏入化神期時覺醒第一道"/.test(h),'tab grayed with 化神期');
+ assert(h.includes('data-a="mnT" data-g="修煉"'),'starts on 修煉');
  go({a:'sub',sk:'meditate',g:'神通'});assert(!all(els).includes('貪狼星主慾望'),'cannot open the tab');
  S.ul.market=1;S.ul.combat=1;for(const k of ['tl','jm','sf'])go({a:'sh',i:k});assert(!S.sh.tl&&!S.sh.jm&&!S.sh.sf,'switches stay off');
  S.sh.tl=1;S.sh.sf=1;S.stones=1000;d.advance(3*3600000);assert(S.stones===1000&&!S.sh.lc&&!S.sh.wk,'nothing ticks before awakening');

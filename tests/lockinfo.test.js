@@ -8,7 +8,7 @@ const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});const
 S.realm=0;S.layer=1;S.so=[];go({tab:'meditate'});
 const n=(P().match(/class="card lock"/g)||[]).length,w=(P().match(/class="lkw">需要 /g)||[]).length;
 assert(n===1&&w===1,'only the next locked 修行手段, with its need: '+n+'/'+w);assert(!P().includes('個修行手段未解鎖'),'no summary line');
-assert(/data-g="神通"[^>]*aria-disabled="true"[^>]*>.*?<small class="lkw">化神期<\/small>/.test(P()),'神通 tab marked');
+assert(P().includes('data-a="mnT" data-g="修煉"')&&!P().includes('data-g="神通"'),'the page names its current system');
 go({a:'sub',sk:'meditate',g:'奇功'});assert(P().includes('閒置累計 10 分鐘'),'奇功 text');
 S.idle=0;d.advance(10*60e3+1000);assert((S.qg||{}).w,'learned after 10 min idle');
 go({tab:'bag'});assert(P().includes('都收在這裡'),'empty ring hint');

@@ -17,5 +17,5 @@ assert(d.subIc('靈草').startsWith('<svg class="ic" aria-hidden="true">'),'deco
 assert.strictEqual(d.subIc('不存在'),'','unknown tabs get no icon');
 // 實際畫面：採集頁的子分頁按鈕裡有圖示
 const html=d.skillPanel('gather');
-assert(/data-g="靈草"[^>]*><svg class="ic"[^>]*><use href="#k-herb"\/><\/svg>靈草<\/button>/.test(html),'gather tabs show icons');
+assert(/data-g="靈草"[^>]*><svg class="ic"[^>]*><use href="#k-herb"\/><\/svg><b>靈草<\/b>/.test(html),'current system shows its icon');
 console.log('sub icon ok');
