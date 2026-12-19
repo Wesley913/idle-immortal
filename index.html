@@ -130,6 +130,11 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .chip.on{background:var(--act);color:#fff}button.chip{border:0;font:inherit;font-size:12.5px;color:inherit}button.chip.on{color:#fff}
 .mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--track)}h3+.mrow{border-top:0;margin-top:4px}.mi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.mi small{color:var(--ink2);font-size:12.5px}.ma{display:flex;gap:6px;flex:none}
 .frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
+/* 圖鑑小圖：img/codex.webp，9 欄、每格 64；沒收集到的只露剪影 */
+.cxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 4px;margin-top:8px}.cxs.m{grid-template-columns:repeat(3,1fr)}.cxt{text-align:center;font-size:12.5px;cursor:pointer}.cxt.off{color:var(--ink2);cursor:default}
+.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp) 0 0/576px 320px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
+.cx.boss{filter:drop-shadow(1px 0 #d99a1c) drop-shadow(-1px 0 #d99a1c) drop-shadow(0 1px #d99a1c) drop-shadow(0 -1px #d99a1c)}.cx.rare{filter:drop-shadow(1px 0 #9b4de0) drop-shadow(-1px 0 #9b4de0) drop-shadow(0 1px #9b4de0) drop-shadow(0 -1px #9b4de0)}
+html[data-theme=gray] .cx{filter:grayscale(1)}.cxt.off .cx,html[data-theme=gray] .cxt.off .cx{filter:brightness(0);opacity:.28}html[data-theme=cyber] .cxt.off .cx{filter:brightness(0) invert(1);opacity:.22}.cxt.off .cx.no,html[data-theme] .cxt.off .cx.no{filter:none;opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--track);cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
 #toasts{position:fixed;right:max(12px,calc(50% - 228px));bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(360px,86vw);pointer-events:none}
 .toast{background:var(--ink);color:var(--card);padding:8px 14px;border-radius:999px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.18);animation:tin .25s ease-out,tout .4s ease-in 3.1s forwards}
@@ -410,8 +415,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.58';
+const VERSION='0.05.59';
 const PATCH_NOTES=[
+  ['0.05.59','2026-12-19',['圖鑑的靈草、礦材、妖獸換上像素小圖，沒收集到的先露剪影；首領描金邊、稀有首領描紫邊','部分道具的說明視窗也有小圖；千年靈芝畫師畫了三次都像蘑菇，暫缺']],
   ['0.05.58','2026-12-19',['修行、煉體、採集、煉製進行中時，頁面頂端多一行每小時收支：靈氣增減、產出數量，以及靈氣多久會滿、或靈氣與材料還能撐多久（依目前狀態估算）']],
   ['0.05.57','2026-12-19',['採集的養殖、釣魚，煉製的武器、陣圖、烹飪，改成用得到時才出現（歷練或煉體開放後），新手前期分頁更少、不會白做']],
   ['0.05.56','2026-12-19',['煉氣期升到 4～10 層的靈氣需求降 20%，第一個小時更快開放煉製、坊市，也比較有機會摸到第一次突破']],
@@ -3494,7 +3500,7 @@ function itemInfo(id){
     if(it.en)A.push('<button class="btn pri" data-a="use" data-i="'+id+'">'+(it.k==='drink'?'飲用':'服用')+'</button>');
     if(it.k==='fm')A.push('<button class="btn pri" data-a="fm" data-i="'+id+'">布陣</button>');
     A.push('<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button>','<button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售<small class="num">'+fmt(saleSplit(id,n).v)+' 靈石</small></button>','<button class="btn" data-a="lock" data-i="'+id+'">'+((S.lock||{})[id]?'解鎖':'鎖定')+'</button>');}
-  $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3 class="hd"><svg class="ic" aria-hidden="true"'+(it.col?' style="fill:'+it.col+'"':'')+'><use href="#k-'+it.k+'"/></svg>'+iname(id)+(n?'　<span class="num">×'+fmt(n)+'</span>':'')+'<button class="btn x" data-a="closeModal" aria-label="關閉">✕</button></h3>'+(bd?'<p class="num" style="color:var(--accent)">坊市收購中：每件 '+fmt(Math.round(it.p*bd.m))+'（×'+bd.m.toFixed(1)+'）</p>':'')
+  $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3 class="hd"><svg class="ic" aria-hidden="true"'+(it.col?' style="fill:'+it.col+'"':'')+'><use href="#k-'+it.k+'"/></svg>'+iname(id)+(n?'　<span class="num">×'+fmt(n)+'</span>':'')+'<button class="btn x" data-a="closeModal" aria-label="關閉">✕</button></h3>'+(cxN(id)<0?'':cxIc(id))+(bd?'<p class="num" style="color:var(--accent)">坊市收購中：每件 '+fmt(Math.round(it.p*bd.m))+'（×'+bd.m.toFixed(1)+'）</p>':'')
     +'<ul class="info">'+li.map(x=>'<li><b>'+x[0]+'</b>　'+x[1]+'</li>').join('')+'</ul>'+(A.length?'<div class="acts">'+A.join('')+'</div>':'')+'</div>';
 }
 // 六角屬性圖: the frame is a bare 渡劫期 十層; 煉體, 功底 and 圖鑑 bonuses can push the shape past it (drawn up to 1.25×)
@@ -3767,13 +3773,17 @@ function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]
   if(eggs.length&&(P.h||P.cur!=null))h+='<p class="wide" style="color:var(--ink2);font-size:13px">'+(P.cur!=null?'已經養了一隻靈寵，要孵新蛋得先遺棄牠。':'一次只能孵一顆。')+'</p>';
   if(P.cur==null&&!P.h&&!eggs.length)h+='<p class="wide" style="color:var(--ink2);font-size:13px">仙緣中可能遇到靈獸蛋，坊市偶爾也會賣。</p>';
   return h+'</div>';}
-function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},chip=(on,txt,id)=>'<span class="chip'+(on?'':' off')+'"'+(on&&id?' data-a="info" data-i="'+id+'"':'')+'>'+(on?txt:'？？？')+'</span>';
+// 圖鑑小圖：格子順序和 ~/projects/cf-art/pack.py 一致；品質版（q1、q2）共用同一張；-1 = 還沒有圖（h4 靈芝待重畫）
+const CX_M=['l0','b4','t3','p0','w0','w7','a4','fi5','cf','junk0'];
+const cxN=id=>{const k=id.replace(/q\d$/,''),m=/^(h|o|foe)(\d)$/.exec(k),i=CX_M.indexOf(k);return k==='h4'?-1:m?{h:0,o:9,foe:18}[m[1]]+ +m[2]:i<0?-1:27+i;};
+const cxIc=(id,c)=>{const n=cxN(id);return '<i class="cx '+(n<0?'no':c||'')+'" aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px"')+'></i>';};
+function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},tile=(on,txt,ic,id,c)=>'<span class="cxt'+(on?'':' off')+'"'+(on&&id?' role="button" data-a="info" data-i="'+id+'"':'')+'>'+cxIc(ic,c)+(on?txt:'？？？')+'</span>',chip=(on,txt,id)=>'<span class="chip'+(on?'':' off')+'"'+(on&&id?' data-a="info" data-i="'+id+'"':'')+'>'+(on?txt:'？？？')+'</span>';
   let h='<div class="head"><h2>'+icf('codex')+'圖鑑</h2><span class="num">完成度 '+pc.toFixed(1)+'%</span></div><div class="grid">'
     +'<div class="card wide"><h3><span>收集加成</span></h3><div class="bar"><i data-k="cl" style="width:'+pc+'%"></i></div>'+CL_BONUS.map(b=>'<p class="num">'+(pc>=b[0]?'✓ ':'')+b[0]+'%　'+b[2]+' +'+b[3]+b[4]+'</p>').join('')+'</div>';
   const kinds=[...new Set(Object.values(ITEMS).map(x=>x.k))];
   h+='<div class="card wide"><h3><span>道具</span><span class="tag num">'+n.i+' / '+t.i+'</span></h3>'+kinds.map(k=>{const ids=Object.keys(ITEMS).filter(id=>ITEMS[id].k===k),got=ids.filter(id=>(c.i||{})[id]).length;
-    return '<p style="margin-top:8px"><b>'+KIND_NAME[k]+'</b>　<span class="num">'+got+' / '+ids.length+'</span></p><div class="chips">'+ids.map(id=>chip((c.i||{})[id],iname(id),id)).join('')+'</div>';}).join('')+'</div>';
-  h+='<div class="card wide"><h3><span>妖獸</span><span class="tag num">'+n.m+' / '+t.m+'</span></h3><div class="chips">'+ZONES.map((z,i)=>['mob','boss','rare'].map(e=>chip((c.m||{})[i+e],z.enc[e].m)).join('')).join('')+'</div></div>';
+    return '<p style="margin-top:8px"><b>'+KIND_NAME[k]+'</b>　<span class="num">'+got+' / '+ids.length+'</span></p>'+(k===ITEMS.h0.k||k===ITEMS.o0.k?'<div class="cxs">'+ids.map(id=>tile((c.i||{})[id],iname(id),id,id)).join(''):'<div class="chips">'+ids.map(id=>chip((c.i||{})[id],iname(id),id)).join(''))+'</div>';}).join('')+'</div>';
+  h+='<div class="card wide"><h3><span>妖獸</span><span class="tag num">'+n.m+' / '+t.m+'</span></h3><div class="cxs m">'+ZONES.map((z,i)=>['mob','boss','rare'].map(e=>tile((c.m||{})[i+e],z.enc[e].m,'foe'+i,0,e)).join('')).join('')+'</div></div>';
   h+='<div class="card"><h3><span>靈寵</span><span class="tag num">'+n.p+' / '+t.p+'</span></h3><div class="chips">'+PETS.map((p,i)=>chip((c.p||{})[i],p[0])).join('')+'</div></div></div>';
   // 大境界 explainer, at the bottom; realms beyond the next one stay hidden
   h+='<div class="card wide"><h3><span>大境界</span><span class="tag num">'+(S.realm+1)+' / '+REALMS.length+'</span></h3><p>共九個大境界，每個大境界分十層。屬性依各境界的成長增加：升層時偏重的屬性長得最多，突破進入新境界時另得一大筆屬性。境界倍率只乘在生命、傷害、防禦與靈氣上限。Tier N 的行動對應第 N 個大境界；行動 Tier 高於目前境界時靈氣消耗增加（越境）：高 1／2／3／4 階以上 ×1.3／×1.7／×2.2／×2.8。歷練妖獸依各區設定的境界與層數推估（前四區為築基期），首領高 3 層、稀有首領高 6 層，並加強血量與攻擊；同級時不穿裝備打一隻小怪約掉 15% 生命，穿同階武器與護甲約 8%，首領與稀有首領更重；比妖獸高一個大境界時，打出的傷害約 ×2.4、挨打掉的生命比例約剩四分之一（境界壓制，已含境界倍率）。突破需要靈氣、足夠的修行等級，以及該境界的材料與天材地寶。</p>'
