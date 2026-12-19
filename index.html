@@ -416,8 +416,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.62';
+const VERSION='0.05.63';
 const PATCH_NOTES=[
+  ['0.05.63','2026-12-19',['天尊有動作了：修行時坐在蒲團上打坐；歷練時普通攻擊伸手施法御劍，暴擊揮劍，被打會後仰（玄命的動作之後補）','三隻靈寵換上新畫的像素圖，摸頭、餵食時會開心跳起來','玄命換上新立繪，角色頁與閉關歸來都是新造型（場景裡的像素小人之後再換）']],
   ['0.05.62','2026-12-19',['像素小圖改成水墨色調，之後的新圖都照這個風格']],
   ['0.05.61','2026-12-19',['像素小圖改成淡彩色調，和宣紙底色更搭']],
   ['0.05.60','2026-12-19',['儲物戒與採集頁的礦材換上像素小圖；其他分類等整類的圖畫齊再換']],
@@ -2450,7 +2451,10 @@ function drawBattle(c){
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(-2,0,324,180);o.globalCompositeOperation='source-over';}
   // 天尊
   const by=81-(walking&&Math.floor(now/180)%2?1:0),hurt=!calm&&t-F.hurt<.25;
-  o.drawImage(tz,0,0,69,69,TX-(hurt?2:0),by,69,69);if(hurt)o.drawImage(ftTint('tz',tz,0,69,69,'#ff3a3a',.45),TX-2,by);// 被咬到閃紅
+  // 被打＝受傷，暴擊＝揮劍，普通攻擊＝施法御劍，其餘站姿
+  const act=!calm&&tzAct(),hit=F.SW[0],pose=!act?-1:t-F.hurt<.35?3:hit&&t-hit.t0<.4?(hit.c?1:2):-1;
+  if(pose>=0){const X=TX-ACT_OX-(hurt?2:0);o.drawImage(act,pose*ACT_W,0,ACT_W,69,X,by,ACT_W,69);if(hurt)o.drawImage(ftTint('tza',act,3*ACT_W,ACT_W,69,'#ff3a3a',.45),X,by);}
+  else o.drawImage(tz,0,0,69,69,TX-(hurt?2:0),by,69,69);if(hurt&&pose<0)o.drawImage(ftTint('tz',tz,0,69,69,'#ff3a3a',.45),TX-2,by);// 被咬到閃紅
   RM.spr={sx:0,x:TX,y:by,face:1};
   // 妖獸
   if(F.ph!=='walk'){const fl=!calm&&t-F.flash<.12&&F.ph==='fight',mx=Math.round(F.mx+mOff+(fl?3:0)),my=GY-fh+3+(fly?(calm?0:Math.round(Math.sin(t*2.4)*2))-6:0);
@@ -3006,6 +3010,8 @@ function drawCoffee(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
+// 天尊動作（img/px-tz-act.webp，四格 104×69：0 打坐、1 揮劍、2 施法、3 受傷；頭中心 x=52，比站姿的格子往左多 15 格）。玄命還沒有動作圖，維持站姿
+const ACT_W=104,ACT_OX=15,tzAct=()=>{if(HERO()!=='tz')return null;const im=rmImg('px-tz-act');return im.naturalWidth?im:null;};
 function drawRoom(c,k){
   RM.ft=RM.hd=null;
   if(ROOMK[k]==='fight')return drawBattle(c);
@@ -3048,9 +3054,10 @@ function drawRoom(c,k){
       if(Math.random()<dt*8)add({k:2,x:qx+R(-24,24),y:R(134,152),vx:0,vy:-R(10,18),ph:R(0,6),life:2.6});}}// 靈氣・身前：亮、拖尾
   for(const p of RM.P){p.a+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k===3){o.globalAlpha=Math.min(.7,1-p.a/p.life);px(p.x,p.y,p.ph>3?'#2fa89a':'#3d8fc0',2,2);}}o.globalAlpha=1;
   const shut=(m==='cult'||m==='nap')&&!moving,nod=m==='nap'&&!moving&&!calm&&t%3.2>2.6?1:0;// 修行、神遊站定時閉眼；神遊每 3.2 秒點一下頭
-  RM.spr={sx:shut?69:0,x:Math.round(tx),y:81-(moving&&Math.floor(now/180)%2?1:0)+nod,face:RM.face};// 升層金身要照著同一個姿勢描
+  const sit=shut&&m==='cult'&&!!tzAct();if(sit)RM.hd=36;
+  RM.spr={img:sit?'px-tz-act':'px-tz',sx:sit?ACT_OX:shut?69:0,x:Math.round(tx),y:81-(moving&&Math.floor(now/180)%2?1:0)+nod,face:RM.face};// 升層金身要照著同一個姿勢描
   o.save();o.translate(Math.round(tx)+(RM.face<0?69:0),RM.spr.y);o.scale(RM.face,1);
-  o.drawImage(tz,RM.spr.sx,0,69,69,0,0,69,69);o.restore();// 修行站定時閉眼
+  o.drawImage(rmImg(RM.spr.img),RM.spr.sx,0,69,69,0,0,69,69);o.restore();// 修行站定時打坐（玄命閉眼）
   for(const p of RM.P){const f=1-p.a/p.life;
     if(p.k===0){o.globalAlpha=.55*f;const s=p.a>1.5?3:2;px(p.x,p.y,'#f4f6f3',s,s);}
     else if(p.k===1){p.vy+=30*dt;o.globalAlpha=f;px(p.x,p.y,'#ffd36b');}
@@ -3118,29 +3125,12 @@ function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene
   const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';ptDraw(x,c,p,rm);
 }
 /* ---------- 角色頁的動態立繪：一張透明圖（img/tz.webp）用 WebGL 網格變形讓它動；不支援時留著 portrait.webp ---------- */
-// 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素
-const TZ_VS=`attribute vec2 p;uniform vec2 view;uniform float t,wind,lift,yaw,pitch,nod,hero;varying vec2 uv;
+// 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素，天尊與玄命構圖相同、共用
+const TZ_VS=`attribute vec2 p;uniform vec2 view;uniform float t,wind,lift,yaw,pitch,nod;varying vec2 uv;
 float ss(float a,float b,float x){return smoothstep(a,b,x);}
 float blob(vec2 c,float r){vec2 d=(p-c)/r;return exp(-dot(d,d));}
 void main(){uv=p/vec2(864.,1152.);vec2 q=p,d=vec2(0.);
  float br=sin(t*1.7);
- if(hero>.5){
- d.y-=br*2.4*(1.-ss(520.,980.,p.y));
- d.x+=(p.x-430.)*.006*br*blob(vec2(430.,640.),120.);
- float hw=1.-ss(440.,600.,p.y);float a=(sin(t*.8)*.010+yaw*.022+nod*.02)*hw;vec2 r=p-vec2(425.,520.);
- d+=vec2(-r.y*a,r.x*a);
- float f=blob(vec2(415.,400.),110.);d+=vec2(yaw*6.,pitch*4.+nod*5.)*f;
- float hl=ss(360.,250.,p.x)*ss(420.,560.,p.y)*(1.-ss(600.,660.,p.y));
- float hr=ss(560.,650.,p.x)*ss(440.,560.,p.y)*(1.-ss(600.,660.,p.y));
- float w1=sin(t*1.5-p.y*.008),w2=sin(t*1.35-p.y*.008+1.1);
- d+=hl*vec2(w1*7.-wind*24.,w2*5.-wind*30.);
- d+=hr*vec2(w2*7.+wind*24.,w1*5.-wind*30.);
- float sl=ss(280.,200.,p.x)*ss(690.,740.,p.y)*(1.-ss(800.,840.,p.y)),sr=ss(600.,680.,p.x)*ss(690.,740.,p.y)*(1.-ss(800.,840.,p.y));
- d+=sl*vec2(sin(t*1.4-.6)*4.-wind*8.,cos(t*1.4)*2.-wind*6.)+sr*vec2(sin(t*1.4+.6)*4.+wind*8.,cos(t*1.4+.4)*2.-wind*6.);
- float sk=ss(860.,960.,p.y)*(1.-ss(985.,1010.,p.y))*ss(40.,150.,abs(p.x-430.));
- d+=sk*vec2(sin(t*1.3-p.x*.009)*5.+sign(p.x-430.)*wind*12.,cos(t*1.3-p.x*.009)*3.-wind*10.);
- d.x+=sin(t*2.2+.5)*4.*blob(vec2(576.,480.),30.);
- }else{
  d.y-=br*2.6*(1.-ss(430.,900.,p.y));
  d.x+=(p.x-450.)*.006*br*blob(vec2(450.,500.),130.);
  float hw=1.-ss(340.,520.,p.y);float a=(sin(t*.8)*.010+yaw*.022+nod*.02)*hw;vec2 r=p-vec2(430.,400.);
@@ -3158,7 +3148,6 @@ void main(){uv=p/vec2(864.,1152.);vec2 q=p,d=vec2(0.);
  d.x+=sin(t*2.1)*5.*blob(vec2(440.,755.),48.)+sin(t*1.9+1.)*5.*blob(vec2(290.,895.),48.)
      +sin(t*2.+2.)*5.*blob(vec2(640.,935.),52.)+sin(t*2.3+.5)*4.*blob(vec2(580.,350.),34.)
      +sin(t*2.2+1.5)*4.*blob(vec2(252.,350.),34.)+sin(t*1.6)*8.*blob(vec2(175.,400.),55.);
- }
  q+=d;q.y-=lift;
  gl_Position=vec4((q-vec2(432.,600.))*view*vec2(1.,-1.),0.,1.);}`,TZ_FS=`precision mediump float;varying vec2 uv;uniform sampler2D a,b;uniform float lid,glow;
 void main(){vec4 c=texture2D(a,uv);vec2 e=(uv*vec2(864.,1152.)-vec2(330.,250.))/vec2(260.,130.);
@@ -3175,13 +3164,13 @@ function tzMake(){
   Promise.all(im.map(i=>i.decode())).then(()=>{
     const g=gl.createProgram();[[gl.VERTEX_SHADER,TZ_VS],[gl.FRAGMENT_SHADER,TZ_FS]].forEach(([t,c])=>{const s=gl.createShader(t);gl.shaderSource(s,c);gl.compileShader(s);gl.attachShader(g,s);});
     gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(g));gl.useProgram(g);
-    for(const n of ['view','t','a','b','hero',...Object.keys(o.s)])o.U[n]=gl.getUniformLocation(g,n);
+    for(const n of ['view','t','a','b',...Object.keys(o.s)])o.U[n]=gl.getUniformLocation(g,n);
     const v=[];for(let j=0;j<96;j++)for(let i=0;i<72;i++){const x=i*12,y=j*12;v.push(x,y,x+12,y,x,y+12,x+12,y,x+12,y+12,x,y+12);}o.n=v.length/2;
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
     const l=gl.getAttribLocation(g,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     im.forEach((i,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);
       for(const w of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);for(const w of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,w,gl.LINEAR);});
-    gl.uniform1i(o.U.a,0);gl.uniform1i(o.U.b,1);gl.uniform1f(o.U.hero,o.hero==='xm'?1:0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.on=true;tzMount();
+    gl.uniform1i(o.U.a,0);gl.uniform1i(o.U.b,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.on=true;tzMount();
   }).catch(()=>{o.box=null;});
   cv.addEventListener('webglcontextlost',()=>{box.remove();tz=null;dirty=true;});
   box.addEventListener('pointerup',()=>{o.cast=0;});
@@ -3698,31 +3687,12 @@ const petSayNow=()=>{if(PB.say&&Date.now()-PB.sayT<PB_SAY_MS)return PB.say;if(pe
   return f<PET_LOW?'肚子在打雷，不是天劫。':S.pet.fl||f>=100?'好吃。下一頓幾點？':PET_SAY[S.pet.cur]||'';};
 function petSay(t,hop){PB.say=t;PB.sayT=Date.now();if(hop&&!petStill())PB.hop=Date.now()+350;const s=$('psay');if(s)s.innerHTML=t;}
 const petStill=()=>theme==='gray'||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-// 像素靈寵：橢圓拼出來，再自動描邊（暫畫，之後再補正式圖）。格子 26×23，朝右
-const PSPR=(()=>{const G=(w,h)=>Array.from({length:h},()=>Array(w).fill(0)),
-  ell=(g,cx,cy,rx,ry,c)=>{for(let y=0;y<g.length;y++)for(let x=0;x<g[0].length;x++){const a=(x+.5-cx)/rx,b=(y+.5-cy)/ry;if(a*a+b*b<=1)g[y][x]=c;}},
-  pt=(g,l,c)=>{for(const [x,y] of l)if(g[y]&&x>=0&&x<g[0].length)g[y][x]=c;},
-  rect=(g,x0,y0,w,h,c)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)if(g[y])g[y][x]=c;},
-  edge=g=>{const o=g.map(r=>r.slice());for(let y=0;y<g.length;y++)for(let x=0;x<g[0].length;x++)if(!g[y][x]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>g[y+b]&&g[y+b][x+a]))o[y][x]='o';return o;};
-  const rat=()=>{const g=G(26,23);pt(g,[[4,17],[3,16],[2,15],[2,14],[2,13],[3,12],[4,12]],'p');ell(g,11,15.5,7.5,5.5,'b');ell(g,11,19.6,6,1.6,'d');
-    ell(g,15,6.5,2.7,3,'b');ell(g,20,7,2.3,2.7,'b');ell(g,17.5,11.5,5.2,4.6,'b');ell(g,15,6.8,1.3,1.8,'p');ell(g,20,7.3,1.1,1.5,'p');ell(g,16,16.6,3.6,3,'l');
-    ell(g,8,21.2,1.7,1,'d');ell(g,14.5,21.2,1.7,1,'d');ell(g,21.6,17.4,2,2,'g');const o=edge(g);pt(o,[[23,12]],'p');pt(o,[[21,17],[22,17]],'G');pt(o,[[21,13]],'p');return o;},
-   turtle=()=>{const g=G(26,23);ell(g,6,18.5,2.3,2.1,'k');ell(g,16.5,18.5,2.3,2.1,'k');pt(g,[[1,16],[2,16]],'k');ell(g,21,12.5,4,3.7,'k');ell(g,11,12.5,8.6,7.4,'s');
-    for(let y=16;y<21;y++)for(let x=0;x<26;x++)if(g[y][x]==='s')g[y][x]='y';
-    pt(g,[[10,8],[11,8],[12,8],[9,9],[13,9],[8,10],[14,10],[8,11],[14,11],[9,12],[13,12],[10,13],[11,13],[12,13],[7,12],[6,13],[15,12],[16,13],[11,14],[11,15],[11,6],[11,7]],'S');pt(g,[[6,8],[7,7],[8,6]],'h');
-    const o=edge(g);pt(o,[[21,14]],'p');pt(o,[[24,14]],'K');return o;},
-   crane=()=>{const g=G(26,23);ell(g,4,14.2,3.2,2.4,'N');pt(g,[[1,12],[2,12],[2,11],[3,11]],'N');ell(g,11.5,15.6,7.6,4.8,'W');ell(g,9.6,14.4,5.2,2.5,'B');rect(g,16,8,2,6,'N');ell(g,17.6,5.4,3.2,3,'W');ell(g,17.6,2.6,1.6,1,'r');
-    const o=edge(g);pt(o,[[6,15],[8,16],[10,16],[12,16],[13,15]],'b');pt(o,[[21,5],[22,5],[21,6],[22,6],[23,6],[24,6]],'y');pt(o,[[20,7]],'p');return o;};
-  return {S:[rat(),turtle(),crane()],
-    PAL:[{b:'#c4904f',d:'#9a6a36',l:'#f0d8a8',p:'#e99a9a',o:'#3b2614',e:'#1c1410',w:'#ffffff',g:'#f2c94c',G:'#b8862b'},
-      {s:'#2f8f9a',S:'#1c5f68',h:'#6cc8cf',k:'#9ccf9a',K:'#5d8f5f',y:'#efe0a6',p:'#e99a9a',o:'#123b40',e:'#10201e',w:'#ffffff'},
-      {W:'#f3f5f8',B:'#6f8fc0',b:'#4f6c9e',N:'#2a2f3a',r:'#d8463a',y:'#e3b85c',p:'#f0a8a8',o:'#283246',e:'#151a24',w:'#ffffff'}],
-    EYE:[[[19,10],[20,10],[19,11],[20,11]],[[22,11],[23,11],[22,12],[23,12]],[[19,4],[19,5]]],SKIN:['b','k','W']};})();
-function petSprite(o,k,x0,y0,flip,blink,sack){const g=PSPR.S[k],P=PSPR.PAL[k],w=g[0].length,X=x=>x0+(flip?w-1-x:x);
-  for(let y=0;y<g.length;y++)for(let x=0;x<w;x++){const c=g[y][x];if(!c)continue;o.fillStyle=P[c];o.fillRect(X(x),y0+y,1,1);}
-  const E=PSPR.EYE[k],top=Math.min(...E.map(e=>e[1]));
-  E.forEach(([x,y],i)=>{o.fillStyle=blink?(y===top?P[PSPR.SKIN[k]]:P.e):(i===0&&E.length>2?P.w:P.e);o.fillRect(X(x),y0+y,1,1);});
-  if(sack){const sx=flip?x0-7:x0+w+1;o.fillStyle='#7a5530';o.fillRect(sx,y0+15,6,7);o.fillStyle='#a87a48';o.fillRect(sx+1,y0+16,4,5);o.fillStyle='#5a3c1e';o.fillRect(sx+2,y0+14,2,2);}}
+// 像素靈寵（img/px-pets.webp，每格 44×40，朝右，底邊＝腳底）：三欄是鼠、龜、鶴，上排平常、下排開心（摸頭、餵食時）。眨眼用蓋色畫：[x,y,寬,高,膚色]
+const PET_EYE=[[[24,19,3,2,'#d8a468'],[31,19,1,2,'#d8a468']],[[33,20,3,2,'#8fd0b4']],[[25,13,2,2,'#f3f5f8']]];
+function petSprite(o,k,x0,y0,flip,blink,sack,joy){const im=rmImg('px-pets');if(!im.naturalWidth)return;
+  o.save();o.translate(x0+(flip?44:0),y0);if(flip)o.scale(-1,1);o.drawImage(im,k*44,joy?40:0,44,40,0,0,44,40);
+  if(blink&&!joy)for(const [x,y,w,h,c] of PET_EYE[k]){o.fillStyle=c;o.fillRect(x,y,w,h-1);o.fillStyle='#2a1c18';o.fillRect(x,y+h-1,w,1);}o.restore();
+  if(sack){const sx=flip?x0-5:x0+43;o.fillStyle='#7a5530';o.fillRect(sx,y0+32,6,7);o.fillStyle='#a87a48';o.fillRect(sx+1,y0+33,4,5);o.fillStyle='#5a3c1e';o.fillRect(sx+2,y0+31,2,2);}}
 function petHeart(o,x,y){o.fillRect(x,y,2,1);o.fillRect(x+3,y,2,1);o.fillRect(x-1,y+1,7,2);o.fillRect(x,y+3,5,1);o.fillRect(x+1,y+4,3,1);o.fillRect(x+2,y+5,1,1);}
 // 橫幅：從洞府底圖切一條地板（高 54 格，寬度照橫幅比例，最寬整張 320），靈寵在 90～236 之間走
 function drawPetBan(){const c=$('pcv');if(!c||!c.getContext||S.pet.cur==null)return;const b=c.parentNode,B=rmBase(),room=rmImg(B.n),now=Date.now();
@@ -3735,11 +3705,11 @@ function drawPetBan(){const c=$('pcv');if(!c||!c.getContext||S.pet.cur==null)ret
   if(live&&!back){if(PB.pause>0)PB.pause-=dt;else{PB.x+=PB.dir*7*dt;if(PB.x>hi||PB.x<lo||Math.random()<.004){PB.dir=PB.x>hi?-1:PB.x<lo?1:-PB.dir;PB.pause=1+Math.random()*2;}}}
   PB.x=Math.max(lo,Math.min(hi,PB.x));
   const bob=live&&PB.pause<=0&&Math.floor(now/700)%2?1:0,hungry=petFull()<PET_LOW,blink=live&&(now%4200<160||hungry&&now%1800<700),
-    up=live&&now<PB.hop?Math.round(3*Math.sin((PB.hop-now)/350*Math.PI)):0,x=Math.round(PB.x-sx)-13,y=28-bob-up+(hungry?1:0);
-  petSprite(o,S.pet.cur,x,y,PB.dir<0,blink,back);
-  if(live&&now<PB.fed+1400){const p=(now-PB.fed)/1400;o.globalAlpha=1-p;o.fillStyle=theme==='cyber'?'#ff3d9a':'#e0566a';petHeart(o,x+16,Math.round(y-2-p*14));petHeart(o,x+6,Math.round(y+2-p*10));o.globalAlpha=1;}
+    up=live&&now<PB.hop?Math.round(3*Math.sin((PB.hop-now)/350*Math.PI)):0,x=Math.round(PB.x-sx)-22,y=11-bob-up+(hungry?1:0),joy=live&&(now<PB.hop+900||now<PB.fed+1400);
+  petSprite(o,S.pet.cur,x,y,PB.dir<0,blink,back,joy);
+  if(live&&now<PB.fed+1400){const p=(now-PB.fed)/1400;o.globalAlpha=1-p;o.fillStyle=theme==='cyber'?'#ff3d9a':'#e0566a';petHeart(o,x+30,Math.round(y+6-p*14));petHeart(o,x+8,Math.round(y+10-p*10));o.globalAlpha=1;}
   const s=$('psay');if(s&&b&&b.clientWidth){const t=petSayNow();if(s.dataset.t!==t){s.dataset.t=t;s.innerHTML=t;}
-    const cx=c.offsetLeft+(x+13)/W*c.offsetWidth,hw=s.offsetWidth/2+6;PB.lx=Math.round(Math.max(hw,Math.min(b.clientWidth-hw,cx)));s.style.left=PB.lx+'px';}}
+    const cx=c.offsetLeft+(x+22)/W*c.offsetWidth,hw=s.offsetWidth/2+6;PB.lx=Math.round(Math.max(hw,Math.min(b.clientWidth-hw,cx)));s.style.left=PB.lx+'px';}}
 const ick=id=>'<svg class="ic" aria-hidden="true"><use href="#'+id+'"/></svg>';
 function petFeedPane(){const f=petFull(),ok=canFeed(),ks=feedKinds(),why=S.pet.dp?'派遣中，回來才能餵':f>=100?'吃飽了':'還很飽，飽食度低於 '+REFEED+' 才會再吃',no=ok?'':off(why),
     cnt=k=>feedIds(k).reduce((n,id)=>n+S.inv[id],0),st=S.pet.dp?'派遣中，回來才能餵':!ok?'吃飽了，約 '+fmtLeft(S.pet.fz-REFEED/100*FULL_MS-Date.now())+' 後可再餵':f>0?'約 '+fmtLeft(S.pet.fz-Date.now())+' 後餓肚子':'餓肚子了';
