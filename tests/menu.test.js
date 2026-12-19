@@ -29,6 +29,11 @@ assert(!M().includes('煮咖啡')&&/class="short">[^<]* ×\d/.test(M()),'short m
 on.toggle({target:{dataset:{n:'1'},open:true,offsetTop:0}});go({});assert(S.mo.craft&&els.panel.innerHTML.includes('data-a="mnT" data-g="'+S.mo.craft+'"'));
 // 頁面上的目前系統鈕打開同一個面板
 go({tab:'craft'});assert(!isOn('craft'));go({a:'mnT',g:'x'});assert(isOn('craft'));assert.deepStrictEqual(d.normalize({rv:1,nv:2,ms:{},ng:'x'}).ng,{});
+// 後期的系統在上面，未解鎖的在最後
+{const names=()=>[...M().matchAll(/<summary[^>]*><svg.*?<\/svg><span>([^<]+)/g)].map(m=>m[1]).join(',');
+ nb('market');nb('craft');assert.equal(names(),'烹飪,武器,靈物,法寶,丹藥');nb('gather');assert.equal(names(),'養殖,釣魚,礦材,靈草');
+ nb('meditate');assert.equal(names(),'煉體,奇功,修煉');assert(M().indexOf('治療：需要')>M().indexOf('<span>修煉'));
+ nb('combat');const i=n=>M().indexOf('<span>'+n+'<');assert(i('幽暗山谷')>=0&&i('幽暗山谷')<i('後山野林')&&M().indexOf('：需要')>i('後山野林'));nb('market');}
 // 歷練只有一個系統，直接列區域；坊市、設定直接換頁
 nb('combat');assert(isOn('combat')&&!M().includes('<details')&&M().includes('後山野林')&&/輕鬆|適中|危險/.test(M())&&(M().match(/需要 /g)||[]).length===2&&M().includes('個歷練區域未解鎖'));
 nb('market');assert(!/aria-expanded="true"/.test(T()));

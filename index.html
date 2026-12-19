@@ -437,8 +437,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.72';
+const VERSION='0.05.73';
 const PATCH_NOTES=[
+  ['0.05.73','2026-12-20',['選單的系統與歷練區域改成後期的排在上面，未解鎖的放最後']],
   ['0.05.72','2026-12-20',['從下方打開選單時，系統一律先收合，所有分類一眼看完，點了才展開']],
   ['0.05.71','2026-12-20',['陣圖使用率太低，先下架：不能再煉製，坊市也不再收購。身上已有的陣圖照樣能在歷練布陣，或在儲物戒賣掉；沒拿過的陣圖不再算進圖鑑總數','新系統開放時，選單裡那個系統和它的分類都會亮紅點，打開看過就熄','修行、採集、煉製頁面上的一排分頁鈕，換成一顆「目前系統」鈕，點了就打開選單']],
   ['0.05.70','2026-12-20',['選單裡未解鎖的項目只列下一個，其餘收成一行','選單的每個行動加上重點資訊：Rank、靈氣、材料、耗時、持有數；歷練區域加上難度和妖獸數值。完整的資訊卡仍在頁面上，收起面板就看得到']],
@@ -3976,12 +3977,14 @@ function mnInfo(sk,a){
   if(a.out)o.push('持有 '+fmt(have(a.out)));else o.push('經驗 '+Math.round(a.xp*XP_SCALE*xpMult()));
   return o.join('　');
 }
+// 系統的解鎖先後（早 → 晚）；選單把後期的擺上面
+const MN_ORD=['修煉','奇功','煉體','治療','神通','靈草','礦材','釣魚','養殖','丹藥','法寶','靈物','武器','烹飪'];
 function mnList(t){
   const A=(sk,l)=>l.map(a=>{const need=actNeed(sk,a);return {k:sk+'.'+a.id,n:a.n,need,rcp:a.rcp,s:(LANG==='en'?tierTag(sk,a).replace('Tier ','T')+'R':tierTag(sk,a)+'Rank ')+mLv(sk,a.id),i:need?'':mnInfo(sk,a)};});
   if(t==='combat')return [{acts:ZONES.map((z,i)=>({k:'combat.'+i,n:z.n,s:['輕鬆','適中','危險'][zRk(z)],i:z.m+'　生命 '+fmt(z.hp)+'　攻擊 '+fmt(z.atk)+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult()),need:[lv('sword')<z.lv&&'鬥級 Lv '+z.lv,S.realm<z.rl&&REALMS[z.rl]].filter(Boolean).join('、')}))}];
-  if(t==='meditate')return [{g:'修煉',acts:A('meditate',SK.meditate.acts)},{g:'煉體',need:isOpen('vit')?'':ulAt('vit'),acts:A('vit',SK.vit.acts)},{g:'奇功',acts:A('wander',SK.wander.acts.filter(a=>a.id||!(S.qg||{}).z))},
+  if(t==='meditate')return [{g:'修煉',acts:A('meditate',SK.meditate.acts)},{g:'奇功',acts:A('wander',SK.wander.acts.filter(a=>a.id||!(S.qg||{}).z))},{g:'煉體',need:isOpen('vit')?'':ulAt('vit'),acts:A('vit',SK.vit.acts)},
     {g:'治療',need:S.hurt?'':'歷練戰敗一次',acts:A('heal',SK.heal.acts)},{g:'神通',need:(S.so||[]).length?'':REALMS[SH_REALM],page:1}];
-  return [...new Set(SK[t].acts.map(a=>a.grp))].map(g=>({g,need:GRP_UL[g]&&!isOpen(GRP_UL[g])?ulAt(GRP_UL[g]):'',acts:A(t,SK[t].acts.filter(a=>a.grp===g))}));
+  return [...new Set(SK[t].acts.map(a=>a.grp))].sort((a,b)=>MN_ORD.indexOf(a)-MN_ORD.indexOf(b)).map(g=>({g,need:GRP_UL[g]&&!isOpen(GRP_UL[g])?ulAt(GRP_UL[g]):'',acts:A(t,SK[t].acts.filter(a=>a.grp===g))}));
 }
 function renderMenu(){
   const e=$('mn'),t=mnOpen;if(e.classList)e.classList.toggle('on',!!t);e.inert=!t;$('app').style.paddingBottom=t?'calc(154px + 55vh + env(safe-area-inset-bottom))':'';
@@ -3990,10 +3993,11 @@ function renderMenu(){
     row=(k,n,s,i,m)=>'<button class="mr'+(k===cur?' on':'')+'"'+(k===cur?' aria-current="true"':'')+' data-a="mnGo" data-i="'+k+'">'+i+'<span>'+n+'</span><small>'+s+'</small>'+(m?'<em class="num" data-m="'+k+'">'+(inf[k]=m)+'</em>':'')+'</button>',
     // 未解鎖的只列下一個，其餘收成一行；要買食譜的排最後
     next=l=>{const x=l.filter(a=>a.need),nx=x.find(a=>!a.rcp)||x[0];return [l.filter(a=>!a.need||a===nx),x.length-1];},
-    acts=l=>{const [v,n]=next(l);return v.map(a=>a.need?lock(a.n,a.need,''):row(a.k,a.n,a.s,'',a.i)).join('')+moreLine(n,t==='combat'?'歷練區域':'項目');};
+    late=v=>[...v.filter(a=>!a.need).reverse(),...v.filter(a=>a.need)],// 後期的在上，未解鎖的在最後
+    acts=l=>{const [v,n]=next(l);return (t==='combat'?late(v):v).map(a=>a.need?lock(a.n,a.need,''):row(a.k,a.n,a.s,'',a.i)).join('')+moreLine(n,t==='combat'?'歷練區域':'項目');};
   let h;
   if(t==='rc')h='<h3>最近的行動</h3>'+S.rc.filter(rcGet).map(k=>{const r=rcGet(k);return row(k,r.n,r.g,ic(r.ic));}).join('');
-  else{const L=mnList(t),l=$('mnL'),o=mnSeen.startsWith(LANG+t)&&l.querySelector&&l.querySelector('details[open]'),now=o?o.dataset.n:'',[V,n]=next(L),dot=g=>(S.ng||{})[t+'.'+g]?'<i class="ndot" aria-label="新功能"></i>':'';h=V.map(s=>!s.g?acts(s.acts):s.need?lock(subL(s.g),s.need,subIc(s.g)):s.page?'<button class="mr" data-a="mnPg">'+subIc(s.g)+'<span>'+subL(s.g)+'</span>'+dot(s.g)+'<i class="ar"></i></button>'
+  else{const L=mnList(t),l=$('mnL'),o=mnSeen.startsWith(LANG+t)&&l.querySelector&&l.querySelector('details[open]'),now=o?o.dataset.n:'',[V,n]=next(L),dot=g=>(S.ng||{})[t+'.'+g]?'<i class="ndot" aria-label="新功能"></i>':'';h=late(V).map(s=>!s.g?acts(s.acts):s.need?lock(subL(s.g),s.need,subIc(s.g)):s.page?'<button class="mr" data-a="mnPg">'+subIc(s.g)+'<span>'+subL(s.g)+'</span>'+dot(s.g)+'<i class="ar"></i></button>'
     :'<details name="mn" data-n="'+L.indexOf(s)+'"'+(''+L.indexOf(s)===now?' open':'')+'><summary class="mr">'+subIc(s.g)+'<span>'+subL(s.g)+'</span>'+dot(s.g)+'<i class="ar"></i></summary><div class="mi">'+acts(s.acts)+'</div></details>').join('')+moreLine(n,'系統');}
   const l=$('mnL'),key=LANG+t+h.replace(/ open>/g,'>').replace(/<em.*?<\/em>/g,''),old=mnInf;mnInf=inf;
   // 只差展開狀態或數字就不重畫，點擊和箭頭動畫才不會斷；數字原地更新
