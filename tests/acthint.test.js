@@ -18,7 +18,7 @@ now+=300;assert.notStrictEqual(d.actHint(),h,'phase follows the clock so a redra
 assert.strictEqual(d.actLabel(),'修行　固化靈力','plain label kept for the 閉關 page');
 S.act={t:'combat',z:2,prog:0,mp:0,rp:0,heat:0};S.cm=null;assert(/<span class="sk">歷練<\/span>妖獸森林　<span class="ar".*<b>探索中<\/b>/.test(d.actHint()),'combat exploring');
 d.encounter('mob');assert(/<b>[^<]+<\/b>/.test(d.actHint())&&!/探索中/.test(d.actHint())&&d.actLabel().endsWith(d.actHint().match(/<b>([^<]+)<\/b>/)[1]),'combat: beast name');
-assert(/monospace/.test(html.split('.active .lbl .ah .ar{')[1].split('}')[0]),'terminal-style arrows');
+assert(/monospace/.test(html.split('.lbl .ah .ar{')[1].split('}')[0]),'terminal-style arrows');
 assert(/\.ah \.ar s\{text-decoration:none;opacity:\.18;animation:ahc 1\.2s linear infinite\}/.test(html),'chase css');
-assert(/prefers-reduced-motion:reduce\)\{\.active \.lbl \.ah \.ar s\{animation:none;opacity:1\}\}/.test(html)&&/html\[data-theme=gray\] \.active \.lbl \.ah \.ar s\{animation:none;opacity:1\}/.test(html),'gray / reduced motion: all lit, still');
+assert(/prefers-reduced-motion:reduce\)\{\.lbl \.ah \.ar s\{animation:none;opacity:1\}\}/.test(html)&&/html\[data-theme=gray\] \.lbl \.ah \.ar s\{animation:none;opacity:1\}/.test(html),'gray / reduced motion: all lit, still');
 d.stop();Date.now=realNow;console.log('acthint ok');
