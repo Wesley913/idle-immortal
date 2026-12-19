@@ -1,0 +1,33 @@
+// 0.05.69 滑出選單：三層內容、解鎖條件、選了就開始、鎖住的分類
+const fs=require('fs'),assert=require('assert');
+const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const els={},on={};global.window={__TEST:1,addEventListener(){}};
+global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{on[t]=f}};
+global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const d=window.__dbg,S=d.S,go=x=>on.click({target:{closest:()=>({dataset:x})}}),nb=t=>on.click({target:{closest:()=>({dataset:{tab:t},classList:{contains:c=>c==='nb'}})}});
+const M=()=>els.mnL.innerHTML,T=()=>els.tabs.innerHTML,isOn=t=>new RegExp('data-tab="'+t+'"[^>]*aria-expanded="true"').test(T()),text=h=>h.replace(/<[^>]+>/g,'|').replace(/\|+/g,'|');
+// 新遊戲：鎖住的分類看得到條件，但不能進去
+go({tab:'meditate'});assert(!isOn('meditate'),'plain tab change does not open');
+for(const [n,w] of [['採集','煉氣期三層'],['煉製','煉氣期六層'],['坊市','煉氣期九層'],['歷練','築基期三層']])assert(T().includes('data-why="'+n+'：需要 '+w+'"'),n);
+assert(!T().includes('data-tab="gather"'));
+nb('meditate');assert(isOn('meditate'));
+const want={煉體:'築基期六層',治療:'歷練戰敗一次',神通:'化神期',液化淬體:'修行 Lv 15、築基期',神遊:'閒置累計 10 分鐘'};
+for(const n in want)assert(M().includes('data-why="'+n+'：需要 '+want[n]+'"'),n+' '+want[n]);
+assert(/<details name="mn" data-n="0" open>/.test(M())&&(M().match(/<details[^>]* open>/g)||[]).length===1,'current system is expanded');
+nb('meditate');assert(!isOn('meditate'),'tap again closes');
+// 全開：選行動就開始、換到那個系統、收起
+Object.assign(S.xp,{meditate:1e6,gather:1e5,craft:1e5,sword:1e4,vit:1e4});Object.assign(S.ul,{gather:1,craft:1,combat:1,vit:1,market:1,home:1,codex:1,farm:1,pet:1});S.realm=2;S.qi=1e5;S.hp=500;
+nb('gather');for(const g of ['靈草','礦材','養殖','釣魚'])assert(text(M()).includes('|'+g+'|'),g);assert(M().includes('混沌青蓮：需要 採集 Lv 95'),'later items are listed with their condition');
+const ore=[...M().matchAll(/data-i="(gather\.\d+)"[^>]*><span>([^<]+)/g)].find(m=>m[2]==='凡鐵礦')[1];
+go({a:'mnGo',i:ore});assert(S.act&&'gather.'+S.act.id===ore&&!isOn('gather'));assert(/data-g="礦材" aria-pressed="true"/.test(els.panel.innerHTML),'page follows the pick');
+// 材料不足：不開始、面板不關
+S.inv={};nb('craft');go({a:'mnGo',i:'craft.0'});assert(S.act.sk==='gather'&&isOn('craft'),'failed start keeps the panel');
+assert(M().includes('煮咖啡：需要 坊市食譜'));
+// 展開系統：後面的頁面一起換，存檔記住
+on.toggle({target:{dataset:{n:'1'},open:true,offsetTop:0}});go({});assert(S.mo.craft&&els.panel.innerHTML.includes('data-g="'+S.mo.craft+'" aria-pressed="true"'));
+// 歷練只有一個系統，直接列區域；坊市、設定直接換頁
+nb('combat');assert(isOn('combat')&&!M().includes('<details')&&M().includes('後山野林')&&M().includes('天外戰場：需要 鬥級 Lv 95'));
+nb('market');assert(!/aria-expanded="true"/.test(T()));
+// 舊存檔、壞資料
+assert.deepStrictEqual(d.normalize({rv:1,nv:2,ms:{}}).mo,{});assert.deepStrictEqual(d.normalize({rv:1,nv:2,ms:{},mo:[1]}).mo,{});
+console.log('menu ok');

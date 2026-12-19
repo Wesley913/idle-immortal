@@ -16,8 +16,8 @@ go({a:'rcGo',i:'gather.'+g1});assert(d.S.act&&d.S.act.sk==='gather');go({a:'rcGo
 // 開始不了：原本的行動繼續
 d.S.inv={};d.S.rc.push('craft.0');const keep=JSON.stringify(d.S.act);go({a:'rcGo',i:'craft.0'});assert.strictEqual(d.S.act.sk,'gather',keep);
 // 歷練、最近清單
-go({a:'fight',z:'0'});assert.strictEqual(d.S.rc[0],'combat.0');go({a:'rcList'});assert(R().includes('id="rcl"')&&(R().match(/<small>[^<]*・[^<]*<\/small>/g)||[]).length>=1);
-go({a:'rcGo',i:'meditate.1'});assert(!R().includes('id="rcl"'),'list closes after a pick');
+go({a:'fight',z:'0'});assert.strictEqual(d.S.rc[0],'combat.0');go({a:'rcList'});assert(R().includes('aria-expanded="true"')&&els.mnL.innerHTML.includes('最近的行動')&&/<small>[^<]*・[^<]*<\/small>/.test(els.mnL.innerHTML));
+go({a:'rcGo',i:'meditate.1'});assert(R().includes('aria-expanded="false"'),'list closes after a pick');
 // 自己停下來要寫原因
 d.stop('重傷撤退');go({tab:'meditate'});assert(R().includes('重傷撤退，已停止'));go({a:'rcGo',i:'meditate.1'});go({a:'stop'});assert(!R().includes('重傷撤退'),'manual stop clears the reason');
 // 存檔：舊存檔沒有 rc，用正在做的補一個；壞資料丟掉；鎖住的不列
