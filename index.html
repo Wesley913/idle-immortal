@@ -248,7 +248,7 @@ button,[data-a]{-webkit-tap-highlight-color:transparent}:is(button,[data-a]):not
 .mr .ic{margin:0;width:22px;height:22px;flex:none}.mr span{flex:none;white-space:nowrap}.mr small{flex:1;min-width:0;text-align:right;font-size:12.5px;line-height:1.3}
 .mr .ar{flex:none;margin-left:auto;width:9px;height:9px;border:solid var(--ink2);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}details[open]>.mr .ar{transform:rotate(45deg);border-color:var(--act)}details[open]>.mr{color:var(--act)}
 .mi{display:grid;gap:6px;margin:0 8px 0 24px;padding:0 0 10px 10px;border-left:2px solid var(--act)}.mi .mr{min-height:48px;padding:6px 12px;border-radius:10px;background:var(--tint)}
-#mnL .mr.on{background:var(--act);color:var(--on-act)}#mnL .mr.on small{color:inherit}#mnL .mr.no{background:none;border:1px dashed color-mix(in srgb,var(--ink2) 45%,transparent);color:var(--ink2)}#mnL .mr.no small{color:var(--gold-a)}
+#mnL>h3~.mr{border:2px solid color-mix(in srgb,var(--act) 60%,transparent)}#mnL>h3~.mr.on{border-color:var(--act)}#mnL .mr.on{background:var(--act);color:var(--on-act)}#mnL .mr.on small{color:inherit}#mnL .mr.no{background:none;border:1px dashed color-mix(in srgb,var(--ink2) 45%,transparent);color:var(--ink2)}#mnL .mr.no small{color:var(--gold-a)}
 .mr:has(em){flex-wrap:wrap;gap:2px 10px;align-content:center}.mr em{flex:0 0 100%;font-style:normal;font-size:12.5px;line-height:1.45;color:var(--ink2);pointer-events:none}#mnL .mr.on em,#mnL .mr.on em .short{color:inherit}#mnL p{margin:2px 4px}
 .mr .ndot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--warn)}
 .grpT{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border:0;border-radius:12px;background:var(--tint);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.grpT .ic{width:20px;height:20px;margin:0;color:var(--act)}.grpT small{margin-left:auto;color:var(--ink2);font-size:12.5px}.grpT .ar{width:8px;height:8px;border:solid var(--ink2);border-width:2px 0 0 2px;transform:translateY(2px) rotate(45deg)}
@@ -437,8 +437,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.76';
+const VERSION='0.05.77';
 const PATCH_NOTES=[
+  ['0.05.77','2026-12-20',['最近的行動只留 5 個，每一項加上外框，更好認也更好按']],
   ['0.05.76','2026-12-20',['新增 12 張水墨道具圖：千年靈芝、咖啡豆、靈露與靈晶各三階、破境丹、渡厄丹、生鏽空罐、水草','靈草、伴生物品、突破靈丹、垃圾四類的圖都齊了，圖鑑和儲物戒改用圖片，採集的靈草卡也有圖']],
   ['0.05.75','2026-12-20',['坊市和設定移到上方洞府的右邊：這兩頁不影響目前的行動，跟角色、儲物戒放在一起，再按一次就回到原本的頁面；下方只留修行、採集、煉製、歷練，按鈕更寬']],
   ['0.05.74','2026-12-20',['修正孵化的剩餘時間：境界越高顯示得越短（例如還要 1 個半小時卻寫 11 分）。全程約 2 小時沒變，錯的只有顯示；靈氣進度也改成實際灌注的數字']],
@@ -1626,7 +1627,7 @@ function advance(ms){while(ms>0){const d=Math.min(ms,500);step(d);ms-=d;if(simNo
 
 /* ---------- actions ---------- */
 // 最近行動 S.rc（新到舊，最多 7 個，字串「技能.編號」，歷練是「combat.區域」）：給底部行動列一鍵切換用。stopWhy 是上次自己停下來的原因
-const RC_MAX=7;let stopWhy='';
+const RC_MAX=5;let stopWhy='';
 const rcKey=A=>!A||A.t==='hatch'?'':A.t==='combat'?'combat.'+A.z:A.sk+'.'+A.id;
 const rcGet=k=>{const [s,i]=k.split('.');if(s==='combat'){const z=ZONES[i];return z&&lv('sword')>=z.lv&&S.realm>=z.rl?{n:z.n,g:'歷練',ic:'combat'}:null;}
   const a=SK[s]&&getAct(s,+i);return a&&!actLocked(s,a)?{n:a.n,g:SK[s].n+(a.grp&&a.grp!==SK[s].n?'・'+a.grp:''),ic:skIc(s,a)}:null;};

@@ -24,5 +24,5 @@ d.stop('重傷撤退');go({tab:'meditate'});assert(R().includes('重傷撤退，
 assert.deepStrictEqual(d.normalize({rv:1,nv:2,ms:{},act:{t:'skill',sk:'gather',id:2,prog:0}}).rc,['gather.2']);
 assert.deepStrictEqual(d.normalize({rv:1,nv:2,ms:{},rc:['x"y',3,null,'craft.1']}).rc,['craft.1']);
 d.S.rc=['meditate.8','nope.1','combat.8'];d.S.act=null;go({tab:'meditate'});assert(!/data-a="rcGo"/.test(R()),'locked or unknown entries are hidden');
-for(let i=0;i<9;i++){d.S.rc.unshift('gather.'+i);}go({a:'start',sk:'meditate',id:'0'});assert(d.S.rc.length<=7);
+for(let i=0;i<9;i++){d.S.rc.unshift('gather.'+i);}go({a:'start',sk:'meditate',id:'0'});assert.strictEqual(d.S.rc.length,5);assert.strictEqual(d.normalize({rv:1,nv:2,ms:{},rc:[0,1,2,3,4,5,6].map(i=>'gather.'+i)}).rc.length,5,'an old list of 7 is cut');
 console.log('runbar ok');
