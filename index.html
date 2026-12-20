@@ -11,7 +11,7 @@
 <style>
 :root{
   /* 主題：山水（預設，宣紙青綠）、賽博、灰階；以 html[data-theme] 切換，所有顏色只從這些變數取 */
-  --page:#e3eae2; --surface:#edf2ea; --card:#f5f8f1; --track:#d0dbd0; --ink:#22332d; --ink2:#4c5f57; --accent:#2c7558; --act:#2f5f7e; --act-a:#234b66; --act-b:#5a8fab; --good:#27704e; --warn:#9f3923; --warn-a:#d9775c; --gold:#c99a3c; --gold-a:#8a6414; --gold-b:#e6c370; --tint0:rgba(34,51,45,.05); --tint:rgba(34,51,45,.07); --tint2:rgba(34,51,45,.12); --warn-tint:rgba(173,65,41,.12); --tag-bg:rgba(44,117,88,.13); --tag-ink:#1f4c3b; --seal-bg:#b23a2a; --seal-ink:#fbf1e6; --up-ink:#74530f; --overlay:rgba(30,45,40,.45); --on-act:#f4f7f2; --mtn:1; --en-j:#c0503a; --en-q:#2f5f7e; --en-s:#8f6a1f; color-scheme:light;
+  --page:#e3eae2; --surface:#edf2ea; --card:#f5f8f1; --track:#d0dbd0; --ink:#22332d; --ink2:#4c5f57; --accent:#2c7558; --act:#2f5f7e; --act-a:#234b66; --act-b:#5a8fab; --good:#1f7a3a; --warn:#9f3923; --warn-a:#d9775c; --gold:#c99a3c; --gold-a:#8a6414; --gold-b:#e6c370; --tint0:rgba(34,51,45,.05); --tint:rgba(34,51,45,.07); --tint2:rgba(34,51,45,.12); --warn-tint:rgba(173,65,41,.12); --tag-bg:rgba(44,117,88,.13); --tag-ink:#1f4c3b; --seal-bg:#c8371e; --seal-ink:#fbf1e6; --up-ink:#74530f; --overlay:rgba(30,45,40,.45); --on-act:#f4f7f2; --mtn:1; --en-j:#c0503a; --en-q:#2f5f7e; --en-s:#8f6a1f; color-scheme:light;
   --font-b:Inter,'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,-apple-system,sans-serif;
   --font-d:'Noto Serif TC','Songti TC','PMingLiU',serif;
 }
@@ -402,6 +402,7 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 .pt-ban{position:relative;height:clamp(96px,29vw,128px);border-radius:12px;overflow:hidden;background:var(--track);cursor:pointer}
 .pt-ban canvas{display:block;height:100%;width:auto;max-width:100%;margin:0 auto;image-rendering:pixelated}
 html[data-theme=gray] .pt-ban canvas{filter:grayscale(1) contrast(1.1)}
+html[data-theme=gray] #pet,html[data-theme=gray] .tbcv,html[data-theme=gray] .gsil,html[data-theme=gray] #gsil2{filter:grayscale(1)}
 .pt-say{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);font-size:12.5px;line-height:1.4;padding:4px 9px;border-radius:9px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--tint2);transition:left .2s linear;pointer-events:none}
 .pt-say::after{content:"";position:absolute;left:calc(50% - 4px);bottom:-4px;width:8px;height:8px;background:inherit;transform:rotate(45deg);box-shadow:inset -1px -1px 0 0 var(--tint2)}
 .card.pt-st{margin-top:8px;padding:10px 12px}
@@ -441,8 +442,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.09';
+const VERSION='0.06.10';
 const PATCH_NOTES=[
+  ['0.06.10','2026-12-21',['灰階主題的頂部場景、天劫畫面、開場頁小人一律轉灰，和圖鑑一致','山水主題的成功色改成翠綠、印章改成朱紅，和強調色、警示色分得開','拿掉載入前會閃一下的舊剪影圖，下載量少約 0.86 MB','歷練首領只戴皇冠，不再戴墨鏡']],
   ['0.06.09','2026-12-21',['升層的金光改為描著身形發亮，看得見五官和衣服，不再是一整片金塊','打坐時突破，天劫畫面與突破成功的金光都照打坐的身形（原本一律是站姿）']],
   ['0.06.08','2026-12-21',['靈寵餵飽後，飽食度低於 80 就能再餵（原本要低於 60）']],
   ['0.06.07','2026-12-20',['終局任務「羅天大醮」：渡劫期起在歷練頁出現，分人祭（三層起）、地祭（六層起）、天祭（九層起）三階段，做完一階段才能進下一階段','人祭獻上各階靈草、礦材、養殖產物、武器、防具、法寶、丹藥各 99 個，可以分批獻；地祭擊敗九個歷練區域的首領各 99 次（稀有首領也算）；天祭進入新區域「無間界層」，擊敗天魔分身 49 次','三祭圓滿時，依這一輪從開始到現在花了幾小時打總分，越快越高；看完分數可以繼續遊戲','設定頁新增「救世排行榜」：保留前 10 名的名字、分數、花費小時數與完成日期，重新開始也不會消失']],
@@ -2106,7 +2108,7 @@ function actPct(){
   const iv=S.act.t==='combat'?TURN_MS:S.act.t==='hatch'?HATCH_IV:interval(S.act.sk,getAct(S.act.sk,S.act.id));
   return Math.min(100,(S.act.prog+Date.now()-last)/iv*100);
 }
-/* ---------- 頂部人物動作：依目前行動播放剪影 ---------- */
+/* ---------- 頂部人物動作：依目前行動畫像素場景 ---------- */
 let petLast=0;
 const GRP_SIL={'靈草':'herb','礦材':'mine','釣魚':'fish','養殖':'brood','丹藥':'alch','靈物':'alch','武器':'forge','法寶':'forge','陣圖':'scribe','烹飪':'cook'};
 const actGrp=()=>(getAct(S.act.sk,S.act.id)||{}).grp;
@@ -2116,63 +2118,10 @@ function petScene(){
   if(a.t==='hatch')return 'hatch';
   return {vit:'body',heal:'heal',wander:'wander'}[a.sk]||(a.sk==='craft'&&a.id===650?'coffee':GRP_SIL[actGrp()]||'meditate');
 }
-// 剪影動作：img/sil-<場景>.webp 是 16 格（4×4，每格 384×288）只含透明度的圖，由 Blender 算出；顏色取自主題，特效畫在剪影後面。座標以一格的像素計
-const SILW=384,SILH=288,silIm={},SILFPS={idle:4,meditate:4,fish:5,scribe:5,body:6,heal:4,hatch:5,wander:4,coffee:5},
-  SILSRC={wander:'idle',combat:'duel'},SILX={wander:-34,explore:-10},// 神遊：肉身沿用靜坐的圖、往左挪，元神另外畫；歷練是主角（duel）加該區妖獸（foe<區域>）兩張圖
-  ROCK=[[192,37],[192,38],[192,40],[192,43],[192,48],[192,52],[192,56],[192,59],[192,60],[192,59],[192,56],[192,52],[192,48],[192,43],[192,40],[192,38]],CUP=[[210,128],[205,125],[188,111],[171,102],[157,95],[151,93],[151,92],[151,91],[150,90],[150,90],[159,94],[179,105],[203,123],[210,128],[210,128],[210,128]],// 石頭中心、杯口的逐格座標，sil.py 算圖時印出
-  FOEPT=[[[264,164,257,179],[264,164,257,179],[264,164,257,179],[264,164,257,179],[264,164,257,179],[264,164,257,179],[264,164,257,179],[268,160,261,175],[271,156,265,171],[271,157,264,172],[269,158,263,173],[268,159,262,174],[268,160,261,175],[267,161,260,176],[266,162,259,177],[264,163,258,178]],[[281,102,266,127],[281,102,266,127],[281,102,266,127],[281,102,266,127],[281,102,266,127],[281,102,266,127],[281,102,266,127],[288,102,272,127],[294,102,277,127],[293,102,276,127],[290,102,274,127],[289,102,273,127],[288,102,272,127],[286,102,271,127],[284,102,269,127],[282,102,267,127]],[[294,111,294,136],[294,111,294,136],[294,111,294,136],[294,111,294,136],[294,111,294,136],[294,111,294,136],[294,111,294,136],[301,111,300,136],[307,111,305,136],[306,111,304,136],[303,111,302,136],[302,111,301,136],[301,111,300,136],[299,111,298,136],[297,111,297,136],[295,111,295,136]],[[296,108,284,119],[296,108,284,119],[296,108,284,119],[296,108,284,119],[296,108,284,119],[296,108,284,119],[296,108,284,119],[302,108,290,119],[309,108,296,119],[307,108,295,119],[305,108,292,119],[303,108,291,119],[303,108,290,119],[301,108,289,119],[299,108,287,119],[297,108,285,119]],[[275,76,268,88],[275,76,268,88],[275,76,268,88],[276,76,269,88],[277,76,269,88],[278,76,271,88],[279,76,272,88],[288,76,280,88],[296,76,288,88],[295,76,286,88],[291,76,283,88],[289,76,281,88],[287,76,280,88],[284,76,276,88],[280,76,273,88],[277,76,270,88]],[[286,68,286,87],[286,68,286,87],[286,68,286,87],[286,68,286,87],[286,68,286,87],[286,68,286,87],[286,68,286,87],[293,68,293,87],[301,68,300,87],[300,68,298,87],[297,68,296,87],[295,68,294,87],[294,68,293,87],[292,68,291,87],[289,68,289,87],[287,68,286,87]],[[291,56,290,88],[291,53,290,85],[291,50,290,83],[291,49,290,81],[291,48,290,81],[291,49,290,81],[291,50,290,83],[300,53,297,85],[308,56,304,88],[306,59,302,91],[303,61,300,94],[301,63,298,95],[300,63,297,96],[298,63,295,95],[295,61,293,94],[292,59,291,91]],[[281,85,272,101],[281,89,272,105],[281,85,272,101],[281,89,272,105],[281,85,272,101],[281,89,272,105],[281,85,272,101],[288,89,279,105],[295,85,285,101],[294,89,284,105],[291,85,281,101],[290,89,280,105],[289,85,279,101],[287,89,277,105],[284,85,275,101],[282,89,273,105]],[[293,69,293,88],[293,68,293,87],[293,68,293,86],[293,67,293,86],[293,67,293,86],[293,67,293,86],[293,68,293,86],[301,68,300,87],[309,69,307,88],[307,70,306,88],[304,70,303,89],[302,71,301,89],[301,71,301,89],[299,71,298,89],[296,70,296,89],[294,70,294,88]]],// 各區妖獸逐格的 [頭頂x,y,眼睛x,y]，給首領的皇冠與墨鏡
-  FOEBIG=[1.3,1.18,1.2,1.2,1.1,1.05,1.07,1.18,1.08],// 首領放大倍率，太高的少放一點免得出框
-  SILFX={// (畫布, 秒, 主題色, 目前格 0–16)
-  body:(x,t,v,f)=>{const [a,b]=ROCK[f|0];x.globalCompositeOperation='destination-out';x.font='700 46px "Noto Serif TC",serif';x.textAlign='center';x.textBaseline='middle';x.fillText('天道',a,b);x.globalCompositeOperation='destination-over';// 鏤空刻字
-    x.fillStyle=v('--act');if(f>4&&f<13)for(const [i,d] of [[0,-1],[1,1],[2,-1]]){const p=(f-4)/9;x.globalAlpha=1-p;dot(x,192+d*(44+p*26+i*6),92+i*10+p*p*40,4);}x.globalAlpha=1;},
-  heal:(x,t,v,f)=>{const [a,b]=CUP[f|0];fxSteam(x,t,v,a+6,b-6,11);},
-  hatch:(x,t,v,f)=>{x.globalCompositeOperation='destination-out';for(const [a,b,r] of [[164,212,6],[183,228,8],[208,214,7],[225,229,5],[194,206,4],[160,232,4]])dot(x,a,b,r);x.globalCompositeOperation='destination-over';// 蛋殼斑點
-    if(f>=9&&f<13){x.strokeStyle=x.fillStyle=v('--gold');x.lineWidth=5;x.lineCap='round';for(const d of [-1,1])for(const i of [0,1]){x.beginPath();x.arc(192,212,74+i*14,d>0?-.45:Math.PI-.15,d>0?.15:Math.PI+.45);x.stroke();}x.fillRect(246,26,7,24);dot(x,249.5,60,4.5);}},
-  wander:(x,t,v)=>{const g=silImg('ghost');if(!g.naturalWidth)return;const f=Math.floor(t*6)%16,a=212+Math.sin(t*.7)*16,b=14+Math.sin(t*1.1)*14,o=silTmp||(silTmp=document.createElement('canvas'));o.width=SILW;o.height=SILH;const y=o.getContext('2d');
-    y.drawImage(g,f%4*SILW,(f>>2)*SILH,SILW,SILH,0,0,SILW,SILH);y.globalCompositeOperation='source-in';y.fillStyle=v('--accent');y.fillRect(0,0,SILW,SILH);
-    x.globalAlpha=.8;x.drawImage(o,a,b,SILW*.5,SILH*.5);x.globalAlpha=.5;x.strokeStyle=v('--accent');x.lineWidth=3;x.setLineDash([2,9]);x.lineCap='round';x.beginPath();x.moveTo(214,52);x.quadraticCurveTo(222,120,a+34,b+86);x.stroke();x.setLineDash([]);x.globalAlpha=1;},
-  coffee:(x,t,v)=>fxSteam(x,t,v,294,134,13),
-  idle:(x,t,v)=>{x.strokeStyle=v('--accent');x.lineWidth=4;x.lineJoin='round';for(let i=0;i<2;i++){const p=(t*.2+i/2)%1,a=262+p*50,b=86-p*52,r=6+p*8;x.globalAlpha=Math.sin(Math.PI*p);x.beginPath();x.moveTo(a-r,b-r);x.lineTo(a+r,b-r);x.lineTo(a-r,b+r);x.lineTo(a+r,b+r);x.stroke();}x.globalAlpha=1;},
-  fish:(x,t,v)=>{x.strokeStyle=v('--act');x.lineWidth=3;x.lineCap='round';for(let i=0;i<3;i++){x.globalAlpha=.75-i*.2;x.beginPath();for(let a=212;a<=374;a+=6)x.lineTo(a,256+i*10+Math.sin(a/13+t*2+i*2)*2.5);x.stroke();}x.globalAlpha=1;},
-  brood:(x,t,v)=>{x.fillStyle=v('--gold');for(let i=0;i<6;i++)dot(x,300+Math.sin(t*(1.1+i*.17)+i*2)*62,118+Math.cos(t*(1.6+i*.13)+i)*34,4);},
-  forge:(x,t,v,f)=>{if(f>=8&&f<12)fxSpark(x,v('--gold'),262,186,(f-8)/4,11,70);},
-  scribe:(x,t,v)=>{x.fillStyle=v('--gold');x.beginPath();x.moveTo(336,163);x.quadraticCurveTo(334,150,343+Math.sin(t*6)*2,138+Math.sin(t*9)*3);x.quadraticCurveTo(352,150,350,163);x.fill();
-    x.fillStyle=v('--accent');for(let i=0;i<3;i++){const p=(t*.16+i/3)%1,a=256+(i-1)*34,b=170-p*110;x.globalAlpha=.9*Math.sin(Math.PI*p);for(let j=0;j<3;j++)if([5,2,3][i]>>j&1)x.fillRect(a-11,b+j*7,22,4);else{x.fillRect(a-11,b+j*7,9,4);x.fillRect(a+2,b+j*7,9,4);}}x.globalAlpha=1;},
-  meditate:(x,t,v)=>{x.fillStyle=v('--accent');for(let i=0;i<9;i++){const p=(t*.22+i*.37)%1;x.globalAlpha=.8*Math.sin(Math.PI*p);dot(x,[96,118,282,306,88,328,262,342,110][i]+Math.sin(t+i*2)*5,258-p*200,2.5+i%3);}x.globalAlpha=1;},
-  herb:(x,t,v,f)=>{if(f>6&&f<13)fxSpark(x,v('--gold'),250,92,(f-6)/7,6,34);},
-  mine:(x,t,v,f)=>{if(f>=9&&f<13)fxSpark(x,v('--gold'),259,228,(f-9)/4,9,62);},
-  alch:(x,t,v)=>{fxFire(x,t,v,300,264);fxSteam(x,t,v,300,88);},
-  combat:(x,t,v,f)=>{const z=zPic(S.act.z),e=S.cm?S.cm.e:'mob',k=foeK(),[cx,cy,ex,ey]=FOEPT[z][f|0].map((n,i)=>i%2?265+(n-265)*k:372+(n-372)*k);
-    if(e!=='mob'){x.globalCompositeOperation='source-over';x.fillStyle=v('--gold');x.strokeStyle=v('--track');x.lineWidth=3;x.lineJoin='round';x.beginPath();[[-22,6],[-27,-22],[-12,-9],[0,-29],[12,-9],[27,-22],[22,6]].forEach(([a,b])=>x.lineTo(cx+a,cy+b));x.closePath();x.stroke();x.fill();
-      if(e==='rare'){x.fillStyle=v('--accent');x.beginPath();x.rect(ex-25,ey-8,22,15);x.rect(ex+3,ey-8,22,15);x.rect(ex-28,ey-9,56,5);x.stroke();x.fill();}x.globalCompositeOperation='destination-over';}// 首領皇冠，稀有首領再加墨鏡
-    if(z===3&&(f<7||f>12))for(let i=0;i<7;i++){const p=(t*1.8+i/7)%1;x.fillStyle=v(i%2?'--gold':'--gold-b');x.globalAlpha=1-p*.7;dot(x,246-p*34,136+Math.sin(i*5+t*9)*5*p,3+p*6);}// 火蜥噴火烤串
-    if(z===4){x.fillStyle=v('--act');for(let i=0;i<14;i++){const p=(t*.18+i*.618)%1;x.globalAlpha=.7;dot(x,80+(i*83%290)+Math.sin(t+i)*8,p*266,2+i%3);}}// 玄冰淵下雪
-    if(z===7&&t%1.6<.28){x.globalAlpha=1;x.strokeStyle=v('--gold');x.lineWidth=5;x.lineJoin='miter';for(const [a,d] of [[250,1],[356,-1]]){x.beginPath();[[0,0],[14*d,34],[-4*d,40],[16*d,84],[2*d,90],[18*d,132]].forEach(([m,n])=>x.lineTo(a+m,n));x.stroke();}}// 雷澤打雷
-    x.globalAlpha=1;
-    if(f>=7&&f<11){const p=(f-7)/4;fxSpark(x,v('--gold'),262,166,p,10,70);x.globalAlpha=1-p;x.strokeStyle=v('--accent');x.lineWidth=6*(1-p)+1;x.beginPath();x.arc(170,190,118,-1.25+p*.4,-.15+p*.4);x.stroke();x.globalAlpha=1;}},
-  explore:()=>{},
-  cook:(x,t,v)=>{fxFire(x,t,v,290,264);fxSteam(x,t,v,300,164);}};
-const dot=(x,a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill();};
-function fxSpark(x,c,px,py,p,n,R){x.fillStyle=c;x.globalAlpha=1-p*p;for(let i=0;i<n;i++){const a=-Math.PI*(i+.5)/n,r=R*(.35+.65*p)*(i%2?1:.7);dot(x,px+Math.cos(a)*r,py+Math.sin(a)*r+p*p*14,4.5-2.5*p);}x.globalAlpha=1;}
-function fxFire(x,t,v,px,g){const fl=(a,w,h,k)=>{x.fillStyle=v(k);x.beginPath();x.moveTo(px+a-w,g);x.quadraticCurveTo(px+a-w,g-h*.5,px+a+Math.sin(t*7+a)*4,g-h);x.quadraticCurveTo(px+a+w,g-h*.5,px+a+w,g);x.fill();};
-  for(const [a,w,h] of [[-15,9,24],[0,11,32],[15,9,22]]){const k=1+.18*Math.sin(t*9+a);fl(a,w*.5,h*k*.5,'--gold-b');fl(a,w,h*k,'--gold');}}
-function fxSteam(x,t,v,px,y0,s=20){x.strokeStyle=v('--accent');x.lineWidth=5;x.lineCap='round';
-  for(let i=0;i<3;i++){const p=(t*.35+i/3)%1,y=y0-p*95;x.globalAlpha=.55*Math.sin(Math.PI*p);x.beginPath();for(let j=0;j<=10;j++){const b=y-j*3.4;x.lineTo(px+(i-1)*s+Math.sin(b/13+i*2)*5,b);}x.stroke();}x.globalAlpha=1;}
-let silTmp;const silImg=k=>{if(!silIm[k]){silIm[k]=new Image();silIm[k].src='img/sil-'+k+'.webp';}return silIm[k];};
-const foeK=()=>S.cm&&S.cm.e!=='mob'?FOEBIG[zPic(S.act.z)]:1;
-let SIL_CUR=null;// 剪影目前畫的那一格，升層金身要照著描
-function drawSil(c,k){
-  const im=silImg(SILSRC[k]||k),ox=10+(SILX[k]||0);
-  const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n),t=theme==='gray'?1.25:Date.now()/1000,ff=t*(SILFPS[k]||8)%16,f=Math.floor(ff);// 灰階不動：停在第 10 格
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,SILW,SILH);if(!im.complete||!im.naturalWidth)return;
-  x.drawImage(im,f%4*SILW,(f>>2)*SILH,SILW,SILH,ox,0,SILW,SILH);SIL_CUR={im,f,ox};
-  if(k==='combat'){const g=silImg('foe'+zPic(S.act.z)),m=foeK();if(g.naturalWidth)x.drawImage(g,f%4*SILW,(f>>2)*SILH,SILW,SILH,ox+372*(1-m),265*(1-m),SILW*m,SILH*m);}// 以右下角地面為準放大
-  if(k==='explore'){silImg('duel');silImg('foe'+zPic(S.act.z));}// 先載好，遇敵時不閃空白
-  x.globalCompositeOperation='source-in';x.fillStyle=v('--ink');x.fillRect(0,0,SILW,SILH);
-  x.globalCompositeOperation='destination-over';x.translate(ox,0);SILFX[k](x,t,v,ff);
-}
+// 頂部畫面固定 384×288；像素場景還沒載好時只露出主題底色（0.06.10 起拿掉舊剪影）
+const SILW=384,SILH=288;
 // 洞府像素場景：修行、煉丹、閒著時，頂部改畫洞府（img/room-dongfu.webp，320×180 格，AI 繪圖再像素化：左圓窗、案几、蒲團、掛軸、燈籠、右邊香爐當丹爐）與像素天尊（img/px-tz.webp，兩格 69×69：睜眼、閉眼）。原圖身子微微朝右（觀者右手邊），往左走時左右翻轉。
-// 一格放大 3 倍、不平滑，鏡頭 128×96 格跟著天尊。天尊不做逐格動作：走到該修行的位置，再出特效。其他行動仍用剪影，之後逐一換成自己的場景
+// 一格放大 3 倍、不平滑，鏡頭 128×96 格跟著天尊。天尊不做逐格動作：走到該修行的位置，再出特效。每個行動都有自己的像素場景
 const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mine:'mine',fish:'fish',combat:'fight',explore:'fight',forge:'forge',cook:'cook',body:'body',brood:'brood',hatch:'hatch',heal:'heal',scribe:'array',coffee:'coffee'},ROOM_SPOT={cult:125,alch:184,roam:150,nap:125,herb:150,mine:150,fish:64,fight:40,forge:82,cook:82,body:82,brood:82,hatch:125,heal:125,array:82,coffee:82},rmIm={},
   RM={tx:150,goal:150,face:1,t:0,roamAt:0,P:[],cl:[{x:58,y:74},{x:80,y:86},{x:44,y:96}],off:null};
 // 主角（0.05.11 起可選，只換外觀）：各場景寫的都是 px-tz／px-tz-bath，載圖時照 S.hero 換成 px-xm／px-xm-bath
@@ -3208,13 +3157,13 @@ function ptDraw(x,c,p,rm){const W=c.width,H=c.height,k=W/128,half=p<.5,q=half?p*
 // 升層、突破成功：天尊身上爆出一輪金光（約 1.2 秒）。先畫在 128×96 的小畫布再放大，維持像素感；灰階是白光，減少動態時不做
 const UP={t0:0,c:null,g:null,h:null},UP_MS=1200;
 function upFx(){UP.t0=rmStill()?0:Date.now();UP.lt=null;}
-// 升層金身：升層或突破成功時，天尊全身金色描邊、身子一閃一閃泛成金色，四周光點往上飄，最後頭頂一亮。剪影畫面就把剪影染金。灰階是白光，減少動態時不播
+// 升層金身：升層或突破成功時，天尊全身金色描邊、身子一閃一閃泛成金色，四周光點往上飄，最後頭頂一亮。灰階是白光，減少動態時不播
 function upTint(key,c,rm,col){let v=UP[key];if(!v){v=UP[key]=document.createElement('canvas');}if(v.width!==c.width||v.height!==c.height){v.width=c.width;v.height=c.height;}
   const g=v.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,v.width,v.height);g.imageSmoothingEnabled=false;
   if(rm){const s=RM.spr,tz=rmImg(s&&s.img||'px-tz'),k=c.width/128;if(!s||!tz.naturalWidth)return null;g.save();g.translate((s.x-(RM.cx||0)+(s.face<0?69:0))*k,(s.y-58)*k);g.scale(s.face*k,k);const w=s.w||69;g.drawImage(tz,s.sx,0,w,69,-(s.ox||0),0,w,69);g.restore();}
-  else{const s=SIL_CUR;if(!s||!s.im.naturalWidth)return null;g.drawImage(s.im,s.f%4*SILW,(s.f>>2)*SILH,SILW,SILH,s.ox,0,SILW,SILH);}
+  else return null;
   if(col){g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,v.width,v.height);g.globalCompositeOperation='source-over';}return v;}
-function drawUp(c,rm,now){const p=(now-UP.t0)/UP_MS;if(!UP.t0||p>=1||p<0){UP.t0=0;return;}
+function drawUp(c,rm,now){if(!rm)return;const p=(now-UP.t0)/UP_MS;if(!UP.t0||p>=1||p<0){UP.t0=0;return;}
   if(!UP.c){UP.c=document.createElement('canvas');UP.c.width=128;UP.c.height=96;}
   const s=RM.spr,X=rm&&s?s.x+(s.face<0?37:32)-(RM.cx||0):67,F=rm?(RM.ft??90):88,H=rm?(RM.hd??26):20,k=c.width/128;
   const x=c.getContext('2d');
@@ -3237,7 +3186,7 @@ function drawUp(c,rm,now){const p=(now-UP.t0)/UP_MS;if(!UP.t0||p>=1||p<0){UP.t0=
   x.globalAlpha=1;x.drawImage(UP.c,0,0,128,96,0,0,c.width,c.height);x.imageSmoothingEnabled=true;}
 function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene(),key=ROOMK[k]?'r'+ROOMK[k]:'s'+k,now=Date.now();// 探索與遇敵同一個場景，不轉場
   if(PT.k&&key!==PT.k&&!ptQuiet()){const [v,g]=ptCv('old',c.width,c.height);g.clearRect(0,0,c.width,c.height);g.drawImage(c,0,0);PT.t0=now;const f=PT_FX.filter(n=>n!==PT.fx);PT.fx=f[Math.floor(Math.random()*f.length)];}// 不連續兩次用同一種
-  PT.k=key;const rm=ROOMK[k]&&drawRoom(c,k);if(!rm)drawSil(c,k);drawUp(c,rm,now);
+  PT.k=key;const rm=ROOMK[k]&&drawRoom(c,k);if(!rm){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,c.width,c.height);}drawUp(c,rm,now);
   const p=(now-PT.t0)/PT_MS;if(!PT.t0||p>=1){PT.t0=0;return;}
   const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';ptDraw(x,c,p,rm);
 }
