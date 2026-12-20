@@ -16,8 +16,9 @@ qb({tab:q});
 assert(P().includes('data-sk="meditate"'),'second tap goes back to 修行');
 assert(A().includes('class="qb" data-tab="'+q+'" aria-pressed="false"'),'quick button no longer pressed');
 // back to the main page the player came from, not always 修行
-go({tab:'set'});qb({tab:q});qb({tab:q});
-assert(P().includes('<span>更新紀錄</span>'),'second tap goes back to 設定 when opened from 設定');
+// 0.05.75 起設定、坊市也是快捷鈕：從設定再開別的，返回的是主分頁
+go({tab:'craft'});qb({tab:'set'});assert(P().includes('<span>更新紀錄</span>'),'設定 opens');qb({tab:q});qb({tab:q});
+assert(P().includes('data-a="mnT"')&&!P().includes('<span>更新紀錄</span>'),'second tap goes back to 煉製');
 // switching between two quick pages keeps the first main page as the way back
 const qs=[...A().matchAll(/class="qb[^"]*" data-tab="(\w+)"/g)].map(m=>m[1]);
 if(qs.length>1){go({tab:'meditate'});qb({tab:qs[0]});qb({tab:qs[1]});qb({tab:qs[1]});assert(P().includes('data-sk="meditate"'),'two quick pages, then back to 修行');}

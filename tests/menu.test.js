@@ -8,8 +8,10 @@ const d=window.__dbg,S=d.S,go=x=>on.click({target:{closest:()=>({dataset:x})}}),
 const M=()=>els.mnL.innerHTML,T=()=>els.tabs.innerHTML,isOn=t=>new RegExp('data-tab="'+t+'"[^>]*aria-expanded="true"').test(T()),text=h=>h.replace(/<[^>]+>/g,'|').replace(/\|+/g,'|');
 // 新遊戲：鎖住的分類看得到條件，但不能進去
 go({tab:'meditate'});assert(!isOn('meditate'),'plain tab change does not open');
-for(const [n,w] of [['採集','煉氣期三層'],['煉製','煉氣期六層'],['坊市','煉氣期九層'],['歷練','築基期三層']])assert(T().includes('data-why="'+n+'：需要 '+w+'"'),n);
+for(const [n,w] of [['採集','煉氣期三層'],['煉製','煉氣期六層'],['歷練','築基期三層']])assert(T().includes('data-why="'+n+'：需要 '+w+'"'),n);
 assert(!T().includes('data-tab="gather"'));
+// 坊市、設定在上方快捷鈕，不在下方
+assert(!T().includes('坊市')&&!T().includes('data-tab="set"')&&els.active.innerHTML.includes('data-tab="set"')&&!els.active.innerHTML.includes('data-tab="market"'));
 nb('meditate');assert(isOn('meditate'));
 const want={煉體:'築基期六層',液化淬體:'修行 Lv 15、築基期',神遊:'閒置累計 10 分鐘'};
 for(const n in want)assert(M().includes('data-why="'+n+'：需要 '+want[n]+'"'),n+' '+want[n]);

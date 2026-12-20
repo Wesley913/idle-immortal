@@ -72,7 +72,7 @@ html[data-theme=gray] .photo::after{transition:none}
 .photo .loc::before{content:'> ';color:#7af6ff}
 html[data-theme=gray] .photo .loc{background:#fff;color:#000;box-shadow:inset 0 0 0 1px #000}html[data-theme=gray] .photo .loc::before{color:#000}
 html[lang=en] .photo .loc{font-size:9px}.id .grow{display:flex;flex-direction:column;justify-content:space-between}
-.foot{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;row-gap:6px}.qt{display:flex;gap:6px;flex:none}
+.foot{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;row-gap:6px}.qt{display:flex;gap:6px;flex:none}@media(max-width:359px){.foot .qt{gap:4px}.foot .qb{width:40px}}
 .qb{border:0;background:var(--tint0);border-radius:12px;width:44px;height:40px;color:var(--ink2);display:flex;position:relative;align-items:center;justify-content:center}@keyframes breathe{50%{background:var(--accent);color:var(--card)}}.nxu{margin:0;font-size:13px;color:var(--ink2)}
 /* 資源不足：收合時紅底呼吸＋每 3 秒輕晃一下，提醒點開看缺什麼 */
 .card .nm.lack{padding:2px 10px;border-radius:999px;background:var(--warn-tint);color:var(--warn);font-weight:600}.card .nm.lack.on{animation:lackP 1.6s ease-in-out infinite,lackS 3s ease-in-out infinite}
@@ -437,8 +437,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.74';
+const VERSION='0.05.75';
 const PATCH_NOTES=[
+  ['0.05.75','2026-12-20',['坊市和設定移到上方洞府的右邊：這兩頁不影響目前的行動，跟角色、儲物戒放在一起，再按一次就回到原本的頁面；下方只留修行、採集、煉製、歷練，按鈕更寬']],
   ['0.05.74','2026-12-20',['修正孵化的剩餘時間：境界越高顯示得越短（例如還要 1 個半小時卻寫 11 分）。全程約 2 小時沒變，錯的只有顯示；靈氣進度也改成實際灌注的數字']],
   ['0.05.73','2026-12-20',['選單的系統與歷練區域改成後期的排在上面，未解鎖的放最後']],
   ['0.05.72','2026-12-20',['從下方打開選單時，系統一律先收合，所有分類一眼看完，點了才展開']],
@@ -3899,13 +3900,13 @@ function checkUnlocks(silent){
 function showUnlocks(){const got=ulQueue;ulQueue=[];
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>新功能開放</h3><ul>'+got.map(u=>'<li><b>'+u[1]+'</b>　'+u[2]+'</li>').join('')+'</ul><button class="btn pri" data-a="closeModal">知道了</button></div>';
 }
-// view-only tabs sit as icon buttons under the sprite instead of in the tab row
-const INFO_TABS=['char','codex','bag','home'];
+// tabs that never change the running action sit as icon buttons under the sprite instead of in the tab row
+const INFO_TABS=['char','codex','bag','home','market','set'];
 let mainTab='meditate';// 最近一次停留的主分頁，快捷鈕再按一次時回到這裡
-const TABS=[['meditate','修行'],['gather','採集'],['craft','煉製'],['combat','歷練'],['char','角色'],['codex','圖鑑'],['bag','儲物戒'],['market','坊市'],['home','洞府'],['set','設定']];
+const TABS=[['meditate','修行'],['gather','採集'],['craft','煉製'],['combat','歷練'],['char','角色'],['codex','圖鑑'],['bag','儲物戒'],['home','洞府'],['market','坊市'],['set','設定']];
 // pages sit in a bar fixed to the bottom of the screen, one tap each, within thumb reach on a phone
 function renderTabs(){
-  $('tabs').innerHTML=TABS.filter(t=>!INFO_TABS.includes(t[0])).map(t=>!isOpen(t[0])?'<button class="nb lk" data-a="need" data-why="'+t[1]+'：需要 '+ulAt(t[0])+'" aria-label="'+t[1]+'，需要 '+ulAt(t[0])+'">'+icf(t[0])+t[1]+'</button>':'<button class="nb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-current="'+(tab===t[0]?'page':'false')+'"'+(MN_TABS.includes(t[0])?' aria-expanded="'+(mnOpen===t[0])+'"':'')+'>'+icf(t[0])+t[1]+(nwOn(t[0])||ngOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':t[0]==='market'&&bidReady()?'<i class="ndot" aria-label="有可交的收購"></i>':t[0]==='market'&&eggReady()?'<i class="ndot" aria-label="坊市有靈獸蛋"></i>':'')+'</button>').join('');
+  $('tabs').innerHTML=TABS.filter(t=>!INFO_TABS.includes(t[0])).map(t=>!isOpen(t[0])?'<button class="nb lk" data-a="need" data-why="'+t[1]+'：需要 '+ulAt(t[0])+'" aria-label="'+t[1]+'，需要 '+ulAt(t[0])+'">'+icf(t[0])+t[1]+'</button>':'<button class="nb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-current="'+(tab===t[0]?'page':'false')+'"'+(MN_TABS.includes(t[0])?' aria-expanded="'+(mnOpen===t[0])+'"':'')+'>'+icf(t[0])+t[1]+(nwOn(t[0])||ngOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':'')+'</button>').join('');
 }
 function renderPanel(){
   let h='';
@@ -4012,7 +4013,7 @@ function renderActive(){
   renderRun();
   $('active').innerHTML='<div class="wallet"><div><small>靈石</small><b id="stones">'+wHtml('stones')+'</b></div><div><small>靈氣</small><b id="qi"'+(S.qi>=qiMax()?' class="full" style="animation-delay:-'+Date.now()%2400+'ms"':S.qi>=qiMax()*0.95?' class="near"':'')+'>'+wHtml('qi')+'</b><small id="qim">/ '+fmt(qiMax())+'</small></div></div>'
     +'<div class="foot"><div class="qt">'+TABS.filter(t=>INFO_TABS.includes(t[0])&&isOpen(t[0])).map(t=>{const b=t[0]==='home'&&petAlert()?[LANG==='en'?'!':petAlert(),petMsg()+(farmReadyN()?'，靈田可收成 '+farmReadyN():'')]:t[0]==='home'&&farmReadyN()?[farmReadyN(),'靈田可收成 '+farmReadyN()]:t[0]==='bag'&&ringUsed()>=ringCap()?['滿','已滿']:null;
-    return '<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'" aria-label="'+t[1]+(b?'，'+b[1]:'')+(tab===t[0]?'，再按一次返回':'')+'" title="'+t[1]+(tab===t[0]?'（再按一次返回）':'')+'">'+ic(t[0])+(b?'<em class="num" aria-hidden="true">'+b[0]+'</em>':nwOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':'')+'</button>';}).join('')+'</div>'+stLine()+'</div>';
+    return '<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'" aria-label="'+t[1]+(b?'，'+b[1]:'')+(tab===t[0]?'，再按一次返回':'')+'" title="'+t[1]+(tab===t[0]?'（再按一次返回）':'')+'">'+ic(t[0])+(b?'<em class="num" aria-hidden="true">'+b[0]+'</em>':nwOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':t[0]==='market'&&bidReady()?'<i class="ndot" aria-label="有可交的收購"></i>':t[0]==='market'&&eggReady()?'<i class="ndot" aria-label="坊市有靈獸蛋"></i>':'')+'</button>';}).join('')+'</div>'+stLine()+'</div>';
   drawPet();
 }
 // 突破提示框的狀態：一到九層看能否升層（lv）；十層起只看能否突破大境界（bk），壓境不佔這個框，從突破卡按；其他 off；渡劫圓滿後不顯示
@@ -4235,7 +4236,7 @@ document.addEventListener('pointermove',e=>{if(y===null)return;mnD=Math.max(0,e.
 document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mnOpen){mnOpen='';renderRun();renderTabs();}});
 document.addEventListener('click',function(e){
-  if(mnOpen&&!e.target.closest('#dock,#modal')){mnOpen='';renderRun();renderTabs();return;}// 點面板外只收起面板，不誤按底下的東西
+  if(mnOpen&&!e.target.closest('#dock,#modal,.qb')){mnOpen='';renderRun();renderTabs();return;}// 點面板外只收起面板，不誤按底下的東西；上方快捷鈕只是換頁，一次就到
   const el=e.target.closest('[data-a],[data-tab]'),arm=pipArm;pipArm='';if(!el){if(arm)render();return;}
   if(el.dataset.tab){const nt=el.dataset.tab;
     // 肖像下的快捷鈕是切換鈕：已在那頁時再按一次，回到原本的主分頁（修行、採集…）
