@@ -441,8 +441,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.07';
+const VERSION='0.06.08';
 const PATCH_NOTES=[
+  ['0.06.08','2026-12-21',['靈寵餵飽後，飽食度低於 80 就能再餵（原本要低於 60）']],
   ['0.06.07','2026-12-20',['終局任務「羅天大醮」：渡劫期起在歷練頁出現，分人祭（三層起）、地祭（六層起）、天祭（九層起）三階段，做完一階段才能進下一階段','人祭獻上各階靈草、礦材、養殖產物、武器、防具、法寶、丹藥各 99 個，可以分批獻；地祭擊敗九個歷練區域的首領各 99 次（稀有首領也算）；天祭進入新區域「無間界層」，擊敗天魔分身 49 次','三祭圓滿時，依這一輪從開始到現在花了幾小時打總分，越快越高；看完分數可以繼續遊戲','設定頁新增「救世排行榜」：保留前 10 名的名字、分數、花費小時數與完成日期，重新開始也不會消失']],
   ['0.06.06','2026-12-20',['手機操作更像 App：點過的按鈕不再停在反白狀態、長按按鈕不會選到文字、連點不會放大畫面','iPhone 點輸入框時畫面不再自動放大；有瀏海或底部橫條的手機，畫面鋪滿整個螢幕，內容自動避開','行動選單與說明視窗的高度改跟著網址列伸縮；左右滑分頁鈕時不會誤觸上一頁']],
   ['0.06.05','2026-12-20',['讀條完成時只更新有變的數字和進度，不再把整頁拆掉重畫：各頁按到一半不會按空，展開的清單、捲動位置也不會被刷掉']],
@@ -3778,7 +3779,7 @@ function abandonPet(){const i=S.pet.cur;if(i==null)return;if(ringUsed()>ringCap(
 // 每次只提供三種食物，和坊市同一時間（整點）換一批
 const feedKinds=()=>{const P=S.pet;if(!P.fk||Date.now()>=P.fk.t){const k=Object.keys(FEED);for(let i=k.length-1;i>0;i--){const j=rnd(0,i);[k[i],k[j]]=[k[j],k[i]];}P.fk={t:Math.floor(Date.now()/MK_MS+1)*MK_MS,k:k.slice(0,3)};}return P.fk.k;};
 const feedIds=k=>Object.keys(S.inv).filter(id=>S.inv[id]>0&&!(S.lock||{})[id]&&ITEMS[id]&&ITEMS[id].k===k);
-const REFEED=60, canFeed=()=>{const f=petFull();if(S.pet.fl&&f<REFEED)S.pet.fl=false;return !S.pet.fl&&f<100;},
+const REFEED=80, canFeed=()=>{const f=petFull();if(S.pet.fl&&f<REFEED)S.pet.fl=false;return !S.pet.fl&&f<100;},
   fedTo=v=>{petWork();const now=Date.now();S.pet.fz=Math.min(now+FULL_MS,Math.max(S.pet.fz||0,now)+v/100*FULL_MS);if(S.pet.fz>=now+FULL_MS)S.pet.fl=true;};
 function feed(k){if(S.pet.cur!=null)petAff();const ids=feedIds(k);if(S.pet.cur==null||!FEED[k]||!feedKinds().includes(k)||!ids.length||!canFeed())return;const id=ids[rnd(0,ids.length-1)];take(id,1);
   fedTo(FEED[k]);S.pet.am=Math.min(100,Math.round((S.pet.am+FEED[k]/250)*100)/100);L('餵'+PETS[S.pet.cur][0]+'吃了'+ITEMS[id].n+'，飽食度 '+Math.floor(petFull()),'good');}

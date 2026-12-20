@@ -62,10 +62,10 @@ S.pet.am=10;S.pet.sy=0.3;S.pet.st=Date.now()-3*H;S.pet.fz=fed;go({tab:'pet'});as
 S.pet.sy=99.9;S.pet.st=Date.now()-5*H;S.pet.am=95;S.pet.fz=fed;go({tab:'pet'});assert(S.pet.sy===100,'cap 100');
 // the three bars sit under the name: 同步率, 親密度, 飽食度 in that order
 {const p=els.panel.innerHTML,a=p.indexOf('>同步率<'),b=p.indexOf('>親密度<'),c=p.indexOf('>飽食度<');assert(a>0&&a<b&&b<c,'order');}
-// fed to 100 → no more food until 飽食度 drops below 60
+// fed to 100 → no more food until 飽食度 drops below 80
 S.pet.fz=Date.now()+11.9*H;S.pet.fl=false;S.pet.fk={t:Date.now()+H,k:['food','pill','herb']};S.inv={p1:3};go({a:'feed',i:'pill'});assert(S.pet.fl&&S.inv.p1===2,'fed full');
-S.pet.fz=Date.now()+8*H;go({a:'feed',i:'pill'});assert(S.inv.p1===2,'67: still full');go({tab:'pet'});assert(els.panel.innerHTML.includes('後可再餵'),'shows when');
-S.pet.fz=Date.now()+7*H;go({a:'feed',i:'pill'});assert(S.inv.p1===1&&!S.pet.fl,'below 60: eats again');
+S.pet.fz=Date.now()+9.7*H;go({a:'feed',i:'pill'});assert(S.inv.p1===2,'81: still full');go({tab:'pet'});assert(els.panel.innerHTML.includes('後可再餵'),'shows when');
+S.pet.fz=Date.now()+9.5*H;go({a:'feed',i:'pill'});assert(S.inv.p1===1&&!S.pet.fl,'79: eats again');
 // old save (6 h scale): the time left doubles so the % stays the same
 {const o=JSON.parse(JSON.stringify(S));o.pet.fz=Date.now()+3*H;delete o.pet.f12;const r=d.normalize(o);assert(Math.abs(r.pet.fz-Date.now()-6*H)<1e3&&r.pet.f12,'migrated');}
 console.log('pass feed.test.js');
