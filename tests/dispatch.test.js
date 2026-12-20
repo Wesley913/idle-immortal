@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('assert');
 const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;const chg=[];
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f;if(t==='change')chg.push(f)}};
+const els={};global.window={__TEST:1,addEventListener(){}};let clk;
+global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f;}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 const H=3600e3,home=t=>{go({tab:'pet'});go({a:'ptab',i:t});};// 0.05.32 the pet page has tabs
@@ -31,7 +31,7 @@ S.inv={};S.mx.vit={0:1e5};home('dp');assert(els.panel.innerHTML.includes('data-i
 S.xp.gather=1e6;for(const [k,o,lo] of [['herb','h',0],['ore','o',100],['bug','bg',300]]){S.inv={};S.mx.gather={[lo+1]:1e5};home('dp');assert(els.panel.innerHTML.includes('data-i="'+k+'"'),k+' button');const g0=S.xp.gather;work(k,1);
   assert(S.xp.gather>g0&&S.inv[o+'1']>0&&Object.keys(S.inv).length===1&&S.mx.gather[lo+1]===1e5&&S.mx.gather[lo]>0,k+' '+JSON.stringify(S.inv));}
 // a chosen target is gathered instead of the highest Rank one; 精通 still goes to the lowest Rank; time before the change counts for the old target
-{const pick=v=>chg.forEach(f=>f({target:{id:'dpsel',value:v}}));S.inv={};S.mx.gather={1:1e5,2:10};S.pet.dp={t:Date.now()-H,k:'herb',p:0};home('dp');assert(els.panel.innerHTML.includes('id="dpsel"'),'target list');
+{const pick=v=>{go({a:'dpTg'});assert(els.panel.innerHTML.includes('data-a="dpAim" data-i="2"'),'list open');home('dp');assert(els.panel.innerHTML.includes('data-a="dpAim" data-i="2"'),'a redraw keeps it open');go({a:'dpAim',i:v});assert(!els.panel.innerHTML.includes('data-a="dpAim"'),'closed after choosing');};S.inv={};S.mx.gather={1:1e5,2:10};S.pet.dp={t:Date.now()-H,k:'herb',p:0};home('dp');assert(els.panel.innerHTML.includes('data-a="dpTg"'),'target button');
  pick('2');assert(S.pet.dp.a===2&&S.pet.bag.it.h1>0&&!S.pet.bag.it.h2,'old hour stays 靈草 1');S.pet.dp.t-=H;go({a:'dpGet'});assert(S.inv.h2>0&&S.mx.gather[0]>0&&S.mx.gather[2]===10&&S.mx.gather[1]===1e5,'chosen herb, lowest Rank 精通');
  pick('');assert(!('a' in S.pet.dp),'back to automatic');}
 // 親密度 80+: about 5% more shares, none below
