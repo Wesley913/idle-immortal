@@ -20,6 +20,6 @@ if(all().includes('功法：歸元術'))has('學會後：耗靈氣回生命','�
 // 陣圖, with and without one deployed
 S.inv.f0=1;go({tab:'combat'});go({a:'md',i:'fm'});has('布陣後：歷練增益','陣圖');
 S.fm={i:'f0',left:600000};go({tab:'combat'});has(d.ITEMS.f0.fe,'陣圖（已布陣）');S.fm=null;
-// 靈寵派遣
-S.pet={cur:1,h:null,fz:Date.now()+6*3600e3,sy:50,st:Date.now(),am:75,ad:Date.now()};go({tab:'pet'});go({a:'ptab',i:'rule'});has('最多 3 小時','派遣');
+// 靈寵幫工
+S.pet={cur:1,h:null,fz:Date.now()+6*3600e3,sy:50,st:Date.now(),am:75,ad:Date.now()};go({tab:'pet'});go({a:'ptab',i:'rule'});has('餓了才停工','幫工');
 console.log('effline ok');
