@@ -1,4 +1,4 @@
-// 洞府鈕的靈寵提醒：派遣滿 8 小時「歸」、飽食度低於 25「餓」
+// 洞府鈕的靈寵提醒：派遣滿 3 小時「歸」、飽食度低於 25「餓」
 const fs=require('fs'),assert=require('assert');
 const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;

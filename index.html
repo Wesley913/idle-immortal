@@ -437,8 +437,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.81';
+const VERSION='0.05.82';
 const PATCH_NOTES=[
+  ['0.05.82','2026-12-20',['靈獸蛋孵化時間減半：全程約 1 小時（原本約 2 小時），總靈氣不變，每次灌注加倍；孵到一半的蛋進度保留']],
   ['0.05.81','2026-12-20',['靈寵派遣改成 3 小時一趟（原本 8 小時），每小時的收穫不變']],
   ['0.05.80','2026-12-20',['選單裡的修煉改成 Tier 高的在上面']],
   ['0.05.79','2026-12-20',['靈寵從洞府獨立成一頁，按鈕在洞府右邊；靈寵餓了或派遣回來時，提醒標在靈寵按鈕上']],
@@ -1303,8 +1304,8 @@ const getAct=(sk,id)=>SK[sk].acts.find(a=>a.id===id);
 const PETS=[['尋寶靈鼠','陸','赭殼靈蛋','採集耗時',-10,'#a0703c','蛋裡傳來沙沙的扒土聲'],
   ['碧水靈龜','海','碧殼靈蛋','修行靈氣',10,'#2f8f9a','蛋身不停沁出細細水珠'],
   ['青羽靈鶴','空','雲紋靈蛋','歷練傷害',10,'#6f8fc0','蛋殼雲紋隱隱流動，像要振翅']];
-// 孵化 is an action like a skill: every HATCH_IV it pours a share of PET_QI, HATCH_N times (≈2 h); short of 靈氣 it stops
-const HATCH_IV=10000, HATCH_N=720, hatchStep=()=>Math.ceil(PET_QI/HATCH_N), hatchQi=()=>Math.ceil(hatchStep()*qk());// h.q counts in old units (PET_QI), so a realm change keeps the progress
+// 孵化 is an action like a skill: every HATCH_IV it pours a share of PET_QI, HATCH_N times (≈1 h); short of 靈氣 it stops
+const HATCH_IV=10000, HATCH_N=360, hatchStep=()=>Math.ceil(PET_QI/HATCH_N), hatchQi=()=>Math.ceil(hatchStep()*qk());// h.q counts in old units (PET_QI), so a realm change keeps the progress
 // 飽食度：存「餓到 0 的時刻」，100→0 共 12 小時，離線自然照算
 const FULL_MS=12*3600e3, FEED={food:25,pill:20,fish:10,herb:5,ore:5}, petFull=()=>Math.max(0,Math.min(100,((S.pet.fz||0)-Date.now())/FULL_MS*100));
 const PET_QI=30000, PET_P=0.05, PET_RING=5, PET_BUY=60000, PET_SELL=15000;

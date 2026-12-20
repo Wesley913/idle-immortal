@@ -17,15 +17,15 @@ go({tab:'pet'});assert(els.panel.innerHTML.includes('開始孵化')&&els.panel.i
 // hatch: the sign hints at the pet; pour 靈氣 until 30000
 const cap0=d.ringCap();
 go({a:'hatch',i:'0'});assert(S.pet.h&&S.pet.h.i===0&&!S.inv.eg0&&S.log[0].m.includes('扒土'),'hatching');
-// hatching is a timed action: 42 靈氣 every 10 s, 720 times (~2 h)
+// hatching is a timed action: 84 靈氣 every 10 s, 360 times (~1 h)
 assert(S.act&&S.act.t==='hatch','hatching starts as an action');
-// the egg counts 42 a pour; the pour costs that × the realm's 靈氣 unit (金丹 ×4.8 → 202)
-S.qi=1e5;d.advance(3600e3);assert(d.hatchQi()===202&&S.pet.h&&S.pet.h.q===360*42&&S.qi===1e5-360*202,'half way '+(S.pet.h&&S.pet.h.q)+' '+S.qi);
-// the card's 剩約 matches the real clock: 14880 / 42 → 355 pours × 10 s
-go({tab:'set'});go({tab:'pet'});{const m=els.panel.innerHTML.match(/剩約 ([^<]+)</);assert(m&&/^(59 分|1 小時)/.test(m[1]),'time left '+(m&&m[1]));}
-go({a:'incub'});assert(!S.act,'stop pauses');d.advance(60e3);assert(S.pet.h.q===360*42,'no progress while paused');
-go({a:'incub'});S.qi=250;d.advance(30e3);assert(!S.act&&S.pet.h.q===361*42&&S.log[0].m.includes('孵化暫停'),'low qi stops');
-S.qi=1e5;go({a:'incub'});d.advance(3600e3);assert(!S.pet.h&&S.pet.cur===0&&!S.act,'hatched');
+// the egg counts 84 a pour; the pour costs that × the realm's 靈氣 unit (金丹 ×4.8 → 404)
+S.qi=1e5;d.advance(1800e3);assert(d.hatchQi()===404&&S.pet.h&&S.pet.h.q===180*84&&S.qi===1e5-180*404,'half way '+(S.pet.h&&S.pet.h.q)+' '+S.qi);
+// the card's 剩約 matches the real clock: 14880 / 84 → 178 pours × 10 s
+go({tab:'set'});go({tab:'pet'});{const m=els.panel.innerHTML.match(/剩約 ([^<]+)</);assert(m&&/^(29 分|30 分)/.test(m[1]),'time left '+(m&&m[1]));}
+go({a:'incub'});assert(!S.act,'stop pauses');d.advance(60e3);assert(S.pet.h.q===180*84,'no progress while paused');
+go({a:'incub'});S.qi=500;d.advance(30e3);assert(!S.act&&S.pet.h.q===181*84&&S.log[0].m.includes('孵化暫停'),'low qi stops');
+S.qi=1e5;go({a:'incub'});d.advance(1800e3);assert(!S.pet.h&&S.pet.cur===0&&!S.act,'hatched');
 assert(d.ringCap()===cap0+5,'ring +5');assert(S.log.some(e=>e.m.includes('尋寶靈鼠')&&e.m.includes('破殼')));
 // one pet at a time: a second egg cannot hatch while the pet is kept
 S.inv.eg2=1;go({a:'hatch',i:'2'});assert(!S.pet.h,'one pet');
