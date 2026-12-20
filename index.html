@@ -130,7 +130,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
 /* 圖鑑小圖：img/codex.webp，9 欄、每格 64；沒收集到的只露剪影 */
 .cxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 4px;margin-top:8px}.cxs.m{grid-template-columns:repeat(3,1fr)}.cxt{text-align:center;font-size:12.5px;cursor:pointer}.cxt.off{color:var(--ink2);cursor:default}
-.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=83) 0 0/576px 448px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
+.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=84) 0 0/576px 512px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
 .tile .cx{zoom:.5625;margin:-6px auto -2px}.card p>.cx{zoom:.5;float:left;margin:0 14px 0 0}
 .cx.boss{filter:drop-shadow(1px 0 #d99a1c) drop-shadow(-1px 0 #d99a1c) drop-shadow(0 1px #d99a1c) drop-shadow(0 -1px #d99a1c)}.cx.rare{filter:drop-shadow(1px 0 #9b4de0) drop-shadow(-1px 0 #9b4de0) drop-shadow(0 1px #9b4de0) drop-shadow(0 -1px #9b4de0)}
 html[data-theme=gray] .cx{filter:grayscale(1)}.cxt.off .cx,html[data-theme=gray] .cxt.off .cx{filter:brightness(0);opacity:.28}html[data-theme=cyber] .cxt.off .cx{filter:brightness(0) invert(1);opacity:.22}.cxt.off .cx.no,html[data-theme] .cxt.off .cx.no{filter:none;opacity:.6}
@@ -437,8 +437,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.83';
+const VERSION='0.05.84';
 const PATCH_NOTES=[
+  ['0.05.84','2026-12-20',['首領材料、飲品、消耗品換上水墨圖示']],
   ['0.05.83','2026-12-20',['戰利品和靈獸蛋換上水墨圖示，圖鑑、儲物戒都看得到；狼王牙點開也有圖']],
   ['0.05.82','2026-12-20',['靈獸蛋孵化時間減半：全程約 1 小時（原本約 2 小時），總靈氣不變，每次灌注加倍；孵到一半的蛋進度保留']],
   ['0.05.81','2026-12-20',['靈寵派遣改成 3 小時一趟（原本 8 小時），每小時的收穫不變']],
@@ -3806,11 +3807,11 @@ function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]
   if(P.cur==null&&!P.h&&!eggs.length)h+='<p class="wide" style="color:var(--ink2);font-size:13px">仙緣中可能遇到靈獸蛋，坊市偶爾也會賣。</p>';
   return h+'</div>';}
 // 圖鑑小圖：格子順序和 ~/projects/cf-art/pack.py 一致；品質版（q1、q2）共用同一張；-1 = 還沒有圖（h4 靈芝待重畫）
-const CX_M=['l0','b4','t3','p0','w0','w7','a4','fi5','cf','junk0','cb','ld0','ld1','ld2','lj0','lj1','lj2','pj','dj','junk1','junk2','l1','l2','l3','l4','l5','l6','l7','l8','eg0','eg1','eg2','b0'];
+const CX_M=['l0','b4','t3','p0','w0','w7','a4','fi5','cf','junk0','cb','ld0','ld1','ld2','lj0','lj1','lj2','pj','dj','junk1','junk2','l1','l2','l3','l4','l5','l6','l7','l8','eg0','eg1','eg2','b0','b1','b2','b3','b5','b6','b7','b8','cfx','cola','yq','qx','ys'];
 const cxN=id=>{const k=id.replace(/q\d$/,''),m=/^(h|o|foe)(\d)$/.exec(k),i=CX_M.indexOf(k);return m?{h:0,o:9,foe:18}[m[1]]+ +m[2]:i<0?-1:27+i;};
 const cxIc=(id,c)=>{const n=cxN(id);return '<i class="cx '+(n<0?'no':c||'')+'" aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px"')+'></i>';};
 // 整類都有圖的分類才在儲物戒與採集卡換上小圖，畫齊一類加一類
-const CX_K=['herb','ore','byp','elixir','loot','egg','junk'],cxOn=id=>!!id&&CX_K.includes(ITEMS[id].k);
+const CX_K=['herb','ore','byp','elixir','loot','egg','boss','drink','use','junk'],cxOn=id=>!!id&&CX_K.includes(ITEMS[id].k);
 function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},tile=(on,txt,ic,id,c)=>'<span class="cxt'+(on?'':' off')+'"'+(on&&id?' role="button" data-a="info" data-i="'+id+'"':'')+'>'+cxIc(ic,c)+(on?txt:'？？？')+'</span>',chip=(on,txt,id)=>'<span class="chip'+(on?'':' off')+'"'+(on&&id?' data-a="info" data-i="'+id+'"':'')+'>'+(on?txt:'？？？')+'</span>';
   let h='<div class="head"><h2>'+icf('codex')+'圖鑑</h2><span class="num">完成度 '+pc.toFixed(1)+'%</span></div><div class="grid">'
     +'<div class="card wide"><h3><span>收集加成</span></h3><div class="bar"><i data-k="cl" style="width:'+pc+'%"></i></div>'+CL_BONUS.map(b=>'<p class="num">'+(pc>=b[0]?'✓ ':'')+b[0]+'%　'+b[2]+' +'+b[3]+b[4]+'</p>').join('')+'</div>';
