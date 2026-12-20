@@ -442,8 +442,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.98';
+const VERSION='0.05.99';
 const PATCH_NOTES=[
+  ['0.05.99','2026-12-20',['治療喝熱水時，杯子把手改到靠人物那一側，杯口對準嘴巴']],
   ['0.05.98','2026-12-20',['凝神丹換上新圖：水滴落入靜水、漾開漣漪（不再是一隻眼睛）','上品丹藥有白色雲氣環繞，極品丹藥是金色雲氣，儲物戒、圖鑑與物品說明都看得到']],
   ['0.05.97','2026-12-20',['靈田選靈草時，讀條完成不會再把選單關掉，選好後畫面才更新']],
   ['0.05.96','2026-12-20',['修行打坐時，天尊的兩隻眼睛都確實閉上，高低一致']],
@@ -2913,14 +2914,14 @@ function drawHatch(c){
 const HL={t0:0,m:'',L:[],M:[],W:[],X:[],hit:[],hv:-1,g:0,cr:0};
 function drawHeal(c){
   const B=rmBase(),bg=rmImg(B.n),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
-  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=HL,TX=125,CX=104,CH=[TX+32,126],TB=190,TY=139,MO=[TX+42+HOF().f,103],R=Math.random;RM.t=now;
+  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=HL,TX=125,CX=104,CH=[TX+32,126],TB=190,TY=139,MO=[TX+34+HOF().f,HERO()==='xm'?107:103],R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
   const a=S.act,mode=a&&a.id===1?'gy':'qd';
   function cross(x,y,col,al){o.globalAlpha=al;x=Math.round(x);y=Math.round(y);px(x-1,y-3,'#1d1a22',3,7);px(x-3,y-1,'#1d1a22',7,3);px(x,y-2,col,1,5);px(x-2,y,col,5,1);o.globalAlpha=1;}
-  function cup(x,y,tip){x=Math.round(x);y=Math.round(y);// 熱水杯：白瓷；喝的時候往左歪
-    if(!tip){px(x,y,'#f4f0e8',6,6);px(x,y,'#ffffff',6,1);px(x+1,y+1,'#cfe4ea',4,1);px(x+6,y+1,'#f4f0e8',2,1);px(x+7,y+2,'#f4f0e8',1,2);px(x+6,y+4,'#f4f0e8',2,1);px(x+1,y+5,'#c8c0b0',4,1);return;}
-    px(x,y+1,'#f4f0e8',6,5);px(x-1,y+1,'#ffffff',1,4);px(x+6,y+2,'#f4f0e8',2,1);px(x+7,y+3,'#f4f0e8',1,2);px(x+1,y+5,'#c8c0b0',4,1);}
+  function cup(x,y,tip){x=Math.round(x);y=Math.round(y);// 熱水杯：白瓷，把手在左（朝人物）；喝的時候看不到水面
+    if(!tip){px(x,y,'#f4f0e8',6,6);px(x,y,'#ffffff',6,1);px(x+1,y+1,'#cfe4ea',4,1);px(x-2,y+1,'#f4f0e8',2,1);px(x-2,y+2,'#f4f0e8',1,2);px(x-2,y+4,'#f4f0e8',2,1);px(x+1,y+5,'#c8c0b0',4,1);return;}
+    px(x-1,y,'#5f7480',8,7);px(x-3,y+1,'#5f7480',3,5);px(x-1,y+3,'#f0c8b0');px(x,y+1,'#f4f0e8',6,5);px(x,y+1,'#ffffff',6,1);px(x-2,y+2,'#f4f0e8',2,1);px(x-2,y+3,'#f4f0e8',1,1);px(x-2,y+4,'#f4f0e8',2,1);px(x+1,y+5,'#c8c0b0',4,1);}
   if(RM.m!=='heal'||F.m!==mode){RM.m='heal';F.m=mode;F.t0=0;F.L=[];F.M=[];F.X=[];F.W=[];}
   if(!F.t0){F.t0=t;F.hit=[];F.cr=HEV.c>F.g;F.g=HEV.c;}let p=t-F.t0;if(p>6||p<0){F.t0=t;F.hit=[];p=0;F.cr=HEV.c>F.g;F.g=HEV.c;}// 這輪之前真的爆擊過，這輪就演金色甘霖
   if(still){p=2.2;F.L=[];F.M=[];F.X=[];F.W=[];}
