@@ -4,7 +4,7 @@ const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
-const H=3600e3,home=t=>{go({tab:'home'});go({a:'ptab',i:t});};// 0.05.32 the pet page has tabs
+const H=3600e3,home=t=>{go({tab:'pet'});go({a:'ptab',i:t});};// 0.05.32 the pet page has tabs
 S.ul={gather:true,home:true,craft:true,combat:true,market:true,pet:true};S.realm=3;S.xp.meditate=1e6;
 S.pet={cur:1,h:null,fz:Date.now()+6*H,sy:50,st:Date.now(),am:75,ad:Date.now()};
 // pet page shows the dispatch card
