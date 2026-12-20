@@ -15,6 +15,9 @@ const run=(th,L)=>{d.setTheme(th);lum=L;d.upFx();rec=[];now+=300;d.drawUp(cv(),t
 let r=run('shan',230);assert(r.includes('#8a4a00')&&r.includes('#f2a412')&&!r.includes('#fff3c4'),'bright 山水 scene uses the gold statue '+[...new Set(r)]);
 r=run('shan',40);assert(r.includes('#fff3c4')&&r.includes('#ffc93c')&&!r.includes('#8a4a00'),'dark scene keeps the pale gold');
 r=run('cyber',230);assert(r.includes('#fff3c4')&&!r.includes('#8a4a00'),'cyber unchanged');
+// 暗場景、賽博、灰階也要露出本人：四層描邊之後、泛金之前，各蓋一張（共 1 光暈＋4 描邊＋1 本人＋1 泛金＋1 光點）
+for(const th of ['shan','cyber','gray'])assert(run(th,40).filter(a=>Array.isArray(a)&&a.length===3&&a[0]===d.UP.o).length===1,th+': the body shows through the outline');
+assert(run('gray',40).includes('#808080')&&!run('shan',40).includes('#808080'),'gray: the body stays black and white');
 // 時間還是約 1.2 秒
 assert(d.UP.t0>0);now+=800;d.drawUp(cv(),true,now);assert(d.UP.t0>0,'still playing at 1.1s');now+=200;d.drawUp(cv(),true,now);assert(d.UP.t0===0,'done by 1.3s');
 // 戰鬥動作圖寬 104 格：金光要取整格，並往左多 15 格

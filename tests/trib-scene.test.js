@@ -2,7 +2,7 @@
 // 天劫未過的結局天尊倒地；突破失敗且全程有靈氣護體時畫圈圈眼；灰階、減少動態只畫一格結局
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-let rec=[];const ctx=()=>{const st={};return new Proxy(st,{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):k==='rotate'?a=>rec.push(['rot',a]):k==='fillRect'?()=>rec.push(['fill',t.fillStyle]):()=>{},set:(t,k,v)=>{t[k]=v;return true}});};
+let rec=[];const ctx=()=>{const st={};return new Proxy(st,{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):k==='rotate'?a=>rec.push(['rot',a]):k==='drawImage'?(...a)=>rec.push(['img',...a]):k==='fillRect'?()=>rec.push(['fill',t.fillStyle]):()=>{},set:(t,k,v)=>{t[k]=v;return true}});};
 const cv=()=>({width:320,height:240,style:{},getContext:ctx});
 const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false})};global.matchMedia=window.matchMedia;
 global.Image=function(){this.naturalWidth=320;this.naturalHeight=180;};
@@ -32,6 +32,11 @@ const swirl=rs=>rs.some(e=>e[0]==='fill'&&e[1]==='#3a2a48');
 assert(swirl(at(mk('roll',1),d.tbTE(mk('roll',1))+1)),'swirl eyes when qi lasted');
 assert(!swirl(at(mk('roll',0),d.tbTE(mk('roll',0))+1)),'no swirl eyes without 護體');
 assert(!swirl(at(mk('trib',1),d.tbTE(mk('trib',1))+1)),'no swirl eyes on 天劫未過');
+// 打坐中突破：全程（含金身）照打坐那一格畫；沒在打坐就照站姿
+{const body=b=>at(b,d.tbTE(b)+1).filter(e=>e[0]==='img'&&e[4]===69&&e[5]===69),act=d.rmImg('px-tz-act'),sit=body({...mk('ok',1),sit:true}),st=body(mk('ok',1));
+ assert(sit.length===2&&sit.every(e=>e[1]===act&&e[2]===15),'sitting body and glow');assert(st.length===2&&st.every(e=>e[1]===d.rmImg('px-tz')),'standing body and glow');
+ for(const res of ['trib','roll'])for(const sh of [0,1])for(let t=0;t<d.tbTE(mk(res,sh))+3;t+=.1)assert(d.drawTrib(cv(),{...mk(res,sh),sit:true},t,false)===true,'sit '+res);
+ for(const [a,w] of [[{t:'skill',sk:'meditate',id:0},true],[null,false]]){ready(3);S.hp=d.maxHp();S.act=a;d.mats();d.breakthrough();assert(d.bk.sit===w,'records the pose '+w);}S.act=null;}
 // 靜止：直接畫結局，不放閃電與火花
 d.TB.FX=[];r=at(mk('trib',0),0,true);assert(r.some(e=>e[0]==='rot'&&Math.abs(e[1]+Math.PI/2)<1e-9)&&!d.TB.FX.length,'still shows the fall');
 console.log('trib scene ok');
