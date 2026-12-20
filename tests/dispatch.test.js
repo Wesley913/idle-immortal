@@ -40,6 +40,9 @@ S.xp.gather=1e6;for(const [k,o,lo] of [['herb','h',0],['ore','o',100],['bug','bg
 {S.inv={};S.mx.gather={1:1e5};S.pet.dp={t:Date.now()-H,k:'herb',p:0};go({a:'dispatch',i:'med'});const n=S.pet.bag.it.h1;assert(S.pet.dp.k==='med'&&n>0,'kept on switching');
  const ids=Object.keys(d.ITEMS).filter(i=>i!=='h1');for(let i=0;i<200&&i<ids.length;i++)S.inv[ids[i]]=1;const g=S.xp.gather;go({a:'dpGet'});assert(S.xp.gather>g&&S.pet.bag.it.h1===n&&!S.pet.bag.xp.gather&&!S.inv.h1,'ring full: xp in, herbs stay');
  const g2=S.xp.gather;go({a:'dpGet'});assert(S.xp.gather===g2&&S.pet.bag.it.h1===n,'nothing twice');S.inv={};go({a:'dpGet'});assert(S.inv.h1===n&&!S.pet.bag,'collected once there is room');}
+// 停止: work done so far stays in the pouch, nothing more is added, and it can still be collected
+{S.inv={};S.mx.gather={1:1e5};S.pet.dp={t:Date.now()-H,k:'herb',p:0};home('dp');assert(els.panel.innerHTML.includes('data-a="dpStop"'),'stop button');go({a:'dpStop'});const n=S.pet.bag.it.h1;
+ assert(!S.pet.dp&&n>0,'stopped, pouch kept');home('dp');assert(S.pet.bag.it.h1===n&&els.panel.innerHTML.includes('data-a="dpGet"')&&!els.panel.innerHTML.includes('data-a="dpStop"'),'pouch card without a job');go({a:'dpGet'});assert(S.inv.h1===n&&!S.pet.bag,'collected after stopping');}
 // 飽食度 0: will not start
 S.pet.dp=null;S.pet.fz=Date.now()-1;go({a:'dispatch',i:'med'});assert(!S.pet.dp,'hungry pet stays idle');home('dp');assert(els.panel.innerHTML.includes('餓肚子了，餵飽才肯上工'),'says why');S.pet.fz=Date.now()+6*H;
 // a dispatch from before 0.06.01 (no p): at most 3 h, no cut, into the pouch
