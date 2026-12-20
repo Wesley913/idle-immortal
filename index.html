@@ -437,8 +437,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.77';
+const VERSION='0.05.78';
 const PATCH_NOTES=[
+  ['0.05.78','2026-12-20',['修行選單的「修煉」固定放在最上面']],
   ['0.05.77','2026-12-20',['最近的行動只留 5 個，每一項加上外框，更好認也更好按']],
   ['0.05.76','2026-12-20',['新增 12 張水墨道具圖：千年靈芝、咖啡豆、靈露與靈晶各三階、破境丹、渡厄丹、生鏽空罐、水草','靈草、伴生物品、突破靈丹、垃圾四類的圖都齊了，圖鑑和儲物戒改用圖片，採集的靈草卡也有圖']],
   ['0.05.75','2026-12-20',['坊市和設定移到上方洞府的右邊：這兩頁不影響目前的行動，跟角色、儲物戒放在一起，再按一次就回到原本的頁面；下方只留修行、採集、煉製、歷練，按鈕更寬']],
@@ -3982,12 +3983,12 @@ function mnInfo(sk,a){
   return o.join('　');
 }
 // 系統的解鎖先後（早 → 晚）；選單把後期的擺上面
-const MN_ORD=['修煉','奇功','煉體','治療','神通','靈草','礦材','釣魚','養殖','丹藥','法寶','靈物','武器','烹飪'];
+const MN_ORD=['靈草','礦材','釣魚','養殖','丹藥','法寶','靈物','武器','烹飪'];
 function mnList(t){
   const A=(sk,l)=>l.map(a=>{const need=actNeed(sk,a);return {k:sk+'.'+a.id,n:a.n,need,rcp:a.rcp,s:(LANG==='en'?tierTag(sk,a).replace('Tier ','T')+'R':tierTag(sk,a)+'Rank ')+mLv(sk,a.id),i:need?'':mnInfo(sk,a)};});
   if(t==='combat')return [{acts:ZONES.map((z,i)=>({k:'combat.'+i,n:z.n,s:['輕鬆','適中','危險'][zRk(z)],i:z.m+'　生命 '+fmt(z.hp)+'　攻擊 '+fmt(z.atk)+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult()),need:[lv('sword')<z.lv&&'鬥級 Lv '+z.lv,S.realm<z.rl&&REALMS[z.rl]].filter(Boolean).join('、')}))}];
-  if(t==='meditate')return [{g:'修煉',acts:A('meditate',SK.meditate.acts)},{g:'奇功',acts:A('wander',SK.wander.acts.filter(a=>a.id||!(S.qg||{}).z))},{g:'煉體',need:isOpen('vit')?'':ulAt('vit'),acts:A('vit',SK.vit.acts)},
-    {g:'治療',need:S.hurt?'':'歷練戰敗一次',acts:A('heal',SK.heal.acts)},{g:'神通',need:(S.so||[]).length?'':REALMS[SH_REALM],page:1}];
+  if(t==='meditate')return [{g:'奇功',acts:A('wander',SK.wander.acts.filter(a=>a.id||!(S.qg||{}).z))},{g:'煉體',need:isOpen('vit')?'':ulAt('vit'),acts:A('vit',SK.vit.acts)},
+    {g:'治療',need:S.hurt?'':'歷練戰敗一次',acts:A('heal',SK.heal.acts)},{g:'神通',need:(S.so||[]).length?'':REALMS[SH_REALM],page:1},{g:'修煉',acts:A('meditate',SK.meditate.acts)}];// 修煉最常用，排最後＝選單最上面（Wesley）
   return [...new Set(SK[t].acts.map(a=>a.grp))].sort((a,b)=>MN_ORD.indexOf(a)-MN_ORD.indexOf(b)).map(g=>({g,need:GRP_UL[g]&&!isOpen(GRP_UL[g])?ulAt(GRP_UL[g]):'',acts:A(t,SK[t].acts.filter(a=>a.grp===g))}));
 }
 function renderMenu(){

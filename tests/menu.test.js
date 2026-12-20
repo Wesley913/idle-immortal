@@ -17,7 +17,7 @@ const want={煉體:'築基期六層',液化淬體:'修行 Lv 15、築基期',神
 for(const n in want)assert(M().includes('data-why="'+n+'：需要 '+want[n]+'"'),n+' '+want[n]);
 assert(!M().includes('固化靈力')&&!M().includes('神通')&&M().includes('還有 2 個系統未解鎖'),'only the next locked one');
 assert(/data-i="meditate\.0".*?<em[^>]*>靈氣 \+\d/.test(M())&&M().includes('Rank 1'),'key info on the row');
-assert(M().includes('<details name="mn" data-n="0">')&&!/<details[^>]* open>/.test(M()),'every system starts folded');
+assert(M().includes('<details name="mn" ')&&!/<details[^>]* open>/.test(M()),'every system starts folded');
 nb('meditate');assert(!isOn('meditate'),'tap again closes');
 // 全開：選行動就開始、換到那個系統、收起
 Object.assign(S.xp,{meditate:1e6,gather:1e5,craft:1e5,sword:1e4,vit:1e4});Object.assign(S.ul,{gather:1,craft:1,combat:1,vit:1,market:1,home:1,codex:1,farm:1,pet:1});S.realm=2;S.qi=1e5;S.hp=500;
@@ -34,7 +34,7 @@ go({tab:'craft'});assert(!isOn('craft'));go({a:'mnT',g:'x'});assert(isOn('craft'
 // 後期的系統在上面，未解鎖的在最後
 {const names=()=>[...M().matchAll(/<summary[^>]*><svg.*?<\/svg><span>([^<]+)/g)].map(m=>m[1]).join(',');
  nb('market');nb('craft');assert.equal(names(),'烹飪,武器,靈物,法寶,丹藥');nb('gather');assert.equal(names(),'養殖,釣魚,礦材,靈草');
- nb('meditate');assert.equal(names(),'煉體,奇功,修煉');assert(M().indexOf('治療：需要')>M().indexOf('<span>修煉'));
+ nb('meditate');assert.equal(names(),'修煉,煉體,奇功');assert(M().indexOf('治療：需要')>M().indexOf('<span>奇功'));
  nb('combat');const i=n=>M().indexOf('<span>'+n+'<');assert(i('幽暗山谷')>=0&&i('幽暗山谷')<i('後山野林')&&M().indexOf('：需要')>i('後山野林'));nb('market');}
 // 歷練只有一個系統，直接列區域；坊市、設定直接換頁
 nb('combat');assert(isOn('combat')&&!M().includes('<details')&&M().includes('後山野林')&&/輕鬆|適中|危險/.test(M())&&(M().match(/需要 /g)||[]).length===2&&M().includes('個歷練區域未解鎖'));
