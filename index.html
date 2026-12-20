@@ -130,7 +130,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
 /* 圖鑑小圖：img/codex.webp，9 欄、每格 64；沒收集到的只露剪影 */
 .cxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 4px;margin-top:8px}.cxs.m{grid-template-columns:repeat(3,1fr)}.cxt{text-align:center;font-size:12.5px;cursor:pointer}.cxt.off{color:var(--ink2);cursor:default}
-.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp) 0 0/576px 320px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
+.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=76) 0 0/576px 384px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
 .tile .cx{zoom:.5625;margin:-6px auto -2px}.card p>.cx{zoom:.5;float:left;margin:0 14px 0 0}
 .cx.boss{filter:drop-shadow(1px 0 #d99a1c) drop-shadow(-1px 0 #d99a1c) drop-shadow(0 1px #d99a1c) drop-shadow(0 -1px #d99a1c)}.cx.rare{filter:drop-shadow(1px 0 #9b4de0) drop-shadow(-1px 0 #9b4de0) drop-shadow(0 1px #9b4de0) drop-shadow(0 -1px #9b4de0)}
 html[data-theme=gray] .cx{filter:grayscale(1)}.cxt.off .cx,html[data-theme=gray] .cxt.off .cx{filter:brightness(0);opacity:.28}html[data-theme=cyber] .cxt.off .cx{filter:brightness(0) invert(1);opacity:.22}.cxt.off .cx.no,html[data-theme] .cxt.off .cx.no{filter:none;opacity:.6}
@@ -437,8 +437,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.75';
+const VERSION='0.05.76';
 const PATCH_NOTES=[
+  ['0.05.76','2026-12-20',['新增 12 張水墨道具圖：千年靈芝、咖啡豆、靈露與靈晶各三階、破境丹、渡厄丹、生鏽空罐、水草','靈草、伴生物品、突破靈丹、垃圾四類的圖都齊了，圖鑑和儲物戒改用圖片，採集的靈草卡也有圖']],
   ['0.05.75','2026-12-20',['坊市和設定移到上方洞府的右邊：這兩頁不影響目前的行動，跟角色、儲物戒放在一起，再按一次就回到原本的頁面；下方只留修行、採集、煉製、歷練，按鈕更寬']],
   ['0.05.74','2026-12-20',['修正孵化的剩餘時間：境界越高顯示得越短（例如還要 1 個半小時卻寫 11 分）。全程約 2 小時沒變，錯的只有顯示；靈氣進度也改成實際灌注的數字']],
   ['0.05.73','2026-12-20',['選單的系統與歷練區域改成後期的排在上面，未解鎖的放最後']],
@@ -3799,17 +3800,17 @@ function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]
   if(P.cur==null&&!P.h&&!eggs.length)h+='<p class="wide" style="color:var(--ink2);font-size:13px">仙緣中可能遇到靈獸蛋，坊市偶爾也會賣。</p>';
   return h+'</div>';}
 // 圖鑑小圖：格子順序和 ~/projects/cf-art/pack.py 一致；品質版（q1、q2）共用同一張；-1 = 還沒有圖（h4 靈芝待重畫）
-const CX_M=['l0','b4','t3','p0','w0','w7','a4','fi5','cf','junk0'];
-const cxN=id=>{const k=id.replace(/q\d$/,''),m=/^(h|o|foe)(\d)$/.exec(k),i=CX_M.indexOf(k);return k==='h4'?-1:m?{h:0,o:9,foe:18}[m[1]]+ +m[2]:i<0?-1:27+i;};
+const CX_M=['l0','b4','t3','p0','w0','w7','a4','fi5','cf','junk0','cb','ld0','ld1','ld2','lj0','lj1','lj2','pj','dj','junk1','junk2'];
+const cxN=id=>{const k=id.replace(/q\d$/,''),m=/^(h|o|foe)(\d)$/.exec(k),i=CX_M.indexOf(k);return m?{h:0,o:9,foe:18}[m[1]]+ +m[2]:i<0?-1:27+i;};
 const cxIc=(id,c)=>{const n=cxN(id);return '<i class="cx '+(n<0?'no':c||'')+'" aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px"')+'></i>';};
 // 整類都有圖的分類才在儲物戒與採集卡換上小圖，畫齊一類加一類
-const CX_K=['ore'],cxOn=id=>!!id&&CX_K.includes(ITEMS[id].k);
+const CX_K=['herb','ore','byp','elixir','junk'],cxOn=id=>!!id&&CX_K.includes(ITEMS[id].k);
 function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},tile=(on,txt,ic,id,c)=>'<span class="cxt'+(on?'':' off')+'"'+(on&&id?' role="button" data-a="info" data-i="'+id+'"':'')+'>'+cxIc(ic,c)+(on?txt:'？？？')+'</span>',chip=(on,txt,id)=>'<span class="chip'+(on?'':' off')+'"'+(on&&id?' data-a="info" data-i="'+id+'"':'')+'>'+(on?txt:'？？？')+'</span>';
   let h='<div class="head"><h2>'+icf('codex')+'圖鑑</h2><span class="num">完成度 '+pc.toFixed(1)+'%</span></div><div class="grid">'
     +'<div class="card wide"><h3><span>收集加成</span></h3><div class="bar"><i data-k="cl" style="width:'+pc+'%"></i></div>'+CL_BONUS.map(b=>'<p class="num">'+(pc>=b[0]?'✓ ':'')+b[0]+'%　'+b[2]+' +'+b[3]+b[4]+'</p>').join('')+'</div>';
   const kinds=[...new Set(Object.keys(ITEMS).filter(clHas).map(id=>ITEMS[id].k))];
   h+='<div class="card wide"><h3><span>道具</span><span class="tag num">'+n.i+' / '+t.i+'</span></h3>'+kinds.map(k=>{const ids=Object.keys(ITEMS).filter(id=>ITEMS[id].k===k&&clHas(id)),got=ids.filter(id=>(c.i||{})[id]).length;
-    return '<p style="margin-top:8px"><b>'+KIND_NAME[k]+'</b>　<span class="num">'+got+' / '+ids.length+'</span></p>'+(k===ITEMS.h0.k||k===ITEMS.o0.k?'<div class="cxs">'+ids.map(id=>tile((c.i||{})[id],iname(id),id,id)).join(''):'<div class="chips">'+ids.map(id=>chip((c.i||{})[id],iname(id),id)).join(''))+'</div>';}).join('')+'</div>';
+    return '<p style="margin-top:8px"><b>'+KIND_NAME[k]+'</b>　<span class="num">'+got+' / '+ids.length+'</span></p>'+(CX_K.includes(k)?'<div class="cxs">'+ids.map(id=>tile((c.i||{})[id],iname(id),id,id)).join(''):'<div class="chips">'+ids.map(id=>chip((c.i||{})[id],iname(id),id)).join(''))+'</div>';}).join('')+'</div>';
   h+='<div class="card wide"><h3><span>妖獸</span><span class="tag num">'+n.m+' / '+t.m+'</span></h3><div class="cxs m">'+ZONES.map((z,i)=>['mob','boss','rare'].map(e=>tile((c.m||{})[i+e],z.enc[e].m,'foe'+i,0,e)).join('')).join('')+'</div></div>';
   h+='<div class="card"><h3><span>靈寵</span><span class="tag num">'+n.p+' / '+t.p+'</span></h3><div class="chips">'+PETS.map((p,i)=>chip((c.p||{})[i],p[0])).join('')+'</div></div></div>';
   // 大境界 explainer, at the bottom; realms beyond the next one stay hidden
