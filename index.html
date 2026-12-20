@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e3eae2">
 <title>數值修仙傳 Idle Immortal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,13 +33,13 @@ body::before{content:'';position:fixed;left:0;right:0;bottom:0;height:34vh;point
 #app{position:relative}
 html,body{color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.6;font-weight:380;-webkit-text-size-adjust:100%}
 b,strong{font-weight:560}
-#app{max-width:480px;margin:0 auto;padding:0 16px calc(154px + env(safe-area-inset-bottom))}
+#app{max-width:480px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(154px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 small{color:var(--ink2)}
 .num{font-variant-numeric:tabular-nums}
 
-.pin{position:sticky;top:0;z-index:5;background:var(--page)}
+.pin{position:sticky;top:0;z-index:5;background:var(--page);padding-top:env(safe-area-inset-top)}
 /* 0.05.36 內嵌在別人頁面的 iframe（如 itch.io）時，iframe 本身常被設成不能捲，改由 body 自己當捲動區；矮視窗時頂部不釘住，免得蓋滿整個畫面 */
 html[data-embed]{height:100%;overflow:hidden}
 html[data-embed] body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -223,9 +223,9 @@ html[data-theme=gray] .bar.hp.low>i,html[data-theme=gray] .toast,html[data-theme
 
 .btn{background:var(--tint);border:0;border-radius:10px;padding:8px 16px;min-height:48px;color:var(--ink)}
 /* Material: pressed feedback + 48px hit area without changing what is drawn */
-button,[data-a]{-webkit-tap-highlight-color:transparent}:is(button,[data-a]):not(:disabled):active{box-shadow:inset 0 0 0 999px rgba(0,0,0,.1)}html[data-theme=cyber] :is(button,[data-a]):not(:disabled):active{box-shadow:inset 0 0 0 999px rgba(255,255,255,.14)}
+button,[data-a]{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}:is(button,[data-a]):not(:disabled):active{box-shadow:inset 0 0 0 999px rgba(0,0,0,.1)}html[data-theme=cyber] :is(button,[data-a]):not(:disabled):active{box-shadow:inset 0 0 0 999px rgba(255,255,255,.14)}
 .qb,.go,.tag{position:relative}.go{z-index:2}.qb::after,.go::after,button.tag::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%);z-index:1}
-.btn:hover{background:var(--tint2)}
+@media(hover:hover) and (pointer:fine){.btn:hover{background:var(--tint2)}}
 .btn.pri{background:var(--act);color:var(--on-act);font-weight:500}
 .btn.stop{background:var(--warn-tint);color:var(--warn)}
 .sw{flex:none;position:relative;width:46px;height:26px;border:0;border-radius:13px;padding:0;cursor:pointer;background:color-mix(in srgb,var(--ink2) 30%,transparent);transition:background .2s}.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.sw[aria-checked=true]{background:var(--act)}.sw[aria-checked=true]::after{transform:translateX(20px)}.sw[aria-disabled=true]{opacity:.4;cursor:not-allowed}html[data-theme=gray] .sw{box-shadow:inset 0 0 0 1px #000}html[data-theme=gray] .sw::after{background:#000}html[data-theme=gray] .sw[aria-checked=true]{background:#fff}
@@ -241,7 +241,7 @@ button,[data-a]{-webkit-tap-highlight-color:transparent}:is(button,[data-a]):not
 .rn .btn{flex:none;width:76px;min-height:48px;padding:2px 6px;font-size:14px;line-height:1.25}.rn .btn small{display:block;font-size:12px;color:inherit;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 選單面板：從行動列上方滑出，放三層選單或最近行動 */
 #run,#tabs{position:relative;z-index:1;background:var(--surface)}
-#mn{position:absolute;left:0;right:0;bottom:100%;max-height:55vh;display:flex;flex-direction:column;background:var(--surface);border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.28);transform:translateY(calc(100% + 150px));visibility:hidden;transition:transform .24s ease-out,visibility .24s}
+#mn{position:absolute;left:0;right:0;bottom:100%;max-height:55dvh;display:flex;flex-direction:column;background:var(--surface);border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.28);transform:translateY(calc(100% + 150px));visibility:hidden;transition:transform .24s ease-out,visibility .24s}
 #mn.on{transform:none;visibility:visible}#mn.drag{transition:none}
 #mnG{flex:none;height:40px;border:0;background:none;display:flex;align-items:center;justify-content:center;touch-action:none}#mnG::before{content:'';width:48px;height:5px;border-radius:3px;background:var(--ink2);opacity:.7}
 #mnL{overflow-y:auto;overscroll-behavior:contain;padding:0 12px 12px;display:grid;gap:8px;align-content:start}#mnL h3{margin:0 4px;font-size:15px}
@@ -337,15 +337,15 @@ html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 .log li.up .mk{color:var(--gold-a)}html[data-theme=cyber] .log li.up .mk{color:var(--gold)}.log li.unlock .mk,.log li.unlk .mk{color:var(--accent)}.log li.bad .mk{color:var(--warn)}.log li.good .mk{color:var(--good)}
 html[lang=en] .log li .lt{font-size:9.5px}
 .log li.up{color:var(--up-ink)} .log li.unlock,.log li.unlk{color:var(--up-ink);font-weight:700;border-left:3px solid var(--accent);padding-left:6px} .log li.bad{color:var(--warn)} .log li.good{color:var(--good)}
-textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);border:0;border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:12px}
+textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);border:0;border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:16px}/* 小於 16px 時 iPhone 點輸入框會放大整頁 */
 #modal:empty{display:none}
-#modal{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
-.dlg{background:var(--card);border-radius:16px;max-width:420px;width:100%;padding:20px;max-height:85%;overflow:auto}
+#modal{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));z-index:20}
+.dlg{background:var(--card);border-radius:16px;max-width:420px;width:100%;padding:20px;max-height:85%;overflow:auto;overscroll-behavior:contain}
 /* 登入頁（第一次進入、離開滿 2 小時）：蓋在遊戲上面，顏色只取主題變數 */
 #gate:empty{display:none}
 #gate{position:fixed;inset:0;z-index:30;background:var(--page);overflow-y:auto;-webkit-overflow-scrolling:touch}
 html[data-theme=cyber] #gate{background-image:linear-gradient(rgba(0,216,240,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,216,240,.05) 1px,transparent 1px);background-size:28px 28px}
-.gt{position:relative;max-width:440px;min-height:100%;margin:0 auto;padding:0 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;box-sizing:border-box}
+.gt{position:relative;max-width:440px;min-height:100%;margin:0 auto;padding:env(safe-area-inset-top) 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;box-sizing:border-box}
 .gt.back{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .gt-bar{display:flex;align-items:center;justify-content:space-between;min-height:56px}
 .gt-lang{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--tint)}.gt-th{margin:12px auto 0;width:max-content}.gt-lang button{border:0;border-radius:999px;min-width:44px;height:32px;font-size:13px;background:none;color:var(--ink2)}.gt-lang button[aria-pressed=true]{background:var(--act);color:var(--on-act);font-weight:600}
@@ -392,10 +392,10 @@ html[data-theme=gray] .ghero img{filter:grayscale(1) contrast(1.1)}
 .dlg h3{font-weight:480;font-size:18px;margin:0 0 6px}
 .dlg ul{margin:8px 0 16px;padding-left:18px}
 .dlg .hd{display:flex;align-items:center;gap:6px}.dlg .x{margin-left:auto;background:none;padding:0;min-width:44px;font-size:20px;color:var(--ink2)}
-.dlg .info{max-height:40vh;overflow:auto;margin:8px 0 12px}
+.dlg .info{max-height:40dvh;overflow:auto;overscroll-behavior:contain;margin:8px 0 12px}
 .btn>small.num{display:block;font-size:11px;opacity:.75;line-height:1.1}
 /* sub tabs: one row that swipes sideways when it does not fit */
-.subs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.subs::-webkit-scrollbar{display:none}.subs .btn{flex:none;padding:8px 13px}.subs .btn .ic{width:15px;height:15px;margin-right:4px;vertical-align:-2px}.subs .btn:has(.ic){padding:8px 11px 8px 10px}.subs.sort{align-items:center;margin-top:-4px}.subs.sort small{flex:none;color:var(--ink2)}.subs.sort .btn{padding:4px 10px;font-size:13px}
+.subs{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.subs::-webkit-scrollbar{display:none}.subs .btn{flex:none;padding:8px 13px}.subs .btn .ic{width:15px;height:15px;margin-right:4px;vertical-align:-2px}.subs .btn:has(.ic){padding:8px 11px 8px 10px}.subs.sort{align-items:center;margin-top:-4px}.subs.sort small{flex:none;color:var(--ink2)}.subs.sort .btn{padding:4px 10px;font-size:13px}
 .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.acts .btn{padding:4px;line-height:1.15;white-space:nowrap}.acts small{display:block;font-size:11px;color:inherit;opacity:.75}
 @media(prefers-reduced-motion:no-preference){.card,.btn{transition:background .2s}}
 /* 0.05.32 靈寵：橫幅小景＋數值卡＋四個分頁（兩欄小卡）；名字與特性在數值卡，不擋靈寵 */
@@ -415,7 +415,7 @@ html[data-theme=gray] .pt-ban canvas{filter:grayscale(1) contrast(1.1)}
 .pt-pane>.grid.cg{margin-top:8px}.pt-pane>.card{margin-top:8px}
 .pt-it{appearance:none;border:0;font:inherit;text-align:left;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;padding:9px 10px 8px 11px;border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;min-height:58px;min-width:0}
 html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}html[data-theme=gray] .pt-it{box-shadow:inset 0 0 0 1px #000}
-.pt-it:hover{background:var(--card)}.pt-it:focus-visible{outline:2px solid var(--act);outline-offset:2px}.pt-it[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+@media(hover:hover) and (pointer:fine){.pt-it:hover{background:var(--card)}}.pt-it:focus-visible{outline:2px solid var(--act);outline-offset:2px}.pt-it[aria-disabled=true]{opacity:.45;cursor:not-allowed}
 .pt-it .r1{display:flex;align-items:center;gap:6px;font-size:15px;line-height:1.3}.pt-it .r1 .ic{width:17px;height:17px;margin:0;color:var(--accent);flex:none}.pt-it .r1 span{flex:1;min-width:0}
 .pt-it .r1 em{font-size:12px;font-style:normal;color:var(--ink2);padding:2px 7px;border-radius:99px;background:var(--tint)}
 .pt-it .r2{font-size:11.5px;line-height:1.35;color:var(--ink2)}.pt-it .r2 i{font-style:normal;color:var(--good)}
@@ -441,8 +441,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.05';
+const VERSION='0.06.06';
 const PATCH_NOTES=[
+  ['0.06.06','2026-12-20',['手機操作更像 App：點過的按鈕不再停在反白狀態、長按按鈕不會選到文字、連點不會放大畫面','iPhone 點輸入框時畫面不再自動放大；有瀏海或底部橫條的手機，畫面鋪滿整個螢幕，內容自動避開','行動選單與說明視窗的高度改跟著網址列伸縮；左右滑分頁鈕時不會誤觸上一頁']],
   ['0.06.05','2026-12-20',['讀條完成時只更新有變的數字和進度，不再把整頁拆掉重畫：各頁按到一半不會按空，展開的清單、捲動位置也不會被刷掉']],
   ['0.06.04','2026-12-20',['靈寵幫工加上「停止」：按了就休息，小布袋裡的收穫留著，隨時可領']],
   ['0.06.03','2026-12-20',['靈寵指定採集目標改成點開的按鈕，讀條完成不會再把選單刷掉；靈寵頁按到一半遇上畫面更新，也不會再按空']],
@@ -3658,7 +3659,7 @@ function farmHtml(){
     rows+='<div class="frow"><span>'+HERB[p.i]+'</span><div class="bar qi" style="flex:1"><i style="width:'+Math.min(100,el/farmDur(p.i)*100)+'%"></i></div>'+(ok?'<span class="tag hi">可收成</span>':'<small class="num">剩 '+fmtLeft(left)+'</small>')+'</div>';}
   const n=Math.min(free,Math.floor(hs/SEED));
   return '<h3 class="grp" style="margin-top:12px">靈田　<span class="num" style="font-family:var(--font-b);font-size:13px;font-weight:400">'+ps.length+' / '+S.farm.n+' 塊</span></h3><div class="grid"><div class="card wide">'+rows
-    +'<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><select id="fsel" aria-label="要種的靈草" style="flex:1 1 100%;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--track);background:var(--surface);color:var(--ink)">'
+    +'<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><select id="fsel" aria-label="要種的靈草" style="flex:1 1 100%;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--track);background:var(--surface);color:var(--ink)">'
     +HERB.map((h,i)=>lv('gather')<LV[i]?'':'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+h+'・持有 '+fmt(S.inv['h'+i]||0)+'・'+fmtLeft(farmDur(i))+'</option>').join('')+'</select>'
     +'<button class="btn" style="flex:1" data-a="plantAll" '+(n?'':off(free?HERB[sel]+'不足，每塊需 '+SEED+' 株':'靈田已滿'))+'>全部種下'+(n?'（'+n+'）':'')+'</button>'
     +'<button class="btn pri" style="flex:1" data-a="harvestAll" '+(ready?'':off('還沒有成熟的'))+'>全部收成'+(ready?'（'+ready+'）':'')+'</button></div>'
@@ -3899,7 +3900,7 @@ function setPanel(){
   return '<div class="head"><h2>'+icf('set')+'設定</h2><span class="num">v'+VERSION+'　Idle Immortal</span></div><div class="grid">'
     +'<div class="card wide"><h3><span>語言 Language</span><span class="tag">'+(LANG==='en'?'English':'中文')+'</span></h3><p>English 版已全部翻譯，只有更新紀錄維持中文。</p><div class="push"><button class="btn" data-a="lang">'+(LANG==='en'?'切換為中文':'Switch to English')+'</button></div></div>'
     +'<div class="card wide"><h3><span>道號</span><span class="tag"'+' data-raw>'+esc(S.nick||NONAME())+'</span></h3><p>取個道號，遊戲標題就會寫進你的名字（最多 '+NICK_MAX+' 字）。</p>'
-    +'<div class="row" style="gap:8px;margin-top:8px"><input id="nick" maxlength="'+NICK_MAX+'" value="'+esc(S.nick||'')+'" placeholder="輸入道號" aria-label="道號" style="flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--track);background:var(--surface);color:var(--ink)"><button class="btn pri" style="flex:none" data-a="nick">確定</button></div>'
+    +'<div class="row" style="gap:8px;margin-top:8px"><input id="nick" maxlength="'+NICK_MAX+'" value="'+esc(S.nick||'')+'" placeholder="輸入道號" aria-label="道號" style="flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--track);background:var(--surface);color:var(--ink)"><button class="btn pri" style="flex:none" data-a="nick">確定</button></div>'
     +(S.nick?'<div class="badges" style="margin-top:10px">'+TTL.map((t,i)=>'<button class="chip'+(S.ttl===i?' on':'')+'" data-a="ttl" data-v="'+i+'" data-raw aria-pressed="'+(S.ttl===i)+'">'+esc(t.replace('{n}',S.nick))+'</button>').join('')+'</div>':'')+'</div>'
     +msCard()
     +'<div class="card wide"><h3><span>主題</span><span class="tag">'+THEMES.find(t=>t[0]===theme)[1]+'</span></h3><p>山水、賽博（深色霓虹）、灰階（色盲與電子書）。</p><div class="push"><div class="gt-lang" role="group" aria-label="主題" style="width:max-content">'+THEMES.map(t=>'<button data-a="theme" data-v="'+t[0]+'" aria-pressed="'+(theme===t[0])+'">'+t[1]+'</button>').join('')+'</div></div></div>'
@@ -3915,7 +3916,7 @@ function setPanel(){
     +'<p style="font-size:12.5px">內容包含後期系統，可能破梗。</p><div class="push"><button class="btn" data-a="notes" aria-expanded="'+notesOpen+'">'+(notesOpen?'收起':'展開更新紀錄')+'</button></div>'+(notesOpen?PATCH_NOTES.map(v=>'<p><b>v'+v[0]+'</b>　'+v[1]+'</p><ul style="margin:0;padding-left:18px;font-size:13px">'+v[2].map(x=>'<li data-raw>'+x+'</li>').join('')+'</ul>').join(''):'')+'</div>'
     
     +(S.pet.cur!=null?'<div class="card wide"><h3><span>遺棄靈寵</span></h3><p>'+PETS[S.pet.cur][0]+'會消失、靈氣歸零，無法復原。</p><div class="push"><button class="btn stop" data-a="abandon">'+(abArm?'再按一次確認遺棄':'遺棄靈寵')+'</button></div></div>':'')
-    +'<div class="card wide"><h3><span>重新開始</span></h3>'+((S.so||[]).length?(()=>{const k=keepSo().length,n=S.so.length;return '<p>已醒的神通 '+n+' / '+SH_ORD.length+' 道。重新開始時必須選擇：「繼承神通」帶走 '+k+' 道'+(k<n?'（這一世新醒的 '+(n-k)+' 道要修到大乘期再重新開始才帶得走）':'')+'；「遺忘前程」全部散去，完全從頭來過。其餘境界、資源、洞府、靈寵、圖鑑都會歸零。</p>';})():'')+'<p>清除所有進度。清除前會自動留一份備份，可在「自動備份」或開場頁還原。</p><p>輸入 2887 再按重置遊戲。</p>'+(confirmReset?'<p style="color:var(--warn)">確認碼不對，請輸入 2887</p>':'')+'<div class="push" style="display:flex;gap:8px"><input id="rstCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2887" aria-label="確認碼" style="flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--track);background:var(--surface);color:var(--ink)">'+((S.so||[]).length?'':'<button class="btn stop" data-a="reset">重置遊戲</button>')+'</div>'+((S.so||[]).length?'<div class="push" style="display:flex;gap:8px"><button class="btn pri" style="flex:1" data-a="reset" data-v="keep">繼承神通</button><button class="btn stop" style="flex:1" data-a="reset" data-v="drop">遺忘前程</button></div>':'')+'</div></div>';
+    +'<div class="card wide"><h3><span>重新開始</span></h3>'+((S.so||[]).length?(()=>{const k=keepSo().length,n=S.so.length;return '<p>已醒的神通 '+n+' / '+SH_ORD.length+' 道。重新開始時必須選擇：「繼承神通」帶走 '+k+' 道'+(k<n?'（這一世新醒的 '+(n-k)+' 道要修到大乘期再重新開始才帶得走）':'')+'；「遺忘前程」全部散去，完全從頭來過。其餘境界、資源、洞府、靈寵、圖鑑都會歸零。</p>';})():'')+'<p>清除所有進度。清除前會自動留一份備份，可在「自動備份」或開場頁還原。</p><p>輸入 2887 再按重置遊戲。</p>'+(confirmReset?'<p style="color:var(--warn)">確認碼不對，請輸入 2887</p>':'')+'<div class="push" style="display:flex;gap:8px"><input id="rstCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2887" aria-label="確認碼" style="flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--track);background:var(--surface);color:var(--ink)">'+((S.so||[]).length?'':'<button class="btn stop" data-a="reset">重置遊戲</button>')+'</div>'+((S.so||[]).length?'<div class="push" style="display:flex;gap:8px"><button class="btn pri" style="flex:1" data-a="reset" data-v="keep">繼承神通</button><button class="btn stop" style="flex:1" data-a="reset" data-v="drop">遺忘前程</button></div>':'')+'</div></div>';
 }
 // features open one by one; once open they stay open (S.ul)
 const UNLOCK=[['gather','採集','採集靈草與礦材，是煉製的材料來源',()=>S.realm>0||S.layer>=3],
@@ -4065,7 +4066,7 @@ function mnList(t){
   return [...new Set(SK[t].acts.map(a=>a.grp))].sort((a,b)=>MN_ORD.indexOf(a)-MN_ORD.indexOf(b)).map(g=>({g,need:GRP_UL[g]&&!isOpen(GRP_UL[g])?ulAt(GRP_UL[g]):'',acts:A(t,SK[t].acts.filter(a=>a.grp===g))}));
 }
 function renderMenu(){
-  const e=$('mn'),t=mnOpen;if(e.classList)e.classList.toggle('on',!!t);e.inert=!t;$('app').style.paddingBottom=t?'calc(154px + 55vh + env(safe-area-inset-bottom))':'';
+  const e=$('mn'),t=mnOpen;if(e.classList)e.classList.toggle('on',!!t);e.inert=!t;$('app').style.paddingBottom=t?'calc(154px + 55dvh + env(safe-area-inset-bottom))':'';
   if(!t){mnSeen='';return;}// 收起時內容留著，滑下去才不會先變空白；下次打開重畫，系統一律從收合開始
   const cur=rcKey(S.act),inf={},lock=(n,w,i)=>'<button class="mr no" data-a="need" data-why="'+n+'：需要 '+w+'">'+i+'<span>'+n+'</span><small>需要 '+w+'</small></button>',
     row=(k,n,s,i,m)=>'<button class="mr'+(k===cur?' on':'')+'"'+(k===cur?' aria-current="true"':'')+' data-a="mnGo" data-i="'+k+'">'+i+'<span>'+n+'</span><small>'+s+'</small>'+(m?'<em class="num" data-m="'+k+'">'+(inf[k]=m)+'</em>':'')+'</button>',
