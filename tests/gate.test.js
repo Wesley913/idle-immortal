@@ -33,7 +33,7 @@ const old=n=>{const st={},{d}=load(st);d.S.nick='墨塵';d.S.ttl=1;d.S.t=Date.no
 {const st={[KEY]:old(30*3600e3)},{d,els,go}=load(st);
  assert(d.gate&&d.gate.k==='back'&&d.gate.ms>=30*3600e3-1000,'back gate');
  const h=els.gate.innerHTML;assert(h.includes('墨塵</span>，出關了')&&h.includes('你閉關了 1 天 6 小時')&&h.includes('唯一存檔')&&h.includes('數值修仙傳之墨塵傳說'),'summary '+h.slice(0,300));
- assert(h.includes('上次上線')&&h.includes('離線收益最多結算 8 小時，多出的 22 小時 0 分鐘 沒有計入'),'cap note');
+ assert(h.includes('上次上線')&&h.includes('離線收益最多結算 12 小時，多出的 18 小時 0 分鐘 沒有計入'),'cap note');
  assert(!els.modal||els.modal.innerHTML==='','no old modal');
  go({a:'gSheet',v:'exp'});assert(els.gate.innerHTML.includes('id="gexp"'),'export sheet');
  go({a:'gSheet',v:'rst'});assert(els.gate.innerHTML.includes('刪除存檔，重新開始？')&&els.gate.innerHTML.includes('先匯出存檔'),'reset sheet');
