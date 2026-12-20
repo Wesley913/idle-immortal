@@ -132,7 +132,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 /* 圖鑑小圖：img/codex.webp，9 欄、每格 64；沒收集到的只露剪影 */
 .cxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 4px;margin-top:8px}.cxs.m{grid-template-columns:repeat(3,1fr)}.cxt{text-align:center;font-size:12.5px;cursor:pointer}.cxt.off{color:var(--ink2);cursor:default}
 .cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=92) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
-.tile .cx{zoom:.5625;margin:-6px auto -2px}.card p>.cx{zoom:.5;float:left;margin:0 14px 0 0}
+.tile .cx{zoom:.5625;margin:-6px auto -2px}.card p>.cx{zoom:.5;float:left;margin:0 14px 0 0}.fight .cx{zoom:.75;margin:0 auto 4px}.card p.zf>.cx{zoom:.625;margin:-6px 12px 0 0}
 .cx.boss{filter:drop-shadow(1px 0 #d99a1c) drop-shadow(-1px 0 #d99a1c) drop-shadow(0 1px #d99a1c) drop-shadow(0 -1px #d99a1c)}.cx.rare{filter:drop-shadow(1px 0 #9b4de0) drop-shadow(-1px 0 #9b4de0) drop-shadow(0 1px #9b4de0) drop-shadow(0 -1px #9b4de0)}
 html[data-theme=gray] .cx{filter:grayscale(1)}.cxt.off .cx,html[data-theme=gray] .cxt.off .cx{filter:brightness(0);opacity:.28}html[data-theme=cyber] .cxt.off .cx{filter:brightness(0) invert(1);opacity:.22}.cxt.off .cx.no,html[data-theme] .cxt.off .cx.no{filter:none;opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--track);cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
@@ -441,8 +441,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.94';
+const VERSION='0.05.95';
 const PATCH_NOTES=[
+  ['0.05.95','2026-12-20',['歷練看得到妖獸的圖了：戰鬥中顯示對手（首領金框、血煞首領紫框），區域卡片顯示當地小怪']],
   ['0.05.94','2026-12-20',['修煉的讀條會隨 Rank 明顯變快：每滿 10 Rank 再快 15%，Rank 99 約為原本的四分之一；每輪所得跟著調小，但每小時收穫變多，Rank 99 多 50%']],
   ['0.05.93','2026-12-20',['離線收益上限從 8 小時延長到 12 小時，早晚各開一次就不會浪費']],
   ['0.05.92','2026-12-20',['圖鑑的首領和血煞首領各有自己的圖（原本和小怪共用），靈寵也有圖；寒鐵劍、赤銅劍、星隕劍、凡鐵甲、虎骨、冰蠶絲重畫']],
@@ -3460,7 +3461,7 @@ function combatPanel(){
       +'<div class="bar qi"><i id="runb" style="width:'+h0/HEAT_MAX*100+'%"></i></div>'
       +'<p style="font-size:12.5px">'+['初級：只會遇到小怪，或一路無事。熱度 '+HEAT_MID+' 起可能遇到首領。','中級：每次探索有 '+BOSS_P*100+'% 機率遇到首領「'+zz.boss.m+'」。熱度滿時可能遇到稀有首領。','熱度已滿：每次探索有 '+RARE_P*100+'% 機率遇到稀有首領，'+BOSS_P*100+'% 機率遇到首領；擊敗稀有首領後熱度歸零。'][t]+'</p>';
     if(z)h+='<div class="fight"><div id="pside"><small>你<span id="pdmg"></span></small><div class="bar hp"><b class="tr" id="pht" style="width:'+(barW.p??Math.max(0,hp/mh*100))+'%"></b><i id="phb" style="width:'+(barW.p??Math.max(0,hp/mh*100))+'%"></i></div><small class="num" id="phv">'+Math.floor(hp)+' / '+mh+'</small></div>'
-      +'<div id="mside"><small>'+(z.e==='rare'?'稀有首領　':z.isBoss?'首領　':'')+z.m+cbHtml()+'<span id="dmg"></span></small><div class="bar hp"><b class="tr" id="mht" style="width:'+(barW.m??Math.max(0,S.cm.hp/z.hp*100))+'%"></b><i id="mhb" style="width:'+(barW.m??Math.max(0,S.cm.hp/z.hp*100))+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(S.cm.hp))+' / '+z.hp+'</small></div></div>';
+      +'<div id="mside">'+cxIc(FOE_CX[z.e]+S.act.z,z.e)+'<small>'+(z.e==='rare'?'稀有首領　':z.isBoss?'首領　':'')+z.m+cbHtml()+'<span id="dmg"></span></small><div class="bar hp"><b class="tr" id="mht" style="width:'+(barW.m??Math.max(0,S.cm.hp/z.hp*100))+'%"></b><i id="mhb" style="width:'+(barW.m??Math.max(0,S.cm.hp/z.hp*100))+'%"></i></div><small class="num" id="mhv">'+Math.max(0,Math.ceil(S.cm.hp))+' / '+z.hp+'</small></div></div>';
     else h+='<p class="num">探索中……</p>';
     h+='<p class="num" style="font-size:12.5px">'+(S.qi>=cQi()?'每次探索、出手與挨打各耗靈氣 '+fmt(cQi()):'<span class="short">靈氣不足，下一擊前會撤退</span>')+'</p>';
     h+='<p style="font-size:12.5px">歷練越久熱度越高（每 '+EXPLORE_MS/1000+' 秒探索 +'+HEAT_STEP+'，擊敗小怪 +'+HEAT_KILL+'）；撤退、重傷或自動撤退，熱度歸零。</p></div>';
@@ -3474,7 +3475,7 @@ function combatPanel(){
     if(!locked){const k='z'+i,o=mdOpen[k];
       const r=zRk(z);return '<div class="card rk'+r+(run?' run':'')+'"><h3><button class="nm" data-a="md" data-i="'+k+'" aria-expanded="'+!!o+'">'+z.n+(o?' ▴':' ▾')+'</button><span style="flex:1"></span><span class="tag rk'+r+'" style="margin-right:8px">'+['輕鬆','適中','危險'][r]+'</span>'
         +'<button class="go'+(run?' on':'')+'" data-a="fight" data-z="'+i+'"'+noQi+' aria-pressed="'+run+'" aria-label="'+(run?'撤退':'出戰')+z.n+'">'+ic('fight')+'</button></h3>'
-        +'<p class="num">'+z.m+'　生命 '+fmt(z.hp)+'　攻擊 '+fmt(z.atk)+'　身法 '+z.spd+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
+        +'<p class="num zf">'+cxIc('foe'+i)+z.m+'　生命 '+fmt(z.hp)+'　攻擊 '+fmt(z.atk)+'　身法 '+z.spd+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
         +(o?'<p>掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(zQi(i)*sfQ())+(sfOn()?'（破軍・殺伐 ×'+SF_QI+'）':'')+'</p><p>首領：'+z.boss.m+'（生命 '+fmt(z.boss.hp)+'　攻擊 '+fmt(z.boss.atk)+'　身法 '+z.boss.spd+'，掉落'+ITEMS['b'+i].n+'），熱度 '+HEAT_MID+' 起出現'+(bsOf(i).rf?'；稀有首領「'+z.enc.rare.m+'」':'；稀有首領')+'在熱度滿時出現</p>':'')+'</div>';}
     return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
       +'<p class="num">'+z.m+'　生命 '+fmt(z.hp)+'　攻擊 '+fmt(z.atk)+'　身法 '+z.spd+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
@@ -3831,6 +3832,7 @@ function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]
 const CX_M=['l0','b4','t3','p0','w0','w7','a4','fi5','cf','junk0','cb','ld0','ld1','ld2','lj0','lj1','lj2','pj','dj','junk1','junk2','l1','l2','l3','l4','l5','l6','l7','l8','eg0','eg1','eg2','b0','b1','b2','b3','b5','b6','b7','b8','cfx','cola','yq','qx','ys','fi0','fi1','fi2','fi3','fi4','fi6','fi7','fi8','t0','t1','t2','t4','t5','t6','t7','t8','c0','c1','c2','c3','c4','c5','c6','c7','bg0','bg1','bg2','bg3','bg4','bg5','bg6','bg7','bg8','fd0','fd1','fd2','fd3','fd4','fd5','fd6','fd7','fd8','p1','p2','p3','p4','p5','p6','p7','p8','zj','va0','vb1','vb2','w1','w2','w3','w4','w5','w6','w8','a0','a1','a2','a3','a5','a6','a7','a8','va1','va2','va3','va4','va5','va6','va7','va8','vb0','vb3','vb4','vb5','vb6','vb7','vb8','f0','f1','f2','fb0','fb1','fb2','fb3','fb4','fb5','fb6','fb7','fb8','fr0','fr1','fr2','fr3','fr4','fr5','fr6','fr7','fr8','pt0','pt1','pt2'];
 const cxN=id=>{const k=id.replace(/q\d$/,''),m=/^(h|o|foe)(\d)$/.exec(k),i=CX_M.indexOf(k);return m?{h:0,o:9,foe:18}[m[1]]+ +m[2]:i<0?-1:27+i;};
 const cxIc=(id,c)=>{const n=cxN(id);return '<i class="cx '+(n<0?'no':c||'')+'" aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px"')+'></i>';};
+const FOE_CX={mob:'foe',boss:'fb',rare:'fr'};// 妖獸小圖：圖鑑、戰鬥中、歷練區域卡共用
 // 整類都有圖的分類才在儲物戒與採集卡換上小圖，畫齊一類加一類
 const CX_K=['herb','ore','byp','elixir','loot','egg','boss','drink','use','fish','trs','tc','brood','food','pill','wpn','arm','fm','val','junk'],cxOn=id=>!!id&&CX_K.includes(ITEMS[id].k);
 function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},tile=(on,txt,ic,id,c)=>'<span class="cxt'+(on?'':' off')+'"'+(on&&id?' role="button" data-a="info" data-i="'+id+'"':'')+'>'+cxIc(ic,c)+(on?txt:'？？？')+'</span>',chip=(on,txt,id)=>'<span class="chip'+(on?'':' off')+'"'+(on&&id?' data-a="info" data-i="'+id+'"':'')+'>'+(on?txt:'？？？')+'</span>';
@@ -3839,7 +3841,7 @@ function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},tile=(on,txt,i
   const kinds=[...new Set(Object.keys(ITEMS).filter(clHas).map(id=>ITEMS[id].k))];
   h+='<div class="card wide"><h3><span>道具</span><span class="tag num">'+n.i+' / '+t.i+'</span></h3>'+kinds.map(k=>{const ids=Object.keys(ITEMS).filter(id=>ITEMS[id].k===k&&clHas(id)),got=ids.filter(id=>(c.i||{})[id]).length;
     return '<p style="margin-top:8px"><b>'+KIND_NAME[k]+'</b>　<span class="num">'+got+' / '+ids.length+'</span></p>'+(CX_K.includes(k)?'<div class="cxs">'+ids.map(id=>tile((c.i||{})[id],iname(id),id,id)).join(''):'<div class="chips">'+ids.map(id=>chip((c.i||{})[id],iname(id),id)).join(''))+'</div>';}).join('')+'</div>';
-  h+='<div class="card wide"><h3><span>妖獸</span><span class="tag num">'+n.m+' / '+t.m+'</span></h3><div class="cxs m">'+ZONES.map((z,i)=>['mob','boss','rare'].map(e=>tile((c.m||{})[i+e],z.enc[e].m,{mob:'foe',boss:'fb',rare:'fr'}[e]+i,0,e)).join('')).join('')+'</div></div>';
+  h+='<div class="card wide"><h3><span>妖獸</span><span class="tag num">'+n.m+' / '+t.m+'</span></h3><div class="cxs m">'+ZONES.map((z,i)=>['mob','boss','rare'].map(e=>tile((c.m||{})[i+e],z.enc[e].m,FOE_CX[e]+i,0,e)).join('')).join('')+'</div></div>';
   h+='<div class="card"><h3><span>靈寵</span><span class="tag num">'+n.p+' / '+t.p+'</span></h3><div class="cxs m">'+PETS.map((p,i)=>tile((c.p||{})[i],p[0],'pt'+i)).join('')+'</div></div></div>';
   // 大境界 explainer, at the bottom; realms beyond the next one stay hidden
   h+='<div class="card wide"><h3><span>大境界</span><span class="tag num">'+(S.realm+1)+' / '+REALMS.length+'</span></h3><p>共九個大境界，每個大境界分十層。屬性依各境界的成長增加：升層時偏重的屬性長得最多，突破進入新境界時另得一大筆屬性。境界倍率只乘在生命、傷害、防禦與靈氣上限。Tier N 的行動對應第 N 個大境界；行動 Tier 高於目前境界時靈氣消耗增加（越境）：高 1／2／3／4 階以上 ×1.3／×1.7／×2.2／×2.8。歷練妖獸依各區設定的境界與層數推估（前四區為築基期），首領高 3 層、稀有首領高 6 層，並加強血量與攻擊；同級時不穿裝備打一隻小怪約掉 15% 生命，穿同階武器與護甲約 8%，首領與稀有首領更重；比妖獸高一個大境界時，打出的傷害約 ×2.4、挨打掉的生命比例約剩四分之一（境界壓制，已含境界倍率）。突破需要靈氣、足夠的修行等級，以及該境界的材料與天材地寶。</p>'
