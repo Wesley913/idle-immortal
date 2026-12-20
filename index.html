@@ -441,8 +441,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.96';
+const VERSION='0.05.97';
 const PATCH_NOTES=[
+  ['0.05.97','2026-12-20',['靈田選靈草時，讀條完成不會再把選單關掉，選好後畫面才更新']],
   ['0.05.96','2026-12-20',['修行打坐時，天尊的兩隻眼睛都確實閉上，高低一致']],
   ['0.05.95','2026-12-20',['歷練看得到妖獸的圖了：戰鬥中顯示對手（首領金框、血煞首領紫框），區域卡片顯示當地小怪']],
   ['0.05.94','2026-12-20',['修煉的讀條會隨 Rank 明顯變快：每滿 10 Rank 再快 15%，Rank 99 約為原本的四分之一；每輪所得跟著調小，但每小時收穫變多，Rank 99 多 50%']],
@@ -4075,9 +4076,12 @@ function logMark(c){return '<span class="mk'+(LOG_MK[c]?'':' n')+'" aria-hidden=
 function renderLog(){
   $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map((e,i)=>'<li class="'+e.c+'">'+logMark(e.c)+logTime(e,S.log[i-1])+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
 }
+// 靈草選單開著時不重畫面板（重畫會把手機的清單關掉）；選好、點別處或 30 秒後補畫。取消選單沒有事件可聽，所以要有時限
+let selHold=0,pLate=false;
+const selOpen=()=>Date.now()<selHold;
 function render(){if(bkPlaying)return;updCond();if(!isOpen(tab))tab="meditate";if(mnOpen&&mnOpen!=='rc'&&mnOpen!==tab)mnOpen='';if(nwOn(tab))delete S.nw[tab];if(S.ng&&MN_TABS.includes(tab))delete S.ng[tab+'.'+grpNow(tab)];
   renderTop();renderActive();renderTabs();
-  if(tab!=='set'||forceP)renderPanel();
+  pLate=selOpen()&&!forceP;if(!pLate&&(tab!=='set'||forceP))renderPanel();
   renderLog();
   dirty=false;forceP=false;live();
 }
@@ -4407,13 +4411,14 @@ function boot(data){
     S.t=now;
     // farm timers: refresh the home tab each second, elsewhere only when the ready count changes (tab badge)
     if(now-lastFarm>=1000){lastFarm=now;const r=farmReadyN()+petAlert();if(r!==lastReady||(tab==='home'&&(S.farm.p.length||upCdOn()))||(tab==='pet'&&S.pet.cur!=null)||tab==='market')dirty=true;lastReady=r;}
-    if(dirty)render();else live();
+    if(dirty||pLate&&!selOpen())render();else live();
   },200);
   if(window.requestAnimationFrame)requestAnimationFrame(frame);
   setInterval(save,5000);
   // the herb picker keeps its choice across the once-a-second redraws of 洞府
   document.addEventListener('input',function(e){if(gate&&e.target&&e.target.id==='gnick')gNameLive();});
-  document.addEventListener('change',function(e){if(e.target&&e.target.id==='fsel'){S.farm.sel=+e.target.value;dirty=true;}});
+  document.addEventListener('change',function(e){if(e.target&&e.target.id==='fsel'){S.farm.sel=+e.target.value;selHold=0;dirty=true;}});
+  for(const n of ['pointerdown','keydown'])document.addEventListener(n,function(e){selHold=e.target&&e.target.id==='fsel'?Date.now()+30000:0;},true);
   document.addEventListener('visibilitychange',function(){if(document.hidden)save();});
   window.addEventListener('pagehide',save);
 }
