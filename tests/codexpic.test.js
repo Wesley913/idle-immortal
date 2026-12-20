@@ -8,14 +8,15 @@ const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}}),P=()=
 assert(fs.existsSync(path.join(__dirname,'..','img','codex.webp')),'sprite shipped');
 S.ul={gather:true,craft:true,combat:true,market:true,codex:true};S.cl={i:{o1:1,h4:1},m:{'2boss':1},p:{}};
 go({tab:'codex'});const h=P();
-assert.strictEqual((h.match(/class="cxt/g)||[]).length,9+9+7+2+9+3+9+3+3+9+27+8+9+9+28+3+27,'herbs, ores, 伴生, 靈丹, 戰利品, 靈獸蛋, 首領材料, 飲品, 消耗品, 魚獲, 法寶 (3 qualities), 天材地寶, 蟲產, 料理, 丹藥 (3 qualities + 還靈丹), 垃圾 and 27 beasts');
+assert.strictEqual((h.match(/class="cxt/g)||[]).length,9+9+7+2+9+3+9+3+3+9+27+8+9+9+28+27+27+18+3+27,'herbs, ores, 伴生, 靈丹, 戰利品, 靈獸蛋, 首領材料, 飲品, 消耗品, 魚獲, 法寶 (3 qualities), 天材地寶, 蟲產, 料理, 丹藥 (3 qualities + 還靈丹), 兵器, 護甲, 財物, 垃圾 and 27 beasts');
 assert(/data-i="o1"><i class="cx " aria-hidden="true" style="background-position:-64px -64px"><\/i>青銅礦/.test(h),'bronze ore cell');
 assert(/<i class="cx boss"[^>]*background-position:-128px -128px"><\/i>(?!？)/.test(h),'tiger boss cell');
 assert(/<i class="cx " aria-hidden="true" style="background-position:-256px 0px"><\/i>千年靈芝/.test(h.replace(/-0px/g,'0px')),'靈芝 has its picture');
 go({a:'info',i:'junk2'});assert(/background-position:-128px -320px/.test(els.modal.innerHTML),'last picture: row 6');
 assert(!h.includes('凡鐵礦')&&!h.includes('野狼'),'unseen names stay hidden');
 go({a:'info',i:'w0q1'});assert(/background-position:-256px -192px/.test(els.modal.innerHTML),'quality shares the picture');
-go({a:'info',i:'a0'});assert(!/class="cx/.test(els.modal.innerHTML),'no picture: dialog unchanged');
+for(const i of ['w8','a0','a8q2','va1','vb8','f2','zj','bg8','fd8','c7']){go({a:'info',i});assert(/class="cx "[^>]*background-position/.test(els.modal.innerHTML),i+' has its picture');}
+assert(h.split('class="chips"').length===2&&!h.includes('class="cx no'),'every listed item is drawn; only the pets are still text');
 // 0.05.60 儲物戒、採集卡：只有整類畫齊的用小圖
 S.inv={o1:3,h0:2,l0:1};go({tab:'bag'});const g=P();
 assert(/data-i="o1"[^>]*>(?:(?!<\/div>).)*<i class="cx " aria-hidden="true" style="background-position:-64px -64px">/.test(g),'ore tile');
