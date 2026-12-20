@@ -32,7 +32,7 @@ assert(els.active.innerHTML.includes('#i-char')&&!els.tabs.innerHTML.includes('d
 console.log('ring/char ok');
 // tiles, tabs, badges, dialog actions, lock and 整批賣出 with protection
 {const s=S();s.realm=1;s.ring=6;s.inv={h1:30,o1:10,va0:5,vb0:1,l0:3,p0:4,p1:2};s.lock={};s.ul.market=true;
- go({tab:'bag'});s.inv={h1:30,o1:10,va0:5,vb0:1,l0:3,p0:4,p1:2};go({a:'sub',sk:'bag',g:'all'});let h=els.panel.innerHTML;assert(h.includes('class="tile')&&h.includes('#k-loot')&&h.includes('財物 <span class="num">2</span>'),'tiles and tabs');
+ go({tab:'bag'});s.inv={h1:30,o1:10,va0:5,vb0:1,l0:3,p0:4,p1:2};go({a:'sub',sk:'bag',g:'all'});let h=els.panel.innerHTML;assert(h.includes('class="tile')&&h.includes('#k-pill')&&h.includes('財物 <span class="num">2</span>'),'tiles and tabs');
  assert(h.includes('<b>突</b>')&&!h.includes('<b>服</b>'),'badges');
  go({a:'sub',sk:'bag',g:'val'});h=els.panel.innerHTML;assert(h.includes('狼皮')&&!h.includes('凝露草'),'財物 tab');
  // dialog: lock, then sell actions refresh it
