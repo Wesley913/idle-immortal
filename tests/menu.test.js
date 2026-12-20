@@ -29,6 +29,8 @@ S.inv={};nb('craft');go({a:'mnGo',i:'craft.0'});assert(S.act.sk==='gather'&&isOn
 assert(!M().includes('煮咖啡')&&/class="short">[^<]* ×\d/.test(M()),'short materials are marked');
 // 展開系統：後面的頁面一起換，存檔記住
 on.toggle({target:{dataset:{n:'1'},open:true,offsetTop:0}});go({});assert(S.mo.craft&&els.panel.innerHTML.includes('data-a="mnT" data-g="'+S.mo.craft+'"'));
+// 修煉：Tier 高的在上，未解鎖的在最後
+nb('market');nb('meditate');assert.deepStrictEqual([...M().matchAll(/data-i="meditate\.(\d+)"/g)].map(m=>+m[1]),[2,1,0]);assert(M().indexOf('凝練元神：需要')>M().indexOf('data-i="meditate.0"'));nb('market');
 // 頁面上的目前系統鈕打開同一個面板
 go({tab:'craft'});assert(!isOn('craft'));go({a:'mnT',g:'x'});assert(isOn('craft'));assert.deepStrictEqual(d.normalize({rv:1,nv:2,ms:{},ng:'x'}).ng,{});
 // 後期的系統在上面，未解鎖的在最後

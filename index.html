@@ -437,8 +437,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.79';
+const VERSION='0.05.80';
 const PATCH_NOTES=[
+  ['0.05.80','2026-12-20',['選單裡的修煉改成 Tier 高的在上面']],
   ['0.05.79','2026-12-20',['靈寵從洞府獨立成一頁，按鈕在洞府右邊；靈寵餓了或派遣回來時，提醒標在靈寵按鈕上']],
   ['0.05.78','2026-12-20',['修行選單的「修煉」固定放在最上面']],
   ['0.05.77','2026-12-20',['最近的行動只留 5 個，每一項加上外框，更好認也更好按']],
@@ -3999,8 +4000,8 @@ function renderMenu(){
     row=(k,n,s,i,m)=>'<button class="mr'+(k===cur?' on':'')+'"'+(k===cur?' aria-current="true"':'')+' data-a="mnGo" data-i="'+k+'">'+i+'<span>'+n+'</span><small>'+s+'</small>'+(m?'<em class="num" data-m="'+k+'">'+(inf[k]=m)+'</em>':'')+'</button>',
     // 未解鎖的只列下一個，其餘收成一行；要買食譜的排最後
     next=l=>{const x=l.filter(a=>a.need),nx=x.find(a=>!a.rcp)||x[0];return [l.filter(a=>!a.need||a===nx),x.length-1];},
-    late=v=>[...v.filter(a=>!a.need).reverse(),...v.filter(a=>a.need)],// 後期的在上，未解鎖的在最後
-    acts=l=>{const [v,n]=next(l);return (t==='combat'?late(v):v).map(a=>a.need?lock(a.n,a.need,''):row(a.k,a.n,a.s,'',a.i)).join('')+moreLine(n,t==='combat'?'歷練區域':'項目');};
+    late=v=>[...v.filter(a=>!a.need).reverse(),...v.filter(a=>a.need)],// 後期的在上，未解鎖的在最後；系統、歷練區域、修煉（Tier 高的效果好）都這樣排
+    acts=l=>{const [v,n]=next(l);return (t==='combat'||l[0].k.startsWith('meditate.')?late(v):v).map(a=>a.need?lock(a.n,a.need,''):row(a.k,a.n,a.s,'',a.i)).join('')+moreLine(n,t==='combat'?'歷練區域':'項目');};
   let h;
   if(t==='rc')h='<h3>最近的行動</h3>'+S.rc.filter(rcGet).map(k=>{const r=rcGet(k);return row(k,r.n,r.g,ic(r.ic));}).join('');
   else{const L=mnList(t),l=$('mnL'),o=mnSeen.startsWith(LANG+t)&&l.querySelector&&l.querySelector('details[open]'),now=o?o.dataset.n:'',[V,n]=next(L),dot=g=>(S.ng||{})[t+'.'+g]?'<i class="ndot" aria-label="新功能"></i>':'';h=late(V).map(s=>!s.g?acts(s.acts):s.need?lock(subL(s.g),s.need,subIc(s.g)):s.page?'<button class="mr" data-a="mnPg">'+subIc(s.g)+'<span>'+subL(s.g)+'</span>'+dot(s.g)+'<i class="ar"></i></button>'
