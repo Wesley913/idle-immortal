@@ -131,8 +131,9 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
 /* 圖鑑小圖：img/codex.webp，9 欄、每格 64；沒收集到的只露剪影 */
 .cxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 4px;margin-top:8px}.cxs.m{grid-template-columns:repeat(3,1fr)}.cxt{text-align:center;font-size:12.5px;cursor:pointer}.cxt.off{color:var(--ink2);cursor:default}
-.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=92) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
+.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=98) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
 .tile .cx{zoom:.5625;margin:-6px auto -2px}.card p>.cx{zoom:.5;float:left;margin:0 14px 0 0}.fight .cx{zoom:.75;margin:0 auto 4px}.card p.zf>.cx{zoom:.625;margin:-6px 12px 0 0}
+.cx.pq1,.cx.pq2{position:relative}.cx.pq1::after,.cx.pq2::after{content:"";position:absolute;inset:-8px;background:url(img/pill-cloud.webp) 0 0/160px 80px no-repeat;animation:pqc 3.2s ease-in-out infinite alternate}.cx.pq2::after{background-position:-80px 0}.cxt.off .cx::after{display:none}@keyframes pqc{from{transform:translate(-1.5px,.5px)}to{transform:translate(1.5px,-.5px)}}html[data-theme=gray] .cx::after{animation:none}@media(prefers-reduced-motion:reduce){.cx::after{animation:none}}
 .cx.boss{filter:drop-shadow(1px 0 #d99a1c) drop-shadow(-1px 0 #d99a1c) drop-shadow(0 1px #d99a1c) drop-shadow(0 -1px #d99a1c)}.cx.rare{filter:drop-shadow(1px 0 #9b4de0) drop-shadow(-1px 0 #9b4de0) drop-shadow(0 1px #9b4de0) drop-shadow(0 -1px #9b4de0)}
 html[data-theme=gray] .cx{filter:grayscale(1)}.cxt.off .cx,html[data-theme=gray] .cxt.off .cx{filter:brightness(0);opacity:.28}html[data-theme=cyber] .cxt.off .cx{filter:brightness(0) invert(1);opacity:.22}.cxt.off .cx.no,html[data-theme] .cxt.off .cx.no{filter:none;opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--track);cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
@@ -441,8 +442,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.05.97';
+const VERSION='0.05.98';
 const PATCH_NOTES=[
+  ['0.05.98','2026-12-20',['凝神丹換上新圖：水滴落入靜水、漾開漣漪（不再是一隻眼睛）','上品丹藥有白色雲氣環繞，極品丹藥是金色雲氣，儲物戒、圖鑑與物品說明都看得到']],
   ['0.05.97','2026-12-20',['靈田選靈草時，讀條完成不會再把選單關掉，選好後畫面才更新']],
   ['0.05.96','2026-12-20',['修行打坐時，天尊的兩隻眼睛都確實閉上，高低一致']],
   ['0.05.95','2026-12-20',['歷練看得到妖獸的圖了：戰鬥中顯示對手（首領金框、血煞首領紫框），區域卡片顯示當地小怪']],
@@ -3833,7 +3835,7 @@ function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]
 // 圖鑑小圖：格子順序和 ~/projects/cf-art/pack.py 一致；品質版（q1、q2）共用同一張；-1 = 還沒有圖（h4 靈芝待重畫）
 const CX_M=['l0','b4','t3','p0','w0','w7','a4','fi5','cf','junk0','cb','ld0','ld1','ld2','lj0','lj1','lj2','pj','dj','junk1','junk2','l1','l2','l3','l4','l5','l6','l7','l8','eg0','eg1','eg2','b0','b1','b2','b3','b5','b6','b7','b8','cfx','cola','yq','qx','ys','fi0','fi1','fi2','fi3','fi4','fi6','fi7','fi8','t0','t1','t2','t4','t5','t6','t7','t8','c0','c1','c2','c3','c4','c5','c6','c7','bg0','bg1','bg2','bg3','bg4','bg5','bg6','bg7','bg8','fd0','fd1','fd2','fd3','fd4','fd5','fd6','fd7','fd8','p1','p2','p3','p4','p5','p6','p7','p8','zj','va0','vb1','vb2','w1','w2','w3','w4','w5','w6','w8','a0','a1','a2','a3','a5','a6','a7','a8','va1','va2','va3','va4','va5','va6','va7','va8','vb0','vb3','vb4','vb5','vb6','vb7','vb8','f0','f1','f2','fb0','fb1','fb2','fb3','fb4','fb5','fb6','fb7','fb8','fr0','fr1','fr2','fr3','fr4','fr5','fr6','fr7','fr8','pt0','pt1','pt2'];
 const cxN=id=>{const k=id.replace(/q\d$/,''),m=/^(h|o|foe)(\d)$/.exec(k),i=CX_M.indexOf(k);return m?{h:0,o:9,foe:18}[m[1]]+ +m[2]:i<0?-1:27+i;};
-const cxIc=(id,c)=>{const n=cxN(id);return '<i class="cx '+(n<0?'no':c||'')+'" aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px"')+'></i>';};
+const cxIc=(id,c)=>{const n=cxN(id),q=/^p\dq([12])$/.exec(id);return '<i class="cx '+(n<0?'no':c||(q?'pq'+q[1]:''))+'" aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px"')+'></i>';};
 const FOE_CX={mob:'foe',boss:'fb',rare:'fr'};// 妖獸小圖：圖鑑、戰鬥中、歷練區域卡共用
 // 整類都有圖的分類才在儲物戒與採集卡換上小圖，畫齊一類加一類
 const CX_K=['herb','ore','byp','elixir','loot','egg','boss','drink','use','fish','trs','tc','brood','food','pill','wpn','arm','fm','val','junk'],cxOn=id=>!!id&&CX_K.includes(ITEMS[id].k);

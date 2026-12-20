@@ -24,4 +24,7 @@ assert.strictEqual((g.match(/class="cx/g)||[]).length,3,'狼牙 has its picture 
 S.xp.gather=1e9;go({tab:'gather'});go({a:'sub',sk:'gather',g:'礦材'});const og=P();
 assert.strictEqual((og.match(/class="cx /g)||[]).length,9,'every ore card');
 go({a:'sub',sk:'gather',g:'靈草'});assert.strictEqual((P().match(/class="cx /g)||[]).length,9,'every herb card');
+// 0.05.98 上品、極品丹藥外面有雲氣，一般丹藥與其他品質物品沒有
+assert(fs.existsSync(path.join(__dirname,'..','img','pill-cloud.webp')),'cloud shipped');
+for(const [i,c] of [['p2',''],['p2q1','pq1'],['p8q2','pq2'],['w0q1','']]){go({a:'info',i});assert(els.modal.innerHTML.includes('<i class="cx '+c+'"'),i+' cloud');}
 console.log('codexpic ok');
