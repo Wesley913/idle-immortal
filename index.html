@@ -441,8 +441,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.04';
+const VERSION='0.06.05';
 const PATCH_NOTES=[
+  ['0.06.05','2026-12-20',['讀條完成時只更新有變的數字和進度，不再把整頁拆掉重畫：各頁按到一半不會按空，展開的清單、捲動位置也不會被刷掉']],
   ['0.06.04','2026-12-20',['靈寵幫工加上「停止」：按了就休息，小布袋裡的收穫留著，隨時可領']],
   ['0.06.03','2026-12-20',['靈寵指定採集目標改成點開的按鈕，讀條完成不會再把選單刷掉；靈寵頁按到一半遇上畫面更新，也不會再按空']],
   ['0.06.02','2026-12-20',['靈寵幫工採集時可以指定要採哪一樣；不指定就照舊採 Rank 最高的，精通經驗一樣給 Rank 最低的招式','親密度 80 以上，幫工時每份有 5% 機率多做一份，算牠送的','幫工時靈寵身邊會冒出正在忙的東西：靈草、礦石、靈氣……跟著讀條一份一份往上飄']],
@@ -3962,8 +3963,25 @@ let mainTab='meditate';// 最近一次停留的主分頁，快捷鈕再按一次
 const TABS=[['meditate','修行'],['gather','採集'],['craft','煉製'],['combat','歷練'],['char','角色'],['codex','圖鑑'],['bag','儲物戒'],['home','洞府'],['pet','靈寵'],['market','坊市'],['set','設定']];
 // pages sit in a bar fixed to the bottom of the screen, one tap each, within thumb reach on a phone
 function renderTabs(){
-  $('tabs').innerHTML=TABS.filter(t=>!INFO_TABS.includes(t[0])).map(t=>!isOpen(t[0])?'<button class="nb lk" data-a="need" data-why="'+t[1]+'：需要 '+ulAt(t[0])+'" aria-label="'+t[1]+'，需要 '+ulAt(t[0])+'">'+icf(t[0])+t[1]+'</button>':'<button class="nb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-current="'+(tab===t[0]?'page':'false')+'"'+(MN_TABS.includes(t[0])?' aria-expanded="'+(mnOpen===t[0])+'"':'')+'>'+icf(t[0])+t[1]+(nwOn(t[0])||ngOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':'')+'</button>').join('');
+  setH($('tabs'),TABS.filter(t=>!INFO_TABS.includes(t[0])).map(t=>!isOpen(t[0])?'<button class="nb lk" data-a="need" data-why="'+t[1]+'：需要 '+ulAt(t[0])+'" aria-label="'+t[1]+'，需要 '+ulAt(t[0])+'">'+icf(t[0])+t[1]+'</button>':'<button class="nb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-current="'+(tab===t[0]?'page':'false')+'"'+(MN_TABS.includes(t[0])?' aria-expanded="'+(mnOpen===t[0])+'"':'')+'>'+icf(t[0])+t[1]+(nwOn(t[0])||ngOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':'')+'</button>').join(''));
 }
+// 自動更新只改有變的節點：整塊重建會讓按到一半的按鈕落空、展開的清單收起。測試的假 DOM 沒有 firstChild，直接寫字串
+const noDelay=t=>(t||'').replace(/animation-delay:\s*-?\d+ms;?/g,'').trim();
+// 按鈕的 data-* 不同就整顆換掉，免得手指按著 A、放開時變成 B；連擊數字要重建才會播動畫
+const sameEl=(x,y)=>x.nodeType===y.nodeType&&x.nodeName===y.nodeName&&(x.nodeType!==1||x.id===y.id&&(x.nodeName!=='BUTTON'&&x.nodeName!=='I'||JSON.stringify({...x.dataset})===JSON.stringify({...y.dataset}))&&(!x.classList.contains('combo')||x.isEqualNode(y)));
+function morph(a,b){let x=a.firstChild;
+  for(const y of [...b.childNodes]){if(!x){a.appendChild(y);continue;}const nx=x.nextSibling;
+    if(!sameEl(x,y))a.replaceChild(y,x);
+    else if(x.nodeType!==1){if(x.data!==y.data)x.data=y.data;}
+    else{const cls=x.className===y.className||x.getAttribute('class')===y.getAttribute('class');
+      for(const t of [...y.attributes])if(x.getAttribute(t.name)!==t.value&&!(t.name==='style'&&cls&&/animation-delay/.test(x.getAttribute('style'))&&noDelay(x.getAttribute('style'))===noDelay(t.value)))x.setAttribute(t.name,t.value);// 只有節拍不同就不動，動畫照原本的走
+      for(const t of [...x.attributes])if(!y.hasAttribute(t.name)&&!(t.name==='open'&&x.nodeName==='DETAILS'))x.removeAttribute(t.name);
+      if(x.nodeName==='OPTION'&&x.selected!==y.hasAttribute('selected')&&x.parentNode!==document.activeElement)x.selected=y.hasAttribute('selected');
+      if(x.id!=='tz')morph(x,y);}// #tz 裡是 tzMount 放的 WebGL 立繪
+    x=nx;}
+  while(x){const nx=x.nextSibling;a.removeChild(x);x=nx;}}
+function setH(e,h){if(!e.firstChild){e.innerHTML=h;return;}const t=document.createElement('template');t.innerHTML=h;morph(e,t.content);}
+let panelTab='';
 function renderPanel(){
   let h='';
   if(SK[tab])h=skillPanel(tab);
@@ -3980,13 +3998,14 @@ function renderPanel(){
   P.querySelectorAll('.bar>i[data-k]').forEach(i=>{old[i.dataset.k]=parseFloat(i.style.width);});
   const nk=P.querySelector&&P.querySelector('#nick'),nkv=nk&&{v:nk.value,f:document.activeElement===nk,c:nk.selectionStart};
   const sb=P.querySelector&&P.querySelector('.subs'),sx=sb?sb.scrollLeft:0;
-  P.innerHTML=h;tzMount();if(tab==='pet')drawPetBan();
+  if(forceP||tab!==panelTab)P.innerHTML=h;else setH(P,h);panelTab=tab;tzMount();if(tab==='pet')drawPetBan();
   // keep the sub-tab row where it was swiped to, but bring the chosen tab into view
-  {const s2=P.querySelector&&P.querySelector('.subs');if(s2){s2.scrollLeft=sx;const a=s2.querySelector('.pri');
+  {const s2=P.querySelector&&P.querySelector('.subs');if(s2&&s2!==sb){s2.scrollLeft=sx;const a=s2.querySelector('.pri');
     if(a&&(a.offsetLeft<s2.scrollLeft||a.offsetLeft+a.offsetWidth>s2.scrollLeft+s2.clientWidth))s2.scrollLeft=a.offsetLeft-8;}}
-  if(nkv){const n=P.querySelector('#nick');if(n){n.value=nkv.v;if(nkv.f){n.focus();try{n.setSelectionRange(nkv.c,nkv.c);}catch(e){}}}}
+  if(nkv){const n=P.querySelector('#nick');if(n&&n!==nk){n.value=nkv.v;if(nkv.f){n.focus();try{n.setSelectionRange(nkv.c,nkv.c);}catch(e){}}}}
   P.querySelectorAll('.bar>i[data-k]').forEach(i=>{const o=old[i.dataset.k],w=i.style.width;
-    if(o<parseFloat(w)){i.style.transition='none';i.style.width=o+'%';void i.offsetWidth;i.style.transition='';i.style.width=w;}});
+    if(o<parseFloat(w)){i.style.transition='none';i.style.width=o+'%';void i.offsetWidth;i.style.transition='';i.style.width=w;}
+    else if(o>parseFloat(w)){i.style.transition='none';void i.offsetWidth;i.style.transition='';}});
 }
 const enLine=()=>'<div class="enl"><div class="en"><small>血</small><div class="bar hp'+(hpWarn()&&hpWarn()[0]<=0.25?' low':'')+'" role="img" aria-label="生命 '+Math.floor(S.hp)+' / '+maxHp()+'"><i id="enh" style="width:'+Math.min(100,S.hp/maxHp()*100)+'%"></i></div></div>'+EN.map(([e,n])=>'<div class="en"><small>'+n+'</small><div class="bar en-'+e+'" role="img" aria-label="'+n+' '+Math.floor(S.en[e])+'"><i id="en'+e+'" style="width:'+S.en[e]/EN_MAX*100+'%"></i></div></div>').join('')+'</div>';
 // 生命 reminder only (no effect on numbers): below 50% 輕傷, 25% 重傷 (bar flashes), 10% 命危
@@ -4068,9 +4087,9 @@ function grpNow(t){if(t==='combat')return '';if(t==='meditate')return sub.medita
 function mnShow(o){const l=$('mnL'),y=o.offsetTop-l.offsetTop;if(y<l.scrollTop||y+120>l.scrollTop+l.clientHeight)l.scrollTop=y;}
 function renderActive(){
   renderRun();
-  $('active').innerHTML='<div class="wallet"><div><small>靈石</small><b id="stones">'+wHtml('stones')+'</b></div><div><small>靈氣</small><b id="qi"'+(S.qi>=qiMax()?' class="full" style="animation-delay:-'+Date.now()%2400+'ms"':S.qi>=qiMax()*0.95?' class="near"':'')+'>'+wHtml('qi')+'</b><small id="qim">/ '+fmt(qiMax())+'</small></div></div>'
+  setH($('active'),'<div class="wallet"><div><small>靈石</small><b id="stones">'+wHtml('stones')+'</b></div><div><small>靈氣</small><b id="qi"'+(S.qi>=qiMax()?' class="full" style="animation-delay:-'+Date.now()%2400+'ms"':S.qi>=qiMax()*0.95?' class="near"':'')+'>'+wHtml('qi')+'</b><small id="qim">/ '+fmt(qiMax())+'</small></div></div>'
     +'<div class="foot"><div class="qt">'+TABS.filter(t=>INFO_TABS.includes(t[0])&&isOpen(t[0])).map(t=>{const b=t[0]==='pet'&&petAlert()?[LANG==='en'?'!':petAlert(),petMsg()]:t[0]==='home'&&farmReadyN()?[farmReadyN(),'靈田可收成 '+farmReadyN()]:t[0]==='bag'&&ringUsed()>=ringCap()?['滿','已滿']:null;
-    return '<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'" aria-label="'+t[1]+(b?'，'+b[1]:'')+(tab===t[0]?'，再按一次返回':'')+'" title="'+t[1]+(tab===t[0]?'（再按一次返回）':'')+'">'+ic(t[0])+(b?'<em class="num" aria-hidden="true">'+b[0]+'</em>':nwOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':t[0]==='market'&&bidReady()?'<i class="ndot" aria-label="有可交的收購"></i>':t[0]==='market'&&eggReady()?'<i class="ndot" aria-label="坊市有靈獸蛋"></i>':'')+'</button>';}).join('')+'</div>'+stLine()+'</div>';
+    return '<button class="qb'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'" aria-label="'+t[1]+(b?'，'+b[1]:'')+(tab===t[0]?'，再按一次返回':'')+'" title="'+t[1]+(tab===t[0]?'（再按一次返回）':'')+'">'+ic(t[0])+(b?'<em class="num" aria-hidden="true">'+b[0]+'</em>':nwOn(t[0])?'<i class="ndot" aria-label="新功能"></i>':t[0]==='market'&&bidReady()?'<i class="ndot" aria-label="有可交的收購"></i>':t[0]==='market'&&eggReady()?'<i class="ndot" aria-label="坊市有靈獸蛋"></i>':'')+'</button>';}).join('')+'</div>'+stLine()+'</div>');
   drawPet();
 }
 // 突破提示框的狀態：一到九層看能否升層（lv）；十層起只看能否突破大境界（bk），壓境不佔這個框，從突破卡按；其他 off；渡劫圓滿後不顯示
@@ -4088,8 +4107,8 @@ function locLabel(){return locName()+(LANG==='en'?' · ':'・')+shichen();}
 let locSeen='';
 function renderLoc(){const e=$('loc'),t=locLabel();if(e&&t!==locSeen){locSeen=t;e.innerHTML=t;}}
 function renderTop(){
-  $('seal').innerHTML=realmName();renderLoc();
-  $('top').innerHTML='<div class="brand"><div class="vr"><small>天道版本</small><b class="num">'+VERSION+'</b></div><h1'+(gameTitle().length>13?' class="xl"':gameTitle().length>8?' class="long"':'')+'>'+esc(gameTitle())+'</h1></div>'+sigBox()+enLine();
+  setH($('seal'),realmName());renderLoc();
+  setH($('top'),'<div class="brand"><div class="vr"><small>天道版本</small><b class="num">'+VERSION+'</b></div><h1'+(gameTitle().length>13?' class="xl"':gameTitle().length>8?' class="long"':'')+'>'+esc(gameTitle())+'</h1></div>'+sigBox()+enLine());
 }
 // 日誌時間：每則前面一個小時辰標籤；跟上一則同一個時辰就淡一點。舊存檔沒有時間的不顯示
 function logTime(e,prev){if(!e.t)return '';const t=shichen(new Date(e.t));return '<span class="lt'+(prev&&prev.t&&shichen(new Date(prev.t))===t?' same':'')+'">'+t+'</span>';}
@@ -4097,9 +4116,8 @@ function logTime(e,prev){if(!e.t)return '';const t=shichen(new Date(e.t));return
 const LOG_MK={up:'▲',unlock:'★',unlk:'★',bad:'!',good:'✓'};
 function logMark(c){return '<span class="mk'+(LOG_MK[c]?'':' n')+'" aria-hidden="true">'+(LOG_MK[c]||'›')+'</span>';}
 function renderLog(){
-  $('log').innerHTML='<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map((e,i)=>'<li class="'+e.c+'">'+logMark(e.c)+logTime(e,S.log[i-1])+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>';
+  setH($('log'),'<h4>修行日誌</h4><ul>'+(S.log.length?S.log.map((e,i)=>'<li class="'+e.c+'">'+logMark(e.c)+logTime(e,S.log[i-1])+e.m+'</li>').join(''):'<li><small>尚無記錄</small></li>')+'</ul>');
 }
-// 靈寵頁按下後 0.6 秒內也不重畫，否則按鈕在手指放開前被換掉，點擊會落空
 // 靈草選單開著時不重畫面板（重畫會把手機的清單關掉）；選好、點別處或 30 秒後補畫。取消選單沒有事件可聽，所以要有時限
 let selHold=0,pLate=false;
 const selOpen=()=>Date.now()<selHold;
@@ -4446,12 +4464,12 @@ function boot(data){
   // the herb picker keeps its choice across the once-a-second redraws of 洞府
   document.addEventListener('input',function(e){if(gate&&e.target&&e.target.id==='gnick')gNameLive();});
   document.addEventListener('change',function(e){if(e.target&&e.target.id==='fsel'){S.farm.sel=+e.target.value;selHold=0;dirty=true;}});
-  for(const n of ['pointerdown','keydown'])document.addEventListener(n,function(e){const t=e.target;selHold=t&&t.id==='fsel'?Date.now()+30000:t&&t.closest&&t.closest('.pt')?Date.now()+600:0;},true);
+  for(const n of ['pointerdown','keydown'])document.addEventListener(n,function(e){selHold=e.target&&e.target.id==='fsel'?Date.now()+30000:0;},true);
   document.addEventListener('visibilitychange',function(){if(document.hidden)save();});
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={rmBase,dfProps,dfSwords,DFP,DFP_AT,bakPush,bakList,save,VERSION,HEROES,HERO,HOF,rmImg,normalize,gHeroSet,hlFloat,get hlFx(){return hlFx},set hlFx(v){hlFx=v},get hlFxC(){return hlFxC},set hlFxT(v){hlFxT=v},tbDim,actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,dmgFx,cbHtml,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,set dmgSeen(v){dmgSeen=v},get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
+if(window.__TEST){window.__dbg={setH,rmBase,dfProps,dfSwords,DFP,DFP_AT,bakPush,bakList,save,VERSION,HEROES,HERO,HOF,rmImg,normalize,gHeroSet,hlFloat,get hlFx(){return hlFx},set hlFx(v){hlFx=v},get hlFxC(){return hlFxC},set hlFxT(v){hlFxT=v},tbDim,actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,dmgFx,cbHtml,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,set dmgSeen(v){dmgSeen=v},get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();
