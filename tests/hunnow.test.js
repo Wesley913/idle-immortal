@@ -1,0 +1,27 @@
+// 0.06.54 三魂輪轉：最近的行動裡，正在做的那格實心＋「輪到」（class now），排隊中的格子只留外框；沒在輪轉時沒有「輪到」
+const fs=require('fs'),assert=require('assert'),path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const js=html.split('<script>')[1].split('</script>')[0];
+const els={};let now=1e12;const realNow=Date.now;Date.now=()=>now;
+global.window={__TEST:1,addEventListener(){},innerHeight:900};global.requestAnimationFrame=()=>{};
+const mk=i=>({id:i,innerHTML:'',textContent:'',style:{},dataset:{},classList:{toggle(){},add(){},remove(){}},querySelectorAll:()=>[],querySelector:()=>null,getBoundingClientRect:()=>({width:0})});
+global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=mk(i)),addEventListener(){},body:{appendChild(){}},createElement:()=>({style:{},setAttribute(){}})};
+global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};global.setTimeout=()=>{};eval(js);
+const d=window.__dbg;let S=d.S;
+const MD='meditate.0',HB='gather.0',PL='craft.0',key=()=>S.act?(S.act.t==='combat'?'combat.'+S.act.z:S.act.sk+'.'+S.act.id):'';
+const run=(ms,f)=>{const seen=new Set();for(let t=0;t<ms;t+=5000){d.advance(5000);now+=5000;seen.add(key());if(f)f();}return seen;};
+const logHas=s=>S.log.some(l=>l.m.includes(s));
+S.realm=2;S.layer=9;d.checkUnlocks(true);S.rc=[PL,HB,MD];
+d.hunPick(MD);d.hunPick(HB);d.hunPick(PL);
+d.mnOpen='rc';d.renderMenu();let m=els.mnL.innerHTML;
+assert(!m.includes(' now"')&&!m.includes('輪到'),'not running: no slot marked');
+d.hunGo();assert.strictEqual(S.hun.on,1);d.renderMenu();m=els.mnL.innerHTML;
+const nows=m.match(/class="hc on now"[^>]*>[^<]*<small>輪到<\/small>/g)||[];
+assert.strictEqual(nows.length,1,'exactly one slot is marked');
+assert(new RegExp('class="hc on now" data-a="hunPick" data-i="'+S.hun.ks[S.hun.i]+'"').test(m),'the marked slot is the running one');
+assert.strictEqual((m.match(/class="hc on"/g)||[]).length,2,'the other two stay outlined');
+const css=html.split('<style>')[1].split('</style>')[0];
+assert(/\.hc\.now\{[^}]*background:var\(--act\)/.test(css),'running slot is solid');
+assert(/\.hc\.on\{[^}]*background:var\(--card\)/.test(css),'queued slots are outline only');
+assert(html.includes('"輪到":"Now"'),'English');
+console.log('hunnow ok');
