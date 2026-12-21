@@ -28,21 +28,23 @@ const xp=h=>{S.mx.meditate={0:1e5};S.qi=0;const x=S.xp.meditate;work('med',h);re
 S.inv={};S.mx.vit={0:1e5};home('dp');assert(els.panel.innerHTML.includes('data-i="vit"'),'煉體 button');
 {const v0=S.xp.vit,q=S.qi;work('vit',1);assert(S.xp.vit>v0&&S.mx.vit[0]===1e5&&Object.keys(S.mx.vit).some(i=>i!=='0'&&S.mx.vit[i]>0)&&S.qi===q&&!Object.keys(S.inv).length,'煉體');}
 // 採集: 採集 xp + materials of the highest Rank, 精通 to the lowest Rank
-S.xp.gather=1e6;for(const [k,o,lo] of [['herb','h',0],['ore','o',100],['bug','bg',300]]){S.inv={};S.mx.gather={[lo+1]:1e5};home('dp');assert(els.panel.innerHTML.includes('data-i="'+k+'"'),k+' button');const g0=S.xp.gather;work(k,1);
-  assert(S.xp.gather>g0&&S.inv[o+'1']>0&&Object.keys(S.inv).length===1&&S.mx.gather[lo+1]===1e5&&S.mx.gather[lo]>0,k+' '+JSON.stringify(S.inv));}
+// 0.06.13: the pet works the highest-Tier act it can do, not the highest-Rank one (採集 maxed so the top Tier stays put while xp comes in)
+const top=g=>{const A=d.SK.gather.acts.filter(a=>a.grp===g&&a.lv<=d.lv('gather'));return A[A.length-1];};
+S.xp.gather=1e12;const HT=top('靈草').out;for(const [k,g,lo] of [['herb','靈草',0],['ore','礦材',100],['bug','養殖',300]]){const T=top(g);assert(T.id>lo+1,g+' has a higher Tier than the trained one');S.inv={};S.mx.gather={[lo+1]:1e5};home('dp');assert(els.panel.innerHTML.includes('data-i="'+k+'"'),k+' button');const g0=S.xp.gather;work(k,1);
+  assert(S.xp.gather>g0&&S.inv[T.out]>0&&Object.keys(S.inv).length===1&&S.mx.gather[lo+1]===1e5&&S.mx.gather[lo]>0,k+' '+JSON.stringify(S.inv));}
 // a chosen target is gathered instead of the highest Rank one; 精通 still goes to the lowest Rank; time before the change counts for the old target
 {const pick=v=>{go({a:'dpTg'});assert(els.panel.innerHTML.includes('data-a="dpAim" data-i="2"'),'list open');home('dp');assert(els.panel.innerHTML.includes('data-a="dpAim" data-i="2"'),'a redraw keeps it open');go({a:'dpAim',i:v});assert(!els.panel.innerHTML.includes('data-a="dpAim"'),'closed after choosing');};S.inv={};S.mx.gather={1:1e5,2:10};S.pet.dp={t:Date.now()-H,k:'herb',p:0};home('dp');assert(els.panel.innerHTML.includes('data-a="dpTg"'),'target button');
- pick('2');assert(S.pet.dp.a===2&&S.pet.bag.it.h1>0&&!S.pet.bag.it.h2,'old hour stays 靈草 1');S.pet.dp.t-=H;go({a:'dpGet'});assert(S.inv.h2>0&&S.mx.gather[0]>0&&S.mx.gather[2]===10&&S.mx.gather[1]===1e5,'chosen herb, lowest Rank 精通');
+ pick('2');assert(S.pet.dp.a===2&&S.pet.bag.it[HT]>0&&!S.pet.bag.it.h2,'old hour stays the highest Tier herb');S.pet.dp.t-=H;go({a:'dpGet'});assert(S.inv.h2>0&&S.mx.gather[0]>0&&S.mx.gather[2]===10&&S.mx.gather[1]===1e5,'chosen herb, lowest Rank 精通');
  pick('');assert(!('a' in S.pet.dp),'back to automatic');}
 // 親密度 80+: about 5% more shares, none below
-{const R0=Math.random,w=am=>{S.pet.am=am;S.pet.ad=Date.now();S.inv={};S.mx.gather={1:1e5};work('herb',1);return S.inv.h1;};const lo=w(79);let i=0;Math.random=()=>i++%20/20;const hi=w(80);Math.random=R0;assert(hi>lo&&Math.abs(hi/lo-1.05)<0.01,'gift '+[lo,hi]);assert(S.log[0].m.includes('份是牠多做的'),'says so');S.pet.am=75;}
+{const R0=Math.random,w=am=>{S.pet.am=am;S.pet.ad=Date.now();S.inv={};S.mx.gather={1:1e5};work('herb',1);return S.inv[HT];};const lo=w(79);let i=0;Math.random=()=>i++%20/20;const hi=w(80);Math.random=R0;assert(hi>lo&&Math.abs(hi/lo-1.05)<0.01,'gift '+[lo,hi]);assert(S.log[0].m.includes('份是牠多做的'),'says so');S.pet.am=75;}
 // switching jobs keeps the pouch; a full ring leaves materials there and loses nothing
-{S.inv={};S.mx.gather={1:1e5};S.pet.dp={t:Date.now()-H,k:'herb',p:0};go({a:'dispatch',i:'med'});const n=S.pet.bag.it.h1;assert(S.pet.dp.k==='med'&&n>0,'kept on switching');
- const ids=Object.keys(d.ITEMS).filter(i=>i!=='h1');for(let i=0;i<200&&i<ids.length;i++)S.inv[ids[i]]=1;const g=S.xp.gather;go({a:'dpGet'});assert(S.xp.gather>g&&S.pet.bag.it.h1===n&&!S.pet.bag.xp.gather&&!S.inv.h1,'ring full: xp in, herbs stay');
- const g2=S.xp.gather;go({a:'dpGet'});assert(S.xp.gather===g2&&S.pet.bag.it.h1===n,'nothing twice');S.inv={};go({a:'dpGet'});assert(S.inv.h1===n&&!S.pet.bag,'collected once there is room');}
+{S.inv={};S.mx.gather={1:1e5};S.pet.dp={t:Date.now()-H,k:'herb',p:0};go({a:'dispatch',i:'med'});const n=S.pet.bag.it[HT];assert(S.pet.dp.k==='med'&&n>0,'kept on switching');
+ const ids=Object.keys(d.ITEMS).filter(i=>i!==HT);for(let i=0;i<200&&i<ids.length;i++)S.inv[ids[i]]=1;const g=S.xp.gather;go({a:'dpGet'});assert(S.xp.gather>g&&S.pet.bag.it[HT]===n&&!S.pet.bag.xp.gather&&!S.inv[HT],'ring full: xp in, herbs stay');
+ const g2=S.xp.gather;go({a:'dpGet'});assert(S.xp.gather===g2&&S.pet.bag.it[HT]===n,'nothing twice');S.inv={};go({a:'dpGet'});assert(S.inv[HT]===n&&!S.pet.bag,'collected once there is room');}
 // 停止: work done so far stays in the pouch, nothing more is added, and it can still be collected
-{S.inv={};S.mx.gather={1:1e5};S.pet.dp={t:Date.now()-H,k:'herb',p:0};home('dp');assert(els.panel.innerHTML.includes('data-a="dpStop"'),'stop button');go({a:'dpStop'});const n=S.pet.bag.it.h1;
- assert(!S.pet.dp&&n>0,'stopped, pouch kept');home('dp');assert(S.pet.bag.it.h1===n&&els.panel.innerHTML.includes('data-a="dpGet"')&&!els.panel.innerHTML.includes('data-a="dpStop"'),'pouch card without a job');go({a:'dpGet'});assert(S.inv.h1===n&&!S.pet.bag,'collected after stopping');}
+{S.inv={};S.mx.gather={1:1e5};S.pet.dp={t:Date.now()-H,k:'herb',p:0};home('dp');assert(els.panel.innerHTML.includes('data-a="dpStop"'),'stop button');go({a:'dpStop'});const n=S.pet.bag.it[HT];
+ assert(!S.pet.dp&&n>0,'stopped, pouch kept');home('dp');assert(S.pet.bag.it[HT]===n&&els.panel.innerHTML.includes('data-a="dpGet"')&&!els.panel.innerHTML.includes('data-a="dpStop"'),'pouch card without a job');go({a:'dpGet'});assert(S.inv[HT]===n&&!S.pet.bag,'collected after stopping');}
 // 飽食度 0: will not start
 S.pet.dp=null;S.pet.fz=Date.now()-1;go({a:'dispatch',i:'med'});assert(!S.pet.dp,'hungry pet stays idle');home('dp');assert(els.panel.innerHTML.includes('餓肚子了，餵飽才肯上工'),'says why');S.pet.fz=Date.now()+6*H;
 // a dispatch from before 0.06.01 (no p): at most 3 h, no cut, into the pouch
@@ -51,6 +53,15 @@ S.pet.dp=null;S.pet.fz=Date.now()-1;go({a:'dispatch',i:'med'});assert(!S.pet.dp,
 sync(100);S.ul.combat=true;S.xp.sword=1e6;S.realm=3;S.inv={};home('dp');assert(els.panel.innerHTML.includes('data-i="fight"'),'歷練 button');
 const b0=S.xp.vit;work('fight',3);
 const ks=Object.keys(S.inv);assert(S.xp.vit>b0&&ks.length===3&&ks.every(k=>/^[hol]\d$/.test(k))&&new Set(ks.map(k=>k[1])).size===1,'fight '+JSON.stringify(S.inv));
+// 0.06.13: after an Ascension the pet moves to the new act even though its Rank is still 0; a chosen gather target still wins; the pouch keeps what was done before
+{sync(100);S.realm=3;S.xp.meditate=1e6;S.mx.meditate={0:1e9,1:1e9,2:1e9,3:0};S.pet.bag=null;S.pet.dp={t:Date.now()-H,k:'med',p:0};home('dp');
+ assert(els.panel.innerHTML.includes('做「'+d.SK.meditate.acts[3].n+'」'),'works the new Tier 3 act, not the trained ones');const x1=S.pet.bag.xp.meditate,q1=S.pet.bag.qi;
+ S.realm=4;S.mx.meditate[4]=0;S.pet.dp.t=Date.now()-H;home('dp');assert(els.panel.innerHTML.includes('做「'+d.SK.meditate.acts[4].n+'」'),'switches to Tier 4 right after the Ascension');
+ assert(S.pet.bag.xp.meditate>x1*2&&S.pet.bag.qi>q1*2,'the earlier hour stays and the new hour is worth more '+[x1,S.pet.bag.xp.meditate]);S.pet.bag=null;
+ S.inv={};S.mx.gather={0:1e9};S.pet.dp={t:Date.now()-H,k:'herb',p:0};go({a:'dpGet'});assert(S.inv[HT]>0&&Object.keys(S.inv).length===1,'herb: highest Tier even when 靈草 0 has a huge Rank');
+ S.inv={};S.pet.dp={t:Date.now()-H,k:'herb',p:0,a:0};go({a:'dpGet'});assert(S.inv.h0>0&&Object.keys(S.inv).length===1,'a chosen target is still gathered');home('dp');assert(els.panel.innerHTML.includes('採集目標：'+d.SK.gather.acts[0].n),'shows the chosen target');
+ S.pet.dp={t:Date.now(),k:'herb',p:0};home('dp');assert(els.panel.innerHTML.includes('採集目標：境界最高的'),'automatic target is labelled 境界最高的');
+ S.inv={};S.pet.dp=null;S.pet.bag=null;S.realm=3;sync(50);}
 // 精通 follows the realm's Tier, goes to the lowest Rank act, and a long run can raise it by many levels
 for(const [k,sk,lo] of [['med','meditate',0],['vit','vit',0],['herb','gather',0],['ore','gather',100],['bug','gather',300]]){let last=0;
   for(const r of [0,1,3,8]){S.realm=r;S.xp[sk]=0;S.mx[sk]={};S.inv={};sync(100);work(k,3);
