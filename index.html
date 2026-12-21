@@ -457,8 +457,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.44';
+const VERSION='0.06.45';
 const PATCH_NOTES=[
+  ['0.06.45','2026-12-21',['轉世重生或全新開局後，上方角色、圖鑑、儲物戒、洞府、設定五顆按鈕，還沒按過的右上角亮一個小紅點，按一次就熄，下次轉世再亮','舊存檔更新後不會亮，等下一次轉世才開始']],
   ['0.06.44','2026-12-21',['神遊•造夢改看神遊自己的精通：神遊練到 Rank 99 就能在奇功頁進化（原本要奇功 Lv 99）','造夢卡片改寫「需要 神遊 Rank 99」；神遊升到 Rank 99 時，日記跳出【新功能】提醒','奇功頁顯示目前神遊 Rank；舊存檔神遊已到 Rank 99 的，進遊戲就能直接進化，已進化的不受影響']],
   ['0.06.43','2026-12-21',['神通覺醒提前到元嬰期：每一世踏入元嬰期，北斗七星醒一道，順序和一世一道都不變','這一世新醒的神通修到煉虛期（任何一層）再重新開始就帶得走，不必再修到大乘期；前世帶來的照舊一定帶走','神通分頁上鎖時改標「元嬰期」；繼承確認框寫「離煉虛期還差幾次突破」，設定頁、開場頁、神通頁的說明和英文都跟著改','舊存檔已在元嬰期以上、這一世還沒覺醒的，下次進遊戲就醒一道']],
   ['0.06.42','2026-12-21',['英文版補齊：解鎖提示的「還差多少靈氣」、儲物戒已滿、坊市收購紅點、陣圖說明、道具視窗的「前往」按鈕、重新開始時的神通說明、藥浴可撐時間、選單裡還沒解鎖的系統數、仙緣「體魄經驗大增」，原本在英文版還是中文，都換成英文','英文版用詞統一：境界和層數中間加空格（例如 Foundation L6）；首領掉落寫成「Boss 狼王 drop」；丹藥效果寫成「Each Cultivation +N Qi」；功底小成、大成、圓滿不再和前面的字黏在一起；體魄經驗一律叫 Physique XP，靈田收成一律叫 Field Yield，極品一律叫 Superb；轉世說明的洞府、圖鑑用詞和其他地方一致；渡劫失敗畫面的說明改成 fails to ascend','英文版的「・」顯示成「 · 」，「？」顯示成「?」','更新紀錄裡有 >>> <<< 的那一行不再把後面的字打亂','新增英文版測試：英文模式點遍每一頁、每顆按鈕、每樣道具、每個行動，打過九區的小怪與首領、跑過仙緣事件、突破與離線回來，畫面或修行日記只要出現中文、或英文字黏在一起就失敗']],
@@ -4068,6 +4069,8 @@ let ulQueue=[];
 // 新系統的紅點（S.ng：'分類.系統'）留到那個系統被打開為止；分類上的點也跟著留
 const NG={vit:['meditate.煉體','gather.養殖'],combat:['gather.釣魚','craft.武器','craft.烹飪']},ngAdd=k=>{(S.ng||(S.ng={}))[k]=1;},ngOn=t=>Object.keys(S.ng||{}).some(k=>k.startsWith(t+'.'));
 const NW_TAB={farm:'home',fate:'market'},nwOn=k=>!!(S.nw&&S.nw[k]);
+// 0.06.45: a new life (fresh save or restart) lights the dot on the five top buttons until each is tapped once; old saves loaded as-is get none
+const RB_DOT=['char','codex','bag','home','set'],rbDots=()=>{const n=S.nw||(S.nw={});RB_DOT.forEach(k=>n[k]=1);};
 function checkUnlocks(silent){
   const got=UNLOCK.filter(u=>!S.ul[u[0]]&&u[3]());if(!got.length)return;
   for(const u of got){S.ul[u[0]]=true;(NG[u[0]]||[]).forEach(ngAdd);if(u[0]!=='vit')(S.nw||(S.nw={}))[NW_TAB[u[0]]||u[0]]=1;L('【新功能】開放：'+u[1],'unlk');if(T)(T.ul||(T.ul=[])).push(u[1]);}
@@ -4317,7 +4320,7 @@ function resetToGate(drop){
   const so=drop?[]:keepSo();
   try{localStorage.removeItem(KEY);}catch(e){}
   try{if(so.length)localStorage.setItem(RBKEY,JSON.stringify(so));else localStorage.removeItem(RBKEY);}catch(e){}
-  S=fresh();S.so=so;S.so0=so.slice();rbPend=!!so.length;S.hp=maxHp();exportText='';confirmReset=false;tab='meditate';L('你踏入洞府，從吐納引氣開始修行。');gate={k:'first',st:'intro',nick:'',ttl:1};docTitle();renderGate();
+  S=fresh();rbDots();S.so=so;S.so0=so.slice();rbPend=!!so.length;S.hp=maxHp();exportText='';confirmReset=false;tab='meditate';L('你踏入洞府，從吐納引氣開始修行。');gate={k:'first',st:'intro',nick:'',ttl:1};docTitle();renderGate();
 }
 function renderGate(){
   const g=$('gate');if(!g)return;if(!gate){g.innerHTML='';return;}
@@ -4422,7 +4425,7 @@ function gateClick(d){
     case 'gReset':if(rstOk('grst'))resetToGate();else gate.rstErr=true;break;
     case 'gBak':bakUse(+d.i);break;
     case 'gBadCopy':copyText(gate.raw,()=>{if(gate){gate.copied=true;renderGate();}},'gbad');return;
-    case 'gBadNew':S=fresh();S.hp=maxHp();tab='meditate';L('你踏入洞府，從吐納引氣開始修行。');gate={k:'first',st:'intro',nick:'',ttl:1};docTitle();break;
+    case 'gBadNew':S=fresh();rbDots();S.hp=maxHp();tab='meditate';L('你踏入洞府，從吐納引氣開始修行。');gate={k:'first',st:'intro',nick:'',ttl:1};docTitle();break;
   }
   renderGate();
 }
@@ -4559,7 +4562,7 @@ function boot(data){
       for(const b of bakList()){try{const r=loadRaw(b.r);o=r.o;ok=r.s;bakNote=b.t;break;}catch(e3){}}
       if(!o)broken=raw;}}
   S=ok||fresh();bakAt=Math.max(0,...bakList().filter(b=>b.w==='auto').map(b=>b.t));if(o)keepAsk();
-  if(!o){S.hp=maxHp();try{const a=JSON.parse(localStorage.getItem(RBKEY)||'null');if(Array.isArray(a)&&a.length){S.so=SH_ORD.filter(k=>a.includes(k));S.so0=S.so.slice();rbPend=true;}}catch(e){}}
+  if(!o){rbDots();S.hp=maxHp();try{const a=JSON.parse(localStorage.getItem(RBKEY)||'null');if(Array.isArray(a)&&a.length){S.so=SH_ORD.filter(k=>a.includes(k));S.so0=S.so.slice();rbPend=true;}}catch(e){}}
   else shAwake();
   // 切換語言時登入頁的內容先存在 sessionStorage，重新載入後接著顯示
   let kept=null;try{kept=JSON.parse(sessionStorage.getItem(GKEY)||'null');sessionStorage.removeItem(GKEY);}catch(e){}
