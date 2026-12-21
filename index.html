@@ -134,7 +134,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
 /* 圖鑑小圖：img/codex.webp，9 欄、每格 64；沒收集到的只露剪影 */
 .cxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 4px;margin-top:8px}.cxs.m{grid-template-columns:repeat(3,1fr)}.cxt{text-align:center;font-size:12.5px;cursor:pointer}.cxt.off{color:var(--ink2);cursor:default}
-.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=107) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
+.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=108) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
 .tile .cx{zoom:.5625;margin:-6px auto -2px}.card p>.cx{zoom:.5;float:left;margin:0 14px 0 0}.fight .cx{zoom:.75;margin:0 auto 4px}.card p.zf>.cx{zoom:.625;margin:-6px 12px 0 0}
 .cx.pq1,.cx.pq2{position:relative}.cx.pq1::after,.cx.pq2::after{content:"";position:absolute;inset:-8px;background:url(img/pill-cloud.webp) 0 0/160px 80px no-repeat;animation:pqc 3.2s ease-in-out infinite alternate}.cx.pq2::after{inset:-16px;background:url(img/pill-ring.webp?v=2) 0 0/384px 192px no-repeat;animation:none}.cx.pq2.pr-b::after{background-position:-96px 0}.cx.pq2.pr-p::after{background-position:-192px 0}.cx.pq2.pr-r::after{background-position:-288px 0}html[data-theme=cyber] .cx.pq2::after{background-position-y:-96px}.cxt.off .cx::after{display:none}@keyframes pqc{from{transform:translate(-1.5px,.5px)}to{transform:translate(1.5px,-.5px)}}html[data-theme=gray] .cx::after{animation:none}@media(prefers-reduced-motion:reduce){.cx::after{animation:none}}
 .cx.boss{filter:drop-shadow(1px 0 #d99a1c) drop-shadow(-1px 0 #d99a1c) drop-shadow(0 1px #d99a1c) drop-shadow(0 -1px #d99a1c)}.cx.rare{filter:drop-shadow(1px 0 #9b4de0) drop-shadow(-1px 0 #9b4de0) drop-shadow(0 1px #9b4de0) drop-shadow(0 -1px #9b4de0)}
@@ -466,8 +466,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.51';
+const VERSION='0.06.52';
 const PATCH_NOTES=[
+  ['0.06.52','2026-12-21',['回氣丹、養神丹的小圖改成和其他丹藥同樣的圓丸輪廓與粗描邊，原本像沒畫完的淡色平圓片','做成霧面、不加琉璃亮光與底光，一眼看得出是日常補氣補神的藥丸，和四色仙丹分得開','丹師說：便宜的藥就該長得樸素一點']],
   ['0.06.51','2026-12-21',['圖鑑裡的尋寶靈鼠、碧水靈龜、青羽靈鶴換回原本的顏色，和洞府裡實際養的靈寵同一張圖：靈鼠是橘棕色，不再是灰白','只換圖鑑的小圖，靈寵本身與洞府橫幅不變','靈鼠說：總算把我的毛色還給我了']],
   ['0.06.50','2026-12-21',['灰階主題下丹藥也分得出用途：儲物戒、圖鑑、道具說明的丹藥小圖左上角多一個小字，氣＝加靈氣、境＝助突破或凝神、魔＝魔系、血＝回生命','只有灰階主題才顯示，山水與賽博照舊用顏色分；丹丸本身不加圖案','丹師說：看不出顏色，總認得字吧']],
   ['0.06.49','2026-12-21',['首領材料不再像丹藥：炎蜥丹拿掉外圍的金色光環，改成帶熔岩裂紋的暗色岩核；蛟龍珠拿掉底下的白雲，改成包在水滴形光焰裡的寶珠','原本金環和極品丹的光環、白雲和上品丹的雲氣長得一樣，放在儲物戒裡容易看成丹藥','炎蜥王說：那是我的內丹，不是給你嗑的']],

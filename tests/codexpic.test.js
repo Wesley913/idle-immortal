@@ -32,3 +32,5 @@ console.log('codexpic ok');
 {const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=106,'codex cache version bumped');}
 // 0.06.51 圖鑑靈寵換回和洞府橫幅同一張的彩色像素圖：圖庫再換版號
 {const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=107,'codex cache version bumped for the pet pictures');}
+// 0.06.52 回氣丹、養神丹改成霧面圓丸（和其他丹同輪廓、同描邊）：圖庫再換版號
+{const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=108,'codex cache version bumped for 回氣丹、養神丹');}
