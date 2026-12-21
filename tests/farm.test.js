@@ -24,7 +24,7 @@ go({a:'harvest',k:'0'});assert(S.farm.p.length===1&&S.log[0].m.includes('儲物�
 // harvest all
 S.inv={h0:9};S.xp.gather=0;S.farm.p=[];go({a:'plant',i:'0'});go({a:'plant',i:'0'});assert(S.farm.p.length===2);
 go({a:'plant',i:'0'});assert(S.farm.p.length===2,'no free plot');
-S.farm.p.forEach(p=>p.t-=11*60e3);go({a:'harvestAll'});assert(S.farm.p.length===0,'harvest all');
+S.farm.p.forEach(p=>p.t-=11*60e3);els.fsel={value:'0'};go({a:'harvestAll'});assert(S.farm.p.length===2&&S.farm.p.every(p=>Date.now()-p.t<1000),'harvest all replants');
 // buy plots up to 6
 S.stones=1e6;for(let i=0;i<6;i++)go({a:'plot'});assert(S.farm.n===6&&S.stones===1e6-0.6*(500+2000+8000+30000),'plots');
 // offline summary mentions ready plots
@@ -33,10 +33,20 @@ S.inv={h0:3};go({a:'plant',i:'0'});S.farm.p[0].t-=60*60e3;const t=d.newT();t.qi=
 S.farm.p=[];S.inv={h0:10};go({tab:'home'});assert(els.panel.innerHTML.includes('全部種下（3）'),'button count');
 els.fsel={value:'0'};go({a:'plantAll'});assert(S.farm.p.length===3&&S.inv.h0===1&&S.farm.sel===0&&S.log[0].m.includes('種下靈草'.slice(0,2))&&S.log[0].m.includes('3 塊'),'plant all '+S.log[0].m);
 go({tab:'home'});assert(els.panel.innerHTML.includes('全部種下')&&els.panel.innerHTML.includes('剩 '),'rows');
-S.farm.p[0].t-=11*60e3;S.farm.p[1].t-=11*60e3;go({a:'harvestAll'});assert(S.farm.p.length===1,'ripe only '+S.farm.p.length);
+S.farm.p[0].t-=11*60e3;S.farm.p[1].t-=11*60e3;go({a:'harvestAll'});assert(S.farm.p.length===6&&S.farm.p.filter(p=>Date.now()-p.t<1000).length===6,'ripe only, then replant fills free plots '+S.farm.p.length);
 // 0.06.32: grow times halved, yield ≈ half of manual gathering over that time (±10%), 洞府擴建 adds 10% per level
 assert.deepStrictEqual([0,1,2,3,4,5,6,7,8].map(i=>d.farmBase(i)),[50,100,129,171,225,300,360,491,600],'base yield per tier');
 S.dt=0;S.inv={};S.farm.p=[{i:8,t:Date.now()-121*60e3}];go({a:'harvest',k:'0'});assert(S.inv.h8>=540&&S.inv.h8<=660,'top tier '+S.inv.h8);
 S.dt=2;S.inv={};S.farm.p=[{i:0,t:Date.now()-6*60e3}];go({a:'harvest',k:'0'});assert(S.inv.h0>=54&&S.inv.h0<=66,'dt bonus '+S.inv.h0);S.dt=0;
 go({tab:'home'});assert(els.panel.innerHTML.includes('收成約 50'),'select shows yield');
+// 0.06.33: 全部收成 replants free plots with the selected herb while seeds last
+S.farm.n=6;S.dt=0;S.inv={h0:7};S.farm.p=[{i:0,t:Date.now()-6*60e3},{i:0,t:Date.now()-6*60e3},{i:0,t:Date.now()}];els.fsel={value:'0'};
+go({a:'harvestAll'});const h0=S.inv.h0;assert(S.farm.p.length===6&&S.farm.p.filter(p=>Date.now()-p.t<1000).length===6,'replanted all free plots '+S.farm.p.length);
+assert(h0>=7+90-15&&h0<=7+110-15,'seeds taken '+h0);
+// not enough seeds: plants what it can
+S.inv={};S.farm.p=[{i:0,t:Date.now()-6*60e3}];S.farm.n=6;go({a:'harvestAll'});const hv=S.inv.h0;// harvested ~50 → plenty; now force a short supply
+
+S.inv={h0:1};S.farm.p=[{i:1,t:Date.now()-11*60e3}];S.xp.gather=1e9;els.fsel={value:'0'};go({a:'harvestAll'});assert(S.farm.p.length===0,'1 seed: no replant');
+// nothing ripe: no replant
+S.inv={h0:30};S.farm.p=[{i:0,t:Date.now()}];go({a:'harvestAll'});assert(S.farm.p.length===1&&S.inv.h0===30,'nothing ripe → no replant');
 console.log('farm ok');
