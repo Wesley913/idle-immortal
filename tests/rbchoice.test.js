@@ -11,6 +11,6 @@ document.getElementById('rstCode').value='2887';go({a:'reset',v:'drop'});assert.
 setup(8);document.getElementById('rstCode').value='2887';go({a:'reset',v:'keep'});assert.deepStrictEqual(d.S.so,['tl','lz','wq'],'keep carries');
 // below 大乘: 繼承 keeps only what came from past lives
 setup(3);d.S.so0=['tl'];go({tab:'set'});assert(P().includes('data-v="keep"')&&P().includes('data-v="drop"'),'choice also below 大乘');
-document.getElementById('rstCode').value='2887';go({a:'reset',v:'keep'});assert.deepStrictEqual(d.S.so,['tl'],'only past-life arts kept');assert.deepStrictEqual(d.S.so0,['tl'],'so0 set');
+document.getElementById('rstCode').value='2887';go({a:'reset',v:'keep'});assert.deepStrictEqual(d.S.so,['tl','lz','wq'],'asks first (0.06.12)');go({a:'rstKeepOk'});assert.deepStrictEqual(d.S.so,['tl'],'only past-life arts kept');assert.deepStrictEqual(d.S.so0,['tl'],'so0 set');
 d.S.so=[];go({tab:'set'});assert(!P().includes('data-v="keep"'),'no 神通: single reset button');
 console.log('ok rbchoice');
