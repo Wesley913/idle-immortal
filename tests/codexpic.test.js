@@ -28,3 +28,5 @@ go({a:'sub',sk:'gather',g:'靈草'});assert.strictEqual((P().match(/class="cx /g
 assert(fs.existsSync(path.join(__dirname,'..','img','pill-cloud.webp')),'cloud shipped');
 for(const [i,c] of [['p2',''],['p2q1','pq1'],['p8q2','pq2 pr-r'],['p6q2','pq2 pr-g'],['w0q1','']]){go({a:'info',i});assert(els.modal.innerHTML.includes('<i class="cx '+c+'"'),i+' cloud/ring');}
 console.log('codexpic ok');
+// 0.06.49 炎蜥丹、蛟龍珠重畫（不再有像品質標記的金環與白雲）：圖庫換版號，舊快取不會留著舊圖
+{const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=106,'codex cache version bumped');}
