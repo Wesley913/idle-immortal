@@ -457,8 +457,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.40';
+const VERSION='0.06.41';
 const PATCH_NOTES=[
+  ['0.06.41','2026-12-21',['歷練畫面的妖獸放大：小怪從 48 像素放大到 64（照原圖，不縮小，像素更清楚），首領、稀有首領從 54 放大到 72，和主角站在一起不再只有一半大','畫面寬度有限，翅膀或身體特別寬的首領會壓在畫面放得下的寬度，不會被切掉','妖獸站得離主角近一點，鏡頭稍微往右；傷害數字不會飄出畫面頂端；圖鑑的小圖不變']],
   ['0.06.40','2026-12-21',['賽博主題的爆擊浮字改成亮青色，和一般靈氣浮字的薄荷綠分得開；山水、灰階不變']],
   ['0.06.39','2026-12-21',['圖鑑裡的三隻靈寵放大到和同頁妖獸差不多大，原本只有一半','照像素放大，不會糊']],
   ['0.06.38','2026-12-21',['十二顆丹藥的顏色收斂三成，不再像糖果，和靈草、礦材、料理這些水墨色調的物品放在一起比較搭','綠藍紫紅四色照舊，同色仍是階級低的深、階級高的明亮通透；極品的光環跟著一起收斂']],
@@ -2538,14 +2539,17 @@ return (z,i)=>C[z*5+i]||(C[z*5+i]=build(z,i));
 // 這一場遇到的是哪一隻：首領、稀有首領用第 4 隻，小怪從四種裡隨機挑一種，同一場不換
 const FT_K=new WeakMap();
 // 0.06.17 場景妖獸和圖鑑同一張圖：歷練場景改用 img/codex.webp 裡該區小怪、首領、稀有首領的小圖，縮成場景大小（小怪 48、首領 54）。
+// 0.06.41 放大：小怪照原圖 64（不縮，像素更清楚）、首領與稀有首領 72；畫面只有 128 寬，太寬的首領把寬度壓在 68 以內，免得超出畫面。
 // 圖鑑還沒收集到的畫成黑影（墨黑剪影，上緣與右緣一圈該區色的邊光，和圖鑑灰掉那格同一個輪廓）；打倒收進圖鑑之後就顯色，首領、稀有首領再加圖鑑同色的金框、紫框。
 // 首領、稀有首領頭頂照舊戴冠（戴在剪影最高處）。兩個姿勢是同一張圖上下差 1 像素。圖還沒載好時先用上面程式畫的黑影
-const FT_PC={},FT_SZ={mob:48,boss:54,rare:54},FT_OL={boss:'#d99a1c',rare:'#9b4de0'},FT_CR={boss:'#f0c24a',rare:'#d9b2ff'},
+const FT_PC={},FT_SZ={mob:64,boss:72,rare:72},FT_MW={mob:64,boss:68,rare:68},FT_OL={boss:'#d99a1c',rare:'#9b4de0'},FT_CR={boss:'#f0c24a',rare:'#d9b2ff'},
   FT_CROWN=['#..#..#','#.###.#','#######'];
 function ftPic(z,e,got){const im=rmImg('codex');if(!im.naturalWidth)return null;const key=z+e+(got?'c':'s');if(FT_PC[key])return FT_PC[key];
-  const n=cxN(FOE_CX[e]+z),W=FT_SZ[e],boss=e!=='mob',P=2,CH=boss?FT_CROWN.length+1:0,a=document.createElement('canvas');a.width=a.height=W;
-  const g=a.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,64*(n%9),64*Math.floor(n/9),64,64,0,0,W,W);
-  const d=g.getImageData&&g.getImageData(0,0,W,W),D=d&&d.data;let x0=0,y0=0,x1=W-1,y1=W-1,top=W>>1,dk=0;
+  const n=cxN(FOE_CX[e]+z),boss=e!=='mob',P=2,CH=boss?FT_CROWN.length+1:0,a=document.createElement('canvas'),g=a.getContext('2d');let W=FT_SZ[e];
+  const put=()=>{a.width=a.height=W;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,64*(n%9),64*Math.floor(n/9),64,64,0,0,W,W);return g.getImageData&&g.getImageData(0,0,W,W);};
+  let d=put();if(d&&d.data){let l=W,r=-1;for(let i=0;i<W*W;i++)if(d.data[i*4+3]>=110){const x=i%W;if(x<l)l=x;if(x>r)r=x;}
+    if(r-l+1>FT_MW[e]){W=Math.floor(W*FT_MW[e]/(r-l+1));d=put();}}// 太寬的照比例縮到放得下
+  const D=d&&d.data;let x0=0,y0=0,x1=W-1,y1=W-1,top=W>>1,dk=0;
   if(D){const M=new Uint8Array(W*W);x0=W;y0=W;x1=-1;y1=-1;
     for(let i=0;i<W*W;i++)if(D[i*4+3]>=110){M[i]=1;D[i*4+3]=255;const x=i%W,y=(i/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}else D[i*4+3]=0;// 縮圖的半透明邊一律切成全有或全無，維持像素硬邊
     if(x1<0){x0=y0=0;x1=y1=W-1;}
@@ -2569,23 +2573,23 @@ function ftFoe(z,m){if(!m)return FT.sp&&FT.sp.z===z?FT.sp:FOEG(z,0);const e=m.e=
 function drawBattle(c){
   const bg=rmImg('px-zone'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
   const live=theme!=='gray',calm=!live||rmStill(),now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000);RM.t=now;
-  const A=S.act,z=Math.max(0,Math.min(8,(A&&A.z)|0)),cm=S.cm,F=FT,TX=40,GY=149,MXT=TX+74,R=Math.random;
+  const A=S.act,z=Math.max(0,Math.min(8,(A&&A.z)|0)),cm=S.cm,F=FT,TX=40,GY=149,MXT=TX+58,CXF=TX+2,R=Math.random;// 0.06.41 妖獸放大後站近一點、鏡頭右移 2，整隻放得進畫面
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);};
   const hpf=()=>{const f=foe();return cm&&f?Math.max(0,Math.min(1,cm.hp/f.hp)):0;},go=ph=>{F.ph=ph;F.t0=t;},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
-  if(RM.m!=='fight'||F.z!==z){RM.m='fight';F.z=z;F.ph=cm?'fight':'walk';F.t0=t;F.ref=cm;F.e=cm?cm.e:'mob';F.mx=cm?MXT:330;F.cx=cm?TX:10;F.hp=cm?hpf():1;F.dead=0;F.drop=null;
+  if(RM.m!=='fight'||F.z!==z){RM.m='fight';F.z=z;F.ph=cm?'fight':'walk';F.t0=t;F.ref=cm;F.e=cm?cm.e:'mob';F.mx=cm?MXT:330;F.cx=cm?CXF:10;F.hp=cm?hpf():1;F.dead=0;F.drop=null;
     F.SW=[];F.N=[];F.S=[];F.P=[];F.bite=null;F.seenH=lastHit?lastHit.n:0;F.seenT=lastTaken?lastTaken.n:0;F.seenB=BEV.n;}// 換進來時不重播以前的攻防
   const sp=ftFoe(z,F.ref||cm),fly=sp.fly,fw=sp.w,fh=sp.h,fi=sp.fr[calm?0:Math.floor(t*2)%2];
-  let walking=0,mOff=0;const swH=[TX+60,104+(calm?0:Math.sin(t*3)*2)];
+  let walking=0,mOff=0;const swH=[TX+57,104+(calm?0:Math.sin(t*3)*2)];
   if(F.ref&&F.ref!==cm)F.dead=1;// 這隻已經被打倒（或換成下一隻）
   if(BEV.n!==F.seenB){F.seenB=BEV.n;F.drop={r:BEV.r,g:BEV.g};}
-  if(lastHit&&lastHit.n!==F.seenH){F.seenH=lastHit.n;if(!calm&&F.ref){const s={t0:t,v:lastHit.v,c:lastHit.c,hp:F.dead?0:hpf()};if(F.SW.length<4)F.SW.push(s);else{F.hp=s.hp;F.N.push({s:ftNum(s.v),x:F.mx+fw/2,y:GY-fh-(fly?28:20),t0:t,c:s.c?'#ffd24a':'#ffffff',sc:s.c?2:1});}}}
+  if(lastHit&&lastHit.n!==F.seenH){F.seenH=lastHit.n;if(!calm&&F.ref){const s={t0:t,v:lastHit.v,c:lastHit.c,hp:F.dead?0:hpf()};if(F.SW.length<4)F.SW.push(s);else{F.hp=s.hp;F.N.push({s:ftNum(s.v),x:F.mx+fw/2,y:Math.max(70,GY-fh-(fly?28:20)),t0:t,c:s.c?'#ffd24a':'#ffffff',sc:s.c?2:1});}}}
   if(lastTaken&&lastTaken.n!==F.seenT){F.seenT=lastTaken.n;if(!calm&&(F.ph==='fight'||F.ph==='spot')){if(!F.bite)F.bite={t0:t,v:lastTaken.v};else{F.hurt=t;F.N.push({s:ftNum(lastTaken.v),x:TX+14,y:GY-58,t0:t,c:'#ff6a6a',sc:1});}}}
-  if(calm){F.SW=[];F.N=[];F.S=[];F.P=[];F.bite=null;F.ref=cm;F.dead=0;F.ph=cm?'fight':'walk';F.mx=MXT;F.cx=cm?TX:10;F.hp=cm?hpf():1;F.e=cm?cm.e:'mob';}
+  if(calm){F.SW=[];F.N=[];F.S=[];F.P=[];F.bite=null;F.ref=cm;F.dead=0;F.ph=cm?'fight':'walk';F.mx=MXT;F.cx=cm?CXF:10;F.hp=cm?hpf():1;F.e=cm?cm.e:'mob';}
   else{const p=t-F.t0;
     if(F.ph==='walk'){walking=1;F.scroll+=16*dt;F.cx=ease(F.cx,10,dt*3);if(cm&&cm!==F.ref){F.ref=cm;F.e=cm.e;F.hp=hpf();F.dead=0;F.drop=null;F.mx=330;go('spot');}}
-    else if(F.ph==='spot'){walking=p<.9;F.scroll+=16*dt*Math.max(0,1-p/.9);F.mx=ease(330,MXT,p);F.cx=ease(10,TX,(p-.3)/.9);if(p>1.3)go('fight');}
-    else if(F.ph==='fight'){F.mx=MXT;F.cx=ease(F.cx,TX,dt*6);if(F.dead&&!F.SW.length&&!F.bite){go('win');F.hp=0;
+    else if(F.ph==='spot'){walking=p<.9;F.scroll+=16*dt*Math.max(0,1-p/.9);F.mx=ease(330,MXT,p);F.cx=ease(10,CXF,(p-.3)/.9);if(p>1.3)go('fight');}
+    else if(F.ph==='fight'){F.mx=MXT;F.cx=ease(F.cx,CXF,dt*6);if(F.dead&&!F.SW.length&&!F.bite){go('win');F.hp=0;
         for(let i=0;i<26;i++)F.S.push({x:F.mx+R()*fw,y:GY-(fly?8:0)-R()*fh*.9,vx:(R()-.5)*30,vy:-10-R()*25,t0:t,c:i%3?'#d8d4cc':'#8d877e',life:.9});}}
     else if(F.ph==='win'){F.mx=MXT;if(p>(cm&&cm!==F.ref?1.2:1.7)){F.ref=null;F.dead=0;go('walk');}}
     if(F.bite){const q=t-F.bite.t0;mOff=q<.25?3*q/.25:q<.4?3-16*(q-.25)/.15:q<.75?-13+13*(q-.4)/.35:0;
@@ -2627,7 +2631,7 @@ function drawBattle(c){
   const tx2=F.mx+fw/2,ty2=GY-(fly?14:10)-fh/3,a0=Math.atan2(ty2-swH[1],tx2-swH[0]);
   F.SW=F.SW.filter((s,i)=>{const q=t-s.t0-i*.08;let x,y,a;if(q<0){x=swH[0];y=swH[1];a=-1.2;}
     else if(q<.22){const u=q/.22;x=ease(swH[0],tx2,u);y=ease(swH[1],ty2,u)-Math.sin(u*Math.PI)*10;a=a0;if(R()<.8)F.P.push({x,y,a,t0:t});}
-    else if(q<.55){if(!s.hit){s.hit=1;F.hp=s.hp;F.flash=t;F.N.push({s:ftNum(s.v),x:tx2,y:GY-fh-(fly?28:20),t0:t,c:s.c?'#ffd24a':'#ffffff',sc:s.c?2:1});if(s.c)F.shake=t;
+    else if(q<.55){if(!s.hit){s.hit=1;F.hp=s.hp;F.flash=t;F.N.push({s:ftNum(s.v),x:tx2,y:Math.max(70,GY-fh-(fly?28:20)),t0:t,c:s.c?'#ffd24a':'#ffffff',sc:s.c?2:1});if(s.c)F.shake=t;
         for(let j=0;j<(s.c?12:6);j++)F.S.push({x:tx2,y:ty2,vx:(R()-.3)*60,vy:-20-R()*40,t0:t,c:s.c?'#ffd24a':'#ffffff'});}
       const u=(q-.22)/.33;x=ease(tx2,swH[0],u);y=ease(ty2,swH[1],u)-Math.sin(u*Math.PI)*6;a=ease(a0,-1.2,u);}
     else return false;
