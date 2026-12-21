@@ -30,3 +30,5 @@ for(const [i,c] of [['p2',''],['p2q1','pq1'],['p8q2','pq2 pr-r'],['p6q2','pq2 pr
 console.log('codexpic ok');
 // 0.06.49 炎蜥丹、蛟龍珠重畫（不再有像品質標記的金環與白雲）：圖庫換版號，舊快取不會留著舊圖
 {const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=106,'codex cache version bumped');}
+// 0.06.51 圖鑑靈寵換回和洞府橫幅同一張的彩色像素圖：圖庫再換版號
+{const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=107,'codex cache version bumped for the pet pictures');}
