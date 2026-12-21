@@ -10,5 +10,5 @@ S.realm=0;S.layer=1;S.qi=0;S.ul={};go({tab:'meditate'});
 const m=P().match(/下一解鎖：採集（煉氣期三層），還差 ([^ ]+) 靈氣/);assert(m,'gather line: '+(P().match(/下一解鎖[^<]*/)||[])[0]);
 S.qi=1e9;go({tab:'meditate'});assert(P().includes('下一解鎖：採集（煉氣期三層），靈氣已夠'),'enough qi');
 S.ul={gather:true,craft:true,market:true};S.layer=10;go({tab:'meditate'});assert(/下一解鎖：圖鑑（築基期一層）<\/p>/.test(P()),'next realm: '+(P().match(/下一解鎖[^<]*/)||[])[0]);
-['gather','craft','market','codex','combat','vit','home','farm','pet'].forEach(k=>S.ul[k]=true);go({tab:'meditate'});assert(!P().includes('下一解鎖'),'all open');
+['gather','craft','market','codex','combat','vit','home','farm','pet','hun'].forEach(k=>S.ul[k]=true);go({tab:'meditate'});assert(!P().includes('下一解鎖'),'all open');
 console.log('ok nextunlock');
