@@ -442,8 +442,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.16';
+const VERSION='0.06.17';
 const PATCH_NOTES=[
+  ['0.06.17','2026-12-21',['歷練場景的妖獸改用圖鑑同一張圖：同一隻怪在場景、戰鬥卡、圖鑑都是同一副長相','還沒收進圖鑑的妖獸在場景裡是黑影（和圖鑑灰掉的那格同一個輪廓），打倒收進圖鑑後就顯出真面目；首領、稀有首領顯色後加上圖鑑同款的金框、紫框，頭上照舊戴冠','稀有首領不再借用首領的黑影，有自己的樣子','妖獸終於不能再頂著一團黑影裝神祕了；被你打過一次，底細就全記在冊上']],
   ['0.06.16','2026-12-21',['玄命的備用立繪（手機不支援 WebGL 時才看得到的那張）換上和天尊同款的山水背景與八卦光環，不再站在一片素色漸層裡','兩位主角的備用立繪同尺寸、同構圖，切換主角時畫面一致','玄命總算也有光環了；至於他服不服這個光環，天道不保證']],
   ['0.06.15','2026-12-21',['道具說明視窗只畫一次：標題前的扁平分類圖示拿掉，只留下面那張水墨小圖','分工定下來：道具本身一律用水墨小圖（儲物戒、採集卡、說明視窗），分頁與按鈕才用扁平圖示','同一樣東西不再同時有兩副長相；天道終於承認，一棵靈草畫一次就夠了']],
   ['0.06.14','2026-12-21',['釣魚上鉤率改成越釣越順手：每種魚 Rank 1 時 10%，每升一級 Rank 多 0.2%，最高 30%（原本固定 3%，平均三十幾竿才一條）','沒上鉤時的咖啡豆、肥宅快樂水、勾到靈草礦材、破草鞋這些照舊，機率不變','湖裡的魚沒變笨，是你終於學會拿竿了']],
@@ -2487,7 +2488,32 @@ return (z,i)=>C[z*5+i]||(C[z*5+i]=build(z,i));
 })();
 // 這一場遇到的是哪一隻：首領、稀有首領用第 4 隻，小怪從四種裡隨機挑一種，同一場不換
 const FT_K=new WeakMap();
-function ftFoe(z,m){if(!m)return FT.sp&&FT.sp.z===z?FT.sp:FOEG(z,0);let k=FT_K.get(m);if(k==null){k=m.e!=='mob'?4:Math.floor(Math.random()*4);FT_K.set(m,k);}
+// 0.06.17 場景妖獸和圖鑑同一張圖：歷練場景改用 img/codex.webp 裡該區小怪、首領、稀有首領的小圖，縮成場景大小（小怪 48、首領 54）。
+// 圖鑑還沒收集到的畫成黑影（墨黑剪影，上緣與右緣一圈該區色的邊光，和圖鑑灰掉那格同一個輪廓）；打倒收進圖鑑之後就顯色，首領、稀有首領再加圖鑑同色的金框、紫框。
+// 首領、稀有首領頭頂照舊戴冠（戴在剪影最高處）。兩個姿勢是同一張圖上下差 1 像素。圖還沒載好時先用上面程式畫的黑影
+const FT_PC={},FT_SZ={mob:48,boss:54,rare:54},FT_OL={boss:'#d99a1c',rare:'#9b4de0'},FT_CR={boss:'#f0c24a',rare:'#d9b2ff'},
+  FT_CROWN=['#..#..#','#.###.#','#######'];
+function ftPic(z,e,got){const im=rmImg('codex');if(!im.naturalWidth)return null;const key=z+e+(got?'c':'s');if(FT_PC[key])return FT_PC[key];
+  const n=cxN(FOE_CX[e]+z),W=FT_SZ[e],boss=e!=='mob',P=2,CH=boss?FT_CROWN.length+1:0,a=document.createElement('canvas');a.width=a.height=W;
+  const g=a.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,64*(n%9),64*Math.floor(n/9),64,64,0,0,W,W);
+  const d=g.getImageData&&g.getImageData(0,0,W,W),D=d&&d.data;let x0=0,y0=0,x1=W-1,y1=W-1,top=W>>1;
+  if(D){const M=new Uint8Array(W*W);x0=W;y0=W;x1=-1;y1=-1;
+    for(let i=0;i<W*W;i++)if(D[i*4+3]>=110){M[i]=1;D[i*4+3]=255;const x=i%W,y=(i/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}else D[i*4+3]=0;// 縮圖的半透明邊一律切成全有或全無，維持像素硬邊
+    if(x1<0){x0=y0=0;x1=y1=W-1;}
+    if(!got){const rim=FT_DC[z],mix='#'+[1,3,5].map(k=>Math.round(parseInt(rim.substr(k,2),16)*.5+parseInt('0d0b12'.substr(k-1,2),16)*.5).toString(16).padStart(2,'0')).join(''),
+      ed=[1,3,5].map(k=>parseInt(mix.substr(k,2),16)),bk=[13,11,18];
+      for(let i=0;i<W*W;i++)if(M[i]){const x=i%W,y=(i/W)|0,c=y===0||!M[i-W]||(x<W-1&&!M[i+1]&&y<W*.8)?ed:bk;D[i*4]=c[0];D[i*4+1]=c[1];D[i*4+2]=c[2];}}
+    g.putImageData(d,0,0);let s=0,k=0;for(let x=x0;x<=x1;x++)if(M[y0*W+x]){s+=x;k++;}top=k?Math.round(s/k):(x0+x1)>>1;}
+  const w=x1-x0+1+P*2,h=y1-y0+1+P*2+CH,mk=dy=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+    if(got&&boss){x.fillStyle=FT_OL[e];for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]]){x.globalAlpha=1;x.drawImage(a,x0,y0,x1-x0+1,y1-y0+1,P+ox,P+CH+oy+dy,x1-x0+1,y1-y0+1);}
+      x.globalCompositeOperation='source-in';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';}// 圖鑑同款金框、紫框：先畫四個方向各偏 1 像素的剪影再整片上色
+    x.drawImage(a,x0,y0,x1-x0+1,y1-y0+1,P,P+CH+dy,x1-x0+1,y1-y0+1);
+    if(boss){x.fillStyle=got?FT_CR[e]:'#0d0b12';const cx=P+top-x0-3;FT_CROWN.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='#')x.fillRect(cx+i,P+CH-FT_CROWN.length+j+dy,1,1);}));}// 首領的冠
+    return c;};
+  return FT_PC[key]={fr:[mk(0),mk(-1)],w,h,fly:z===7,k:key,pic:n,got};}
+function ftFoe(z,m){if(!m)return FT.sp&&FT.sp.z===z?FT.sp:FOEG(z,0);const e=m.e==='rare'?'rare':m.e==='mob'?'mob':'boss',p=ftPic(z,e,!!((S.cl||{}).m||{})[z+e]);
+  if(p){FT.sp=p;p.z=z;return p;}
+  let k=FT_K.get(m);if(k==null){k=m.e!=='mob'?4:Math.floor(Math.random()*4);FT_K.set(m,k);}
   const sp=FOEG(z,k);FT.sp=sp;sp.z=z;sp.k=k;return sp;}
 function drawBattle(c){
   const bg=rmImg('px-zone'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
