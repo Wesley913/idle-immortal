@@ -38,3 +38,4 @@ console.log('codexpic ok');
 {const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=109,'codex cache version bumped for the sword tassels');}
 // 0.06.56 九件護甲換成中式甲冑：圖庫再換版號
 {const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=110,'codex cache version bumped for the armor pictures');}
+{const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=111,'codex cache version bumped for the cola bottle');}
