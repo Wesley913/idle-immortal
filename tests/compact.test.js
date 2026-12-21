@@ -23,7 +23,7 @@ go({a:'md',i:mk});
 // 煉製：材料列在卡上，不足標紅
 S.xp.craft=1e6;S.inv={};go({tab:'craft'});h=els.panel.innerHTML;
 assert(h.includes('<div class="grid cg">'),'craft uses the two-column grid');
-assert(/<p class="ci">[^]*?<span class="short">[^<]+ ×\d+<\/span>/.test(h),'missing materials flagged on compact card');
+assert(/<p class="ci">[^]*?<span class="(?:nw )?short">[^<]+ ×\d+<\/span>/.test(h),'missing materials flagged on compact card');
 // 修行頁不變
 go({tab:'meditate'});assert(!els.panel.innerHTML.includes('grid cg')&&!els.panel.innerHTML.includes('card cc'),'meditate keeps its cards');
 console.log('compact cards ok');

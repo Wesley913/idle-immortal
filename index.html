@@ -123,7 +123,9 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .tile[class*=k-]{background:color-mix(in srgb,var(--kc) 16%,var(--card))}html[data-theme=gray] .tile[class*=k-]{background:var(--card)}
 .tile.empty{background:color-mix(in srgb,var(--card) 45%,transparent);outline:1.5px dashed color-mix(in srgb,var(--ink2) 45%,transparent);outline-offset:-1.5px;cursor:default}
 .df{font-size:11px;color:var(--ink2);margin-right:8px;white-space:nowrap}.df.up{color:var(--good)}.df.dn{color:var(--warn)}.tile .df{display:block;margin:2px 0 0}
-.tile .tc{position:absolute;right:6px;top:4px;font-size:11px;color:var(--ink2)}
+.tile .tc{position:absolute;right:6px;top:4px;font-size:11px;color:var(--ink2);z-index:1;text-shadow:0 0 2px var(--card),0 0 2px var(--card)}
+/* 0.06.20 數字和單位不拆行：伴生 5.2%、凝露草 ×3、1,563 靈石 */
+.nw{white-space:nowrap}
 .tile .bd{position:absolute;left:4px;top:4px;display:flex;gap:2px}.tile .bd b{font-size:11px;font-weight:600;padding:0 4px;border-radius:8px;background:var(--track);color:var(--ink)}
 .tile .bd b.hot{background:var(--accent);color:var(--card)}
 .chip.on{background:var(--act);color:#fff}button.chip{border:0;font:inherit;font-size:12.5px;color:inherit}button.chip.on{color:#fff}
@@ -451,8 +453,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.19';
+const VERSION='0.06.20';
 const PATCH_NOTES=[
+  ['0.06.20','2026-12-21',['手機版面小修：採集卡的「伴生 5.2%」、煉製卡的「凝露草 ×3」、儲物戒擴充鈕的「1,563 靈石」不再把數字和名稱拆到兩行','儲物戒格子的四位數數量（例如 3,398）畫在圖示上面並加一圈底色描邊，不再被圖示蓋住','只改換行與疊放順序，排版、字級不變']],
   ['0.06.19','2026-12-21',['字級收斂成 6 級：11、12.5、14、17、22、32 px（原本從 8.5 到 40 有二十幾種）；內文 15 改 14，標題、按鈕、標籤各歸最近的一級','圓角收斂成 4 級：2、8、12 px 與膠囊形（原本 15 種）；圓形頭像、圓點不變','字體清單拿掉沒載入的 Inter，英文數字在各手機上一致','只改數值，排版位置不動；英文版為了塞進印章與標籤的幾個小字照舊','天道重修了一次度量衡：從今以後，一寸就是一寸']],
   ['0.06.18','2026-12-21',['終端元素補齊，山水、賽博、灰階三個主題都一樣：數字一律用等寬字（圖鑑、角色數值、各種計數、Tier、靈田塊數），中文照舊用內文字型','狀態列以「> 狀態」開頭，狀態標籤加上方括號，例如 [疲憊]、[養神丹 3 分]','一般傷害浮字改成一格一格跳，和靈氣浮字、暴擊字同一套終端節奏','古風的是天尊的世界，等寬的是你的螢幕；兩邊各管各的，終於講好了']],
   ['0.06.17','2026-12-21',['歷練場景的妖獸改用圖鑑同一張圖：同一隻怪在場景、戰鬥卡、圖鑑都是同一副長相','還沒收進圖鑑的妖獸在場景裡是黑影（和圖鑑灰掉的那格同一個輪廓），打倒收進圖鑑後就顯出真面目；首領、稀有首領顯色後加上圖鑑同款的金框、紫框，頭上照舊戴冠','稀有首領不再借用首領的黑影，有自己的樣子','妖獸終於不能再頂著一團黑影裝神祕了；被你打過一次，底細就全記在冊上']],
@@ -3370,8 +3373,8 @@ function actCard(sk,a){
     if(locked)return '<div class="card cc lock"><h3><span class="cn">'+a.n+'</span><span class="tag">Lv '+a.lv+'</span></h3><p class="ci">需要 '+SK[sk].n+' Lv '+a.lv+'</p></div>';
     const ci=[];
     if(qu)ci.push('<span class="'+(S.qi>=qu?'':'short')+'">靈氣 −'+fmt(qu)+(S.qi>=qu?'':' 不足')+'</span>'+(overMul(a)>1?'<span class="short">（越境 ×'+overMul(a)+'）</span>':''));
-    if(a.inp)ci.push(Object.keys(a.inp).map(k=>'<span class="'+(have(k)>=a.inp[k]?'':'short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'</span>').join('・'));
-    if(sk==='gather'&&bypOf(a))ci.push('伴生 '+(bypChance(a)*100).toFixed(1)+'%');
+    if(a.inp)ci.push(Object.keys(a.inp).map(k=>'<span class="nw'+(have(k)>=a.inp[k]?'':' short')+'">'+ITEMS[k].n+' ×'+a.inp[k]+'</span>').join('・'));
+    if(sk==='gather'&&bypOf(a))ci.push('<span class="nw">伴生 '+(bypChance(a)*100).toFixed(1)+'%</span>');
     if(isBrood(a))ci.push('族群 '+colN(a)+' / '+COL_MAX);
     const tn=tierTag(sk,a)?'T<span class="tw">ier </span>'+tierN(sk,a):'',hv=a.out&&ITEMS[a.out]?'持有 '+fmt(have(a.out)):'';
     return '<div class="card cc'+(run?' run':'')+'"><h3><button class="nm cn" data-a="md" data-i="'+mk+'" aria-expanded="false" title="'+a.n+'">'+a.n+'</button>'+(tn?'<span class="tag num ck">'+tn+'</span>':'')+'<button class="go'+(run?' on':hintA===a?' breathe':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button></h3>'
@@ -3588,7 +3591,7 @@ function bagPanel(){
   const used=ringUsed(),cap=ringCap(),maxed=S.ring>=RING_MAX,c=ringCost(),t=sub.bag||'all',ids=bagIds(t);
   let h='<div class="head"><h2>'+icf('bag')+'儲物戒</h2><span class="num'+(used>=cap?' short':'')+'">'+used+' / '+cap+' 格</span></div>';
   h+='<div class="grid"><div class="card wide"><div class="bar"><i data-k="r" style="width:'+Math.min(100,used/cap*100)+'%"></i></div>'
-    +'<div class="push row" style="justify-content:space-between;align-items:center;gap:8px"><small>每格一種道具、數量不限；滿了收不進新種類</small>'+'<button class="btn" data-a="ring" '+(maxed||S.stones<c?off(maxed?'儲物戒已達上限':'靈石差 '+fmt(c-S.stones)):'')+'>'+(maxed?'已達上限':'擴充 +8 格　'+fmt(c)+' 靈石')+'</button></div></div>';
+    +'<div class="push row" style="justify-content:space-between;align-items:center;gap:8px"><small>每格一種道具、數量不限；滿了收不進新種類</small>'+'<button class="btn" data-a="ring" '+(maxed||S.stones<c?off(maxed?'儲物戒已達上限':'靈石差 '+fmt(c-S.stones)):'')+'>'+(maxed?'已達上限':'<span class="nw">擴充 +8 格　</span><span class="nw">'+fmt(c)+' 靈石</span>')+'</button></div></div>';
   h+='<div class="wide subs">'+BAG_TABS.map(x=>{const n=bagIds(x[0]).length;return (x[0]==='all'||n)?'<button class="btn'+(x[0]===t?' pri':'')+'" data-a="sub" data-sk="bag" data-g="'+x[0]+'" aria-pressed="'+(x[0]===t)+'">'+subIc(x[0])+subL(x[1])+' <span class="num">'+n+'</span></button>':'';}).join('')+'</div>'
     +'<div class="wide subs sort"><small>排序</small>'+BAG_ORD.map(([k,n])=>{const on=(S.bo||'k')===k;return '<button class="btn'+(on?' pri':'')+'" data-a="bo" data-i="'+k+'" aria-pressed="'+on+'">'+n+'</button>';}).join('')+'</div>';
   // 全部 view pads with dashed empty slots up to the cap
