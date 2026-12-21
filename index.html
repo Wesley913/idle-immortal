@@ -457,8 +457,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.34';
+const VERSION='0.06.35';
 const PATCH_NOTES=[
+  ['0.06.35','2026-12-21',['歷練場景裡收進圖鑑的小怪加了一圈 1 像素墨色描邊，和主角同款；火山、冥河、雷澤這些顏色接近的區域不會再跟背景糊在一起','天外戰場的天魔整隻是黑的，收進圖鑑後會提亮一些並描淡色邊，和還沒收集的黑影分得開','首領、稀有首領照舊是金框、紫框；沒收集的黑影不變']],
   ['0.06.34','2026-12-21',['靈田選靈草的下拉選單太長，在手機上會把版面撐開：拿掉選項裡的「收成約多少」，時間也寫短一點（例如「1 小時 30 分」改成「1.5 小時」）','每塊大約收成多少，改成在種下時寫進修行日記','下拉選單再長也不會撐出畫面，放不下的字會用「…」收起來']],
   ['0.06.33','2026-12-21',['靈田按「全部收成」時，會順手用下拉選單選好的靈草把空地種回去，不用再按「全部種下」','種子不夠時能種幾塊就種幾塊；沒有收成到任何一塊時不會補種','按鈕和版面都沒變']],
   ['0.06.32','2026-12-21',['靈田成熟時間減半：靈草 5 分鐘，往上依序 10、15、20、30、45、60、90 分鐘，混沌青蓮 2 小時','收成改成約等於親手採集同樣時間的一半（上下浮動一成），例如靈草一塊約 50 株、混沌青蓮一塊約 600 株；洞府擴建的收成加成照舊疊上去','6 塊全開，大約等於有人在旁邊幫你採 3 倍的量','播種仍是每塊 3 株；收成給的採集經驗不變，練等級還是要靠親手採','選靈草的下拉選單會顯示每塊大約收成多少','已經種下的靈田照新時間算，可能一回來就熟了']],
@@ -2539,17 +2540,19 @@ const FT_PC={},FT_SZ={mob:48,boss:54,rare:54},FT_OL={boss:'#d99a1c',rare:'#9b4de
 function ftPic(z,e,got){const im=rmImg('codex');if(!im.naturalWidth)return null;const key=z+e+(got?'c':'s');if(FT_PC[key])return FT_PC[key];
   const n=cxN(FOE_CX[e]+z),W=FT_SZ[e],boss=e!=='mob',P=2,CH=boss?FT_CROWN.length+1:0,a=document.createElement('canvas');a.width=a.height=W;
   const g=a.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,64*(n%9),64*Math.floor(n/9),64,64,0,0,W,W);
-  const d=g.getImageData&&g.getImageData(0,0,W,W),D=d&&d.data;let x0=0,y0=0,x1=W-1,y1=W-1,top=W>>1;
+  const d=g.getImageData&&g.getImageData(0,0,W,W),D=d&&d.data;let x0=0,y0=0,x1=W-1,y1=W-1,top=W>>1,dk=0;
   if(D){const M=new Uint8Array(W*W);x0=W;y0=W;x1=-1;y1=-1;
     for(let i=0;i<W*W;i++)if(D[i*4+3]>=110){M[i]=1;D[i*4+3]=255;const x=i%W,y=(i/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}else D[i*4+3]=0;// 縮圖的半透明邊一律切成全有或全無，維持像素硬邊
     if(x1<0){x0=y0=0;x1=y1=W-1;}
     if(!got){const rim=FT_DC[z],mix='#'+[1,3,5].map(k=>Math.round(parseInt(rim.substr(k,2),16)*.5+parseInt('0d0b12'.substr(k-1,2),16)*.5).toString(16).padStart(2,'0')).join(''),
       ed=[1,3,5].map(k=>parseInt(mix.substr(k,2),16)),bk=[13,11,18];
       for(let i=0;i<W*W;i++)if(M[i]){const x=i%W,y=(i/W)|0,c=y===0||!M[i-W]||(x<W-1&&!M[i+1]&&y<W*.8)?ed:bk;D[i*4]=c[0];D[i*4+1]=c[1];D[i*4+2]=c[2];}}
+    if(got){let L=0,n=0;for(let i=0;i<W*W;i++)if(M[i]){L+=.2126*D[i*4]+.7152*D[i*4+1]+.0722*D[i*4+2];n++;}
+      if(n&&L/n<56){dk=1;for(let i=0;i<W*W;i++)if(M[i])for(let j=0;j<3;j++)D[i*4+j]=Math.min(255,Math.round(D[i*4+j]*1.6));}}// 0.06.35 整隻偏黑的（天外戰場的天魔）提亮，免得收進圖鑑了還像沒收集的黑影
     g.putImageData(d,0,0);let s=0,k=0;for(let x=x0;x<=x1;x++)if(M[y0*W+x]){s+=x;k++;}top=k?Math.round(s/k):(x0+x1)>>1;}
   const w=x1-x0+1+P*2,h=y1-y0+1+P*2+CH,mk=dy=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
-    if(got&&boss){x.fillStyle=FT_OL[e];for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]]){x.globalAlpha=1;x.drawImage(a,x0,y0,x1-x0+1,y1-y0+1,P+ox,P+CH+oy+dy,x1-x0+1,y1-y0+1);}
-      x.globalCompositeOperation='source-in';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';}// 圖鑑同款金框、紫框：先畫四個方向各偏 1 像素的剪影再整片上色
+    if(got){x.fillStyle=boss?FT_OL[e]:dk?'#e8e2d6':'#1d1a22';for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]]){x.globalAlpha=1;x.drawImage(a,x0,y0,x1-x0+1,y1-y0+1,P+ox,P+CH+oy+dy,x1-x0+1,y1-y0+1);}
+      x.globalCompositeOperation='source-in';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';}// 圖鑑同款金框、紫框：先畫四個方向各偏 1 像素的剪影再整片上色；0.06.35 小怪收進圖鑑後也描 1 像素墨色邊（和主角同款），偏黑的描淡色邊
     x.drawImage(a,x0,y0,x1-x0+1,y1-y0+1,P,P+CH+dy,x1-x0+1,y1-y0+1);
     if(boss){x.fillStyle=got?FT_CR[e]:'#0d0b12';const cx=P+top-x0-3;FT_CROWN.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='#')x.fillRect(cx+i,P+CH-FT_CROWN.length+j+dy,1,1);}));}// 首領的冠
     return c;};
