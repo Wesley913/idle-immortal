@@ -38,7 +38,11 @@ S.farm.p[0].t-=11*60e3;S.farm.p[1].t-=11*60e3;go({a:'harvestAll'});assert(S.farm
 assert.deepStrictEqual([0,1,2,3,4,5,6,7,8].map(i=>d.farmBase(i)),[50,100,129,171,225,300,360,491,600],'base yield per tier');
 S.dt=0;S.inv={};S.farm.p=[{i:8,t:Date.now()-121*60e3}];go({a:'harvest',k:'0'});assert(S.inv.h8>=540&&S.inv.h8<=660,'top tier '+S.inv.h8);
 S.dt=2;S.inv={};S.farm.p=[{i:0,t:Date.now()-6*60e3}];go({a:'harvest',k:'0'});assert(S.inv.h0>=54&&S.inv.h0<=66,'dt bonus '+S.inv.h0);S.dt=0;
-go({tab:'home'});assert(els.panel.innerHTML.includes('收成約 50'),'select shows yield');
+// 0.06.34: dropdown stays short (name・持有・time), can't widen the layout; yield goes to the planting log
+S.inv={h0:30};go({tab:'home'});assert(els.panel.innerHTML.includes('>靈草・持有 30・5 分</option>')&&!els.panel.innerHTML.includes('收成約 '),'short option');
+assert(/<select id="fsel"[^>]*min-width:0;max-width:100%/.test(els.panel.innerHTML),'select cannot overflow');
+assert.deepStrictEqual([0,1,2,3,4,5,6,7,8].map(i=>d.fmtGrow(i)),['5 分','10 分','15 分','20 分','30 分','45 分','1 小時','1.5 小時','2 小時']);
+S.farm.p=[];go({a:'plant',i:'0'});assert(S.log[0].m.includes('每塊收成約 50'),'plant log yield '+S.log[0].m);S.farm.p=[];
 // 0.06.33: 全部收成 replants free plots with the selected herb while seeds last
 S.farm.n=6;S.dt=0;S.inv={h0:7};S.farm.p=[{i:0,t:Date.now()-6*60e3},{i:0,t:Date.now()-6*60e3},{i:0,t:Date.now()}];els.fsel={value:'0'};
 go({a:'harvestAll'});const h0=S.inv.h0;assert(S.farm.p.length===6&&S.farm.p.filter(p=>Date.now()-p.t<1000).length===6,'replanted all free plots '+S.farm.p.length);
