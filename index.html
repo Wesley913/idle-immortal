@@ -150,7 +150,7 @@ html[data-theme=gray] .cx{filter:grayscale(1)}.cxt.off .cx,html[data-theme=gray]
 @keyframes qfx{0%{opacity:0;transform:translateY(2px)}15%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
 .qfx.still{animation:none!important;transform:translateY(-10px)}
 .qfx.big{font-size:17px;font-weight:800;color:var(--gold-a)}html[data-theme=cyber] .qfx.big{color:var(--gold)}
-.qfx.crit{font-size:22px;font-weight:800;color:#0b8a7e;text-shadow:0 0 3px var(--card),0 0 8px rgba(63,224,189,.6);animation:qfxC 1s ease-out forwards}html[data-theme=cyber] .qfx.crit{color:#5ff0cf}.qfx.crit i{font-style:normal;font-size:.7em;margin-left:3px;vertical-align:.2em}
+.qfx.crit{font-size:22px;font-weight:800;color:#0b8a7e;text-shadow:0 0 3px var(--card),0 0 8px rgba(63,224,189,.6);animation:qfxC 1s ease-out forwards}html[data-theme=cyber] .qfx.crit{color:var(--act-b)}.qfx.crit i{font-style:normal;font-size:.7em;margin-left:3px;vertical-align:.2em}
 @keyframes qfxC{0%{opacity:0;transform:translate(0,2px) scale(.6)}10%{opacity:1;transform:translate(-2px,0) scale(1.3)}18%{transform:translate(2px,-1px) scale(1.2)}26%{transform:translate(-2px,-2px) scale(1.12)}34%{transform:translate(1px,-3px) scale(1.06)}42%{transform:translate(0,-4px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(0,-22px)}}
 html[data-theme=gray] .qfx.crit{color:#000;text-shadow:0 0 3px #fff;animation:none}@media(prefers-reduced-motion:reduce){.qfx.crit{animation:none;transform:translateY(-10px)}}
 .hfx{position:fixed;z-index:40;pointer-events:none;white-space:nowrap;transform:translate(-50%,0);font:700 14px/1.05 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#9df5bf;text-align:center;text-shadow:1px 0 #14261c,-1px 0 #14261c,0 1px #14261c,0 -1px #14261c,0 0 4px rgba(20,38,28,.8);animation:hfxT 1.15s steps(11) forwards}
@@ -457,8 +457,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.39';
+const VERSION='0.06.40';
 const PATCH_NOTES=[
+  ['0.06.40','2026-12-21',['賽博主題的爆擊浮字改成亮青色，和一般靈氣浮字的薄荷綠分得開；山水、灰階不變']],
   ['0.06.39','2026-12-21',['圖鑑裡的三隻靈寵放大到和同頁妖獸差不多大，原本只有一半','照像素放大，不會糊']],
   ['0.06.38','2026-12-21',['十二顆丹藥的顏色收斂三成，不再像糖果，和靈草、礦材、料理這些水墨色調的物品放在一起比較搭','綠藍紫紅四色照舊，同色仍是階級低的深、階級高的明亮通透；極品的光環跟著一起收斂']],
   ['0.06.37','2026-12-21',['回氣丹拿掉漩渦、養神丹拿掉月亮圖案，和其他丹藥一樣是素面','兩顆仍是扁圓形、淡色，和綠藍紫紅十二顆丹藥分得開；效果不變']],

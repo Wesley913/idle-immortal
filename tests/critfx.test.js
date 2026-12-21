@@ -23,7 +23,7 @@ d.qiFxT=0;d.qiFloat();f=made[made.length-1];
 assert(/^qfx crit$/.test(f.className),'crit class '+f.className);assert(/^\+[\d.,]+(萬|億|兆)?<i>×5<\/i>$/.test(f.innerHTML),'number then ×5 '+f.innerHTML);
 assert.strictEqual(d.qiFxX,0,'flag cleared after the float');
 // CSS：藍綠、放大、抖動；灰階黑字不動；減少動態不動
-assert(/\.qfx\.crit\{font-size:22px;[^}]*color:#0b8a7e[^}]*animation:qfxC 1s/.test(html)&&/html\[data-theme=cyber\] \.qfx\.crit\{color:#5ff0cf\}/.test(html)&&!/b5176f|ff5cc4/.test(html),'crit css: blue-green, no purple');
+assert(/\.qfx\.crit\{font-size:22px;[^}]*color:#0b8a7e[^}]*animation:qfxC 1s/.test(html)&&/html\[data-theme=cyber\] \.qfx\.crit\{color:var\(--act-b\)\}/.test(html)&&!/b5176f|ff5cc4/.test(html),'crit css: blue-green, no purple');
 assert(/@keyframes qfxC\{0%\{[^}]*\}10%\{opacity:1;transform:translate\(-2px,0\) scale\(1\.3\)/.test(html),'shakes');
 assert(/html\[data-theme=gray\] \.qfx\.crit\{color:#000;[^}]*animation:none\}/.test(html),'gray: black, still');
 assert(/prefers-reduced-motion:reduce\)\{\.qfx\.crit\{animation:none/.test(html),'reduced motion: still');
@@ -49,4 +49,6 @@ d.CRIT.t0=Date.now()-950;r=scene();assert(!lit(r),'glow gone after 0.9 s');asser
 for(const [th,rm] of [['gray',false],['shan',true]]){d.setTheme(th);RMO=rm;d.RM.P=[];d.qiCrit(5);r=scene();
   assert(!lit(r),th+(rm?' reduced':'')+': no glow');assert(!d.RM.P.some(p=>p.k===5),th+': no burst');}
 d.setTheme('shan');RMO=false;
-Math.random=R;console.log('critfx ok');
+Math.random=R;// 0.06.40 賽博的爆擊浮字用主題亮青，不和一般浮字（--good 薄荷綠）同色
+assert(/html\[data-theme=cyber\]\{[^}]*--act-b:#7af6ff[^}]*--good:#3dffa8/.test(html),'cyber crit is bright cyan, normal is mint');
+console.log('critfx ok');
