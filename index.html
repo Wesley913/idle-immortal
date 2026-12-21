@@ -197,6 +197,15 @@ html[data-theme=gray] .wallet b .u.seal,html[data-theme=gray] .combo,html[data-t
 .toast::before{content:'> ';color:var(--act)}
 .toast .tt{display:inline;animation:ttype .45s steps(12) both}@keyframes ttype{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 .dfx{font-weight:600}
+/* 0.06.18 終端元素清單（山水、賽博、灰階都一樣，只有這幾樣；世界層的圖不套）：
+   ① 數字一律等寬：.num、數值列、錢包、浮字、連擊、日誌時間（中文字落到內文字型，不變形）
+   ② 地點與狀態用提示符：頂部地點標籤、狀態列標題以「> 」開頭
+   ③ 狀態標籤加方括號：[疲憊]、[恍神]、[養神丹 3 分] 這類可點的狀態
+   ④ 數字跳動逐格（steps）：靈氣浮字、傷害浮字、連擊、里程碑都是一格一格跳，不平滑漸變（這版補上一般傷害浮字，其他早已是逐格） */
+.num,.stats b,.frow small,.btn>small.num{font-family:var(--mono),var(--font-b);letter-spacing:-.02em}
+.stl .tag{font-family:var(--mono),var(--font-b);letter-spacing:0}.stl .bk::before{content:'['}.stl .bk::after{content:']'}
+.stl small::before{content:'> ';color:var(--act);font-family:var(--mono)}
+.dfx:not(.crit){animation-timing-function:steps(9,end)}
 .dfx.crit{animation:dfxT 1.1s ease-out forwards}
 .dfx.crit em{letter-spacing:.05em;font-family:var(--mono);color:var(--warn)}html[data-theme=cyber] .dfx.crit em{color:var(--warn)}
 .dfx.crit em::before{content:'['}.dfx.crit em::after{content:']'}
@@ -442,8 +451,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.17';
+const VERSION='0.06.18';
 const PATCH_NOTES=[
+  ['0.06.18','2026-12-21',['終端元素補齊，山水、賽博、灰階三個主題都一樣：數字一律用等寬字（圖鑑、角色數值、各種計數、Tier、靈田塊數），中文照舊用內文字型','狀態列以「> 狀態」開頭，狀態標籤加上方括號，例如 [疲憊]、[養神丹 3 分]','一般傷害浮字改成一格一格跳，和靈氣浮字、暴擊字同一套終端節奏','古風的是天尊的世界，等寬的是你的螢幕；兩邊各管各的，終於講好了']],
   ['0.06.17','2026-12-21',['歷練場景的妖獸改用圖鑑同一張圖：同一隻怪在場景、戰鬥卡、圖鑑都是同一副長相','還沒收進圖鑑的妖獸在場景裡是黑影（和圖鑑灰掉的那格同一個輪廓），打倒收進圖鑑後就顯出真面目；首領、稀有首領顯色後加上圖鑑同款的金框、紫框，頭上照舊戴冠','稀有首領不再借用首領的黑影，有自己的樣子','妖獸終於不能再頂著一團黑影裝神祕了；被你打過一次，底細就全記在冊上']],
   ['0.06.16','2026-12-21',['玄命的備用立繪（手機不支援 WebGL 時才看得到的那張）換上和天尊同款的山水背景與八卦光環，不再站在一片素色漸層裡','兩位主角的備用立繪同尺寸、同構圖，切換主角時畫面一致','玄命總算也有光環了；至於他服不服這個光環，天道不保證']],
   ['0.06.15','2026-12-21',['道具說明視窗只畫一次：標題前的扁平分類圖示拿掉，只留下面那張水墨小圖','分工定下來：道具本身一律用水墨小圖（儲物戒、採集卡、說明視窗），分頁與按鈕才用扁平圖示','同一樣東西不再同時有兩副長相；天道終於承認，一棵靈草畫一次就夠了']],
@@ -3366,7 +3376,7 @@ function actCard(sk,a){
     return '<div class="card cc'+(run?' run':'')+'"><h3><button class="nm cn" data-a="md" data-i="'+mk+'" aria-expanded="false" title="'+a.n+'">'+a.n+'</button>'+(tn?'<span class="tag num ck">'+tn+'</span>':'')+'<button class="go'+(run?' on':hintA===a?' breathe':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button></h3>'
       +(ci.length?'<p class="ci">'+pic+ci.join('　')+'</p>':'')+('<p class="ch num"><span class="cr">R'+ml+'</span><span>'+hv+'</span></p>')+'</div>';
   }
-  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+(fold?' bg':'')+(CG[sk]?' wide':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span style="flex:1"></span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag">'+(LANG==='en'?tierTag(sk,a).replace('Tier ','T')+'R'+ml:tierTag(sk,a)+'Rank '+ml)+'</span><button class="go'+(run?' on':hintA===a?' breathe':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
+  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+(fold?' bg':'')+(CG[sk]?' wide':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span style="flex:1"></span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag num">'+(LANG==='en'?tierTag(sk,a).replace('Tier ','T')+'R'+ml:tierTag(sk,a)+'Rank '+ml)+'</span><button class="go'+(run?' on':hintA===a?' breathe':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
     +(med?'<p class="num'+(S.qi>=qiMax()?' full':'')+'"'+(S.qi>=qiMax()?' title="靈氣已滿，修行不再增加"':'')+'>'+bits.join('　')+extra+'</p>':'<p>'+pic+(bits.join('　')||'')+extra+'</p>'+(fold?inp:''))+(fold&&!open?'':(fold?'':inp)+'<p class="num">需要'+SK[sk].n+' Lv '+a.lv+'　'+meta+'</p>'+ql+gdl+mast)
     +(fold?'</div>':'<div class="push">'+(locked?'<small>需要 '+(a.lv>lv(sk)?SK[sk].n+' Lv '+a.lv:'')+(a.lv>lv(sk)&&sk==='meditate'&&a.id>S.realm?'、':'')+(sk==='meditate'&&a.id>S.realm?REALMS[a.id]:'')+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>');
@@ -3706,7 +3716,7 @@ function farmHtml(){
     const el=now-p.t,left=farmDur(p.i)-el,ok=left<=0;
     rows+='<div class="frow"><span>'+HERB[p.i]+'</span><div class="bar qi" style="flex:1"><i style="width:'+Math.min(100,el/farmDur(p.i)*100)+'%"></i></div>'+(ok?'<span class="tag hi">可收成</span>':'<small class="num">剩 '+fmtLeft(left)+'</small>')+'</div>';}
   const n=Math.min(free,Math.floor(hs/SEED));
-  return '<h3 class="grp" style="margin-top:12px">靈田　<span class="num" style="font-family:var(--font-b);font-size:13px;font-weight:400">'+ps.length+' / '+S.farm.n+' 塊</span></h3><div class="grid"><div class="card wide">'+rows
+  return '<h3 class="grp" style="margin-top:12px">靈田　<span class="num" style="font-family:var(--mono),var(--font-b);font-size:13px;font-weight:400">'+ps.length+' / '+S.farm.n+' 塊</span></h3><div class="grid"><div class="card wide">'+rows
     +'<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><select id="fsel" aria-label="要種的靈草" style="flex:1 1 100%;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--track);background:var(--surface);color:var(--ink)">'
     +HERB.map((h,i)=>lv('gather')<LV[i]?'':'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+h+'・持有 '+fmt(S.inv['h'+i]||0)+'・'+fmtLeft(farmDur(i))+'</option>').join('')+'</select>'
     +'<button class="btn" style="flex:1" data-a="plantAll" '+(n?'':off(free?HERB[sel]+'不足，每塊需 '+SEED+' 株':'靈田已滿'))+'>全部種下'+(n?'（'+n+'）':'')+'</button>'
@@ -3730,7 +3740,7 @@ function marketPanel(){mkCheck();
     nm=id=>'<button class="nm" data-a="info" data-i="'+id+'">'+iname(id)+'</button>',
     buy=(id,n,c,a)=>mrow(nm(id),KIND_NAME[ITEMS[id].k]+'・持有 '+fmt(S.inv[id]||0)+'・'+(n===null?'常備':n===0?'售罄':'剩 '+n),
       '<button class="btn pri"'+sm+' '+a+' '+(S.stones<c||n===0||!hasRoom(id)?off(n===0?'已售完':S.stones<c?'靈石差 '+fmt(c-S.stones):'儲物戒已滿'):'')+'>'+(n===0?'售罄':fmt(c)+' 靈石')+'</button>'),
-    cd='<span class="num" style="font-family:var(--font-b);font-size:13px;font-weight:400;color:var(--ink2);margin-left:8px">'+fmtLeft(left)+'後換'+'</span>';
+    cd='<span class="num" style="font-family:var(--mono),var(--font-b);font-size:13px;font-weight:400;color:var(--ink2);margin-left:8px">'+fmtLeft(left)+'後換'+'</span>';
   let h='<div class="head"><h2>'+icf('market')+'坊市</h2><span class="num">靈石 '+fmt(S.stones)+'</span></div><div class="grid">';
   h+='<div class="card wide"><h3><span>貨架'+cd.replace('後換','後換貨')+'</span><button class="btn"'+sm+' data-a="mkref" '+(S.stones<mkRef()?off('靈石差 '+fmt(mkRef()-S.stones)):'')+'>立即換貨　'+fmt(mkRef())+'</button></h3>'
     +(ITEMS[tc]?buy(tc,null,tcBuy(S.realm),'data-a="buytc"'):'')+S.mk.g.map((g,i)=>buy(g.i,g.n,mkPrice(g.i),'data-a="buy" data-i="'+i+'"')).join('')
@@ -4070,10 +4080,10 @@ const COND_HELP={q:['疲憊','氣力（氣）耗盡。','行動變慢 1/3。','�
   h:['生命偏低','生命低於上限的一半（輕傷 50%、重傷 25%、命危 10%）。','歷練中不會自己回血，生命歸零就重傷撤退。','從儲物戒服用回復丹藥；修行每次少量回復，神遊緩慢回復。']};
 const condInfo=k=>{const B=BUFF[k],c=B?[B.n,B.src||'服用'+B.pill+'。',B.fx||(B.heat?'歷練時每次探索，熱度額外 +'+B.heat+'（平常 +'+HEAT_STEP+'），更快遇到首領與稀有首領。':'修煉每完成一次，額外獲得 '+fmt(B.qi*qk())+' 靈氣（神識受損時沒有）。'),'還剩 '+fmtLeft(bLeft(k))+'，依現實時間倒數，離線時照樣倒數；'+(B.src?'再取用可延長：':'再服用可延長：')+B.add+'。']:COND_HELP[k];if(!c)return;
   $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>'+c[0]+'</h3><ul>'+(B?['來源','效果','剩餘']:['成因','效果','解除']).map((t,i)=>'<li><b>'+t+'</b>　'+c[i+1]+'</li>').join('')+'</ul><button class="btn pri" data-a="closeModal">知道了</button></div>';};
-const stLine=full=>{const warn=(t,k)=>'<button class="tag" data-a="cond" data-i="'+k+'" aria-label="'+t+'，查看說明" style="background:var(--warn-tint);color:var(--warn)">'+t+'</button>';
+const stLine=full=>{const warn=(t,k)=>'<button class="tag" data-a="cond" data-i="'+k+'" aria-label="'+t+'，查看說明" style="background:var(--warn-tint);color:var(--warn)"><span class="bk">'+t+'</span></button>';
   const on=COND.filter(([e])=>S.cond[e]).map(([e,n,d])=>warn(full?n+'：'+d:n,e));
   const hw=hpWarn();if(hw)on.unshift(warn(hw[1]+(full?' '+Math.ceil(S.hp/maxHp()*100)+'%':''),'h'));
-  for(const k in BUFF)if(bLeft(k))on.push('<button class="tag" data-a="cond" data-i="'+k+'" aria-label="'+BUFF[k].n+'，查看說明">'+BUFF[k].n+' '+fmtLeft(bLeft(k))+'</button>');
+  for(const k in BUFF)if(bLeft(k))on.push('<button class="tag" data-a="cond" data-i="'+k+'" aria-label="'+BUFF[k].n+'，查看說明"><span class="bk">'+BUFF[k].n+' '+fmtLeft(bLeft(k))+'</span></button>');
   const busy=S.act&&!(S.act.t==='skill'&&S.act.sk==='meditate');
   if(!S.cond.j&&busy&&distractP()>0)on.push(warn('分心 '+Math.round(distractP()*100)+'%','d'));
   return on.length?'<div class="stl">'+(full?'<small>狀態</small>':'')+on.join('')+'</div>':'';};// all well: no row

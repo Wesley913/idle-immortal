@@ -51,7 +51,7 @@ console.log('tanlang ok');
  go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===1&&!d.bLeft('wy'),'combat closed: kept');
  S.ul.combat=1;go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===0&&Math.abs(d.bLeft('wy')-300000)<50,'used anywhere once 歷練 is open: 5 min');
  S.sh.wk=1;go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===0&&Math.abs(d.bLeft('wy')-600000)<50,'second charge adds 5 min');
- go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});assert(Object.values(els).some(e=>/data-i="wy"[^>]*>武運昌隆 10 分/.test(e.innerHTML)),'shown in the 狀態 row');
+ go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});assert(Object.values(els).some(e=>/data-i="wy"[^>]*>(<span class="bk">)?武運昌隆 10 分/.test(e.innerHTML)),'shown in the 狀態 row');
  S.qi=1e9;S.hp=d.maxHp();S.cm=null;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};
  Math.random=()=>0.999;d.explore();assert(S.cm&&S.cm.e==='boss','boss at low heat '+(S.cm&&S.cm.e));
  S.cm=null;d.explore();assert(S.cm&&S.cm.e==='boss','still boss on the next 探索');
