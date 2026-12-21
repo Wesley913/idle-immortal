@@ -54,10 +54,9 @@ d.hunGo();assert(S.hun.on===0&&!S.act,'nothing can run: stop at once');
 assert(S.log[0].m.startsWith('三魂歸位：靈草 靈氣不足・引氣丹 ')&&S.log[0].c==='bad','diary says why: '+S.log[0].m);
 assert.strictEqual(d.stopWhy,'三魂歸位');
 // 只剩修煉（靈氣已滿）時不停，繼續修煉
-S.hun.ks=[MD,PL];S.qi=d.qiMax();d.hunGo();assert(S.hun.on&&key()===MD,'full Qi + nothing else: keep cultivating');
-run(60e3);assert(S.hun.on&&key()===MD,'stays');
+S.hun.ks=[MD,PL];S.qi=d.qiMax();d.hunGo();assert(S.hun.on===0&&!S.act,'full Qi + nothing else (0.06.64): 三魂歸位');
 // 下一魂：別格進不去就不換、不停
-d.hunSkip();assert(S.hun.on&&key()===MD);
+S.hun.ks=[MD,PL];S.qi=0;d.hunGo();assert(S.hun.on&&key()===MD);d.hunSkip();assert(S.hun.on&&key()===MD);
 
 // 最多三格，取消後順序往前補
 S.hun.on=0;S.hun.ks=[];d.hunPick(MD);d.hunPick(HB);d.hunPick(PL);d.hunPick('combat.0');assert.strictEqual(S.hun.ks.length,3,'three at most');
@@ -76,4 +75,14 @@ assert(!/data-a="hunGo"/.test(h)&&h.includes('要停就按行動列的停止'),'
 S.qi=0;d.hunGo();d.renderRun();h=els.run.innerHTML;
 assert(/<b class="hn">①<\/b>/.test(h)&&/data-a="hunSkip"[^>]*>下一魂<small>引氣丹<\/small>/.test(h),'run bar: slot number and Next Soul: '+h);
 d.mnOpen='rc';d.renderMenu();assert(!/data-a="hunGo"/.test(els.mnL.innerHTML),'0.06.59 no big stop button while running (the action bar has Stop)');
+
+// 勾的全是修煉（0.06.64，Wesley 2026-12-22）：靈氣滿就三魂歸位
+{d.stop();S.hun.ks=[MD];S.qi=0;S.log.length=0;d.hunGo();assert(S.hun.on&&key()===MD,'single 修煉 slot starts');
+ S.qi=d.qiMax()-1;run(60e3);assert(S.hun.on===0&&!S.act,'single 修煉 slot stops at full Qi');
+ assert(S.log.some(l=>/三魂歸位：.*靈氣已滿/.test(l.m))&&d.stopWhy==='三魂歸位','diary says 靈氣已滿');}
+{const xp0=S.xp.meditate,r0=S.realm;S.realm=2;S.xp.meditate=1e6;S.rc=['meditate.1',MD];S.hun.ks=[MD,'meditate.1'];S.qi=0;S.log.length=0;d.hunGo();assert(S.hun.on&&S.hun.ks.length===2,'two 修煉 slots start');
+ S.qi=d.qiMax()-1;run(60e3);assert(S.hun.on===0&&!S.act&&S.log.some(l=>/三魂歸位：.*靈氣已滿/.test(l.m)),'two 修煉 slots stop at full Qi');S.xp.meditate=xp0;S.realm=r0;}
+// 兩格修煉加一格別的：靈氣滿跳過另一格修煉，換到第三格
+{const xp0=S.xp.meditate,r0=S.realm;S.realm=2;S.xp.meditate=1e6;S.rc=['meditate.1',MD,HB];S.hun.ks=[MD,'meditate.1',HB];S.qi=0;d.hunGo();assert(S.hun.on&&key()===MD&&S.hun.ks.length===3);
+ S.qi=d.qiMax()-1;d.advance(5000);now+=5000;assert(S.hun.on&&key()===HB,'full Qi skips the other 修煉 slot: '+key());S.xp.meditate=xp0;S.realm=r0;d.stop();}
 Date.now=realNow;console.log('sanhun ok');
