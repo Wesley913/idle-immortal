@@ -23,5 +23,6 @@ assert.strictEqual((m.match(/class="hc on"/g)||[]).length,2,'the other two stay 
 const css=html.split('<style>')[1].split('</style>')[0];
 assert(/\.hc\.now\{[^}]*background:var\(--act\)/.test(css),'running slot is solid');
 assert(/\.hc\.on\{[^}]*background:var\(--card\)/.test(css),'queued slots are outline only');
+assert(/\.hc\.now small\{[^}]*color:var\(--on-act\)/.test(css),'0.06.59 the 輪到 label is light on the solid slot');
 assert(html.includes('"輪到":"Now"'),'English');
 console.log('hunnow ok');

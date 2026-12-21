@@ -1,6 +1,6 @@
 // 三魂輪轉（0.06.47，Wesley 2026-12-21；金丹期九層開放）：從最近的行動勾 1～3 個照順序輪流；耗靈氣的做到靈氣不夠、耗材料的做到材料用完就換；
 // 修煉做到靈氣滿才換；排在修煉前面的耗氣格補滿後先輪到它；整輪都進不去才三魂歸位並寫日記；換格不動最近的行動；
-// 自己點別的行動就暫停；按停止整個停；存檔帶得回來；介面有勾選鈕、開始鈕、行動列的格號與「下一魂」
+// 自己點別的行動就暫停；按停止整個停；存檔帶得回來；介面有勾選鈕、行動列的格號與「下一魂」
 const fs=require('fs'),assert=require('assert'),path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const js=html.split('<script>')[1].split('</script>')[0];
@@ -72,8 +72,8 @@ o.act=null;assert.strictEqual(d.normalize(o).hun.on,0,'no action: not cycling');
 S.hun={ks:[MD,PL],on:0,i:0,t:0};S.rc=[HB,MD];d.mnOpen='rc';d.renderMenu();let h=els.mnL.innerHTML;
 assert(/data-a="hunPick" data-i="meditate\.0"[^>]*>①</.test(h)&&/data-a="hunPick" data-i="gather\.0"[^>]*>＋</.test(h),'tick buttons');
 assert(/data-a="hunPick" data-i="craft\.0"/.test(h),'a ticked action not in recent still shows');
-assert(/data-a="hunGo"[^>]*>開始三魂輪轉</.test(h),'start button');
+assert(!/data-a="hunGo"/.test(h)&&h.includes('要停就按行動列的停止'),'0.06.59 no big start button; the hint says how to start and stop');
 S.qi=0;d.hunGo();d.renderRun();h=els.run.innerHTML;
 assert(/<b class="hn">①<\/b>/.test(h)&&/data-a="hunSkip"[^>]*>下一魂<small>引氣丹<\/small>/.test(h),'run bar: slot number and Next Soul: '+h);
-d.mnOpen='rc';d.renderMenu();assert(/data-a="hunGo"[^>]*>停止三魂輪轉</.test(els.mnL.innerHTML),'stop button while running');
+d.mnOpen='rc';d.renderMenu();assert(!/data-a="hunGo"/.test(els.mnL.innerHTML),'0.06.59 no big stop button while running (the action bar has Stop)');
 Date.now=realNow;console.log('sanhun ok');
