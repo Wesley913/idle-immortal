@@ -138,7 +138,14 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .tile .cx{zoom:.5625;margin:-6px auto -2px}.card p>.cx{zoom:.5;float:left;margin:0 14px 0 0}.fight .cx{zoom:.75;margin:0 auto 4px}.card p.zf>.cx{zoom:.625;margin:-6px 12px 0 0}
 .cx.pq1,.cx.pq2{position:relative}.cx.pq1::after,.cx.pq2::after{content:"";position:absolute;inset:-8px;background:url(img/pill-cloud.webp) 0 0/160px 80px no-repeat;animation:pqc 3.2s ease-in-out infinite alternate}.cx.pq2::after{inset:-16px;background:url(img/pill-ring.webp?v=2) 0 0/384px 192px no-repeat;animation:none}.cx.pq2.pr-b::after{background-position:-96px 0}.cx.pq2.pr-p::after{background-position:-192px 0}.cx.pq2.pr-r::after{background-position:-288px 0}html[data-theme=cyber] .cx.pq2::after{background-position-y:-96px}.cxt.off .cx::after{display:none}@keyframes pqc{from{transform:translate(-1.5px,.5px)}to{transform:translate(1.5px,-.5px)}}html[data-theme=gray] .cx::after{animation:none}@media(prefers-reduced-motion:reduce){.cx::after{animation:none}}
 .cx.boss{filter:drop-shadow(1px 0 #d99a1c) drop-shadow(-1px 0 #d99a1c) drop-shadow(0 1px #d99a1c) drop-shadow(0 -1px #d99a1c)}.cx.rare{filter:drop-shadow(1px 0 #9b4de0) drop-shadow(-1px 0 #9b4de0) drop-shadow(0 1px #9b4de0) drop-shadow(0 -1px #9b4de0)}
-html[data-theme=gray] .cx{filter:grayscale(1)}.cxt.off .cx,html[data-theme=gray] .cxt.off .cx{filter:brightness(0);opacity:.28}html[data-theme=cyber] .cxt.off .cx{filter:brightness(0) invert(1);opacity:.22}.cxt.off .cx.no,html[data-theme] .cxt.off .cx.no{filter:none;opacity:.6}
+html[data-theme=gray] .cx{filter:grayscale(1)}
+/* 0.06.50 灰階時丹藥看不出四種用途（Wesley 選「格子角落加一個字」）：只在灰階，丹藥小圖左上角加黑底白字 氣（加靈氣）／境（助突破或凝神）／魔（魔系）／血（回生命）；丹丸本身不加圖案 */
+html[data-theme=gray] .cx[data-pu]{position:relative}
+html[data-theme=gray] .cx[data-pu]::before{content:'';position:absolute;left:0;top:0;z-index:1;width:24px;height:24px;border-radius:8px;background:#000;color:#fff;font:700 17px/24px var(--font-b);text-align:center;filter:none}
+html[data-theme=gray] .cx[data-pu=g]::before{content:'氣'}html[data-theme=gray] .cx[data-pu=b]::before{content:'境'}html[data-theme=gray] .cx[data-pu=p]::before{content:'魔'}html[data-theme=gray] .cx[data-pu=r]::before{content:'血'}
+html[lang=en][data-theme=gray] .cx[data-pu=g]::before{content:'Q'}html[lang=en][data-theme=gray] .cx[data-pu=b]::before{content:'B'}html[lang=en][data-theme=gray] .cx[data-pu=p]::before{content:'D'}html[lang=en][data-theme=gray] .cx[data-pu=r]::before{content:'H'}
+.cxt.off .cx[data-pu]::before{display:none}
+.cxt.off .cx,html[data-theme=gray] .cxt.off .cx{filter:brightness(0);opacity:.28}html[data-theme=cyber] .cxt.off .cx{filter:brightness(0) invert(1);opacity:.22}.cxt.off .cx.no,html[data-theme] .cxt.off .cx.no{filter:none;opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--track);cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
 #toasts{position:fixed;right:max(12px,calc(50% - 228px));bottom:calc(134px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(360px,86vw);pointer-events:none}
 .toast{background:var(--ink);color:var(--card);padding:8px 14px;border-radius:999px;font-size:12.5px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.18);animation:tin .25s ease-out,tout .4s ease-in 3.1s forwards}
@@ -459,8 +466,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.49';
+const VERSION='0.06.50';
 const PATCH_NOTES=[
+  ['0.06.50','2026-12-21',['灰階主題下丹藥也分得出用途：儲物戒、圖鑑、道具說明的丹藥小圖左上角多一個小字，氣＝加靈氣、境＝助突破或凝神、魔＝魔系、血＝回生命','只有灰階主題才顯示，山水與賽博照舊用顏色分；丹丸本身不加圖案','丹師說：看不出顏色，總認得字吧']],
   ['0.06.49','2026-12-21',['首領材料不再像丹藥：炎蜥丹拿掉外圍的金色光環，改成帶熔岩裂紋的暗色岩核；蛟龍珠拿掉底下的白雲，改成包在水滴形光焰裡的寶珠','原本金環和極品丹的光環、白雲和上品丹的雲氣長得一樣，放在儲物戒裡容易看成丹藥','炎蜥王說：那是我的內丹，不是給你嗑的']],
   ['0.06.48','2026-12-21',['妖獸一律臉朝主角：狼王、血煞狼王、山魈、冰蛟龍、血煞冰蛟龍這五隻原本臉朝右，在歷練畫面用屁股撞人，現在左右翻過來','圖鑑、歷練區域卡、戰鬥中的小圖也一起翻，整排同一個方向；圖檔本身沒改','妖獸說：轉個身而已，打起來比較有誠意']],
   ['0.06.47','2026-12-21',['金丹期九層開放「三魂輪轉」：點底部的行動名稱打開最近的行動，點每列右邊的 ＋ 勾 1～3 個，照勾的順序 ①②③ 輪流做','耗靈氣的做到靈氣不夠、耗材料的做到材料用完就換下一個；修煉做到靈氣滿再換，被跳過的那格補滿靈氣後先輪到它；靈氣要夠做 10 次才會換進去','三格都做不了就停下（三魂歸位），修行日記寫明每格卡在哪；按停止整個停；點勾選中的行動會自動開始輪轉，點沒勾的就只做那件','一心三用，從此不必自己換手']],
@@ -4049,7 +4057,7 @@ const PILL_USE={p0:'g',p4:'g',p6:'g',zj:'g',p1:'b',p2:'b',pj:'b',dj:'b',p3:'p',p
 const CX_M=['l0','b4','t3','p0','w0','w7','a4','fi5','cf','junk0','cb','ld0','ld1','ld2','lj0','lj1','lj2','pj','dj','junk1','junk2','l1','l2','l3','l4','l5','l6','l7','l8','eg0','eg1','eg2','b0','b1','b2','b3','b5','b6','b7','b8','cfx','cola','yq','qx','ys','fi0','fi1','fi2','fi3','fi4','fi6','fi7','fi8','t0','t1','t2','t4','t5','t6','t7','t8','c0','c1','c2','c3','c4','c5','c6','c7','bg0','bg1','bg2','bg3','bg4','bg5','bg6','bg7','bg8','fd0','fd1','fd2','fd3','fd4','fd5','fd6','fd7','fd8','p1','p2','p3','p4','p5','p6','p7','p8','zj','va0','vb1','vb2','w1','w2','w3','w4','w5','w6','w8','a0','a1','a2','a3','a5','a6','a7','a8','va1','va2','va3','va4','va5','va6','va7','va8','vb0','vb3','vb4','vb5','vb6','vb7','vb8','f0','f1','f2','fb0','fb1','fb2','fb3','fb4','fb5','fb6','fb7','fb8','fr0','fr1','fr2','fr3','fr4','fr5','fr6','fr7','fr8','pt0','pt1','pt2'];
 const cxN=id=>{const k=id.replace(/q\d$/,''),m=/^(h|o|foe)(\d)$/.exec(k),i=CX_M.indexOf(k);return m?{h:0,o:9,foe:18}[m[1]]+ +m[2]:i<0?-1:27+i;};
 // 品質標記：上品是白色小雲（會晃）；極品 0.06.31 起改成靜態的水平光環，像土星環，後半圈被丹丸擋住、前半圈從丹丸前面過，用丹藥本身的顏色（pr-g/b/p/r），賽博主題取亮一階的那排
-const cxIc=(id,c)=>{const n=cxN(id),q=/^p\dq([12])$/.exec(id);return '<i class="cx '+(n<0?'no':c||(q?'pq'+q[1]+(q[1]==='2'?' pr-'+pillUse(id):''):''))+'" aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px'+(cxFlip(id)?';transform:scaleX(-1)':'')+'"')+'></i>';};
+const cxIc=(id,c)=>{const n=cxN(id),q=/^p\dq([12])$/.exec(id);return '<i class="cx '+(n<0?'no':c||(q?'pq'+q[1]+(q[1]==='2'?' pr-'+pillUse(id):''):''))+'"'+(n>=0&&pillUse(id)?' data-pu="'+pillUse(id)+'"':'')+' aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px'+(cxFlip(id)?';transform:scaleX(-1)':'')+'"')+'></i>';};
 const FOE_CX={mob:'foe',boss:'fb',rare:'fr'};
 // 0.06.48 妖獸一律臉朝主角（主角在左、妖獸在右，Wesley 回報有的用屁股撞人）：codex.webp 裡臉朝右的這幾格，畫的時候左右翻，圖檔不動。
 // 逐格看過：後山野林 狼王、血煞狼王，幽暗山谷 山魈（臉偏右），玄冰淵 冰蛟龍、血煞冰蛟龍。新圖若臉朝右，加進來就好
