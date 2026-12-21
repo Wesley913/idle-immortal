@@ -19,10 +19,10 @@ S.yq=0;S.inv.p0q1=1;S.inv.p0q2=1;go({a:'eat',i:'p0q1'});const t1=S.yq-Date.now()
 assert(t1>9.9*60000&&t1<=10*60000&&t2>39.9*60000&&t2<=40*60000,'quality time '+t1+' '+t2);
 // 築基丹 (Tier 2): +60 生命 and +60 靈氣 at once, even at full 生命
 S.inv.p1=1;S.hp=d.maxHp();S.qi=0;S.realm=8;go({a:'eat',i:'p1'});assert(!S.inv.p1&&S.qi===Math.round(60*d.QK[8]*d.shenMul()),'zj qi '+S.qi);S.realm=0;
-// 還靈丹: its own 10 min timer, +40 per 修煉, works together with 引氣
+// 還靈丹: its own 5 min timer, +90 per 修煉 (0.06.46, was 40), works together with 引氣
 S.yq=0;S.hq=0;S.inv.zj=1;go({a:'eat',i:'zj'});assert(S.hq>Date.now()+4.9*60000&&S.hq<Date.now()+5.1*60000,'hq time (0.06.25: 5 min)');
-{const v=run();assert(v===base+Math.round(40*d.shenMul()),'hq bonus '+v);}
-S.inv.p0=1;go({a:'eat',i:'p0'});{const v=run();assert(v===base+Math.round(40*d.shenMul())+Math.round(20*d.shenMul()),'both '+v);}
+{const v=run();assert(v===base+Math.round(90*d.shenMul()),'hq bonus '+v);}
+S.inv.p0=1;go({a:'eat',i:'p0'});{const v=run();assert(v===base+Math.round(90*d.shenMul())+Math.round(20*d.shenMul()),'both '+v);}
 go({tab:'char'});assert($('active').innerHTML.includes('還靈 ')&&$('active').innerHTML.includes('引氣 '),'both tags');
 S.yq=0;S.hq=0;
 Math.random=R;console.log('yinqi ok');
