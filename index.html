@@ -134,7 +134,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
 /* 圖鑑小圖：img/codex.webp，9 欄、每格 64；沒收集到的只露剪影 */
 .cxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 4px;margin-top:8px}.cxs.m{grid-template-columns:repeat(3,1fr)}.cxt{text-align:center;font-size:12.5px;cursor:pointer}.cxt.off{color:var(--ink2);cursor:default}
-.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=100) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
+.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=101) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
 .tile .cx{zoom:.5625;margin:-6px auto -2px}.card p>.cx{zoom:.5;float:left;margin:0 14px 0 0}.fight .cx{zoom:.75;margin:0 auto 4px}.card p.zf>.cx{zoom:.625;margin:-6px 12px 0 0}
 .cx.pq1,.cx.pq2{position:relative}.cx.pq1::after,.cx.pq2::after{content:"";position:absolute;inset:-8px;background:url(img/pill-cloud.webp) 0 0/160px 80px no-repeat;animation:pqc 3.2s ease-in-out infinite alternate}.cx.pq2::after{background-position:-80px 0}.cxt.off .cx::after{display:none}@keyframes pqc{from{transform:translate(-1.5px,.5px)}to{transform:translate(1.5px,-.5px)}}html[data-theme=gray] .cx::after{animation:none}@media(prefers-reduced-motion:reduce){.cx::after{animation:none}}
 .cx.boss{filter:drop-shadow(1px 0 #d99a1c) drop-shadow(-1px 0 #d99a1c) drop-shadow(0 1px #d99a1c) drop-shadow(0 -1px #d99a1c)}.cx.rare{filter:drop-shadow(1px 0 #9b4de0) drop-shadow(-1px 0 #9b4de0) drop-shadow(0 1px #9b4de0) drop-shadow(0 -1px #9b4de0)}
@@ -454,8 +454,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.26';
+const VERSION='0.06.27';
 const PATCH_NOTES=[
+  ['0.06.27','2026-12-21',['同色丹藥的深淺反過來：階級低的是深色、霧霧的，階級高的顏色明亮、更通透，丸底的光更大','綠色由深到亮是引氣丹、還靈丹、培元丹、造化丹；藍色是築基丹、凝神丹、破境丹、渡厄丹；紫色是魔血丹、魔氣丹；紅色是紫雷丹、混沌丹','灰階主題下一樣看得出深淺','丹師改口：越通透，火候越到家']],
   ['0.06.26','2026-12-21',['丹丸裡的小圖案拿掉，只留顏色和玻璃光','同一種顏色改用深淺分辨：階級低的淺、階級高的深。綠色由淺到深是引氣丹、還靈丹、培元丹、造化丹；藍色是築基丹、凝神丹、破境丹、渡厄丹；紫色是魔血丹、魔氣丹；紅色是紫雷丹、混沌丹','灰階主題下一樣看得出深淺','丹師說：顏色越深，越不能一口吞']],
   ['0.06.25','2026-12-21',['有持續時間的丹藥統一成一般 5 分鐘、上品 10 分鐘、極品 30 分鐘，每顆照樣可疊加','造化丹、培元丹：原本 3／6／18 分鐘，變長成 5／10／30 分鐘','凝神丹：原本 15／30／90 分鐘，縮短成 5／10／30 分鐘','還靈丹（沒有上品、極品）：原本每顆 10 分鐘，改成 5 分鐘','引氣丹、魔血丹、魔氣丹本來就是 5／10／30 分鐘，不變；已經在身上的狀態剩餘時間不受影響','丹師終於買了同一款沙漏']],
   ['0.06.24','2026-12-21',['丹藥照用途換成四種顏色，看顏色就知道這顆是做什麼的：綠色加靈氣（引氣丹、培元丹、造化丹、還靈丹）、藍色助突破與凝神（築基丹、凝神丹、破境丹、渡厄丹）、紫色魔系（魔血丹、魔氣丹）、紅色回生命（紫雷丹、混沌丹）','十二顆丹藥都換成同一種圓形丹丸，帶玻璃透光感，丸中各有一個小圖案分辨；還靈丹不再附瓶子、渡厄丹不再有龍、造化丹不再冒火焰','儲物戒格子的底色跟著丹藥顏色走；灰階主題照舊全灰','紫雷丹是紅色的，因為它回生命；名字裡的紫留給雷']],
@@ -3932,7 +3933,7 @@ function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]
   if(P.cur==null&&!P.h&&!eggs.length)h+='<p class="wide" style="color:var(--ink2);font-size:12.5px">仙緣中可能遇到靈獸蛋，坊市偶爾也會賣。</p>';
   return h+'</div>';}
 // 圖鑑小圖：格子順序和 ~/projects/cf-art/pack.py 一致；品質版（q1、q2）共用同一張；-1 = 還沒有圖（h4 靈芝待重畫）
-// 0.06.24 丹藥照用途分色（Wesley 選「照用途分色」）：g 綠＝加靈氣、b 藍＝助突破或凝神、p 紫＝魔系、r 紅＝回生命；圖在 codex.webp 同一格，儲物戒格子底色跟著走；0.06.26 拿掉丸中圖案，同色依階級由淺到深
+// 0.06.24 丹藥照用途分色（Wesley 選「照用途分色」）：g 綠＝加靈氣、b 藍＝助突破或凝神、p 紫＝魔系、r 紅＝回生命；圖在 codex.webp 同一格，儲物戒格子底色跟著走；0.06.26 拿掉丸中圖案；0.06.27 同色階級低的深、階級高的明亮通透（Wesley）
 const PILL_USE={p0:'g',p4:'g',p6:'g',zj:'g',p1:'b',p2:'b',pj:'b',dj:'b',p3:'p',p5:'p',p7:'r',p8:'r'},pillUse=id=>PILL_USE[id.replace(/q\d$/,'')]||'';
 const CX_M=['l0','b4','t3','p0','w0','w7','a4','fi5','cf','junk0','cb','ld0','ld1','ld2','lj0','lj1','lj2','pj','dj','junk1','junk2','l1','l2','l3','l4','l5','l6','l7','l8','eg0','eg1','eg2','b0','b1','b2','b3','b5','b6','b7','b8','cfx','cola','yq','qx','ys','fi0','fi1','fi2','fi3','fi4','fi6','fi7','fi8','t0','t1','t2','t4','t5','t6','t7','t8','c0','c1','c2','c3','c4','c5','c6','c7','bg0','bg1','bg2','bg3','bg4','bg5','bg6','bg7','bg8','fd0','fd1','fd2','fd3','fd4','fd5','fd6','fd7','fd8','p1','p2','p3','p4','p5','p6','p7','p8','zj','va0','vb1','vb2','w1','w2','w3','w4','w5','w6','w8','a0','a1','a2','a3','a5','a6','a7','a8','va1','va2','va3','va4','va5','va6','va7','va8','vb0','vb3','vb4','vb5','vb6','vb7','vb8','f0','f1','f2','fb0','fb1','fb2','fb3','fb4','fb5','fb6','fb7','fb8','fr0','fr1','fr2','fr3','fr4','fr5','fr6','fr7','fr8','pt0','pt1','pt2'];
 const cxN=id=>{const k=id.replace(/q\d$/,''),m=/^(h|o|foe)(\d)$/.exec(k),i=CX_M.indexOf(k);return m?{h:0,o:9,foe:18}[m[1]]+ +m[2]:i<0?-1:27+i;};
