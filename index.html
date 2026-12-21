@@ -283,7 +283,7 @@ button,[data-a]{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .grpT{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border:0;border-radius:12px;background:var(--tint);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.grpT .ic{width:20px;height:20px;margin:0;color:var(--act)}.grpT small{margin-left:auto;color:var(--ink2);font-size:12.5px}.grpT .ar{width:8px;height:8px;border:solid var(--ink2);border-width:2px 0 0 2px;transform:translateY(2px) rotate(45deg)}
 .nb.lk{opacity:.45}
 @media(prefers-reduced-motion:reduce){#mn,.mr .ar{transition:none}}html[data-theme=gray] #mn,html[data-theme=gray] .mr .ar{transition:none}html[data-theme=gray] #mnL .mr.no small{color:var(--ink2)}
-.nb{position:relative}.qb .ndot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--warn)}.nb .ndot{position:absolute;top:4px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.nb{position:relative}.qb .ndot{position:absolute;top:-2px;right:0;z-index:2;width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--surface)}/* 0.06.53 和數字標記同一個角（右上角外側），外圍一圈底色 */.nb .ndot{position:absolute;top:4px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--warn)}
 .nb{flex:1;min-width:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;min-height:52px}
 .nb .ic{margin:0;width:30px;height:30px}.nb.on{background:var(--act);color:var(--on-act)}
 .ic{width:18px;height:18px;fill:currentColor;vertical-align:-3px;margin-right:6px;flex:none}
@@ -466,8 +466,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.52';
+const VERSION='0.06.53';
 const PATCH_NOTES=[
+  ['0.06.53','2026-12-21',['上方五顆按鈕的新功能小紅點，移到按鈕右上角外側，和「靈田可收成」這類數字標記在同一個角','紅點外圍加一圈底色，疊在按鈕邊上也看得清楚；顏色和亮起、熄滅的規則都不變','紅點說：終於站到該站的位置了']],
   ['0.06.52','2026-12-21',['回氣丹、養神丹的小圖改成和其他丹藥同樣的圓丸輪廓與粗描邊，原本像沒畫完的淡色平圓片','做成霧面、不加琉璃亮光與底光，一眼看得出是日常補氣補神的藥丸，和四色仙丹分得開','丹師說：便宜的藥就該長得樸素一點']],
   ['0.06.51','2026-12-21',['圖鑑裡的尋寶靈鼠、碧水靈龜、青羽靈鶴換回原本的顏色，和洞府裡實際養的靈寵同一張圖：靈鼠是橘棕色，不再是灰白','只換圖鑑的小圖，靈寵本身與洞府橫幅不變','靈鼠說：總算把我的毛色還給我了']],
   ['0.06.50','2026-12-21',['灰階主題下丹藥也分得出用途：儲物戒、圖鑑、道具說明的丹藥小圖左上角多一個小字，氣＝加靈氣、境＝助突破或凝神、魔＝魔系、血＝回生命','只有灰階主題才顯示，山水與賽博照舊用顏色分；丹丸本身不加圖案','丹師說：看不出顏色，總認得字吧']],
