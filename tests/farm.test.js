@@ -54,3 +54,5 @@ S.inv={h0:1};S.farm.p=[{i:1,t:Date.now()-11*60e3}];S.xp.gather=1e9;els.fsel={val
 // nothing ripe: no replant
 S.inv={h0:30};S.farm.p=[{i:0,t:Date.now()}];go({a:'harvestAll'});assert(S.farm.p.length===1&&S.inv.h0===30,'nothing ripe → no replant');
 console.log('farm ok');
+// 0.06.61 the button reads 採收＆播種 (always, even with too few seeds to replant); English Harvest & Replant
+{const h=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');require('assert')(h.includes("'>採收＆播種'+(ready?")&&!h.includes("'>全部收成'")&&h.includes('"採收＆播種":"Harvest & Replant"'),'harvest button renamed');}
