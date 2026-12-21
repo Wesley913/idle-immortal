@@ -18,9 +18,9 @@ assert.strictEqual(FEV.r,'sk');assert.strictEqual(FEV.n,n+1);assert.strictEqual(
 seq([.99,0,.99,.99,0]);d.complete('gather',a);Math.random=R;assert.strictEqual(FEV.r,'snag');assert.strictEqual(FEV.k,0);
 // 上鉤：FEV 記成魚和階數
 seq([0,.99]);d.complete('gather',a);Math.random=R;assert.strictEqual(FEV.r,'fish');assert.strictEqual(FEV.k,0);
-// 機率大約：100000 竿裡約 97% 沒上鉤，其中約一成撈到垃圾
-let jk=0,fi=0;S.inv={};for(let i=0;i<20000;i++){const b=FEV.n;d.complete('gather',a);if(FEV.r==='junk')jk++;if(FEV.r==='fish')fi++;for(const [id] of d.JUNK)delete S.inv[id];}
-assert(fi>300&&fi<900,'fish '+fi);assert(jk>1200&&jk<2400,'junk '+jk);
+// 機率大約：Rank 1 時約 90% 沒上鉤（v0.06.14 起上鉤率隨 Rank 提高，這裡固定在 Rank 1），其中約一成撈到垃圾
+let jk=0,fi=0;S.inv={};for(let i=0;i<20000;i++){S.mx.gather[a.id]=0;d.complete('gather',a);if(FEV.r==='junk')jk++;if(FEV.r==='fish')fi++;for(const [id] of d.JUNK)delete S.inv[id];}
+assert(fi>1700&&fi<2300,'fish '+fi);assert(jk>1200&&jk<2000,'junk '+jk);
 // 賣：坊市收 1 靈石
 S.inv={junk0:2};S.stones=0;d.sell('junk0',1);assert.strictEqual(S.stones,1,'sold '+S.stones);assert.strictEqual(S.inv.junk0,1);
 console.log('junk ok');

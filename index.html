@@ -442,8 +442,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.13';
+const VERSION='0.06.14';
 const PATCH_NOTES=[
+  ['0.06.14','2026-12-21',['釣魚上鉤率改成越釣越順手：每種魚 Rank 1 時 10%，每升一級 Rank 多 0.2%，最高 30%（原本固定 3%，平均三十幾竿才一條）','沒上鉤時的咖啡豆、肥宅快樂水、勾到靈草礦材、破草鞋這些照舊，機率不變','湖裡的魚沒變笨，是你終於學會拿竿了']],
   ['0.06.13','2026-12-21',['靈寵幫工改練能做的招式裡境界最高的那一個：突破後自動換上新招式，不再死守練熟的舊功夫；靈寵也懂得與時俱進了','採集有指定目標時照舊做指定的那一樣；精通經驗照舊給 Rank 最低的招式','採集目標的「Rank 最高的」改叫「境界最高的」']],
   ['0.06.12','2026-12-21',['設定頁「繼承神通」按鈕直接寫會帶走幾道，例如「繼承神通（帶走 0 道）」','大乘期前按繼承、這一世新醒的神通會散掉時，先跳確認：寫明哪幾道散去、帶走哪幾道、離大乘期還差幾次突破；確定了才重新開始','開場頁的重新開始提示也改正：前世帶來的神通照樣帶走，不再一律寫成全部散去','規則不變：修到大乘期再轉世才帶得走。天道沒變寬，只是終於肯把話說清楚']],
   ['0.06.11','2026-12-21',['魔域邊境的歐式城堡拆了，換成崩塌的城牆、殘破城樓和斷裂牌樓，門口兩隻石獅子還在站崗','天外戰場的希臘石柱撤走，換成殘破的天門與華表；天庭終於想起自己不是奧林帕斯山']],
@@ -1325,7 +1326,9 @@ const EN=[['q','氣'],['j','精'],['s','神']], EN_MAX=100, TIRED=1.5;
 const EN_COST={vit:{q:.12},gather:{q:.12},forge:{q:.12,s:.025},alch:{q:.12,s:.025},combat:{q:.25}};
 const FOCUS_MS=10*60000, SHEN_P=0.2;
 // energy is charged per action kind: 煉製 pills cost like old 煉丹, gear like old 煉器
-const BITE_P=0.03, SNAG_P=0.1, isFish=a=>!!a.out&&a.out.startsWith('fi');
+// 上鉤率隨該魚的精通 Rank 提高：Rank 1 為 10%，每升一級 +0.2%，最高 30%
+const BITE_P=0.1, BITE_RK=0.002, BITE_MAX=0.3, SNAG_P=0.1, isFish=a=>!!a.out&&a.out.startsWith('fi');
+const biteP=a=>Math.min(BITE_MAX,BITE_P+BITE_RK*(mLv('gather',a.id)-1));
 const ek=(sk,a)=>sk==='craft'?(a.id>=200?'forge':'alch'):sk;
 // 狀態: a bar hitting 0 starts a condition; it lifts once the bar is back to COND_END
 const COND=[['q','疲憊','行動變慢 1/3'],['j','恍神','每次行動都分心'],['s','神識受損','修行無法獲得靈氣']], COND_END=20;
@@ -1477,7 +1480,7 @@ function complete(sk,a){
   if(isTb(sk,a)&&tbbLeft(a.id)<=0)return '藥浴已結束';
   // 釣魚 never costs 精; casts quietly restore it (and 神): a little on an empty cast, a lot on a catch (not shown to the player on purpose)
   if(isFish(a)&&S.hurt&&!hlLearned(0)&&Math.random()<QD_P){(S.hl||(S.hl={}))[0]=1;L('【新功能】魚線一沉，釣起一方青色古印——青帝印！修行・治療領悟「青帝印」','unlock');}
-  if(isFish(a)&&Math.random()>=BITE_P){
+  if(isFish(a)&&Math.random()>=biteP(a)){
     // every cast trains the action's mastery (Rank) and gives at least 1 採集 xp (addXp floors at 1); full xp and fish need a bite
     mxAdd(sk,a.id,xpN(a.xp));addXp(sk,0);
     // an empty cast sometimes snags a same-tier herb or ore instead; that costs 氣 and 靈氣 like a catch but only the 1 採集 xp
@@ -4495,7 +4498,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={WJ,WJZ,WJ_M,zoneAt,zLoss,rtSt,rtScore,rtEnd,hallList,hallAdd,mnList,rcGet,defense,setH,rmBase,dfProps,dfSwords,DFP,DFP_AT,bakPush,bakList,save,VERSION,HEROES,HERO,HOF,rmImg,normalize,gHeroSet,hlFloat,get hlFx(){return hlFx},set hlFx(v){hlFx=v},get hlFxC(){return hlFxC},set hlFxT(v){hlFxT=v},tbDim,actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,dmgFx,cbHtml,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,set dmgSeen(v){dmgSeen=v},get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
+if(window.__TEST){window.__dbg={biteP,WJ,WJZ,WJ_M,zoneAt,zLoss,rtSt,rtScore,rtEnd,hallList,hallAdd,mnList,rcGet,defense,setH,rmBase,dfProps,dfSwords,DFP,DFP_AT,bakPush,bakList,save,VERSION,HEROES,HERO,HOF,rmImg,normalize,gHeroSet,hlFloat,get hlFx(){return hlFx},set hlFx(v){hlFx=v},get hlFxC(){return hlFxC},set hlFxT(v){hlFxT=v},tbDim,actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,dmgFx,cbHtml,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,set dmgSeen(v){dmgSeen=v},get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 })();

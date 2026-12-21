@@ -19,8 +19,8 @@ console.log('craft ok');
 {const g=d.SK.gather.acts.filter(a=>a.grp==='釣魚'),c=d.SK.craft.acts.filter(a=>a.grp==='烹飪'&&!a.rcp);assert(g.length===9&&c.length===9&&c[0].inp.fi0===1&&c[0].inp.h0===2&&c[0].out==='fd0','fish/cook acts');
  const R=Math.random;d.S.inv={};d.S.xp.gather=0;d.S.qi=1e6;d.S.layer=10;d.S.en={j:50,q:50,s:50};go({a:'start',sk:'gather',id:'200'});// layer 10: no auto 升層 eating qi
  Math.random=()=>0.5;d.advance(3700);assert(!d.S.inv.fi0&&d.S.xp.gather===1&&d.S.en.s===50&&d.S.qi===1e6,'miss costs nothing '+JSON.stringify([d.S.inv,d.S.xp.gather,d.S.en,d.S.qi]));
- Math.random=()=>0.1;d.advance(3700);assert(!d.S.inv.fi0&&d.S.en.s>50&&d.S.en.j>50,'miss may restore 神 and 精');
- Math.random=()=>0.05;{const j=d.S.en.j,x=d.S.xp.gather;d.advance(3700);assert(d.S.inv.h0===1&&!d.S.inv.fi0&&d.S.en.j===j&&d.S.xp.gather===x+1,'snag: same-tier herb, no 精 cost, 1 xp');}
+ {const q=[0.5];Math.random=()=>q.length?q.shift():0.1;}d.advance(3700);// first roll misses the bite (10%+ since v0.06.14)assert(!d.S.inv.fi0&&d.S.en.s>50&&d.S.en.j>50,'miss may restore 神 and 精');
+ {const q=[0.5];Math.random=()=>q.length?q.shift():0.05;}{const j=d.S.en.j,x=d.S.xp.gather;d.advance(3700);assert(d.S.inv.h0===1&&!d.S.inv.fi0&&d.S.en.j===j&&d.S.xp.gather===x+1,'snag: same-tier herb, no 精 cost, 1 xp');}
  Math.random=()=>0.01;const j=d.S.en.j;d.advance(3700);Math.random=R;assert(d.S.inv.fi0>=1&&d.S.en.j>=j+4&&d.S.xp.gather>0,'bite: fish, big 精 restore, xp');go({a:'stop'});
  d.S.inv={fi0:1,h0:2};d.S.qi=1e6;go({a:'start',sk:'craft',id:'600'});d.advance(3500);assert(d.S.inv.fd0>=1&&!d.S.inv.fi0&&!d.S.inv.h0,'cooked');go({a:'stop'});}
 // 養殖: colony grows by one per tend and the harvest grows with it
@@ -35,7 +35,7 @@ console.log('craft ok');
  go({a:'sub',sk:'meditate',g:'奇功'});assert(els.panel.innerHTML.includes('尚未領悟任何奇功'),'奇功 not learned yet');go({a:'sub',sk:'meditate',g:'修煉'});}
 // 咖啡: a missed cast may hook a bean; the 坊市 recipe (needs a bean) unlocks 煮咖啡; a cup restores 3 精, drinkable back to back
 {const R=Math.random;d.S.ul.market=true;d.S.rcp={};d.S.inv={};d.S.qi=1e6;go({a:'start',sk:'gather',id:'200'});Math.random=()=>0.01;
- // 0.01: below bite (0.03) would catch a fish, so use a miss roll then a coffee roll
+ // 0.01: below the bite chance (10%+) would catch a fish, so use a miss roll then a coffee roll
  {const q=[0.5,0.5,0.005];Math.random=()=>q.length?q.shift():0.5;d.advance(3700);}Math.random=R;go({a:'stop'});assert(d.S.inv.cb===1,'bean '+JSON.stringify(d.S.inv));
  go({tab:'craft'});go({a:'sub',sk:'craft',g:'烹飪'});assert(!els.panel.innerHTML.includes('煮咖啡'),'hidden before recipe');
  d.S.stones=1000;go({tab:'market'});assert(els.panel.innerHTML.includes('食譜：咖啡'),'recipe on sale');go({a:'buyrcp'});assert(d.S.rcp.coffee&&d.S.stones===0,'bought');
