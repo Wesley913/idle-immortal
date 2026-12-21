@@ -13,10 +13,10 @@ go({a:'plant',i:'0'});assert(S.farm.p.length===1,'not enough seeds');
 S.inv.h1=10;go({a:'plant',i:'1'});assert(S.farm.p.length===1,'tier1 locked by gather lv');
 // not ready -> harvest does nothing
 go({a:'harvest',k:'0'});assert(S.farm.p.length===1);
-go({tab:'home'});assert(els.panel.innerHTML.includes('剩 10 分')&&els.panel.innerHTML.includes('靈田'));
+go({tab:'home'});assert(els.panel.innerHTML.includes('剩 5 分')&&els.panel.innerHTML.includes('靈田'));
 // grow: move planting time back 11 min
 S.farm.p[0].t-=11*60e3;go({tab:'home'});assert(els.panel.innerHTML.includes('可收成'));assert(els.active.innerHTML.includes('靈田可收成 1'),'tab badge');
-const xp0=S.xp.gather;go({a:'harvest',k:'0'});assert(S.farm.p.length===0&&S.inv.h0>=12&&S.inv.h0<=16&&S.xp.gather>xp0,'harvest');
+const xp0=S.xp.gather;go({a:'harvest',k:'0'});assert(S.farm.p.length===0&&S.inv.h0>=2+45&&S.inv.h0<=2+55&&S.xp.gather>xp0,'harvest');
 // ring full blocks harvest of a new type
 S.inv={h0:3};go({a:'plant',i:'0'});S.farm.p[0].t-=11*60e3;
 S.inv={};['o0','o1','o2','o3','o4','o5','l0','l1','l2','l3','l4','l5','a1','a2','a3','a4'].forEach(k=>S.inv[k]=1);
@@ -34,4 +34,9 @@ S.farm.p=[];S.inv={h0:10};go({tab:'home'});assert(els.panel.innerHTML.includes('
 els.fsel={value:'0'};go({a:'plantAll'});assert(S.farm.p.length===3&&S.inv.h0===1&&S.farm.sel===0&&S.log[0].m.includes('種下靈草'.slice(0,2))&&S.log[0].m.includes('3 塊'),'plant all '+S.log[0].m);
 go({tab:'home'});assert(els.panel.innerHTML.includes('全部種下')&&els.panel.innerHTML.includes('剩 '),'rows');
 S.farm.p[0].t-=11*60e3;S.farm.p[1].t-=11*60e3;go({a:'harvestAll'});assert(S.farm.p.length===1,'ripe only '+S.farm.p.length);
+// 0.06.32: grow times halved, yield ≈ half of manual gathering over that time (±10%), 洞府擴建 adds 10% per level
+assert.deepStrictEqual([0,1,2,3,4,5,6,7,8].map(i=>d.farmBase(i)),[50,100,129,171,225,300,360,491,600],'base yield per tier');
+S.dt=0;S.inv={};S.farm.p=[{i:8,t:Date.now()-121*60e3}];go({a:'harvest',k:'0'});assert(S.inv.h8>=540&&S.inv.h8<=660,'top tier '+S.inv.h8);
+S.dt=2;S.inv={};S.farm.p=[{i:0,t:Date.now()-6*60e3}];go({a:'harvest',k:'0'});assert(S.inv.h0>=54&&S.inv.h0<=66,'dt bonus '+S.inv.h0);S.dt=0;
+go({tab:'home'});assert(els.panel.innerHTML.includes('收成約 50'),'select shows yield');
 console.log('farm ok');
