@@ -457,8 +457,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.28';
+const VERSION='0.06.29';
 const PATCH_NOTES=[
+  ['0.06.29','2026-12-21',['爆擊時角色身上的紫紅光圈拿掉，改成身上原本的藍綠靈氣一下子變亮、偏白：身後兩層光暈和腳下光圈都亮起來，不到 1 秒淡回原樣','跟著多噴的光點也從紫紅改成亮白、淡青色，照樣直直往上飄','錢包旁的靈氣浮字不變：爆擊時照樣放大、紫紅、抖一下並標「×5」','灰階與減少動態照舊只有浮字','紫色留給丹藥，靈氣還是自己的顏色好看']],
   ['0.06.28','2026-12-21',['魔血丹、魔氣丹爆擊時加上特效：這一輪靈氣的「+數字」放大、變成紫紅色並抖一下，旁邊標「×5」','修行畫面裡，天尊或玄命周圍閃一圈紫紅色光，往上飄的靈氣光點這一輪多噴一批，另有紫紅色光點一起往上飄，不到 1 秒就散','灰階主題與減少動態設定下只有數字放大和「×5」，不閃光也不抖；灰階不上色','只改畫面，爆擊機率與倍數照舊；離線結算的爆擊不播特效','爆擊那一下，洞府的燈籠好像也亮了一點']],
   ['0.06.27','2026-12-21',['同色丹藥的深淺反過來：階級低的是深色、霧霧的，階級高的顏色明亮、更通透，丸底的光更大','綠色由深到亮是引氣丹、還靈丹、培元丹、造化丹；藍色是築基丹、凝神丹、破境丹、渡厄丹；紫色是魔血丹、魔氣丹；紅色是紫雷丹、混沌丹','灰階主題下一樣看得出深淺','丹師改口：越通透，火候越到家']],
   ['0.06.26','2026-12-21',['丹丸裡的小圖案拿掉，只留顏色和玻璃光','同一種顏色改用深淺分辨：階級低的淺、階級高的深。綠色由淺到深是引氣丹、還靈丹、培元丹、造化丹；藍色是築基丹、凝神丹、破境丹、渡厄丹；紫色是魔血丹、魔氣丹；紅色是紫雷丹、混沌丹','灰階主題下一樣看得出深淺','丹師說：顏色越深，越不能一口吞']],
@@ -1426,7 +1427,7 @@ const qiMax=()=>Math.round(BCOST[S.realm]*(0.1+0.03*S.layer)*shenMul()*(1+gdV(2)
 function addQi(n,flat){n=Math.round(flat?n:n*shenMul());const g=Math.max(0,Math.min(n,qiMax()-S.qi));S.qi+=g;if(T)T.qi+=g;else if(g>0)qiFx+=g;}
 // 靈氣入帳的「+數字」：累積到下次畫面更新、最多每 0.5 秒飄一個；畫在 body 上的獨立一層，錢包重畫不會洗掉；灰階與減少動態時不動
 let qiFx=0,qiFxT=0;
-// 0.06.28 魔血／魔氣爆擊的特效：這一輪靈氣浮字放大、紫紅、抖一下並標「×5」；修行畫面裡主角周圍閃一圈紫紅光、往上飄的光點多噴一批（不到 1 秒）。灰階與減少動態只留浮字放大（灰階不上色）；離線結算不播
+// 0.06.28 魔血／魔氣爆擊的特效：這一輪靈氣浮字放大、紫紅、抖一下並標「×5」；修行畫面裡主角身上的藍綠靈氣一下子變亮（0.06.29，原本是紫紅光圈）、往上飄的光點多噴一批（不到 1 秒）。灰階與減少動態只留浮字放大（灰階不上色）；離線結算不播
 let qiFxX=0;const CRIT={t0:0,burst:0},CRIT_MS=900;
 function qiCrit(x){qiFxX=x;CRIT.t0=Date.now();CRIT.burst=1;}
 function qiFloat(){if(qiFx<=0||bkPlaying)return;const now=Date.now();if(now-qiFxT<500)return;
@@ -3186,16 +3187,15 @@ function drawRoom(c,k){
     rmGlow(o,qx,114,38+3*r1,50+3*r1,'38,196,170',.22+.12*r1);rmGlow(o,qx,118,24+2*r2,36+2*r2,'84,200,255',.26+.14*r2);rmGlow(o,qx,148,30,6,'60,220,190',.45);
     o.lineWidth=1;for(let i=0;i<3;i++){const ph=calm?(i+.5)/3:(t*.45+i/3)%1;o.globalAlpha=(1-ph)*.7;o.strokeStyle=i%2?'#5fd8ff':'#3fe0bd';o.beginPath();o.ellipse(qx,148,10+26*ph,2.5+4*ph,0,0,7);o.stroke();}o.globalAlpha=1;}
   const cp=CRIT.t0?(now-CRIT.t0)/CRIT_MS:1,crit=qi&&!calm&&cp>=0&&cp<1;if(!crit&&cp>=1)CRIT.t0=0;
-  if(crit){const f=1-cp;// 爆擊：身後一團紫紅光，一圈紫紅光環從身上往外擴（畫在人後面，身前那段被人擋住）
-    rmGlow(o,qx,116,30+8*cp,44+8*cp,'214,52,150',.42*f);o.lineWidth=2;o.globalAlpha=.85*f;o.strokeStyle='#e04aa8';o.beginPath();o.ellipse(qx,116,14+20*cp,28+12*cp,0,0,7);o.stroke();
-    o.lineWidth=1;o.globalAlpha=.6*f;o.strokeStyle='#ff9ad6';o.beginPath();o.ellipse(qx,116,10+16*cp,22+10*cp,0,0,7);o.stroke();o.globalAlpha=1;}
+  if(crit){const f=(cp<.15?cp/.15:1-(cp-.15)/.85);// 爆擊（0.06.29 Wesley：紫光太突兀，改成身上原本的藍綠靈氣一下子變亮）：身後兩層光暈、腳下光圈加亮偏白，很快升起再淡掉
+    rmGlow(o,qx,114,40+4*cp,52+4*cp,'110,240,210',.45*f);rmGlow(o,qx,118,26+3*cp,38+3*cp,'200,248,255',.55*f);rmGlow(o,qx,148,34,7,'190,255,236',.7*f);}
   if(live){const add=p=>RM.P.push(Object.assign({a:0},p));
     if(Math.random()<dt*(hot?6:1.6))add({k:0,x:sx+R(-1,1),y:sy,vx:R(-1,2),vy:-R(5,9),life:hot?4:3});// 煙
     if(hot&&Math.random()<dt*5)add({k:1,x:kx+R(-4,4),y:ky-1,vx:R(-6,6),vy:-R(10,22),life:.9});// 火星
     if(qi&&!calm){if(Math.random()<dt*7)add({k:3,x:qx+R(-30,30),y:R(128,150),vx:0,vy:-R(5,10),ph:R(0,6),life:3.4});// 靈氣・身後：暗、大，直直往上
       if(Math.random()<dt*8)add({k:2,x:qx+R(-24,24),y:R(134,152),vx:0,vy:-R(10,18),ph:R(0,6),life:2.6});}// 靈氣・身前：亮、拖尾
     if(crit&&CRIT.burst){CRIT.burst=0;for(let i=0;i<14;i++)add({k:2,x:qx+R(-26,26),y:R(126,150),vx:0,vy:-R(16,28),ph:R(0,6),life:1.8});// 爆擊：這一輪光點多噴一批，照樣直直往上
-      for(let i=0;i<10;i++)add({k:5,x:qx+R(-22,22),y:R(110,148),vx:0,vy:-R(14,26),ph:R(0,6),life:1.2});}}// 紫紅光點，只往上
+      for(let i=0;i<10;i++)add({k:5,x:qx+R(-22,22),y:R(110,148),vx:0,vy:-R(14,26),ph:R(0,6),life:1.2});}}// 亮白的靈氣光點，只往上
   for(const p of RM.P){p.a+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k===3){o.globalAlpha=Math.min(.7,1-p.a/p.life);px(p.x,p.y,p.ph>3?'#2fa89a':'#3d8fc0',2,2);}}o.globalAlpha=1;
   const shut=(m==='cult'||m==='nap')&&!moving,nod=m==='nap'&&!moving&&!calm&&t%3.2>2.6?1:0;// 修行、神遊站定時閉眼；神遊每 3.2 秒點一下頭
   const sit=shut&&m==='cult'&&!!tzAct();if(sit)RM.hd=36;
@@ -3206,7 +3206,7 @@ function drawRoom(c,k){
     if(p.k===0){o.globalAlpha=.55*f;const s=p.a>1.5?3:2;px(p.x,p.y,'#f4f6f3',s,s);}
     else if(p.k===1){p.vy+=30*dt;o.globalAlpha=f;px(p.x,p.y,'#ffd36b');}
     else if(p.k===2){const a=Math.min(1,f*1.5);o.globalAlpha=a*.45;px(p.x,p.y+1,'#3fe0bd',1,2);o.globalAlpha=a;px(p.x,p.y,p.ph>3?'#c8fbff':'#9ff5e0');}
-    else if(p.k===5){o.globalAlpha=Math.min(1,f*1.6);px(p.x,p.y,p.ph>3?'#ff9ad6':'#e04aa8',p.ph>4?2:1,p.ph>4?2:1);}}
+    else if(p.k===5){o.globalAlpha=Math.min(1,f*1.6);px(p.x,p.y,p.ph>3?'#f2fffc':'#c8fbff',p.ph>4?2:1,p.ph>4?2:1);}}
   o.globalAlpha=1;RM.P=RM.P.filter(p=>p.a<p.life&&p.y<154);
   if(m==='nap'&&!moving)drawNap(o,t,Math.round(tx),81,calm,nod);// 灰階、減少動態：泡泡停在一格
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白

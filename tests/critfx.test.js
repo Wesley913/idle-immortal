@@ -1,8 +1,8 @@
-// 0.06.28 魔血／魔氣爆擊特效：靈氣浮字放大、紫紅、抖一下並標 ×5；修行畫面主角周圍紫紅光圈、光點多噴一批且只往上；灰階與減少動態只留浮字放大（灰階不上色）；離線不播；倍數照舊
+// 0.06.28 魔血／魔氣爆擊特效：靈氣浮字放大、紫紅、抖一下並標 ×5；修行畫面主角身上藍綠靈氣變亮（0.06.29 拿掉紫紅光圈）、光點多噴一批且只往上；灰階與減少動態只留浮字放大（灰階不上色）；離線不播；倍數照舊
 const fs=require('fs'),assert=require('assert'),path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),js=html.split('<script>')[1].split('</script>')[0];
 const els={},made=[];let RMO=false,clk;global.window={__TEST:1,addEventListener(){},innerHeight:900,matchMedia:()=>({matches:RMO})};global.matchMedia=window.matchMedia;
-let rec=[];const ctx=()=>{const st={};return new Proxy(st,{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):k==='fillRect'?()=>rec.push(['f',t.fillStyle]):k==='stroke'?()=>rec.push(['s',t.strokeStyle]):()=>{},set:(t,k,v)=>{t[k]=v;return true}});};
+let rec=[];const ctx=()=>{const st={};return new Proxy(st,{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop:(o,c)=>rec.push(['g',c])}):k==='fillRect'?()=>rec.push(['f',t.fillStyle]):k==='stroke'?()=>rec.push(['s',t.strokeStyle]):()=>{},set:(t,k,v)=>{t[k]=v;return true}});};
 const mk=i=>({innerHTML:'',style:{},dataset:{},classList:{toggle(){}},querySelectorAll:()=>[],getBoundingClientRect:()=>i==='qi'?{left:30,top:100,right:90,bottom:116,width:60,height:16}:{width:0}});
 global.Image=function(){this.naturalWidth=320;this.naturalHeight=180;};
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=mk(i)),addEventListener:(t,f)=>{if(t==='click')clk=f},
@@ -32,19 +32,21 @@ d.setTheme('gray');d.qiCrit(5);d.qiFx=1000;d.qiFxT=0;d.qiFloat();f=made[made.len
 d.setTheme('shan');RMO=true;d.qiCrit(5);d.qiFx=1000;d.qiFxT=0;d.qiFloat();f=made[made.length-1];assert(/crit still$/.test(f.className),'reduced float '+f.className);RMO=false;
 // 離線結算不播
 assert(/if\(!T\)qiCrit\(xc\);/.test(js),'offline crits skip the fx');
-// 場景：修行站定時爆擊 → 紫紅光圈、多噴光點，全部往上
+// 場景：修行站定時爆擊 → 身上藍綠靈氣變亮、多噴光點，全部往上
 const cv={width:384,height:288,getContext:ctx},scene=()=>{rec=[];d.drawRoom(cv,'meditate');return rec;};
 S.act={t:'skill',sk:'meditate',id:0,prog:0};d.RM.tx=d.RM.goal=125;d.RM.m='cult';d.RM.P=[];d.CRIT.t0=0;
-let r=scene();assert(!r.some(([k,c])=>c==='#e04aa8'),'no ring without a crit');const n0=d.RM.P.length;
-d.qiCrit(5);r=scene();
-assert(r.some(([k,c])=>k==='s'&&c==='#e04aa8')&&r.some(([k,c])=>k==='s'&&c==='#ff9ad6'),'purple-red ring');
+const lit=r=>r.some(([k,c])=>k==='g'&&/^rgba\((110,240,210|200,248,255|190,255,236),0\.[1-9]/.test(c)),purple=r=>r.some(([k,c])=>/e04aa8|ff9ad6|214,52,150/.test(c));
+let r=scene();assert(!lit(r),'no bright glow without a crit');
+d.qiCrit(5);r=scene();d.CRIT.t0=Date.now()-200;r=scene();
+assert(lit(r),'the blue-green 靈氣 brightens');assert(!purple(r),'no purple ring any more (0.06.29)');
 assert(d.RM.P.filter(p=>p.k===5).length===10&&d.RM.P.filter(p=>p.k===2).length>=14,'burst of motes '+d.RM.P.length);
 assert(d.RM.P.every(p=>p.vy<0&&p.vx===0),'every mote rises straight up');assert.strictEqual(d.CRIT.burst,0,'burst once');
+assert(/p\.k===5\)\{[^}]*'#f2fffc':'#c8fbff'/.test(js),'burst motes are bright white-teal, not purple');
 r=scene();assert(d.RM.P.filter(p=>p.k===5).length<=10,'no second burst');
 // 不到 1 秒就散
-d.CRIT.t0=Date.now()-950;r=scene();assert(!r.some(([k,c])=>c==='#e04aa8'&&k==='s'),'ring gone after 0.9 s');assert.strictEqual(d.CRIT.t0,0,'timer cleared');
-// 灰階與減少動態：沒有光圈、不多噴
+d.CRIT.t0=Date.now()-950;r=scene();assert(!lit(r),'glow gone after 0.9 s');assert.strictEqual(d.CRIT.t0,0,'timer cleared');
+// 灰階與減少動態：不加亮、不多噴
 for(const [th,rm] of [['gray',false],['shan',true]]){d.setTheme(th);RMO=rm;d.RM.P=[];d.qiCrit(5);r=scene();
-  assert(!r.some(([k,c])=>c==='#e04aa8'||c==='#ff9ad6'),th+(rm?' reduced':'')+': no ring');assert(!d.RM.P.some(p=>p.k===5),th+': no burst');}
+  assert(!lit(r),th+(rm?' reduced':'')+': no glow');assert(!d.RM.P.some(p=>p.k===5),th+': no burst');}
 d.setTheme('shan');RMO=false;
 Math.random=R;console.log('critfx ok');
