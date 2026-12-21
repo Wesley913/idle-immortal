@@ -1,4 +1,4 @@
-// 0.06.28 魔血／魔氣爆擊特效：靈氣浮字放大、紫紅、抖一下並標 ×5；修行畫面主角身上藍綠靈氣變亮（0.06.29 拿掉紫紅光圈）、光點多噴一批且只往上；灰階與減少動態只留浮字放大（灰階不上色）；離線不播；倍數照舊
+// 0.06.28 魔血／魔氣爆擊特效：靈氣浮字放大、藍綠（0.06.30，原本紫紅）、抖一下並標 ×5；修行畫面主角身上藍綠靈氣變亮（0.06.29 拿掉紫紅光圈）、光點多噴一批且只往上；灰階與減少動態只留浮字放大（灰階不上色）；離線不播；倍數照舊
 const fs=require('fs'),assert=require('assert'),path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),js=html.split('<script>')[1].split('</script>')[0];
 const els={},made=[];let RMO=false,clk;global.window={__TEST:1,addEventListener(){},innerHeight:900,matchMedia:()=>({matches:RMO})};global.matchMedia=window.matchMedia;
@@ -22,8 +22,8 @@ assert.strictEqual(d.qiFxX,5,'crit flagged ×5');assert(d.CRIT.t0>0&&d.CRIT.burs
 d.qiFxT=0;d.qiFloat();f=made[made.length-1];
 assert(/^qfx crit$/.test(f.className),'crit class '+f.className);assert(/^\+[\d.,]+(萬|億|兆)?<i>×5<\/i>$/.test(f.innerHTML),'number then ×5 '+f.innerHTML);
 assert.strictEqual(d.qiFxX,0,'flag cleared after the float');
-// CSS：紫紅、放大、抖動；灰階黑字不動；減少動態不動
-assert(/\.qfx\.crit\{font-size:22px;[^}]*color:#b5176f[^}]*animation:qfxC 1s/.test(html),'crit css');
+// CSS：藍綠、放大、抖動；灰階黑字不動；減少動態不動
+assert(/\.qfx\.crit\{font-size:22px;[^}]*color:#0b8a7e[^}]*animation:qfxC 1s/.test(html)&&/html\[data-theme=cyber\] \.qfx\.crit\{color:#5ff0cf\}/.test(html)&&!/b5176f|ff5cc4/.test(html),'crit css: blue-green, no purple');
 assert(/@keyframes qfxC\{0%\{[^}]*\}10%\{opacity:1;transform:translate\(-2px,0\) scale\(1\.3\)/.test(html),'shakes');
 assert(/html\[data-theme=gray\] \.qfx\.crit\{color:#000;[^}]*animation:none\}/.test(html),'gray: black, still');
 assert(/prefers-reduced-motion:reduce\)\{\.qfx\.crit\{animation:none/.test(html),'reduced motion: still');

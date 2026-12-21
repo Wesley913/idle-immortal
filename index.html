@@ -150,7 +150,7 @@ html[data-theme=gray] .cx{filter:grayscale(1)}.cxt.off .cx,html[data-theme=gray]
 @keyframes qfx{0%{opacity:0;transform:translateY(2px)}15%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
 .qfx.still{animation:none!important;transform:translateY(-10px)}
 .qfx.big{font-size:17px;font-weight:800;color:var(--gold-a)}html[data-theme=cyber] .qfx.big{color:var(--gold)}
-.qfx.crit{font-size:22px;font-weight:800;color:#b5176f;text-shadow:0 0 3px var(--card),0 0 8px rgba(214,52,150,.55);animation:qfxC 1s ease-out forwards}html[data-theme=cyber] .qfx.crit{color:#ff5cc4}.qfx.crit i{font-style:normal;font-size:.7em;margin-left:3px;vertical-align:.2em}
+.qfx.crit{font-size:22px;font-weight:800;color:#0b8a7e;text-shadow:0 0 3px var(--card),0 0 8px rgba(63,224,189,.6);animation:qfxC 1s ease-out forwards}html[data-theme=cyber] .qfx.crit{color:#5ff0cf}.qfx.crit i{font-style:normal;font-size:.7em;margin-left:3px;vertical-align:.2em}
 @keyframes qfxC{0%{opacity:0;transform:translate(0,2px) scale(.6)}10%{opacity:1;transform:translate(-2px,0) scale(1.3)}18%{transform:translate(2px,-1px) scale(1.2)}26%{transform:translate(-2px,-2px) scale(1.12)}34%{transform:translate(1px,-3px) scale(1.06)}42%{transform:translate(0,-4px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(0,-22px)}}
 html[data-theme=gray] .qfx.crit{color:#000;text-shadow:0 0 3px #fff;animation:none}@media(prefers-reduced-motion:reduce){.qfx.crit{animation:none;transform:translateY(-10px)}}
 .hfx{position:fixed;z-index:40;pointer-events:none;white-space:nowrap;transform:translate(-50%,0);font:700 14px/1.05 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#9df5bf;text-align:center;text-shadow:1px 0 #14261c,-1px 0 #14261c,0 1px #14261c,0 -1px #14261c,0 0 4px rgba(20,38,28,.8);animation:hfxT 1.15s steps(11) forwards}
@@ -457,8 +457,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.29';
+const VERSION='0.06.30';
 const PATCH_NOTES=[
+  ['0.06.30','2026-12-21',['爆擊時錢包旁的靈氣「+數字」從紫紅改成藍綠色，和身上變亮的靈氣同一個顏色；放大、抖一下、標「×5」都照舊','賽博主題是亮青綠色，灰階照舊是黑字','魔血、魔氣的紫色現在只留在丹藥上']],
   ['0.06.29','2026-12-21',['爆擊時角色身上的紫紅光圈拿掉，改成身上原本的藍綠靈氣一下子變亮、偏白：身後兩層光暈和腳下光圈都亮起來，不到 1 秒淡回原樣','跟著多噴的光點也從紫紅改成亮白、淡青色，照樣直直往上飄','錢包旁的靈氣浮字不變：爆擊時照樣放大、紫紅、抖一下並標「×5」','灰階與減少動態照舊只有浮字','紫色留給丹藥，靈氣還是自己的顏色好看']],
   ['0.06.28','2026-12-21',['魔血丹、魔氣丹爆擊時加上特效：這一輪靈氣的「+數字」放大、變成紫紅色並抖一下，旁邊標「×5」','修行畫面裡，天尊或玄命周圍閃一圈紫紅色光，往上飄的靈氣光點這一輪多噴一批，另有紫紅色光點一起往上飄，不到 1 秒就散','灰階主題與減少動態設定下只有數字放大和「×5」，不閃光也不抖；灰階不上色','只改畫面，爆擊機率與倍數照舊；離線結算的爆擊不播特效','爆擊那一下，洞府的燈籠好像也亮了一點']],
   ['0.06.27','2026-12-21',['同色丹藥的深淺反過來：階級低的是深色、霧霧的，階級高的顏色明亮、更通透，丸底的光更大','綠色由深到亮是引氣丹、還靈丹、培元丹、造化丹；藍色是築基丹、凝神丹、破境丹、渡厄丹；紫色是魔血丹、魔氣丹；紅色是紫雷丹、混沌丹','灰階主題下一樣看得出深淺','丹師改口：越通透，火候越到家']],
@@ -1427,7 +1428,7 @@ const qiMax=()=>Math.round(BCOST[S.realm]*(0.1+0.03*S.layer)*shenMul()*(1+gdV(2)
 function addQi(n,flat){n=Math.round(flat?n:n*shenMul());const g=Math.max(0,Math.min(n,qiMax()-S.qi));S.qi+=g;if(T)T.qi+=g;else if(g>0)qiFx+=g;}
 // 靈氣入帳的「+數字」：累積到下次畫面更新、最多每 0.5 秒飄一個；畫在 body 上的獨立一層，錢包重畫不會洗掉；灰階與減少動態時不動
 let qiFx=0,qiFxT=0;
-// 0.06.28 魔血／魔氣爆擊的特效：這一輪靈氣浮字放大、紫紅、抖一下並標「×5」；修行畫面裡主角身上的藍綠靈氣一下子變亮（0.06.29，原本是紫紅光圈）、往上飄的光點多噴一批（不到 1 秒）。灰階與減少動態只留浮字放大（灰階不上色）；離線結算不播
+// 0.06.28 魔血／魔氣爆擊的特效：這一輪靈氣浮字放大、藍綠（0.06.30，原本紫紅）、抖一下並標「×5」；修行畫面裡主角身上的藍綠靈氣一下子變亮（0.06.29，原本是紫紅光圈）、往上飄的光點多噴一批（不到 1 秒）。灰階與減少動態只留浮字放大（灰階不上色）；離線結算不播
 let qiFxX=0;const CRIT={t0:0,burst:0},CRIT_MS=900;
 function qiCrit(x){qiFxX=x;CRIT.t0=Date.now();CRIT.burst=1;}
 function qiFloat(){if(qiFx<=0||bkPlaying)return;const now=Date.now();if(now-qiFxT<500)return;
