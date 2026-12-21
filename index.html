@@ -459,8 +459,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.47';
+const VERSION='0.06.48';
 const PATCH_NOTES=[
+  ['0.06.48','2026-12-21',['妖獸一律臉朝主角：狼王、血煞狼王、山魈、冰蛟龍、血煞冰蛟龍這五隻原本臉朝右，在歷練畫面用屁股撞人，現在左右翻過來','圖鑑、歷練區域卡、戰鬥中的小圖也一起翻，整排同一個方向；圖檔本身沒改','妖獸說：轉個身而已，打起來比較有誠意']],
   ['0.06.47','2026-12-21',['金丹期九層開放「三魂輪轉」：點底部的行動名稱打開最近的行動，點每列右邊的 ＋ 勾 1～3 個，照勾的順序 ①②③ 輪流做','耗靈氣的做到靈氣不夠、耗材料的做到材料用完就換下一個；修煉做到靈氣滿再換，被跳過的那格補滿靈氣後先輪到它；靈氣要夠做 10 次才會換進去','三格都做不了就停下（三魂歸位），修行日記寫明每格卡在哪；按停止整個停；點勾選中的行動會自動開始輪轉，點沒勾的就只做那件','一心三用，從此不必自己換手']],
   ['0.06.46','2026-12-21',['還靈丹加強：服用後修煉每完成一次多得的靈氣從 40 提高到 90，排在引氣丹（20）和培元丹（200）中間','持續時間不變，每顆 5 分鐘；照樣隨境界放大、可和引氣丹、培元丹同時生效，神識受損時沒有效果','丹師說：之前那批藥材放太久了']],
   ['0.06.45','2026-12-21',['轉世重生或全新開局後，上方角色、圖鑑、儲物戒、洞府、設定五顆按鈕，還沒按過的右上角亮一個小紅點，按一次就熄，下次轉世再亮','舊存檔更新後不會亮，等下一次轉世才開始']],
@@ -2615,12 +2616,13 @@ const FT_K=new WeakMap();
 // 0.06.17 場景妖獸和圖鑑同一張圖：歷練場景改用 img/codex.webp 裡該區小怪、首領、稀有首領的小圖，縮成場景大小（小怪 48、首領 54）。
 // 0.06.41 放大：小怪照原圖 64（不縮，像素更清楚）、首領與稀有首領 72；畫面只有 128 寬，太寬的首領把寬度壓在 68 以內，免得超出畫面。
 // 圖鑑還沒收集到的畫成黑影（墨黑剪影，上緣與右緣一圈該區色的邊光，和圖鑑灰掉那格同一個輪廓）；打倒收進圖鑑之後就顯色，首領、稀有首領再加圖鑑同色的金框、紫框。
+// 0.06.48 臉朝右的那幾格（CX_FLIP）縮放時就左右翻，之後的剪影、描框、冠都照翻過的圖算。
 // 首領、稀有首領頭頂照舊戴冠（戴在剪影最高處）。兩個姿勢是同一張圖上下差 1 像素。圖還沒載好時先用上面程式畫的黑影
 const FT_PC={},FT_SZ={mob:64,boss:72,rare:72},FT_MW={mob:64,boss:68,rare:68},FT_OL={boss:'#d99a1c',rare:'#9b4de0'},FT_CR={boss:'#f0c24a',rare:'#d9b2ff'},
   FT_CROWN=['#..#..#','#.###.#','#######'];
 function ftPic(z,e,got){const im=rmImg('codex');if(!im.naturalWidth)return null;const key=z+e+(got?'c':'s');if(FT_PC[key])return FT_PC[key];
-  const n=cxN(FOE_CX[e]+z),boss=e!=='mob',P=2,CH=boss?FT_CROWN.length+1:0,a=document.createElement('canvas'),g=a.getContext('2d');let W=FT_SZ[e];
-  const put=()=>{a.width=a.height=W;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,64*(n%9),64*Math.floor(n/9),64,64,0,0,W,W);return g.getImageData&&g.getImageData(0,0,W,W);};
+  const n=cxN(FOE_CX[e]+z),fl=cxFlip(FOE_CX[e]+z),boss=e!=='mob',P=2,CH=boss?FT_CROWN.length+1:0,a=document.createElement('canvas'),g=a.getContext('2d');let W=FT_SZ[e];
+  const put=()=>{a.width=a.height=W;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';if(fl)g.setTransform(-1,0,0,1,W,0);g.drawImage(im,64*(n%9),64*Math.floor(n/9),64,64,0,0,W,W);g.setTransform(1,0,0,1,0,0);return g.getImageData&&g.getImageData(0,0,W,W);};
   let d=put();if(d&&d.data){let l=W,r=-1;for(let i=0;i<W*W;i++)if(d.data[i*4+3]>=110){const x=i%W;if(x<l)l=x;if(x>r)r=x;}
     if(r-l+1>FT_MW[e]){W=Math.floor(W*FT_MW[e]/(r-l+1));d=put();}}// 太寬的照比例縮到放得下
   const D=d&&d.data;let x0=0,y0=0,x1=W-1,y1=W-1,top=W>>1,dk=0;
@@ -2639,7 +2641,7 @@ function ftPic(z,e,got){const im=rmImg('codex');if(!im.naturalWidth)return null;
     x.drawImage(a,x0,y0,x1-x0+1,y1-y0+1,P,P+CH+dy,x1-x0+1,y1-y0+1);
     if(boss){x.fillStyle=got?FT_CR[e]:'#0d0b12';const cx=P+top-x0-3;FT_CROWN.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='#')x.fillRect(cx+i,P+CH-FT_CROWN.length+j+dy,1,1);}));}// 首領的冠
     return c;};
-  return FT_PC[key]={fr:[mk(0),mk(-1)],w,h,fly:z===7,k:key,pic:n,got};}
+  return FT_PC[key]={fr:[mk(0),mk(-1)],w,h,fly:z===7,k:key,pic:n,got,fl};}
 function ftFoe(z,m){if(!m)return FT.sp&&FT.sp.z===z?FT.sp:FOEG(z,0);const e=m.e==='rare'?'rare':m.e==='mob'?'mob':'boss',p=ftPic(z,e,!!((S.cl||{}).m||{})[z+e]);
   if(p){FT.sp=p;p.z=z;return p;}
   let k=FT_K.get(m);if(k==null){k=m.e!=='mob'?4:Math.floor(Math.random()*4);FT_K.set(m,k);}
@@ -4046,8 +4048,11 @@ const PILL_USE={p0:'g',p4:'g',p6:'g',zj:'g',p1:'b',p2:'b',pj:'b',dj:'b',p3:'p',p
 const CX_M=['l0','b4','t3','p0','w0','w7','a4','fi5','cf','junk0','cb','ld0','ld1','ld2','lj0','lj1','lj2','pj','dj','junk1','junk2','l1','l2','l3','l4','l5','l6','l7','l8','eg0','eg1','eg2','b0','b1','b2','b3','b5','b6','b7','b8','cfx','cola','yq','qx','ys','fi0','fi1','fi2','fi3','fi4','fi6','fi7','fi8','t0','t1','t2','t4','t5','t6','t7','t8','c0','c1','c2','c3','c4','c5','c6','c7','bg0','bg1','bg2','bg3','bg4','bg5','bg6','bg7','bg8','fd0','fd1','fd2','fd3','fd4','fd5','fd6','fd7','fd8','p1','p2','p3','p4','p5','p6','p7','p8','zj','va0','vb1','vb2','w1','w2','w3','w4','w5','w6','w8','a0','a1','a2','a3','a5','a6','a7','a8','va1','va2','va3','va4','va5','va6','va7','va8','vb0','vb3','vb4','vb5','vb6','vb7','vb8','f0','f1','f2','fb0','fb1','fb2','fb3','fb4','fb5','fb6','fb7','fb8','fr0','fr1','fr2','fr3','fr4','fr5','fr6','fr7','fr8','pt0','pt1','pt2'];
 const cxN=id=>{const k=id.replace(/q\d$/,''),m=/^(h|o|foe)(\d)$/.exec(k),i=CX_M.indexOf(k);return m?{h:0,o:9,foe:18}[m[1]]+ +m[2]:i<0?-1:27+i;};
 // 品質標記：上品是白色小雲（會晃）；極品 0.06.31 起改成靜態的水平光環，像土星環，後半圈被丹丸擋住、前半圈從丹丸前面過，用丹藥本身的顏色（pr-g/b/p/r），賽博主題取亮一階的那排
-const cxIc=(id,c)=>{const n=cxN(id),q=/^p\dq([12])$/.exec(id);return '<i class="cx '+(n<0?'no':c||(q?'pq'+q[1]+(q[1]==='2'?' pr-'+pillUse(id):''):''))+'" aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px"')+'></i>';};
-const FOE_CX={mob:'foe',boss:'fb',rare:'fr'};// 妖獸小圖：圖鑑、戰鬥中、歷練區域卡共用
+const cxIc=(id,c)=>{const n=cxN(id),q=/^p\dq([12])$/.exec(id);return '<i class="cx '+(n<0?'no':c||(q?'pq'+q[1]+(q[1]==='2'?' pr-'+pillUse(id):''):''))+'" aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px'+(cxFlip(id)?';transform:scaleX(-1)':'')+'"')+'></i>';};
+const FOE_CX={mob:'foe',boss:'fb',rare:'fr'};
+// 0.06.48 妖獸一律臉朝主角（主角在左、妖獸在右，Wesley 回報有的用屁股撞人）：codex.webp 裡臉朝右的這幾格，畫的時候左右翻，圖檔不動。
+// 逐格看過：後山野林 狼王、血煞狼王，幽暗山谷 山魈（臉偏右），玄冰淵 冰蛟龍、血煞冰蛟龍。新圖若臉朝右，加進來就好
+const CX_FLIP=new Set(['fb0','fr0','foe1','fb4','fr4']),cxFlip=id=>CX_FLIP.has(id.replace(/q\d$/,''));// 妖獸小圖：圖鑑、戰鬥中、歷練區域卡共用
 // 整類都有圖的分類才在儲物戒與採集卡換上小圖，畫齊一類加一類
 const CX_K=['herb','ore','byp','elixir','loot','egg','boss','drink','use','fish','trs','tc','brood','food','pill','wpn','arm','fm','val','junk'],cxOn=id=>!!id&&CX_K.includes(ITEMS[id].k);
 function codexPanel(){const n=clN(),t=clT(),pc=clPct(),c=S.cl||{},tile=(on,txt,ic,id,c)=>'<span class="cxt'+(on?'':' off')+'"'+(on&&id?' role="button" data-a="info" data-i="'+id+'"':'')+'>'+cxIc(ic,c)+(on?txt:'？？？')+'</span>',chip=(on,txt,id)=>'<span class="chip'+(on?'':' off')+'"'+(on&&id?' data-a="info" data-i="'+id+'"':'')+'>'+(on?txt:'？？？')+'</span>';
