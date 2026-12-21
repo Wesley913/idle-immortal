@@ -136,7 +136,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .cxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 4px;margin-top:8px}.cxs.m{grid-template-columns:repeat(3,1fr)}.cxt{text-align:center;font-size:12.5px;cursor:pointer}.cxt.off{color:var(--ink2);cursor:default}
 .cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=101) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
 .tile .cx{zoom:.5625;margin:-6px auto -2px}.card p>.cx{zoom:.5;float:left;margin:0 14px 0 0}.fight .cx{zoom:.75;margin:0 auto 4px}.card p.zf>.cx{zoom:.625;margin:-6px 12px 0 0}
-.cx.pq1,.cx.pq2{position:relative}.cx.pq1::after,.cx.pq2::after{content:"";position:absolute;inset:-8px;background:url(img/pill-cloud.webp) 0 0/160px 80px no-repeat;animation:pqc 3.2s ease-in-out infinite alternate}.cx.pq2::after{background-position:-80px 0}.cxt.off .cx::after{display:none}@keyframes pqc{from{transform:translate(-1.5px,.5px)}to{transform:translate(1.5px,-.5px)}}html[data-theme=gray] .cx::after{animation:none}@media(prefers-reduced-motion:reduce){.cx::after{animation:none}}
+.cx.pq1,.cx.pq2{position:relative}.cx.pq1::after,.cx.pq2::after{content:"";position:absolute;inset:-8px;background:url(img/pill-cloud.webp) 0 0/160px 80px no-repeat;animation:pqc 3.2s ease-in-out infinite alternate}.cx.pq2::after{inset:-16px;background:url(img/pill-ring.webp) 0 0/384px 192px no-repeat;animation:none}.cx.pq2.pr-b::after{background-position:-96px 0}.cx.pq2.pr-p::after{background-position:-192px 0}.cx.pq2.pr-r::after{background-position:-288px 0}html[data-theme=cyber] .cx.pq2::after{background-position-y:-96px}.cxt.off .cx::after{display:none}@keyframes pqc{from{transform:translate(-1.5px,.5px)}to{transform:translate(1.5px,-.5px)}}html[data-theme=gray] .cx::after{animation:none}@media(prefers-reduced-motion:reduce){.cx::after{animation:none}}
 .cx.boss{filter:drop-shadow(1px 0 #d99a1c) drop-shadow(-1px 0 #d99a1c) drop-shadow(0 1px #d99a1c) drop-shadow(0 -1px #d99a1c)}.cx.rare{filter:drop-shadow(1px 0 #9b4de0) drop-shadow(-1px 0 #9b4de0) drop-shadow(0 1px #9b4de0) drop-shadow(0 -1px #9b4de0)}
 html[data-theme=gray] .cx{filter:grayscale(1)}.cxt.off .cx,html[data-theme=gray] .cxt.off .cx{filter:brightness(0);opacity:.28}html[data-theme=cyber] .cxt.off .cx{filter:brightness(0) invert(1);opacity:.22}.cxt.off .cx.no,html[data-theme] .cxt.off .cx.no{filter:none;opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--track);cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
@@ -457,8 +457,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.30';
+const VERSION='0.06.31';
 const PATCH_NOTES=[
+  ['0.06.31','2026-12-21',['極品丹藥拿掉金色雲霧，改成一圈水平的扁光環，像土星環：後半圈藏在丹丸後面，前半圈從丹丸前面經過','光環用丹藥本身的顏色（綠、藍、紫、紅），越往外圈越淡；完全靜態，不會動','賽博主題的光環亮一階，灰階主題照舊轉灰','普通丹藥不變，上品照舊是白色小雲；兵器、護甲、法寶不受影響','極品丹藥終於有了自己的軌道']],
   ['0.06.30','2026-12-21',['爆擊時錢包旁的靈氣「+數字」從紫紅改成藍綠色，和身上變亮的靈氣同一個顏色；放大、抖一下、標「×5」都照舊','賽博主題是亮青綠色，灰階照舊是黑字','魔血、魔氣的紫色現在只留在丹藥上']],
   ['0.06.29','2026-12-21',['爆擊時角色身上的紫紅光圈拿掉，改成身上原本的藍綠靈氣一下子變亮、偏白：身後兩層光暈和腳下光圈都亮起來，不到 1 秒淡回原樣','跟著多噴的光點也從紫紅改成亮白、淡青色，照樣直直往上飄','錢包旁的靈氣浮字不變：爆擊時照樣放大、紫紅、抖一下並標「×5」','灰階與減少動態照舊只有浮字','紫色留給丹藥，靈氣還是自己的顏色好看']],
   ['0.06.28','2026-12-21',['魔血丹、魔氣丹爆擊時加上特效：這一輪靈氣的「+數字」放大、變成紫紅色並抖一下，旁邊標「×5」','修行畫面裡，天尊或玄命周圍閃一圈紫紅色光，往上飄的靈氣光點這一輪多噴一批，另有紫紅色光點一起往上飄，不到 1 秒就散','灰階主題與減少動態設定下只有數字放大和「×5」，不閃光也不抖；灰階不上色','只改畫面，爆擊機率與倍數照舊；離線結算的爆擊不播特效','爆擊那一下，洞府的燈籠好像也亮了一點']],
@@ -3952,7 +3953,8 @@ function petCard(){const P=S.pet,eggs=PETS.map((p,i)=>i).filter(i=>S.inv['eg'+i]
 const PILL_USE={p0:'g',p4:'g',p6:'g',zj:'g',p1:'b',p2:'b',pj:'b',dj:'b',p3:'p',p5:'p',p7:'r',p8:'r'},pillUse=id=>PILL_USE[id.replace(/q\d$/,'')]||'';
 const CX_M=['l0','b4','t3','p0','w0','w7','a4','fi5','cf','junk0','cb','ld0','ld1','ld2','lj0','lj1','lj2','pj','dj','junk1','junk2','l1','l2','l3','l4','l5','l6','l7','l8','eg0','eg1','eg2','b0','b1','b2','b3','b5','b6','b7','b8','cfx','cola','yq','qx','ys','fi0','fi1','fi2','fi3','fi4','fi6','fi7','fi8','t0','t1','t2','t4','t5','t6','t7','t8','c0','c1','c2','c3','c4','c5','c6','c7','bg0','bg1','bg2','bg3','bg4','bg5','bg6','bg7','bg8','fd0','fd1','fd2','fd3','fd4','fd5','fd6','fd7','fd8','p1','p2','p3','p4','p5','p6','p7','p8','zj','va0','vb1','vb2','w1','w2','w3','w4','w5','w6','w8','a0','a1','a2','a3','a5','a6','a7','a8','va1','va2','va3','va4','va5','va6','va7','va8','vb0','vb3','vb4','vb5','vb6','vb7','vb8','f0','f1','f2','fb0','fb1','fb2','fb3','fb4','fb5','fb6','fb7','fb8','fr0','fr1','fr2','fr3','fr4','fr5','fr6','fr7','fr8','pt0','pt1','pt2'];
 const cxN=id=>{const k=id.replace(/q\d$/,''),m=/^(h|o|foe)(\d)$/.exec(k),i=CX_M.indexOf(k);return m?{h:0,o:9,foe:18}[m[1]]+ +m[2]:i<0?-1:27+i;};
-const cxIc=(id,c)=>{const n=cxN(id),q=/^p\dq([12])$/.exec(id);return '<i class="cx '+(n<0?'no':c||(q?'pq'+q[1]:''))+'" aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px"')+'></i>';};
+// 品質標記：上品是白色小雲（會晃）；極品 0.06.31 起改成靜態的水平光環，像土星環，後半圈被丹丸擋住、前半圈從丹丸前面過，用丹藥本身的顏色（pr-g/b/p/r），賽博主題取亮一階的那排
+const cxIc=(id,c)=>{const n=cxN(id),q=/^p\dq([12])$/.exec(id);return '<i class="cx '+(n<0?'no':c||(q?'pq'+q[1]+(q[1]==='2'?' pr-'+pillUse(id):''):''))+'" aria-hidden="true"'+(n<0?'':' style="background-position:'+-64*(n%9)+'px '+-64*Math.floor(n/9)+'px"')+'></i>';};
 const FOE_CX={mob:'foe',boss:'fb',rare:'fr'};// 妖獸小圖：圖鑑、戰鬥中、歷練區域卡共用
 // 整類都有圖的分類才在儲物戒與採集卡換上小圖，畫齊一類加一類
 const CX_K=['herb','ore','byp','elixir','loot','egg','boss','drink','use','fish','trs','tc','brood','food','pill','wpn','arm','fm','val','junk'],cxOn=id=>!!id&&CX_K.includes(ITEMS[id].k);
