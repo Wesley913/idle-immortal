@@ -134,9 +134,9 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
 /* 圖鑑小圖：img/codex.webp，9 欄、每格 64；沒收集到的只露剪影 */
 .cxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 4px;margin-top:8px}.cxs.m{grid-template-columns:repeat(3,1fr)}.cxt{text-align:center;font-size:12.5px;cursor:pointer}.cxt.off{color:var(--ink2);cursor:default}
-.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=103) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
+.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=104) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
 .tile .cx{zoom:.5625;margin:-6px auto -2px}.card p>.cx{zoom:.5;float:left;margin:0 14px 0 0}.fight .cx{zoom:.75;margin:0 auto 4px}.card p.zf>.cx{zoom:.625;margin:-6px 12px 0 0}
-.cx.pq1,.cx.pq2{position:relative}.cx.pq1::after,.cx.pq2::after{content:"";position:absolute;inset:-8px;background:url(img/pill-cloud.webp) 0 0/160px 80px no-repeat;animation:pqc 3.2s ease-in-out infinite alternate}.cx.pq2::after{inset:-16px;background:url(img/pill-ring.webp) 0 0/384px 192px no-repeat;animation:none}.cx.pq2.pr-b::after{background-position:-96px 0}.cx.pq2.pr-p::after{background-position:-192px 0}.cx.pq2.pr-r::after{background-position:-288px 0}html[data-theme=cyber] .cx.pq2::after{background-position-y:-96px}.cxt.off .cx::after{display:none}@keyframes pqc{from{transform:translate(-1.5px,.5px)}to{transform:translate(1.5px,-.5px)}}html[data-theme=gray] .cx::after{animation:none}@media(prefers-reduced-motion:reduce){.cx::after{animation:none}}
+.cx.pq1,.cx.pq2{position:relative}.cx.pq1::after,.cx.pq2::after{content:"";position:absolute;inset:-8px;background:url(img/pill-cloud.webp) 0 0/160px 80px no-repeat;animation:pqc 3.2s ease-in-out infinite alternate}.cx.pq2::after{inset:-16px;background:url(img/pill-ring.webp?v=2) 0 0/384px 192px no-repeat;animation:none}.cx.pq2.pr-b::after{background-position:-96px 0}.cx.pq2.pr-p::after{background-position:-192px 0}.cx.pq2.pr-r::after{background-position:-288px 0}html[data-theme=cyber] .cx.pq2::after{background-position-y:-96px}.cxt.off .cx::after{display:none}@keyframes pqc{from{transform:translate(-1.5px,.5px)}to{transform:translate(1.5px,-.5px)}}html[data-theme=gray] .cx::after{animation:none}@media(prefers-reduced-motion:reduce){.cx::after{animation:none}}
 .cx.boss{filter:drop-shadow(1px 0 #d99a1c) drop-shadow(-1px 0 #d99a1c) drop-shadow(0 1px #d99a1c) drop-shadow(0 -1px #d99a1c)}.cx.rare{filter:drop-shadow(1px 0 #9b4de0) drop-shadow(-1px 0 #9b4de0) drop-shadow(0 1px #9b4de0) drop-shadow(0 -1px #9b4de0)}
 html[data-theme=gray] .cx{filter:grayscale(1)}.cxt.off .cx,html[data-theme=gray] .cxt.off .cx{filter:brightness(0);opacity:.28}html[data-theme=cyber] .cxt.off .cx{filter:brightness(0) invert(1);opacity:.22}.cxt.off .cx.no,html[data-theme] .cxt.off .cx.no{filter:none;opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--track);cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
@@ -457,8 +457,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.37';
+const VERSION='0.06.38';
 const PATCH_NOTES=[
+  ['0.06.38','2026-12-21',['十二顆丹藥的顏色收斂三成，不再像糖果，和靈草、礦材、料理這些水墨色調的物品放在一起比較搭','綠藍紫紅四色照舊，同色仍是階級低的深、階級高的明亮通透；極品的光環跟著一起收斂']],
   ['0.06.37','2026-12-21',['回氣丹拿掉漩渦、養神丹拿掉月亮圖案，和其他丹藥一樣是素面','兩顆仍是扁圓形、淡色，和綠藍紫紅十二顆丹藥分得開；效果不變']],
   ['0.06.36','2026-12-21',['殺伐、金剛、聚寶三張陣圖改成同一款有掛環的玉牌，顏色從亮黃平塗換成青灰玉色，和魔帥印、鬼將令這些古物放在一起不再像系統按鈕','圖案（交叉箭、盾、圓鏡）照舊，效果不變']],
   ['0.06.35','2026-12-21',['歷練場景裡收進圖鑑的小怪加了一圈 1 像素墨色描邊，和主角同款；火山、冥河、雷澤這些顏色接近的區域不會再跟背景糊在一起','天外戰場的天魔整隻是黑的，收進圖鑑後會提亮一些並描淡色邊，和還沒收集的黑影分得開','首領、稀有首領照舊是金框、紫框；沒收集的黑影不變']],

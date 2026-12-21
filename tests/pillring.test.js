@@ -9,7 +9,7 @@ const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}}),P=()=
 const img=fs.readFileSync(path.join(__dirname,'..','img','pill-ring.webp'));
 assert.strictEqual(img.slice(0,4).toString(),'RIFF','webp');assert.strictEqual(img.slice(8,12).toString(),'WEBP','webp');
 // CSS：極品用光環、不晃；上品照舊白雲會晃
-assert(/\.cx\.pq2::after\{inset:-16px;background:url\(img\/pill-ring\.webp\) 0 0\/384px 192px no-repeat;animation:none\}/.test(html),'ring css, still');
+assert(/\.cx\.pq2::after\{inset:-16px;background:url\(img\/pill-ring\.webp(\?v=\d+)?\) 0 0\/384px 192px no-repeat;animation:none\}/.test(html),'ring css, still');
 for(const [c,x] of [['b',96],['p',192],['r',288]])assert(html.includes('.cx.pq2.pr-'+c+'::after{background-position:-'+x+'px 0}'),c+' cell');
 assert(html.includes('html[data-theme=cyber] .cx.pq2::after{background-position-y:-96px}'),'cyber row');
 assert(/\.cx\.pq1::after,\.cx\.pq2::after\{[^}]*pill-cloud\.webp[^}]*animation:pqc/.test(html),'上品 cloud unchanged');
