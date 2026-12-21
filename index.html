@@ -467,8 +467,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.56';
+const VERSION='0.06.57';
 const PATCH_NOTES=[
+  ['0.06.57','2026-12-21',['煉器房換成中式：磚砌壁爐換成土石圓頂鍛爐加木風箱，西式牛角鐵砧換成木墩上的平頂鐵砧','劍架、礦錠箱、掛軸、淬火槽照舊，煉器時的爐火、礦錠飛進爐口、打鐵火花都對齊新的爐口和鐵砧','鐵匠說：風箱一拉，火就旺了']],
   ['0.06.56','2026-12-21',['九件護甲的小圖換成中式甲冑：凡鐵甲是札甲、青銅甲是魚鱗甲、赤銅甲是山文甲，星隕甲有護心鏡，玄金甲有獸面吞口；幽冥甲、紫雷甲、混沌甲改成道袍法衣','每件保留原本的主色，認得出是哪一件；不再有骷髏連帽衣、閃電 T 恤、球衣','只換小圖，護甲的屬性不變','甲匠說：穿去修仙總不能穿球衣吧']],
   ['0.06.55','2026-12-21',['九把劍的小圖在劍柄尾端加上紅色劍穗，看起來比較像中式的劍','劍身略縮小，空出位置掛劍穗；只換圖鑑、儲物戒、煉製卡的小圖，劍的屬性不變','劍說：掛了穗才有仙氣']],
   ['0.06.54','2026-12-21',['三魂輪轉看得出現在輪到誰：最近的行動裡，正在做的那一格改成實心並寫「輪到」，排隊中的格子只留外框','原本三格都是同一種淡底藍框，要靠那一列外框深淺才分得出來','三魂說：輪到誰就舉手，別讓人猜']],
@@ -2744,7 +2745,7 @@ function drawBattle(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx,58,128,96,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
-// 煉器：煉器房（img/forge-room.webp，320×180，AI 繪圖像素化：磚牆木柱、左邊劍架盾牌和礦錠箱、中間木墩上的鐵砧、石砌爐和煙囪、右邊淬火槽和掛軸；鐵砧面 y129、爐口中心 (200,124) 跟舊圖一樣）。天尊站在鐵砧左邊不走動，鏡頭固定。一輪 9.6 秒：礦錠從袖子飛進爐口、爐火轉旺、燒紅的料飄上鐵砧，
+// 煉器：煉器房（img/forge-room.webp，320×180，AI 繪圖像素化：磚牆木柱、左邊劍架盾牌和礦錠箱、中間木墩上的鐵砧、石砌爐和煙囪、右邊淬火槽和掛軸；0.06.57 換成中式：土石圓頂鍛爐加陶土煙道、木風箱，木墩上的平頂鐵砧（鐵砧面 y131），爐口中心 (200,124) 不變）。天尊站在鐵砧左邊不走動，鏡頭固定。一輪 9.6 秒：礦錠從袖子飛進爐口、爐火轉旺、燒紅的料飄上鐵砧，
 // 懸空的打鐵錘（柄橫著、錘面朝下）敲四下，料一下下拉長成形，每敲一下器物上方飄「+1」；接著器物四周一圈青綠光點繞著轉、往裡收（不從天尊身上拉線），器物浮起、亮光掃過，收進袖子。
 // 武器是劍、護甲是胸甲、法寶是小鐘；上一輪之後遊戲裡真的煉出極品，這一輪就發金光、閃星，最後一下的 +1 是金色。灰階與減少動態時停在敲打的畫面不動
 const FG={t0:0,k:'sword',top:0,seenG:0,S:[],E:[],Q:[],U:[],flash:-9},
@@ -2760,7 +2761,7 @@ const fgRgb=c=>c[0]==='#'?c.match(/\w\w/g).map(v=>parseInt(v,16)):c.match(/\d+/g
 function fgLerp(a,b,q){const A=fgRgb(a),B=fgRgb(b);q=Math.max(0,Math.min(1,q));return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*q)).join(',')+')';}
 function drawForge(c){
   const bg=rmImg('forge-room'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
-  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=FG,TX=82,CX=90,AX=158,AY=129,MX=200,MY=124,SX=TX+50,SY=124,R=Math.random;RM.t=now;
+  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=FG,TX=82,CX=90,AX=158,AY=131,MX=200,MY=124,SX=TX+50,SY=124,R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');RM.off.width=320;RM.off.height=180;}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},
     ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q)),mask=(m,x,y,col)=>m.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.')px(x+i,y+j,typeof col==='string'?col:col[ch]||col.y);})),
