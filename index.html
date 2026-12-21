@@ -442,8 +442,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.14';
+const VERSION='0.06.15';
 const PATCH_NOTES=[
+  ['0.06.15','2026-12-21',['道具說明視窗只畫一次：標題前的扁平分類圖示拿掉，只留下面那張水墨小圖','分工定下來：道具本身一律用水墨小圖（儲物戒、採集卡、說明視窗），分頁與按鈕才用扁平圖示','同一樣東西不再同時有兩副長相；天道終於承認，一棵靈草畫一次就夠了']],
   ['0.06.14','2026-12-21',['釣魚上鉤率改成越釣越順手：每種魚 Rank 1 時 10%，每升一級 Rank 多 0.2%，最高 30%（原本固定 3%，平均三十幾竿才一條）','沒上鉤時的咖啡豆、肥宅快樂水、勾到靈草礦材、破草鞋這些照舊，機率不變','湖裡的魚沒變笨，是你終於學會拿竿了']],
   ['0.06.13','2026-12-21',['靈寵幫工改練能做的招式裡境界最高的那一個：突破後自動換上新招式，不再死守練熟的舊功夫；靈寵也懂得與時俱進了','採集有指定目標時照舊做指定的那一樣；精通經驗照舊給 Rank 最低的招式','採集目標的「Rank 最高的」改叫「境界最高的」']],
   ['0.06.12','2026-12-21',['設定頁「繼承神通」按鈕直接寫會帶走幾道，例如「繼承神通（帶走 0 道）」','大乘期前按繼承、這一世新醒的神通會散掉時，先跳確認：寫明哪幾道散去、帶走哪幾道、離大乘期還差幾次突破；確定了才重新開始','開場頁的重新開始提示也改正：前世帶來的神通照樣帶走，不再一律寫成全部散去','規則不變：修到大乘期再轉世才帶得走。天道沒變寬，只是終於肯把話說清楚']],
@@ -3604,7 +3605,8 @@ function itemInfo(id){
     if(it.en)A.push('<button class="btn pri" data-a="use" data-i="'+id+'">'+(it.k==='drink'?'飲用':'服用')+'</button>');
     if(it.k==='fm')A.push('<button class="btn pri" data-a="fm" data-i="'+id+'">布陣</button>');
     A.push('<button class="btn" data-a="sell" data-i="'+id+'" data-n="1">售 1</button>','<button class="btn" data-a="sell" data-i="'+id+'" data-n="all">全售<small class="num">'+fmt(saleSplit(id,n).v)+' 靈石</small></button>','<button class="btn" data-a="lock" data-i="'+id+'">'+((S.lock||{})[id]?'解鎖':'鎖定')+'</button>');}
-  $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3 class="hd"><svg class="ic" aria-hidden="true"'+(it.col?' style="fill:'+it.col+'"':'')+'><use href="#k-'+it.k+'"/></svg>'+iname(id)+(n?'　<span class="num">×'+fmt(n)+'</span>':'')+'<button class="btn x" data-a="closeModal" aria-label="關閉">✕</button></h3>'+(cxN(id)<0?'':cxIc(id))+(bd?'<p class="num" style="color:var(--accent)">坊市收購中：每件 '+fmt(Math.round(it.p*bd.m))+'（×'+bd.m.toFixed(1)+'）</p>':'')
+  // 物品本身只用水墨小圖；沒有小圖的才在標題前放分類圖示，同一個視窗不畫兩次
+  $('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3 class="hd">'+(cxN(id)<0?'<svg class="ic" aria-hidden="true"'+(it.col?' style="fill:'+it.col+'"':'')+'><use href="#k-'+it.k+'"/></svg>':'')+iname(id)+(n?'　<span class="num">×'+fmt(n)+'</span>':'')+'<button class="btn x" data-a="closeModal" aria-label="關閉">✕</button></h3>'+(cxN(id)<0?'':cxIc(id))+(bd?'<p class="num" style="color:var(--accent)">坊市收購中：每件 '+fmt(Math.round(it.p*bd.m))+'（×'+bd.m.toFixed(1)+'）</p>':'')
     +'<ul class="info">'+li.map(x=>'<li><b>'+x[0]+'</b>　'+x[1]+'</li>').join('')+'</ul>'+(A.length?'<div class="acts">'+A.join('')+'</div>':'')+'</div>';
 }
 // 六角屬性圖: the frame is a bare 渡劫期 十層; 煉體, 功底 and 圖鑑 bonuses can push the shape past it (drawn up to 1.25×)
