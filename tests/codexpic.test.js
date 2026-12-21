@@ -34,3 +34,5 @@ console.log('codexpic ok');
 {const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=107,'codex cache version bumped for the pet pictures');}
 // 0.06.52 回氣丹、養神丹改成霧面圓丸（和其他丹同輪廓、同描邊）：圖庫再換版號
 {const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=108,'codex cache version bumped for 回氣丹、養神丹');}
+// 0.06.55 九把劍加劍穗：圖庫再換版號
+{const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=109,'codex cache version bumped for the sword tassels');}
