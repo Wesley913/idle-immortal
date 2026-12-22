@@ -468,8 +468,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.70';
+const VERSION='0.06.71';
 const PATCH_NOTES=[
+  ['0.06.71','2026-12-22',['天劫演出換成兩倍細緻度的天尊：靈氣護體時抬手施法撐住光罩，光罩碎了被雷劈中會縮身忍痛，打坐中突破也換成新的打坐圖','黑臉、爆炸頭和圈圈眼照新的臉重新對位','藥浴和玄命還是舊圖']],
   ['0.06.70','2026-12-22',['修正動作視窗跑掉：上一版場景放大兩倍後，視窗只看得到左上角，天尊被擠到右下、下半身被切掉；現在整個場景照舊對齊']],
   ['0.06.69','2026-12-22',['天尊重畫：細緻度變兩倍，臉、佛珠、衣紋都看得清楚了，頭身比例也照原圖','新動作：走路會邁步、採藥會蹲下、採礦舉鎬揮下、煉器掄鎚、釣魚坐在船上拉竿、煉丹拿長勺攪拌','天劫、藥浴和玄命先沿用舊圖','天尊表示：終於看得出我眉清目秀了']],
   ['0.06.68','2026-12-22',['儲物戒的擴充卡可以收起：平常只在格數旁留一顆「擴充 ▾」，點開才顯示進度條、說明和擴充按鈕，收合狀態會記住；剩不到一成格子或已滿時自動展開；擴充到頂後只寫「已達上限」']],
@@ -1989,7 +1990,7 @@ function showBreak(){
   // hold page redraws until the result shows, so the header does not give the outcome away
   bkPlaying=true;drawToasts();frame(0);
 }
-// 天劫像素演出：天劫視窗上方畫天尊站在靈田前（img/herb-field.webp、img/px-tz.webp），鏡頭 160×120 格放大兩倍。烏雲聚攏，一道道像素天雷劈下；
+// 天劫像素演出：天劫視窗上方畫天尊站在靈田前（img/herb-field.webp、img/tz-hd.webp；玄命用 px-xm），鏡頭 160×120 格，畫布一格兩點。烏雲聚攏，一道道像素天雷劈下；
 // 有靈氣時一圈淡藍光罩先擋（雷打在光罩上），靈氣用完那一雷光罩碎掉、雷直接劈在身上。結局：成功＝雲散、天上一道金光、金身描邊；
 // 天劫未過＝黑臉爆炸頭、冒煙、晃兩下直直倒地；突破失敗＝靈氣四散、頭上星星繞圈，全程都有靈氣護體的話再加會轉的圈圈眼。
 // 時間跟文字同步：1.2 秒起每 1.3 秒一雷，最後一雷後 1.4 秒出結果。沒有從天尊身上往下流的線條。灰階、減少動態只畫結局一格
@@ -2003,8 +2004,8 @@ function tbBolt(x0,y0,x1,y1){const pts=[[x0,y0]];let x=x0;for(let y=y0+4;y<y1;y+
   return {pts,br,from:pts[i]};}
 function drawTrib(cv,b,t,still){
   if(!cv||!cv.getContext)return false;const bg=rmImg('herb-field'),im=rmImg('px-tz');if(!bg.naturalWidth||!im.naturalWidth)return false;
-  if(!TB.off){TB.off=document.createElement('canvas');TB.off.width=320;TB.off.height=180;TB.spr=document.createElement('canvas');TB.spr.width=69;TB.spr.height=80;}
-  const o=TB.off.getContext('2d'),so=TB.spr.getContext('2d'),G=TB_G,HX=TB_HX,SC=TB_SC,RX=TB_RX,RY=TB_RY,n=b.strikes.length,TE=tbTE(b),res=b.res,act=b.sit&&tzAct(),pim=act||im,sy=act?10:0;// 打坐的頭比站姿低 10 格
+  if(!TB.off){TB.off=document.createElement('canvas');TB.off.width=640;TB.off.height=360;TB.spr=document.createElement('canvas');TB.spr.width=208;TB.spr.height=160;}
+  const o=TB.off.getContext('2d'),so=TB.spr.getContext('2d'),G=TB_G,HX=TB_HX,SC=TB_SC,RX=TB_RX,RY=TB_RY,n=b.strikes.length,TE=tbTE(b),res=b.res,act=b.sit&&tzAct(),pim=act||im,sy=act?10:0,hd=hdOn();o.setTransform(2,0,0,2,0,0);so.setTransform(2,0,0,2,0,0);o.imageSmoothingEnabled=so.imageSmoothingEnabled=false;// 打坐的頭比站姿低 10 格
   const px=(X,Y,c,w=1,h=1)=>{o.fillStyle=c;o.fillRect(Math.round(X),Math.round(Y),w,h);},cl=q=>Math.max(0,Math.min(1,q));
   const disc=(x,y,r,c)=>{for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r-j*j));px(x-w,y+j,c,w*2+1,1);}};
   const line=(a,z,c)=>{const m=Math.max(Math.abs(z[0]-a[0]),Math.abs(z[1]-a[1]),1);for(let i=0;i<=m;i++)px(a[0]+(z[0]-a[0])*i/m,a[1]+(z[1]-a[1])*i/m,c);};
@@ -2034,25 +2035,29 @@ function drawTrib(cv,b,t,still){
     px(SC[0]-RX,SC[1],c,1,G-SC[1]+1);px(SC[0]+RX,SC[1],c,1,G-SC[1]+1);
     if(shOn&&k>0&&k<n&&!tbSh(b,k+1)){const T=SC[1]-RY;line([HX-3,T],[HX+2,T+8],'#fff');line([HX+2,T+8],[HX-2,T+14],'#fff');line([HX+2,T+8],[HX+9,T+12],'#fff');}
     o.globalAlpha=1;}
-  // 天尊：先畫進 69×80 小畫布（上面多留 11 格給爆炸頭），才能整個染色、整個轉倒
+  // 天尊：先畫進 104×80 小畫布（左右各多留給袖子、上面多留 11 格給爆炸頭），才能整個染色、整個轉倒
   const burnt=res==='trib'&&(done||k===n&&tb>=.12),fall=burnt?cl((t-tbTS(n)-.9)/.45):0,dizzy=res==='roll'&&done,swirl=dizzy&&n>0&&b.strikes.every(s=>s.sh);
-  so.clearRect(0,0,69,80);so.globalCompositeOperation='source-over';so.save();so.translate(0,11);const hf=HOF(),AF=TB_AF.map(([x,y,r])=>[x+hf.h,y,r]);so.drawImage(pim,act?ACT_OX:fall>0||dizzy&&!swirl?69:0,0,69,69,0,0,69,69);so.translate(0,sy);
-  if(burnt){so.globalCompositeOperation='source-atop';so.fillStyle='rgba(40,30,30,.55)';so.fillRect(0,-11-sy,69,80);so.fillStyle='#3a3034';so.fillRect(26+hf.f,15+hf.y,20,15);so.globalCompositeOperation='source-over';
-    for(const [x,y,r] of AF){so.fillStyle='#1e1a20';so.beginPath();so.arc(x,y,r,0,7);so.fill();}
+  // 新圖的姿勢：光罩撐著＝施法、雷直接劈在身上＝受傷；黑臉與圈圈眼要對準臉，用站姿
+  const pose=act?'sit':burnt||swirl?'stand':dizzy||k>0&&!done&&!tbSh(b,k)?'hurt':!done&&shOn&&t>.8?'cast':'stand',body=old=>{if(hd)hdPut(so,pose);else so.drawImage(pim,old,0,69,69,0,0,69,69);};
+  // 黑臉、爆炸頭、圈圈眼的座標照舊圖的大頭寫；新圖頭小，縮小後移到新的臉上（量自 tz-hd 的站姿與打坐格）
+  const onFace=(q,x,y,f)=>{so.save();if(hd){so.translate(x+(act?.5:0),y+(act?1.5:0));so.scale(q,q);}f();so.restore();};
+  so.clearRect(0,0,104,80);so.globalCompositeOperation='source-over';so.save();so.translate(15,11);const hf=HOF(),AF=TB_AF.map(([x,y,r])=>[x+hf.h,y,r]);body(act?ACT_OX:fall>0||dizzy&&!swirl?69:0);so.translate(0,sy);
+  if(burnt){so.globalCompositeOperation='source-atop';so.fillStyle='rgba(40,30,30,.55)';so.fillRect(-15,-11-sy,104,80);so.fillStyle='#3a3034';onFace(.5,18.5,2.5,()=>so.fillRect(26+hf.f,15+hf.y,20,15));so.globalCompositeOperation='source-over';
+    onFace(.75,11,-3,()=>{for(const [x,y,r] of AF){so.fillStyle='#1e1a20';so.beginPath();so.arc(x,y,r,0,7);so.fill();}
     for(const [x,y,r] of AF){for(let i=0;i<10;i++){const g=i*2.4+x,q=r+(i%3?0:1);so.fillStyle=i%2?'#1e1a20':'#2c2630';so.fillRect(Math.round(x+Math.cos(g)*q),Math.round(y+Math.sin(g)*q),1,1);}
-      so.fillStyle='#4e4458';so.fillRect(x-2,y-r+2,2,1);so.fillRect(x-r+2,y-1,1,2);so.fillRect(x+1,y+1,1,1);}
-    so.fillStyle='#fff';so.fillRect(30+hf.f,20+hf.y,3,2);so.fillRect(39+hf.f,20+hf.y,3,2);so.fillStyle='#1e1a20';so.fillRect(31+hf.f,20+hf.y,1,2);so.fillRect(40+hf.f,20+hf.y,1,2);}// 黑臉只剩一雙眼睛
-  if(swirl){so.fillStyle=hf.sk;for(const ex of hf.sw)so.fillRect(ex,17+hf.y,7,7);so.fillStyle='#3a2a48';const rot=still?0:Math.floor(t/.18)%4;
-    for(const ex of hf.sw)TB_SW.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='#')return;let X=x,Y=y;for(let q=0;q<rot;q++)[X,Y]=[6-Y,X];so.fillRect(ex+X,17+hf.y+Y,1,1);}));}
+      so.fillStyle='#4e4458';so.fillRect(x-2,y-r+2,2,1);so.fillRect(x-r+2,y-1,1,2);so.fillRect(x+1,y+1,1,1);}});
+    onFace(.5,18.5,2.5,()=>{so.fillStyle='#fff';so.fillRect(30+hf.f,20+hf.y,3,2);so.fillRect(39+hf.f,20+hf.y,3,2);so.fillStyle='#1e1a20';so.fillRect(31+hf.f,20+hf.y,1,2);so.fillRect(40+hf.f,20+hf.y,1,2);});}// 黑臉只剩一雙眼睛
+  if(swirl)onFace(.5,18.5,2.5,()=>{so.fillStyle=hf.sk;for(const ex of hf.sw)so.fillRect(ex,17+hf.y,7,7);so.fillStyle='#3a2a48';const rot=still?0:Math.floor(t/.18)%4;
+    for(const ex of hf.sw)TB_SW.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='#')return;let X=x,Y=y;for(let q=0;q<rot;q++)[X,Y]=[6-Y,X];so.fillRect(ex+X,17+hf.y+Y,1,1);}));});
   so.restore();
   const tint=k>0&&!done&&!tbSh(b,k)&&tb<.15?'rgba(255,255,255,.8)':dizzy&&!swirl?'rgba(120,120,150,.25)':'';
-  if(tint){so.globalCompositeOperation='source-atop';so.fillStyle=tint;so.fillRect(0,0,69,80);so.globalCompositeOperation='source-over';}
+  if(tint){so.globalCompositeOperation='source-atop';so.fillStyle=tint;so.fillRect(0,0,104,80);so.globalCompositeOperation='source-over';}
   const dx=burnt?(fall<=0&&!still?Math.round(Math.sin(t*9)*1.5):0):k>0&&!done&&tb<.25?Math.round(Math.sin(tb*60)):0;
-  o.save();o.translate(TB_TX+34+dx,G+1);o.rotate(-fall*fall*Math.PI/2);o.drawImage(TB.spr,-34,-79);o.restore();
+  o.save();o.translate(TB_TX+34+dx,G+1);o.rotate(-fall*fall*Math.PI/2);o.drawImage(TB.spr,-49,-79,104,80);o.restore();
   if(res==='ok'&&done&&t>TE+.6){const p=cl((t-TE-.6)/1.2),pu=Math.sin(p*Math.PI*3)*.5+.5;// 金身：金色描邊，本人上面一層金光一明一暗，金色光點往上飄
-    const gold=()=>{so.globalCompositeOperation='source-atop';so.fillStyle='#ffc93c';so.fillRect(0,0,69,80);so.globalCompositeOperation='source-over';};
-    gold();o.globalAlpha=(1-p)*.9;for(const [a,c] of [[-1,0],[1,0],[0,-1],[0,1]])o.drawImage(TB.spr,TB_TX+a,G-78+c);
-    o.globalAlpha=1;so.clearRect(0,0,69,80);so.drawImage(pim,act?ACT_OX:0,0,69,69,0,11,69,69);o.drawImage(TB.spr,TB_TX,G-78);gold();o.globalAlpha=(.15+.3*pu)*(1-p);o.drawImage(TB.spr,TB_TX,G-78);
+    const gold=()=>{so.globalCompositeOperation='source-atop';so.fillStyle='#ffc93c';so.fillRect(0,0,104,80);so.globalCompositeOperation='source-over';};
+    gold();o.globalAlpha=(1-p)*.9;for(const [a,c] of [[-1,0],[1,0],[0,-1],[0,1]])o.drawImage(TB.spr,TB_TX-15+a,G-78+c,104,80);
+    o.globalAlpha=1;so.clearRect(0,0,104,80);so.save();so.translate(15,11);body(act?ACT_OX:0);so.restore();o.drawImage(TB.spr,TB_TX-15,G-78,104,80);gold();o.globalAlpha=(.15+.3*pu)*(1-p);o.drawImage(TB.spr,TB_TX-15,G-78,104,80);
     for(let i=0;i<16;i++){const st=(i*.618)%1*.5,q=(p-st)/.5;if(q<0||q>1)continue;o.globalAlpha=1-q;px(HX+Math.sin(i*4.7)*20,G-6-q*50,i%2?'#ffc93c':'#fff3c4');}o.globalAlpha=1;}
   // 無天劫的突破失敗：靈氣先往身上旋聚，衝關那一下紅光一閃，再四散
   if(!n&&res==='roll'&&!done&&!still){const q=cl(t/TE);o.globalAlpha=.35+.65*q;for(let i=0;i<18;i++){const g=i/18*6.283+t*(2+q*4),r=70*(1-q)+4;px(HX+Math.cos(g)*r,G-34+Math.sin(g)*r*.8,'#9ad8ff',2,2);}o.globalAlpha=1;}
@@ -2068,7 +2073,7 @@ function drawTrib(cv,b,t,still){
     else{o.globalAlpha=1-g/s.d;px(s.x+s.vx*g,s.y+s.vy*g+s.gr*g*g,s.c,2,2);}o.globalAlpha=1;return true;});
   if(fl>0){o.globalAlpha=fl*.45;o.fillStyle='#f4f0ff';o.fillRect(0,0,320,180);o.globalAlpha=1;}// 落雷整個畫面一閃
   if(theme==='gray'){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
-  const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(TB.off,80,34,160,120,0,0,cv.width,cv.height);return true;}
+  const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(TB.off,160,68,320,240,0,0,cv.width,cv.height);return true;}
 function tbLoop(){const cv=$('tbcv');if(!cv||!TB.b){TB.raf=0;return;}drawTrib(cv,TB.b,(performance.now()-TB.t0)/1000,false);TB.raf=requestAnimationFrame(tbLoop);}
 // 坊市: the current realm's 天材地寶 is always stocked; 4 other goods rotate every hour (or refresh for stones)
 const MK_EGG_P=0.05, eggRoll=()=>Math.random()<MK_EGG_P?rnd(0,PETS.length-1):-1;// each restock: 5% an egg is on sale
