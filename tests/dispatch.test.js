@@ -51,7 +51,7 @@ S.pet.dp=null;S.pet.fz=Date.now()-1;go({a:'dispatch',i:'med'});assert(!S.pet.dp,
 {S.mx.meditate={0:1e5};const old=h=>{S.pet.bag=null;S.pet.dp={t:Date.now()-h*H,k:'med'};home('dp');return S.pet.bag.xp.meditate;};near(old(20),old(3),'old save capped');near(old(3),old(1)*3,'no early cut');S.pet.bag=null;}
 // 歷練: 體魄 xp + one of 靈草/礦材/戰利品 of the highest open zone each round
 sync(100);S.ul.combat=true;S.xp.sword=1e6;S.realm=3;S.inv={};home('dp');assert(els.panel.innerHTML.includes('data-i="fight"'),'歷練 button');
-const b0=S.xp.vit;work('fight',3);
+const b0=S.xp.vit,s0=S.xp.sword;work('fight',3);assert.strictEqual(S.xp.sword-s0,S.xp.vit-b0,'0.06.66 fight gives 鬥級 XP equal to 體魄 XP');
 const ks=Object.keys(S.inv);assert(S.xp.vit>b0&&ks.length===3&&ks.every(k=>/^[hol]\d$/.test(k))&&new Set(ks.map(k=>k[1])).size===1,'fight '+JSON.stringify(S.inv));
 // 0.06.13: after an Ascension the pet moves to the new act even though its Rank is still 0; a chosen gather target still wins; the pouch keeps what was done before
 {sync(100);S.realm=3;S.xp.meditate=1e6;S.mx.meditate={0:1e9,1:1e9,2:1e9,3:0};S.pet.bag=null;S.pet.dp={t:Date.now()-H,k:'med',p:0};home('dp');
