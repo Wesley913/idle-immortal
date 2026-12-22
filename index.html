@@ -468,8 +468,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.71';
+const VERSION='0.06.72';
 const PATCH_NOTES=[
+  ['0.06.72','2026-12-22',['藥浴也換成兩倍細緻度的天尊：換上素白浴衣、閉著眼泡在木桶裡，頭上照舊頂著白毛巾；天尊的場景到此全部換完','玄命還是舊圖']],
   ['0.06.71','2026-12-22',['天劫演出換成兩倍細緻度的天尊：靈氣護體時抬手施法撐住光罩，光罩碎了被雷劈中會縮身忍痛，打坐中突破也換成新的打坐圖','黑臉、爆炸頭和圈圈眼照新的臉重新對位','藥浴和玄命還是舊圖']],
   ['0.06.70','2026-12-22',['修正動作視窗跑掉：上一版場景放大兩倍後，視窗只看得到左上角，天尊被擠到右下、下半身被切掉；現在整個場景照舊對齊']],
   ['0.06.69','2026-12-22',['天尊重畫：細緻度變兩倍，臉、佛珠、衣紋都看得清楚了，頭身比例也照原圖','新動作：走路會邁步、採藥會蹲下、採礦舉鎬揮下、煉器掄鎚、釣魚坐在船上拉竿、煉丹拿長勺攪拌','天劫、藥浴和玄命先沿用舊圖','天尊表示：終於看得出我眉清目秀了']],
@@ -2318,8 +2319,8 @@ const HEROES={tz:{n:'天尊',l:'仙氣飄飄，看起來什麼都懂。'},xm:{n:
 // 臉上的特效（天劫黑臉、爆炸頭、圈圈眼、鼻涕泡、喝水的嘴、廚師帽）以天尊格子座標寫成；玄命的臉偏右 1 格、低 2 格，頭頂中心偏左 1 格
 // 場景畫布 640×360：座標照舊寫 320×180，每格放大兩倍，天尊才放得下兩倍細緻度
 function rmOff2(){RM.off.width=640;RM.off.height=360;const o=RM.off.getContext('2d');o.setTransform(2,0,0,2,0,0);o.imageSmoothingEnabled=false;}
-// 天尊兩倍細緻度（img/tz-hd.webp，16 格，每格 208×160＝場景 104×80）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
-const HD={stand:0,shut:1,walk:2,mine:3,pick:4,fish:5,stir:6,hammer:7,sit:8,sword:9,cast:10,hurt:11,walk2:12,mineDn:13,hammerDn:14,pull:15},hdOn=()=>HERO()==='tz'&&!!rmImg('tz-hd').naturalWidth;
+// 天尊兩倍細緻度（img/tz-hd.webp，17 格，每格 208×160＝場景 104×80）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
+const HD={stand:0,shut:1,walk:2,mine:3,pick:4,fish:5,stir:6,hammer:7,sit:8,sword:9,cast:10,hurt:11,walk2:12,mineDn:13,hammerDn:14,pull:15,bath:16},hdOn=()=>HERO()==='tz'&&!!rmImg('tz-hd').naturalWidth;
 function hdPut(g,k){g.drawImage(rmImg('tz-hd'),HD[k]*208,0,208,160,-15,-11,104,80);}
 const hdStep=now=>['walk','stand','walk2','stand'][Math.floor(now/180)%4];
 function hdTint(k,col,a){const n='hd'+k;if(FT.tc[n])return FT.tc[n];const c=document.createElement('canvas');c.width=208;c.height=160;const g=c.getContext('2d');g.drawImage(rmImg('tz-hd'),HD[k]*208,0,208,160,0,0,208,160);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,208,160);return FT.tc[n]=c;}
@@ -2977,7 +2978,7 @@ function drawBody(c){
   let flash=0,shake=0;if(!still)for(const pt of BD_PULSE){const a=p-pt;if(a>=0&&a<.5){flash=Math.max(flash,1-a/.5);if(a<.25)shake=Math.round(Math.sin(a*80));}}
   rmGlow(o,BX,BY+2,BW+8,10,'190,150,70',.25+flash*.45);
   px(BX-BW,BY-3,'#7a5636',BW*2+1,2);px(BX-BW,BY-3,'#9a7450',BW*2+1,1);// 桶的後緣
-  RM.spr={sx:0,x:TX+shake,y:81,face:1,img:'px-tz-bath'};RM.ft=BY-58;RM.hd=0;o.drawImage(tz,0,0,69,69,TX+shake,81,69,69);
+  RM.spr={sx:0,x:TX+shake,y:81,face:1,img:'px-tz-bath'};RM.ft=BY-58;RM.hd=0;heroAt(o,tz,'bath',TX+shake,81);
   // 藥湯水面和桶身（蓋住天尊肩膀以下）
   const water=lerpC('#6aa890','#9a7a3a',still?1:p<.4?0:(p-.4)/1.2);
   px(BX-BW,BY-1,lerpC(water,'#ffe08a',flash),BW*2+1,3);px(BX-BW+2,BY-1,lerpC('#a89058','#fff0b0',flash),BW*2-12,1);
