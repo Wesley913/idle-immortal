@@ -468,8 +468,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.89';
+const VERSION='0.06.90';
 const PATCH_NOTES=[
+  ['0.06.90','2026-12-23',['修正天劫畫面破碎、有雜點','升層與突破成功的金光變淡，看得到天尊的臉和衣服','天劫未過改成全身燻黑冒煙，不再是對不準的黑臉和爆炸頭']],
   ['0.06.89','2026-12-23',['天尊在動作視窗的細緻度加倍，臉、佛珠、刺繡都看得清楚','歷練改成御劍：結印對敵、劍指出劍、收印，天尊手上不再拿劍劈砍；暴擊時舉手喚劍，三劍齊出','受傷、天劫施法的姿勢重畫','天尊表示：動手是粗人的事']],
   ['0.06.88','2026-12-23',['天尊的肩膀和上臂再收細一點']],
   ['0.06.87','2026-12-23',['天尊各動作的肩膀收窄，跟打坐時一樣秀氣']],
@@ -1985,7 +1986,7 @@ function showBreak(){
   const row=(k,v)=>'<li>'+k+'　<b class="num">'+v+'</b></li>';
   // old → new (×gain); data-cu lets cuRoll() count the new number up from the old one
   const grow=(a,c)=>fmt(a)+' → <span data-cu="'+Math.floor(a)+','+Math.floor(c)+'">'+fmt(c)+'</span>'+(a>0&&c>a?' <small class="gain">×'+fmt1(c/a)+'</small>':'');
-  const calm=!n&&b.res==='roll',cvh=n||calm?'<canvas id="tbcv" class="tbcv" width="320" height="240" role="img" aria-label="'+(n?'天雷劈向'+heroName():heroName()+'衝關失敗，靈氣四散')+'"></canvas>':'';
+  const calm=!n&&b.res==='roll',cvh=n||calm?'<canvas id="tbcv" class="tbcv" width="640" height="480" role="img" aria-label="'+(n?'天雷劈向'+heroName():heroName()+'衝關失敗，靈氣四散')+'"></canvas>':'';
   const end=()=>{let h;const was=bkPlaying;bkPlaying=false;if(was){toasts.forEach(x=>x.t=Date.now());drawToasts();}
     if(b.res==='ok')h='<h3>突破成功！踏入'+REALMS[A.realm]+'</h3>'+cvh+'<ul class="bkup">'+row('生命上限',grow(B.mh,A.mh))+row('傷害上限',grow(B.mt,A.mt))+row('靈氣上限',grow(B.qm,A.qm))+row('屬性',gainTxt(AT_BREAK[A.realm]))+(b.aw?row('神通覺醒',SH_N[b.aw]):'')+'</ul>';
     else if(b.res==='trib')h='<h3>天劫未過，不支倒地</h3>'+cvh+'<ul>'+row('承受天雷',b.strikes.length+' / '+n+' 道')+row('修為',REALMS[B.realm]+' '+layerName(B.layer)+' → '+layerName(A.layer))+row('氣精神','耗盡（疲憊、恍神、神識受損）')+'</ul>';
@@ -2055,12 +2056,13 @@ function drawTrib(cv,b,t,still){
     o.globalAlpha=1;}
   // 天尊：先畫進 104×80 小畫布（左右各多留給袖子、上面多留 11 格給爆炸頭），才能整個染色、整個轉倒
   const burnt=res==='trib'&&(done||k===n&&tb>=.12),fall=burnt?cl((t-tbTS(n)-.9)/.45):0,dizzy=res==='roll'&&done,swirl=dizzy&&n>0&&b.strikes.every(s=>s.sh);
-  // 新圖的姿勢：光罩撐著＝施法、雷直接劈在身上＝受傷；黑臉與圈圈眼要對準臉，用站姿
-  const pose=act?'sit':burnt||swirl?'stand':dizzy||k>0&&!done&&!tbSh(b,k)?'hurt':!done&&shOn&&t>.8?'cast':'stand',body=old=>{if(hd)hdPut(so,pose);else so.drawImage(pim,old,0,69,69,0,0,69,69);};
+  // 新圖的姿勢：光罩撐著＝施法、雷直接劈在身上＝受傷；圈圈眼要對準臉，用站姿
+  const pose=act?'sit':swirl?'stand':burnt||dizzy||k>0&&!done&&!tbSh(b,k)?'hurt':!done&&shOn&&t>.8?'cast':'stand',body=old=>{if(hd)hdPut(so,pose);else so.drawImage(pim,old,0,69,69,0,0,69,69);};
   // 黑臉、爆炸頭、圈圈眼的座標照舊圖的大頭寫；新圖頭小，縮小後移到新的臉上（量自 tz-hd 的站姿與打坐格）
   const onFace=(q,x,y,f)=>{so.save();if(hd){if(act){so.translate(37,18.25);so.scale(1.12,1.12);so.translate(-37,-19);}so.translate(x+(act?.5:0),y+(act?1.5:q<.6?2:0));so.scale(q,q);}f();so.restore();};
   so.clearRect(0,0,104,80);so.globalCompositeOperation='source-over';so.save();so.translate(15,11);const hf=HOF(),AF=TB_AF.map(([x,y,r])=>[x+hf.h,y,r]);body(act?ACT_OX:fall>0||dizzy&&!swirl?69:0);so.translate(0,sy);
-  if(burnt){so.globalCompositeOperation='source-atop';so.fillStyle='rgba(40,30,30,.55)';so.fillRect(-15,-11-sy,104,80);so.fillStyle='#3a3034';onFace(.5,18.5,2.5,()=>so.fillRect(26+hf.f,15+hf.y,20,15));so.globalCompositeOperation='source-over';
+  if(burnt&&hd){so.globalCompositeOperation='source-atop';so.fillStyle='rgba(40,30,30,.5)';so.fillRect(-15,-11-sy,104,80);so.globalCompositeOperation='source-over';}// 新圖只燻黑，黑臉和爆炸頭是照舊圖畫的，套上去對不起來
+  else if(burnt){so.globalCompositeOperation='source-atop';so.fillStyle='rgba(40,30,30,.55)';so.fillRect(-15,-11-sy,104,80);so.fillStyle='#3a3034';onFace(.5,18.5,2.5,()=>so.fillRect(26+hf.f,15+hf.y,20,15));so.globalCompositeOperation='source-over';
     onFace(.75,11,-3,()=>{for(const [x,y,r] of AF){so.fillStyle='#1e1a20';so.beginPath();so.arc(x,y,r,0,7);so.fill();}
     for(const [x,y,r] of AF){for(let i=0;i<10;i++){const g=i*2.4+x,q=r+(i%3?0:1);so.fillStyle=i%2?'#1e1a20':'#2c2630';so.fillRect(Math.round(x+Math.cos(g)*q),Math.round(y+Math.sin(g)*q),1,1);}
       so.fillStyle='#4e4458';so.fillRect(x-2,y-r+2,2,1);so.fillRect(x-r+2,y-1,1,2);so.fillRect(x+1,y+1,1,1);}});
@@ -2072,10 +2074,10 @@ function drawTrib(cv,b,t,still){
   if(tint){so.globalCompositeOperation='source-atop';so.fillStyle=tint;so.fillRect(0,0,104,80);so.globalCompositeOperation='source-over';}
   const dx=burnt?(fall<=0&&!still?Math.round(Math.sin(t*9)*1.5):0):k>0&&!done&&tb<.25?Math.round(Math.sin(tb*60)):0;
   if(hd&&!fall){o.save();o.translate(TB_TX,G-67);hdShadow(o,pose);o.restore();}
-  o.save();o.translate(TB_TX+34+dx,G+1);o.rotate(-fall*fall*Math.PI/2);o.drawImage(TB.spr,-49,-79,104,80);o.restore();
+  o.save();o.translate(TB_TX+34+dx,G+1-(hd?fall*16:0));o.rotate(-fall*fall*Math.PI/2);o.drawImage(TB.spr,-49,-79,104,80);o.restore();
   if(res==='ok'&&done&&t>TE+.6){const p=cl((t-TE-.6)/1.2),pu=Math.sin(p*Math.PI*3)*.5+.5;// 金身：金色描邊，本人上面一層金光一明一暗，金色光點往上飄
     const gold=()=>{so.globalCompositeOperation='source-atop';so.fillStyle='#ffc93c';so.fillRect(0,0,104,80);so.globalCompositeOperation='source-over';};
-    gold();o.globalAlpha=(1-p)*.9;for(const [a,c] of [[-1,0],[1,0],[0,-1],[0,1]])o.drawImage(TB.spr,TB_TX-15+a,G-78+c,104,80);
+    gold();o.globalAlpha=(1-p)*.9;for(const [a,c] of [[-1,0],[1,0],[0,-1],[0,1]])o.drawImage(TB.spr,TB_TX-15+a*(hd?.5:1),G-78+c*(hd?.5:1),104,80);
     o.globalAlpha=1;so.clearRect(0,0,104,80);so.save();so.translate(15,11);body(act?ACT_OX:0);so.restore();o.drawImage(TB.spr,TB_TX-15,G-78,104,80);gold();o.globalAlpha=(.15+.3*pu)*(1-p);o.drawImage(TB.spr,TB_TX-15,G-78,104,80);
     for(let i=0;i<16;i++){const st=(i*.618)%1*.5,q=(p-st)/.5;if(q<0||q>1)continue;o.globalAlpha=1-q;px(HX+Math.sin(i*4.7)*20,G-6-q*50,i%2?'#ffc93c':'#fff3c4');}o.globalAlpha=1;}
   // 無天劫的突破失敗：靈氣先往身上旋聚，衝關那一下紅光一閃，再四散
@@ -2083,7 +2085,7 @@ function drawTrib(cv,b,t,still){
   if(!n&&dizzy&&!still&&t-TE<.3){o.globalAlpha=(1-(t-TE)/.3)*.45;o.fillStyle='#d23a2a';o.fillRect(0,0,320,180);o.globalAlpha=1;}
   if(dizzy){const q=cl((t-TE)/.8);if(q<1&&!still){o.globalAlpha=1-q;for(let i=0;i<16;i++){const g=i/16*6.283,r=6+q*40;px(HX+Math.cos(g)*r,G-34+Math.sin(g)*r*.8,'#9ad8ff',2,2);}o.globalAlpha=1;}// 靈氣四散
     for(let i=0;i<3;i++){const g=(still?0:t*3)+i*2.09,x=HX+Math.cos(g)*12,y=G-70+sy+Math.sin(g)*3;px(x,y-1,'#ffe070');px(x-1,y,'#ffe070',3,1);px(x,y+1,'#ffe070');}}// 頭上星星繞圈
-  if(burnt){const hx=fall<1?HX:HX-58+sy,hy=fall<1?G-70+sy:G-12;if(still)for(let i=0;i<3;i++)disc(hx-3+i*3,hy-4-i*6,2+i,'#9a9aa6');else if(Math.random()<.25)TB.FX.push({sm:1,x:hx-4+Math.random()*8,y:hy,t0:t,d:1.4});}// 冒煙
+  if(burnt){const hx=fall<1?HX:HX-58+sy,hy=fall<1?G-70+sy:G-(hd?28:12);if(still)for(let i=0;i<3;i++)disc(hx-3+i*3,hy-4-i*6,2+i,'#9a9aa6');else if(Math.random()<.25)TB.FX.push({sm:1,x:hx-4+Math.random()*8,y:hy,t0:t,d:1.4});}// 冒煙
   if(k>0&&!done&&TB.BL[k]&&tb<.25&&!still){const B=TB.BL[k],al=tb<.08?1:1-(tb-.08)/.17;// 閃電：淡紫光暈＋白芯＋一道分岔
     o.globalAlpha=al*.7;for(let i=1;i<B.pts.length;i++){line([B.pts[i-1][0]-1,B.pts[i-1][1]],[B.pts[i][0]-1,B.pts[i][1]],'#a898ff');line([B.pts[i-1][0]+1,B.pts[i-1][1]],[B.pts[i][0]+1,B.pts[i][1]],'#a898ff');}
     o.globalAlpha=al;for(let i=1;i<B.pts.length;i++)line(B.pts[i-1],B.pts[i],'#fffbe0');let a=B.from;for(const z of B.br){line(a,z,'#d8ccff');a=z;}o.globalAlpha=1;}
@@ -3481,9 +3483,9 @@ function drawUp(c,rm,now){if(!rm)return;const p=(now-UP.t0)/UP_MS;if(!UP.t0||p>=
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.imageSmoothingEnabled=false;
   x.globalAlpha=1;x.drawImage(UP.c,0,0,128,96,0,0,c.width,c.height);
   const ht=upTint('h',c,rm,lt?'#8a4a00':hi),gt=upTint('g',c,rm,gold),ot=(rm||lt)&&upTint('o',c,rm,null);
-  if(ht&&gt){for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){x.globalAlpha=.9*fade;x.drawImage(ht,dx*k,dy*k);}// 金色描邊（亮場景是深琥珀色）
+  if(ht&&gt){for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){x.globalAlpha=.9*fade;x.drawImage(ht,dx*k*(hdOn()?.5:1),dy*k*(hdOn()?.5:1));}// 金色描邊（亮場景是深琥珀色）
     if(ot){x.globalAlpha=fade;x.drawImage(ot,0,0);if(gr&&rm){x.globalAlpha=1;x.globalCompositeOperation='saturation';x.fillStyle='#808080';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';}}// 描邊只留外圈，身子露出原本的五官和衣服
-    x.globalAlpha=(gr?.25+.35*pu:lt?.45+.4*pu:.35+.5*pu)*fade;x.drawImage(gt,0,0);}// 身子泛金
+    x.globalAlpha=(hdOn()?.08+.24*pu:gr?.25+.35*pu:lt?.45+.4*pu:.35+.5*pu)*fade;x.drawImage(gt,0,0);}// 身子泛金
   o.clearRect(0,0,128,96);
   for(let i=0;i<22;i++){const st=(i*.618)%1*.5,q=(p-st)/.5;if(q<0||q>1)continue;o.globalAlpha=(1-q)*fade;o.fillStyle=mo[i%2?0:1];o.fillRect(Math.round(X+Math.sin(i*4.7)*20),Math.round(F-4-q*50),1,i%4?1:2);}// 光點往上飄
   if(p>.75){const f=(p-.75)/.25;rmGlow(o,X,H+2,8+12*f,5+8*f,col,.75*(1-f*f));o.globalAlpha=1-f;o.fillStyle=lt?mo[0]:hi;// 到頂頭頂一亮
