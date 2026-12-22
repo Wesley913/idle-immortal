@@ -8,4 +8,8 @@ for(const m of h.matchAll(/hdPut\(\w+,'(\w+)'/g))assert(m[1] in HD,m[1]);
 assert(/hdOn=\(\)=>HERO\(\)==='tz'/.test(h));assert(!/RM\.off\.width=320/.test(h),'every scene uses the 2x canvas');
 // 動作視窗的畫布要跟場景輸出（SILW×SILH）一樣大，不然只看得到左上角
 const sw=h.match(/const SILW=(\d+),SILH=(\d+)/);assert(h.includes('<canvas id="pet" width="'+sw[1]+'" height="'+sw[2]+'"'),'#pet canvas matches SILW×SILH');
+// 光影：歷練九區、三種洞府底圖都有光色；有天尊的場景都要有一筆，格式正確
+const lit=n=>eval('('+h.match(new RegExp('\\b'+n+'=(\\{[^}]*\\}|\\[\\[.*?\\]\\])'))[1]+')'),LIT=lit('LIT'),RMs=lit('LIT_RM'),Z=lit('LIT_Z');assert.strictEqual(Z.length,9);assert.strictEqual(RMs.length,3);
+for(const k of ['herb','mine','fish','forge','cook','body','brood'])assert(LIT[k],k+' has light');
+for(const L of [...Object.values(LIT),...RMs,...Z])assert(/^#[0-9a-f]{6}$/.test(L[0])&&/^#[0-9a-f]{6}$/.test(L[1])&&Math.abs(L[2])===1&&L[3]>0&&L[3]<.5,JSON.stringify(L));
 console.log('tzhd ok');
