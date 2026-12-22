@@ -468,8 +468,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.78';
+const VERSION='0.06.79';
 const PATCH_NOTES=[
+  ['0.06.79','2026-12-23',['天尊站姿重畫：跟新走路同一個角度、同一套衣服，停下來不再像換了個人','長靴換回綁帶涼鞋，走路和站著都露出腳趾','天尊表示：修仙之人，腳要透氣']],
   ['0.06.78','2026-12-22',['天尊走路整套重畫：改成斜前方的角度，16 格逐格畫，肩膀和腰跟著腳步轉，膝蓋頂開裙擺，袖子和手臂自然擺動']],
   ['0.06.77','2026-12-22',['走路更自然：加密到 20 格，手臂跟著腳步前後擺，裙擺晃動，身體起伏並微微前傾','礦洞不再走在空中：天尊站到木板路中間，礦脈改長在路邊地上，不會踩到岩壁和竹簍']],
   ['0.06.76','2026-12-22',['天尊重新學會走路：12 格左右腳交替的新走路動作，步伐快慢跟著移動速度，頭髮和袖子隨步伐飄','拿掉腳下的雲，不再滑行','天尊表示：還是腳踏實地好']],
@@ -2047,7 +2048,7 @@ function drawTrib(cv,b,t,still){
   // 新圖的姿勢：光罩撐著＝施法、雷直接劈在身上＝受傷；黑臉與圈圈眼要對準臉，用站姿
   const pose=act?'sit':burnt||swirl?'stand':dizzy||k>0&&!done&&!tbSh(b,k)?'hurt':!done&&shOn&&t>.8?'cast':'stand',body=old=>{if(hd)hdPut(so,pose);else so.drawImage(pim,old,0,69,69,0,0,69,69);};
   // 黑臉、爆炸頭、圈圈眼的座標照舊圖的大頭寫；新圖頭小，縮小後移到新的臉上（量自 tz-hd 的站姿與打坐格）
-  const onFace=(q,x,y,f)=>{so.save();if(hd){so.translate(x+(act?.5:0),y+(act?1.5:0));so.scale(q,q);}f();so.restore();};
+  const onFace=(q,x,y,f)=>{so.save();if(hd){so.translate(x+(act?.5:0),y+(act?1.5:q<.6?2:0));so.scale(q,q);}f();so.restore();};
   so.clearRect(0,0,104,80);so.globalCompositeOperation='source-over';so.save();so.translate(15,11);const hf=HOF(),AF=TB_AF.map(([x,y,r])=>[x+hf.h,y,r]);body(act?ACT_OX:fall>0||dizzy&&!swirl?69:0);so.translate(0,sy);
   if(burnt){so.globalCompositeOperation='source-atop';so.fillStyle='rgba(40,30,30,.55)';so.fillRect(-15,-11-sy,104,80);so.fillStyle='#3a3034';onFace(.5,18.5,2.5,()=>so.fillRect(26+hf.f,15+hf.y,20,15));so.globalCompositeOperation='source-over';
     onFace(.75,11,-3,()=>{for(const [x,y,r] of AF){so.fillStyle='#1e1a20';so.beginPath();so.arc(x,y,r,0,7);so.fill();}
@@ -2349,7 +2350,7 @@ const LITC={key:'',c:{}};
 function hdShadow(o,k){if(k==='bath'||k==='fish'||k==='pull')return;const w=k==='sit'?27:k==='pick'?21:16;o.save();o.fillStyle='#120e1a';o.globalAlpha=.16;for(const [a,h] of [[w,2.5],[w-3,2],[w-7,1.5]]){o.beginPath();o.ellipse(37,68.5,a,h,0,0,7);o.fill();}o.restore();}
 // 動作補間（0.06.74，只有天尊新圖）：MV 裡的姿勢 [下巴 y, 貼地 y, 只飄左邊（右手拿東西）, 不呼吸（竿尖要對準魚線）] 各算 24 格循環（3.4 秒）：胸口以上隨呼吸升降，離身體中線越遠的頭髮、袖子、衣擺越會飄，臉、手和貼地處不動。
 // 每格第一次用到才算，跟著 LITC 換場景清掉；嘴邊另外畫東西的場景（孵蛋、治療、咖啡）和戴廚師帽的下廚只飄不呼吸，免得對不準。讀不到像素（直接開檔案）就用原圖
-const MV={stand:[58,150],shut:[58,150],sit:[80,136],pick:[80,136,1],stir:[56,150,1],fish:[80,136,1,1],pull:[80,136,1,1],bath:[78,92]},MV_N=24,MV_MS=3400,HM={g:'',t:0};
+const MV={stand:[64,150],shut:[64,150],sit:[80,136],pick:[80,136,1],stir:[56,150,1],fish:[80,136,1,1],pull:[80,136,1,1],bath:[78,92]},MV_N=24,MV_MS=3400,HM={g:'',t:0};
 function hdMove(c,k,now){const v=MV[k];if(!v||rmStill())return c;const f=Math.floor(now/MV_MS*MV_N)%MV_N,n=k+f+'m'+(RM.spr.face<0?1:0);if(LITC.c[n])return LITC.c[n];
   try{const W=208,H=160,A=new Uint32Array(c.getContext('2d').getImageData(0,0,W,H).data.buffer),m=document.createElement('canvas');m.width=W;m.height=H;const g=m.getContext('2d'),D=g.createImageData(W,H),B=new Uint32Array(D.data.buffer),
     [chin,gr,left,nb]=v,cl=q=>Math.max(0,Math.min(1,q)),p=f/MV_N*Math.PI*2,br=nb||['hatch','heal','coffee','cook'].includes(RM.m)?0:1-Math.cos(p);
@@ -2415,7 +2416,7 @@ function drawNap(o,t,ox,oy,still,nod){
       napBlob(o,cs,NAP_FILL,NAP_LINE,[cx,cy,13.5*s,6.5*s]);
       if(p>=.62){o.globalAlpha=Math.min(1,(p-.62)/.15);napPix(o,Math.round(cx-m[0].length/2),Math.round(cy-m.length/2+(p>.65?Math.sin((p-.65)*3)*.6:0)),m,NAP_PAL);o.globalAlpha=1;}}
     if(p>=3.15&&p<3.5){const q=(p-3.15)/.35;o.fillStyle=NAP_FILL;o.globalAlpha=1-q;for(let i=0;i<8;i++){const a=i/8*6.283,d=8+10*q;o.fillRect(Math.round(cx+Math.cos(a)*d*1.3),Math.round(cy+Math.sin(a)*d*.5),1,1);}o.globalAlpha=1;}
-  }else{const lt=t-t0,p=lt%7,x=ox+37+HOF().f,y=oy+23+HOF().y+nod-(hdOn()?8:0);// 打盹：鼻涕泡跟著呼吸一大一小、約 7 秒破一次；頭頂飄 z 字，越飄越大越淡
+  }else{const lt=t-t0,p=lt%7,x=ox+37+HOF().f,y=oy+23+HOF().y+nod-(hdOn()?5:0);// 打盹：鼻涕泡跟著呼吸一大一小、約 7 秒破一次；頭頂飄 z 字，越飄越大越淡
     if(p<6){const r=1+(p/6)*1.4+(.5+.5*Math.sin(t*2.4));o.globalAlpha=.85;napBlob(o,[[x+r*.9,y+.5-r*.1,r]],'#bfe6ff','#6a9ec4');o.fillStyle='#ffffff';o.globalAlpha=.9;o.fillRect(Math.round(x+r*.5),Math.round(y-r*.7),1,1);}
     else{const q=p-6;o.fillStyle='#bfe6ff';o.globalAlpha=1-q;for(let i=0;i<5;i++){const a=i/5*6.283,d=2+5*q;o.fillRect(Math.round(x+3+Math.cos(a)*d),Math.round(y-1+Math.sin(a)*d),1,1);}}
     o.fillStyle='#e8f0ff';for(let i=0;i<3;i++){const q=(t/1.2+i/3)%1;if(lt<q*1.2)continue;const n=3+Math.round(q*2),zx=Math.round(ox+50+q*14+Math.sin(q*7)*2),zy=Math.round(oy-1-q*20);
@@ -3143,7 +3144,7 @@ function drawHatch(c){
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
   const sw=!still&&singing&&bp<.5?(bi%2?1:-1):0;// 跟著拍子左右晃 1 格
   RM.spr={sx:69,x:TX+sw,y:81,face:1};heroAt(o,tz,'shut',TX+sw,81,69);// 閉眼打坐
-  const MX=TX+37+H.f+sw,MY=81+25+H.y-(hdOn()?8:0),op=still?1:singing&&bp<.55?(bi%3===2?2:1):0;// 嘴：一開一合，偶爾張大
+  const MX=TX+37+H.f+sw,MY=81+25+H.y-(hdOn()?5:0),op=still?1:singing&&bp<.55?(bi%3===2?2:1):0;// 嘴：一開一合，偶爾張大
   if(op){px(MX-1,MY-(op>1?1:0),'#5a1e22',3,op+1);px(MX,MY-(op>1?1:0)+1,'#c0505a',1,op);}
   if(!still&&R()<.35){const top=R()<.4;F.M.push({x:top?134+R()*98:186+R()*46,y:top?60+R()*16:62+R()*78,t0:t,d:1+R()*.6});}
   let pulse=0;F.M=F.M.filter(m=>{const g=(t-m.t0)/m.d;if(g<0)return true;if(g>1){pulse=1;return false;}const q=g*g;o.globalAlpha=Math.min(1,g*4);
@@ -3186,7 +3187,7 @@ function drawHatch(c){
 const HL={t0:0,m:'',L:[],M:[],W:[],X:[],hit:[],hv:-1,g:0,cr:0};
 function drawHeal(c){
   const B=rmBase(),bg=rmImg(B.n),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
-  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=HL,TX=125,CX=104,CH=[TX+32,126],TB=190,TY=139,MO=[TX+34+HOF().f,HERO()==='xm'?107:hdOn()?95:103],R=Math.random;RM.t=now;
+  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=HL,TX=125,CX=104,CH=[TX+32,126],TB=190,TY=139,MO=[TX+34+HOF().f,HERO()==='xm'?107:hdOn()?98:103],R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
   const a=S.act,mode=a&&a.id===1?'gy':'qd';
