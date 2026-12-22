@@ -468,8 +468,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.77';
+const VERSION='0.06.78';
 const PATCH_NOTES=[
+  ['0.06.78','2026-12-22',['天尊走路整套重畫：改成斜前方的角度，16 格逐格畫，肩膀和腰跟著腳步轉，膝蓋頂開裙擺，袖子和手臂自然擺動']],
   ['0.06.77','2026-12-22',['走路更自然：加密到 20 格，手臂跟著腳步前後擺，裙擺晃動，身體起伏並微微前傾','礦洞不再走在空中：天尊站到木板路中間，礦脈改長在路邊地上，不會踩到岩壁和竹簍']],
   ['0.06.76','2026-12-22',['天尊重新學會走路：12 格左右腳交替的新走路動作，步伐快慢跟著移動速度，頭髮和袖子隨步伐飄','拿掉腳下的雲，不再滑行','天尊表示：還是腳踏實地好']],
   ['0.06.75','2026-12-22',['天尊其他動作也變順：煉器掄鎚會蓄力、快揮、壓住再收回；採藥伸手探、摘下往回帶；攪湯時身子跟著勺子晃','釣魚拋竿先後仰再往前甩，中魚會被扯著晃，提竿往後仰，魚線照樣接在竿尖','歷練揮劍往前撲、施法往前推、受傷往後仰；泡藥浴會呼吸','移動改成御風飄行：踩一小朵雲、微微前傾、頭髮往後飄，不再左右腳抖動','天尊表示：本座早就不用走路了']],
@@ -2325,11 +2326,11 @@ const HEROES={tz:{n:'天尊',l:'仙氣飄飄，看起來什麼都懂。'},xm:{n:
 // 臉上的特效（天劫黑臉、爆炸頭、圈圈眼、鼻涕泡、喝水的嘴、廚師帽）以天尊格子座標寫成；玄命的臉偏右 1 格、低 2 格，頭頂中心偏左 1 格
 // 場景畫布 640×360：座標照舊寫 320×180，每格放大兩倍，天尊才放得下兩倍細緻度
 function rmOff2(){RM.off.width=640;RM.off.height=360;const o=RM.off.getContext('2d');o.setTransform(2,0,0,2,0,0);o.imageSmoothingEnabled=false;}
-// 天尊兩倍細緻度（img/tz-hd.webp，37 格，每格 208×160＝場景 104×80）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
+// 天尊兩倍細緻度（img/tz-hd.webp，33 格，每格 208×160＝場景 104×80）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
 const HD={stand:0,shut:1,walk:2,mine:3,pick:4,fish:5,stir:6,hammer:7,sit:8,sword:9,cast:10,hurt:11,walk2:12,mineDn:13,hammerDn:14,pull:15,bath:16},hdOn=()=>HERO()==='tz'&&!!rmImg('tz-hd').naturalWidth;
 function hdPut(g,k){g.drawImage(rmImg('tz-hd'),HD[k]*208,0,208,160,-15,-11,104,80);}
-// 走路（0.06.76）：tz-hd 第 17–36 格是 20 格左右腳交替的循環（tianzun-q/poses/walk_build.py）。v 是每秒走幾格，一輪走約 24 格路，步頻跟著速度走才不會打滑；太慢或太快就夾住
-const HD_W=20,hdStep=(now,v=30)=>'w'+Math.floor(now/(Math.max(560,Math.min(1140,24000/v))/HD_W))%HD_W,stepUp=now=>hdOn()?0:Math.floor(now/180)%2;
+// 走路（0.06.78）：tz-hd 第 17–32 格是 16 格左右腳交替的循環，斜前方、逐格重畫（tianzun-q/walk34/）。v 是每秒走幾格，一輪走約 24 格路，步頻跟著速度走才不會打滑；太慢或太快就夾住
+const HD_W=16,hdStep=(now,v=30)=>'w'+Math.floor(now/(Math.max(560,Math.min(1140,24000/v))/HD_W))%HD_W,stepUp=now=>hdOn()?0:Math.floor(now/180)%2;
 for(let i=0;i<HD_W;i++)HD['w'+i]=17+i;
 function hdTint(k,col,a){const n='hd'+k;if(FT.tc[n])return FT.tc[n];const c=document.createElement('canvas');c.width=208;c.height=160;const g=c.getContext('2d');g.drawImage(rmImg('tz-hd'),HD[k]*208,0,208,160,0,0,208,160);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,208,160);return FT.tc[n]=c;}
 // 光影（0.06.73，只有天尊新圖）：LIT 每個場景一筆 [整體染色（乘上去）, 光的顏色, 光從哪邊來（1 右、−1 左）, 光的強度]，照底圖的燈籠、爐火、天光訂；洞府照三種底圖、歷練照九區
