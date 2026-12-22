@@ -33,7 +33,7 @@ assert(swirl(at(mk('roll',1),d.tbTE(mk('roll',1))+1)),'swirl eyes when qi lasted
 assert(!swirl(at(mk('roll',0),d.tbTE(mk('roll',0))+1)),'no swirl eyes without 護體');
 assert(!swirl(at(mk('trib',1),d.tbTE(mk('trib',1))+1)),'no swirl eyes on 天劫未過');
 // 打坐中突破：全程（含金身）照打坐那一格畫；沒在打坐就照站姿
-{const at2=(b,t)=>at(b,t).filter(e=>e[0]==='img'),end=b=>d.tbTE(b)+1,hd=d.rmImg('tz-hd'),pose=(b,t)=>at2(b,t).filter(e=>e[1]===hd).map(e=>e[2]/208);
+{const at2=(b,t)=>at(b,t).filter(e=>e[0]==='img'),end=b=>d.tbTE(b)+1,hd=d.rmImg('tz-hd'),pose=(b,t)=>at2(b,t).filter(e=>e[1]===hd).map(e=>e[2]/416+e[3]/320*11);
  assert.deepStrictEqual(pose({...mk('ok',1),sit:true},end(mk('ok',1))),[8,8],'sitting body and glow');assert.deepStrictEqual(pose(mk('ok',1),end(mk('ok',1))),[0,0],'standing body and glow');
  assert.deepStrictEqual(pose(mk('ok',1),1.6),[10],'casts behind the shield');assert.deepStrictEqual(pose(mk('ok',0),1.6),[11],'hurt when hit directly');
  // 玄命沒有新圖，照舊用原本的站姿與打坐格

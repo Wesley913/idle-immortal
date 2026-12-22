@@ -1,11 +1,11 @@
-// 天尊兩倍細緻度小人：圖的格數要跟 HD 表一致，玄命照舊用原圖
+// 天尊四倍細緻度小人：圖的格數要跟 HD 表一致，玄命照舊用原圖
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),b=fs.readFileSync(path.join(__dirname,'..','img','tz-hd.webp'));
-assert.strictEqual(b.toString('latin1',12,16),'VP8L');const n=b.readUInt32LE(21),W=(n&0x3fff)+1,H=((n>>>14)&0x3fff)+1;
-const HD=eval('('+h.match(/const HD=(\{[^}]*\})/)[1]+')'),W12=+h.match(/const HD_W=(\d+)/)[1];for(let i=0;i<W12;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;const v=Object.values(HD);
-assert.strictEqual(H,160);assert.strictEqual(W,208*v.length);assert.deepStrictEqual([...v].sort((a,b)=>a-b),v.map((_,i)=>i));
+assert.strictEqual(b.toString('latin1',12,16),'VP8X');const W=b.readUIntLE(24,3)+1,H=b.readUIntLE(27,3)+1;
+const HD=eval('('+h.match(/const HD=(\{[^}]*\})/)[1]+')'),W12=+h.match(/const HD_W=(\d+)/)[1];for(let i=0;i<W12;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;HD.y0=40;HD.y1=41;const v=Object.values(HD);
+assert.strictEqual(W,416*11);assert.strictEqual(H,320*Math.ceil(v.length/11));assert.deepStrictEqual([...v].sort((a,b)=>a-b),v.map((_,i)=>i));
 for(const m of h.matchAll(/hdPut\(\w+,'(\w+)'/g))assert(m[1] in HD,m[1]);
-assert(/hdOn=\(\)=>HERO\(\)==='tz'/.test(h));assert(!/RM\.off\.width=320/.test(h),'every scene uses the 2x canvas');
+assert(/hdOn=\(\)=>HERO\(\)==='tz'/.test(h));assert(!/RM\.off\.width=(320|640)|RM\.off,c?x\*2|RM\.off,CX\*2|[^s]o\.setTransform\(2,/.test(h),'every scene uses the 4x canvas');
 // 動作視窗的畫布要跟場景輸出（SILW×SILH）一樣大，不然只看得到左上角
 const sw=h.match(/const SILW=(\d+),SILH=(\d+)/);assert(h.includes('<canvas id="pet" width="'+sw[1]+'" height="'+sw[2]+'"'),'#pet canvas matches SILW×SILH');
 // 光影：歷練九區、三種洞府底圖都有光色；有天尊的場景都要有一筆，格式正確
@@ -17,6 +17,7 @@ const swing=eval('('+h.match(/function mineSwing[\s\S]*?\n(?=\/\/ 掄鎚)/)[0]+'
 for(let q=0,n=0;q<3.4;q+=1/60){if(n<3&&q>.8+n*.8)n++;const [k,a]=swing(q,n);assert(k in HD&&Math.abs(a)<=.17,k+a);assert(Math.abs(a-pr)<.12,'jump at '+q);pr=a;}
 assert.strictEqual(swing(.81,1)[0],'m5');assert.strictEqual(swing(.6,0)[0],'m3');assert.deepStrictEqual(swing(3.3,3),['stand',0]);
 // 掄鎚：每 0.6 秒的第 0.45 秒換成落下格，角度連續（快揮那 0.1 秒除外）；採藥、釣魚的前傾不跳動
+const cst=eval('('+h.match(/const castStep=([^;]+);/)[1]+')');for(const c of [0,1]){assert.strictEqual(cst(.22,c),'cast');for(let q=0;q<.55;q+=.01)assert(cst(q,c) in HD);}
 const fsw=eval('('+h.match(/function forgeSwing[\s\S]*?\n(?=\/\/ 採藥)/)[0]+')');pr=0;for(let q=0;q<2.4;q+=1/60){const [k,a]=fsw(q);assert(k in HD&&Math.abs(a)<.37);assert(Math.abs(a-pr)<.2,'forge jump at '+q);pr=a;}
 for(let n=0;n<4;n++){assert.strictEqual(fsw(n*.6+.44)[0],'hammer');assert.strictEqual(fsw(n*.6+.46)[0],'hammerDn');}
 const [pl,fl]=eval('(()=>{'+h.match(/const pickLean=[\s\S]*?;\n(?=\/\/ 戰鬥)/)[0]+'return [pickLean,fishLean];})()');pr=0;for(let p=0;p<2;p+=1/60){assert(Math.abs(pl(p)-pr)<.03,'pick jump at '+p);pr=pl(p);}assert.strictEqual(pl(2.2),null);
