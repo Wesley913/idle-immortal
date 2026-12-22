@@ -12,4 +12,8 @@ const sw=h.match(/const SILW=(\d+),SILH=(\d+)/);assert(h.includes('<canvas id="p
 const lit=n=>eval('('+h.match(new RegExp('\\b'+n+'=(\\{[^}]*\\}|\\[\\[.*?\\]\\])'))[1]+')'),LIT=lit('LIT'),RMs=lit('LIT_RM'),Z=lit('LIT_Z');assert.strictEqual(Z.length,9);assert.strictEqual(RMs.length,3);
 for(const k of ['herb','mine','fish','forge','cook','body','brood'])assert(LIT[k],k+' has light');
 for(const L of [...Object.values(LIT),...RMs,...Z])assert(/^#[0-9a-f]{6}$/.test(L[0])&&/^#[0-9a-f]{6}$/.test(L[1])&&Math.abs(L[2])===1&&L[3]>0&&L[3]<.5,JSON.stringify(L));
+// 挖礦節奏：角度連續（每 1/60 秒變化不大）、敲到那一刻換成落下格、敲完三下站好
+const swing=eval('('+h.match(/function mineSwing[\s\S]*?\n(?=\/\/ 站定)/)[0]+')');let pr=0;
+for(let q=0,n=0;q<2.6;q+=1/60){if(n<3&&q>.5+n*.5)n++;const [k,a]=swing(q,n);assert(k in HD&&Math.abs(a)<=.17,k+a);assert(Math.abs(a-pr)<.12,'jump at '+q);pr=a;}
+assert.strictEqual(swing(.51,1)[0],'mineDn');assert.strictEqual(swing(.3,0)[0],'mine');assert.deepStrictEqual(swing(2.5,3),['stand',0]);
 console.log('tzhd ok');
