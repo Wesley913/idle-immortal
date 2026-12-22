@@ -468,8 +468,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.76';
+const VERSION='0.06.77';
 const PATCH_NOTES=[
+  ['0.06.77','2026-12-22',['走路更自然：加密到 20 格，手臂跟著腳步前後擺，裙擺晃動，身體起伏並微微前傾','礦洞不再走在空中：天尊站到木板路中間，礦脈改長在路邊地上，不會踩到岩壁和竹簍']],
   ['0.06.76','2026-12-22',['天尊重新學會走路：12 格左右腳交替的新走路動作，步伐快慢跟著移動速度，頭髮和袖子隨步伐飄','拿掉腳下的雲，不再滑行','天尊表示：還是腳踏實地好']],
   ['0.06.75','2026-12-22',['天尊其他動作也變順：煉器掄鎚會蓄力、快揮、壓住再收回；採藥伸手探、摘下往回帶；攪湯時身子跟著勺子晃','釣魚拋竿先後仰再往前甩，中魚會被扯著晃，提竿往後仰，魚線照樣接在竿尖','歷練揮劍往前撲、施法往前推、受傷往後仰；泡藥浴會呼吸','移動改成御風飄行：踩一小朵雲、微微前傾、頭髮往後飄，不再左右腳抖動','天尊表示：本座早就不用走路了']],
   ['0.06.74','2026-12-22',['天尊動作更順：上方動作畫面從每秒約 16 格提高到約 30 格','站著、閉眼、打坐時會呼吸，頭髮、袖子和衣擺輕輕飄動','挖礦重做節奏：往後蓄力、快速揮下、敲到彈回，揮下時有一道殘影','換動作時會微微一蹲再彈起，不再硬切','減少動態與灰階照舊靜止；走路之後再補圖']],
@@ -2324,11 +2325,11 @@ const HEROES={tz:{n:'天尊',l:'仙氣飄飄，看起來什麼都懂。'},xm:{n:
 // 臉上的特效（天劫黑臉、爆炸頭、圈圈眼、鼻涕泡、喝水的嘴、廚師帽）以天尊格子座標寫成；玄命的臉偏右 1 格、低 2 格，頭頂中心偏左 1 格
 // 場景畫布 640×360：座標照舊寫 320×180，每格放大兩倍，天尊才放得下兩倍細緻度
 function rmOff2(){RM.off.width=640;RM.off.height=360;const o=RM.off.getContext('2d');o.setTransform(2,0,0,2,0,0);o.imageSmoothingEnabled=false;}
-// 天尊兩倍細緻度（img/tz-hd.webp，29 格，每格 208×160＝場景 104×80）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
+// 天尊兩倍細緻度（img/tz-hd.webp，37 格，每格 208×160＝場景 104×80）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
 const HD={stand:0,shut:1,walk:2,mine:3,pick:4,fish:5,stir:6,hammer:7,sit:8,sword:9,cast:10,hurt:11,walk2:12,mineDn:13,hammerDn:14,pull:15,bath:16},hdOn=()=>HERO()==='tz'&&!!rmImg('tz-hd').naturalWidth;
 function hdPut(g,k){g.drawImage(rmImg('tz-hd'),HD[k]*208,0,208,160,-15,-11,104,80);}
-// 走路（0.06.76）：tz-hd 第 17–28 格是 12 格左右腳交替的循環（tianzun-q/poses/walk_build.py）。v 是每秒走幾格，一輪走約 24 格路，步頻跟著速度走才不會打滑；太慢或太快就夾住
-const HD_W=12,hdStep=(now,v=30)=>'w'+Math.floor(now/Math.max(45,Math.min(95,24000/v/HD_W)))%HD_W,stepUp=now=>hdOn()?0:Math.floor(now/180)%2;
+// 走路（0.06.76）：tz-hd 第 17–36 格是 20 格左右腳交替的循環（tianzun-q/poses/walk_build.py）。v 是每秒走幾格，一輪走約 24 格路，步頻跟著速度走才不會打滑；太慢或太快就夾住
+const HD_W=20,hdStep=(now,v=30)=>'w'+Math.floor(now/(Math.max(560,Math.min(1140,24000/v))/HD_W))%HD_W,stepUp=now=>hdOn()?0:Math.floor(now/180)%2;
 for(let i=0;i<HD_W;i++)HD['w'+i]=17+i;
 function hdTint(k,col,a){const n='hd'+k;if(FT.tc[n])return FT.tc[n];const c=document.createElement('canvas');c.width=208;c.height=160;const g=c.getContext('2d');g.drawImage(rmImg('tz-hd'),HD[k]*208,0,208,160,0,0,208,160);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,208,160);return FT.tc[n]=c;}
 // 光影（0.06.73，只有天尊新圖）：LIT 每個場景一筆 [整體染色（乘上去）, 光的顏色, 光從哪邊來（1 右、−1 左）, 光的強度]，照底圖的燈籠、爐火、天光訂；洞府照三種底圖、歷練照九區
@@ -2462,14 +2463,16 @@ function drawHerbField(c){
 // 挖礦：礦洞（img/mine-cave.webp，320×180，AI 繪圖像素化：兩側岩壁、木樑掛兩盞燈籠，中間洞口看得到外面的山水，右邊木橇上兩個裝滿靈石的竹簍，地上鋪木板路、沒有鐵軌）。六條礦脈長在兩側岩壁上分靈石（藍）、金礦（金）、赤銅（紅）；天尊走到長滿的礦脈旁用指力點三下，每下礦石一閃、碎石噴出、礦脈抖一下，第三下礦晶蹦出飛進袖子，礦脈留下空洞、約 16 秒長回來。油燈會閃、偶爾落塵。灰階與減少動態時站定不動
 const MC={tx:150,goal:150,face:1,want:1,ph:'walk',t0:0,tgt:-1,oi:0,hits:0,C:[],M:[],D:[],O:[]},MC_ORDER=[1,2,4,0,3,5],
   MC_PAL=[['#7fd8ff','#3f9fd0','#c8f2ff','127,216,255'],['#f0c75a','#b8892c','#fff0b0','240,199,90'],['#e8806a','#a8483a','#ffc4b0','232,128,106']];
-[[22,112,0],[70,110,1],[222,102,0],[248,98,2],[290,112,1],[308,98,0]].forEach(([x,y,k],i)=>MC.O.push({x,y,k,g:.7+i*.06,hit:0,sh:0}));
+[[62,148,0],[92,144,1],[128,150,2],[160,146,0],[190,150,1],[214,147,2]].forEach(([x,y,k],i)=>MC.O.push({x,y,k,g:.7+i*.06,hit:0,sh:0}));
 function mcOre(px,o,e,t,calm){const [c,dk,hi]=MC_PAL[e.k],x=e.x+(e.sh?(Math.round(t*40)%2?1:-1):0),y=e.y;
-  px(x-9,y-3,'#2f2b36',19,12);px(x-7,y-5,'#2f2b36',14,2);px(x-6,y+9,'#2f2b36',12,2);px(x-9,y-3,'#26222c',19,1);// 礦脈的洞
+  px(x-7,y+4,'#4a4452',5,3);px(x+2,y+3,'#443e4c',6,4);px(x-3,y+2,'#565060',6,4);px(x-9,y+6,'#3a3542',19,4);px(x-7,y+6,'#5d5769',4,1);px(x+3,y+6,'#565060',4,1);px(x-8,y+10,'#26222c',17,1);// 礦脈底下的碎石堆
   const n=e.g<.25?0:e.g<.5?1:e.g<.75?2:e.g<1?3:4,sh=[[-2,-4,4,11],[-6,0,3,7],[3,-1,3,9],[6,3,2,5]];
   for(let i=0;i<n;i++){const [dx,dy,w,h]=sh[i];px(x+dx,y+dy+1,dk,w,h-1);px(x+dx,y+dy+1,c,w-1,h-2);px(x+dx+(w>>1),y+dy,c);px(x+dx,y+dy+1,hi,1,Math.max(1,h-5));}// 尖頂礦晶
-  if(n===0&&e.g>.1)px(x-1,y+4,dk,3,3);
+  if(n===0&&e.g>.1)px(x-1,y+1,dk,3,3);
   if(n===4&&!calm&&Math.sin(t*1.7+e.x)>.92)px(x,y-5,'#ffffff');
-  if(e.hit>0){o.globalAlpha=e.hit;px(x-8,y-5,'#ffffff',17,15);o.globalAlpha=1;}}
+  if(e.hit>0){o.globalAlpha=e.hit;for(let i=0;i<Math.max(1,n);i++){const [dx,dy,w,h]=sh[i];px(x+dx,y+dy,'#ffffff',w,h);}o.globalAlpha=1;}}
+// 木板路在底圖 y158 左右：整個場景往上移 MC_DY 格、腳站在路中間；礦脈長在路邊地上，天尊只在路上走，不會踩到岩壁和竹簍（0.06.77）
+const MC_DY=10;
 function drawMineCave(c){
   const bg=rmImg('mine-cave'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
   const live=theme!=='gray',calm=!live||rmStill(),now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000);RM.t=now;RM.m='mine';
@@ -2477,7 +2480,7 @@ function drawMineCave(c){
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},O=MC.O;
   if(calm){MC.tx=MC.goal=150;MC.face=1;MC.ph='walk';MC.tgt=-1;MC.C=[];MC.M=[];MC.D=[];for(const e of O){e.g=1;e.hit=0;e.sh=0;}}
   else{for(const e of O){if(e.g<1)e.g=Math.min(1,e.g+dt/16);e.hit=Math.max(0,e.hit-dt*5);}
-    if(MC.ph==='walk'){if(MC.tgt<0){for(let j=0;j<MC_ORDER.length;j++){const i=MC_ORDER[(MC.oi+j)%MC_ORDER.length];if(O[i].g>=1){MC.oi=(MC.oi+j+1)%MC_ORDER.length;MC.tgt=i;const x=O[i].x;MC.goal=x>=70?x-60:x-8;MC.want=x>=70?1:-1;break;}}}
+    if(MC.ph==='walk'){if(MC.tgt<0){for(let j=0;j<MC_ORDER.length;j++){const i=MC_ORDER[(MC.oi+j)%MC_ORDER.length];if(O[i].g>=1){MC.oi=(MC.oi+j+1)%MC_ORDER.length;MC.tgt=i;const x=O[i].x;MC.goal=x>=100?x-60:x-8;MC.want=x>=100?1:-1;break;}}}
       const d=MC.goal-MC.tx,sp=30*dt;if(Math.abs(d)>.5){MC.face=Math.sign(d);MC.tx+=Math.abs(d)<=sp?d:Math.sign(d)*sp;}
       else if(MC.tgt>=0){MC.tx=MC.goal;MC.face=MC.want;MC.ph='mine';MC.t0=t;MC.hits=0;}}
     else{const p=t-MC.t0,e=O[MC.tgt];e.sh=p>.4&&p<1.8&&(p-.5)%.5<.12?1:0;// 點三下：一閃、碎石、抖
@@ -2485,19 +2488,19 @@ function drawMineCave(c){
         if(MC.hits===3){e.g=.05;for(let i=0;i<4;i++)MC.M.push({x:e.x,y:e.y,t0:t+.15+i*.1,k:e.k});}}
       if(p>2.6||p<0){MC.ph='walk';MC.tgt=-1;e.sh=0;}}
     if(Math.random()<dt*.8){const r=Math.random();MC.D.push({x:r<.5?5+r*180:205+(r-.5)*220,y:62,v:6+Math.random()*6,t0:t});}}// 落塵只從兩側岩頂掉，中間是洞口
-  o.globalCompositeOperation='source-over';o.globalAlpha=1;o.drawImage(bg,0,0);
+  o.globalCompositeOperation='source-over';o.globalAlpha=1;o.setTransform(2,0,0,2,0,-MC_DY*2);o.drawImage(bg,0,0);
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 賽博：更暗的礦洞
   for(const [x,y] of [[84,62],[244,70]])rmGlow(o,x,y,30,30,'255,200,110',calm?.3:.26+.06*Math.sin(t*9+x)+(Math.random()<.05?.05:0));// 油燈光暈
   for(const e of O){mcOre(px,o,e,t,calm);if(e.g>=1&&(theme==='cyber'||e.k===0))rmGlow(o,e.x,e.y+2,theme==='cyber'?12:8,theme==='cyber'?12:8,MC_PAL[e.k][3],theme==='cyber'?.35:.18);}
-  const tx=Math.round(MC.tx),moving=MC.ph==='walk'&&Math.abs(MC.goal-MC.tx)>.5,tap=MC.ph==='mine'&&O[MC.tgt]&&O[MC.tgt].hit>.6;
+  const tx=Math.round(MC.tx),MY=MC_DY,moving=MC.ph==='walk'&&Math.abs(MC.goal-MC.tx)>.5,tap=MC.ph==='mine'&&O[MC.tgt]&&O[MC.tgt].hit>.6;
   RM.spr={sx:0,x:tx,y:81-(moving&&stepUp(now)?1:0)+(tap?1:0),face:MC.face};
-  o.save();o.translate(tx+(MC.face<0?69:0),RM.spr.y);o.scale(MC.face,1);{const [k,rot]=MC.ph==='mine'?mineSwing(t-MC.t0,MC.hits):[moving?hdStep(now):'stand',0];heroAt(o,tz,k,0,0,0,rot);
+  o.save();o.translate(tx+(MC.face<0?69:0),RM.spr.y+MY);o.scale(MC.face,1);{const [k,rot]=MC.ph==='mine'?mineSwing(t-MC.t0,MC.hits):[moving?hdStep(now):'stand',0];heroAt(o,tz,k,0,0,0,rot);
     if(MC.ph==='mine'&&MC.hits)hdSmear(o,-1.25,.35,t-MC.t0-MC.hits*.5);}o.restore();// 揮下時一道殘影
-  MC.C=MC.C.filter(q=>{const a=t-q.t0;if(a>.7||a<0)return false;px(q.x+q.vx*a,Math.min(147,q.y+q.vy*a+60*a*a),q.c);return true;});// 碎石
-  MC.M=MC.M.filter(m=>{const q=(t-m.t0)/.8;if(q<0)return true;if(q>1)return false;const ex=MC.tx+(MC.face<0?37:32),x=m.x+(ex-m.x)*q,y=m.y+(122-m.y)*q-Math.sin(q*Math.PI)*12;
+  MC.C=MC.C.filter(q=>{const a=t-q.t0;if(a>.7||a<0)return false;px(q.x+q.vx*a,Math.min(147+MY,q.y+q.vy*a+60*a*a),q.c);return true;});// 碎石
+  MC.M=MC.M.filter(m=>{const q=(t-m.t0)/.8;if(q<0)return true;if(q>1)return false;const ex=MC.tx+(MC.face<0?37:32),x=m.x+(ex-m.x)*q,y=m.y+(122+MY-m.y)*q-Math.sin(q*Math.PI)*12;
     o.globalAlpha=q>.85?(1-q)/.15:1;const P=MC_PAL[m.k];px(x,y,P[1],3,3);px(x,y,P[0],2,2);px(x,y,P[2]);o.globalAlpha=1;return true;});// 礦晶飛進袖子
   MC.D=MC.D.filter(p=>{const q=t-p.t0;if(q>6||q<0)return false;o.globalAlpha=.35;px(p.x+Math.sin(q*2+p.x)*2,p.y+p.v*q,'#b9b2c6');o.globalAlpha=1;return true;});// 落塵
-  if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
+  o.setTransform(2,0,0,2,0,0);if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
   const x=c.getContext('2d'),cx=Math.max(0,Math.min(192,Math.round(MC.tx+34-64)));RM.cx=cx;
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx*2,116,256,192,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
