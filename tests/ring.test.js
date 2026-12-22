@@ -24,6 +24,10 @@ fill(16);S().eq.w='w0';go({a:'unequip',s:'w'});assert(S().eq.w==='w0'&&S().log[0
 // 7 buy ring
 S().stones=250;go({a:'ring'});assert(S().ring===2&&S().stones===0);go({tab:'bag'});assert(els.panel.innerHTML.includes('/ 24 格'));
 S().stones=1e9;for(let i=0;i<20;i++)go({a:'ring'});assert(S().ring===15);go({tab:'bag'});assert(els.panel.innerHTML.includes('128 格')&&els.panel.innerHTML.includes('已達上限'));
+// 7b 0.06.68 擴充卡收合：預設收起；點開記住；快滿自動展開
+{const keep=S().ring;S().ring=2;S().inv={};go({tab:'bag'});let h=els.panel.innerHTML;assert(h.includes('data-a="rgT"')&&!h.includes('data-a="ring"'),'collapsed by default');
+ go({a:'rgT'});h=els.panel.innerHTML;assert(h.includes('data-a="ring"')&&h.includes('收起 ▴')&&S().rgo===1,'opens and remembers');go({a:'rgT'});assert(!els.panel.innerHTML.includes('data-a="ring"'),'closes');
+ S().ring=1;fill(15);go({tab:'bag'});h=els.panel.innerHTML;assert(h.includes('data-a="ring"')&&!h.includes('data-a="rgT"'),'nearly full: auto open');S().ring=keep;S().inv={};}
 // 8 char panel
 d.S.ul={};go({tab:'char'});{const h0=els.panel.innerHTML;['採集','煉製','鬥級','戰鬥屬性','裝備'].forEach(k=>assert(!h0.includes(k),'hidden '+k));}
 d.S.ul={gather:true,home:true,craft:true,combat:true,farm:true};go({tab:'char'});const h=els.panel.innerHTML;['修行','採集','煉製','鬥級','體魄','戰鬥屬性','裝備'].forEach(k=>assert(h.includes(k),k));
