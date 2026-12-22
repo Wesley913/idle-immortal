@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),b=fs.readFileSync(path.join(__dirname,'..','img','tz-hd.webp'));
 assert.strictEqual(b.toString('latin1',12,16),'VP8L');const n=b.readUInt32LE(21),W=(n&0x3fff)+1,H=((n>>>14)&0x3fff)+1;
-const HD=eval('('+h.match(/const HD=(\{[^}]*\})/)[1]+')'),W12=+h.match(/const HD_W=(\d+)/)[1];for(let i=0;i<W12;i++)HD['w'+i]=17+i;const v=Object.values(HD);
+const HD=eval('('+h.match(/const HD=(\{[^}]*\})/)[1]+')'),W12=+h.match(/const HD_W=(\d+)/)[1];for(let i=0;i<W12;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;const v=Object.values(HD);
 assert.strictEqual(H,160);assert.strictEqual(W,208*v.length);assert.deepStrictEqual([...v].sort((a,b)=>a-b),v.map((_,i)=>i));
 for(const m of h.matchAll(/hdPut\(\w+,'(\w+)'/g))assert(m[1] in HD,m[1]);
 assert(/hdOn=\(\)=>HERO\(\)==='tz'/.test(h));assert(!/RM\.off\.width=320/.test(h),'every scene uses the 2x canvas');
@@ -15,7 +15,7 @@ for(const L of [...Object.values(LIT),...RMs,...Z])assert(/^#[0-9a-f]{6}$/.test(
 // 挖礦節奏：角度連續（每 1/60 秒變化不大）、敲到那一刻換成落下格、敲完三下站好
 const swing=eval('('+h.match(/function mineSwing[\s\S]*?\n(?=\/\/ 掄鎚)/)[0]+')');let pr=0;
 for(let q=0,n=0;q<2.6;q+=1/60){if(n<3&&q>.5+n*.5)n++;const [k,a]=swing(q,n);assert(k in HD&&Math.abs(a)<=.17,k+a);assert(Math.abs(a-pr)<.12,'jump at '+q);pr=a;}
-assert.strictEqual(swing(.51,1)[0],'mineDn');assert.strictEqual(swing(.3,0)[0],'mine');assert.deepStrictEqual(swing(2.5,3),['stand',0]);
+assert.strictEqual(swing(.51,1)[0],'m5');assert.strictEqual(swing(.42,0)[0],'m3');assert.deepStrictEqual(swing(2.5,3),['stand',0]);
 // 掄鎚：每 0.6 秒的第 0.45 秒換成落下格，角度連續（快揮那 0.1 秒除外）；採藥、釣魚的前傾不跳動
 const fsw=eval('('+h.match(/function forgeSwing[\s\S]*?\n(?=\/\/ 採藥)/)[0]+')');pr=0;for(let q=0;q<2.4;q+=1/60){const [k,a]=fsw(q);assert(k in HD&&Math.abs(a)<.37);assert(Math.abs(a-pr)<.2,'forge jump at '+q);pr=a;}
 for(let n=0;n<4;n++){assert.strictEqual(fsw(n*.6+.44)[0],'hammer');assert.strictEqual(fsw(n*.6+.46)[0],'hammerDn');}

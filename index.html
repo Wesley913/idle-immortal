@@ -468,8 +468,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.80';
+const VERSION='0.06.81';
 const PATCH_NOTES=[
+  ['0.06.81','2026-12-23',['天尊挖礦重畫：揮鎬從兩張圖變成七格，舉起、蓄力、揮下、敲到、收回都有自己的畫面，兩腳站穩不滑步']],
   ['0.06.80','2026-12-23',['打坐的天尊臉放大一點，跟站著、走路時一樣大，坐下不再忽然變小']],
   ['0.06.79','2026-12-23',['天尊站姿重畫：跟新走路同一個角度、同一套衣服，停下來不再像換了個人','長靴換回綁帶涼鞋，走路和站著都露出腳趾','天尊表示：修仙之人，腳要透氣']],
   ['0.06.78','2026-12-22',['天尊走路整套重畫：改成斜前方的角度，16 格逐格畫，肩膀和腰跟著腳步轉，膝蓋頂開裙擺，袖子和手臂自然擺動']],
@@ -2328,12 +2329,12 @@ const HEROES={tz:{n:'天尊',l:'仙氣飄飄，看起來什麼都懂。'},xm:{n:
 // 臉上的特效（天劫黑臉、爆炸頭、圈圈眼、鼻涕泡、喝水的嘴、廚師帽）以天尊格子座標寫成；玄命的臉偏右 1 格、低 2 格，頭頂中心偏左 1 格
 // 場景畫布 640×360：座標照舊寫 320×180，每格放大兩倍，天尊才放得下兩倍細緻度
 function rmOff2(){RM.off.width=640;RM.off.height=360;const o=RM.off.getContext('2d');o.setTransform(2,0,0,2,0,0);o.imageSmoothingEnabled=false;}
-// 天尊兩倍細緻度（img/tz-hd.webp，33 格，每格 208×160＝場景 104×80）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
+// 天尊兩倍細緻度（img/tz-hd.webp，40 格，每格 208×160＝場景 104×80）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
 const HD={stand:0,shut:1,walk:2,mine:3,pick:4,fish:5,stir:6,hammer:7,sit:8,sword:9,cast:10,hurt:11,walk2:12,mineDn:13,hammerDn:14,pull:15,bath:16},hdOn=()=>HERO()==='tz'&&!!rmImg('tz-hd').naturalWidth;
 function hdPut(g,k){g.drawImage(rmImg('tz-hd'),HD[k]*208,0,208,160,-15,-11,104,80);}
 // 走路（0.06.78）：tz-hd 第 17–32 格是 16 格左右腳交替的循環，斜前方、逐格重畫（tianzun-q/walk34/）。v 是每秒走幾格，一輪走約 24 格路，步頻跟著速度走才不會打滑；太慢或太快就夾住
 const HD_W=16,hdStep=(now,v=30)=>'w'+Math.floor(now/(Math.max(560,Math.min(1140,24000/v))/HD_W))%HD_W,stepUp=now=>hdOn()?0:Math.floor(now/180)%2;
-for(let i=0;i<HD_W;i++)HD['w'+i]=17+i;
+for(let i=0;i<HD_W;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;
 function hdTint(k,col,a){const n='hd'+k;if(FT.tc[n])return FT.tc[n];const c=document.createElement('canvas');c.width=208;c.height=160;const g=c.getContext('2d');g.drawImage(rmImg('tz-hd'),HD[k]*208,0,208,160,0,0,208,160);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,208,160);return FT.tc[n]=c;}
 // 光影（0.06.73，只有天尊新圖）：LIT 每個場景一筆 [整體染色（乘上去）, 光的顏色, 光從哪邊來（1 右、−1 左）, 光的強度]，照底圖的燈籠、爐火、天光訂；洞府照三種底圖、歷練照九區
 const LIT={herb:['#eef2e2','#fff4c8',-1,.16],mine:['#c6cce2','#ffd08a',1,.45],fish:['#e4f0f2','#f6ffff',-1,.14],forge:['#e6d6ce','#ff9a4a',1,.48],cook:['#f0e0d0','#ffa860',1,.42],body:['#dcdde8','#ffb070',1,.35],brood:['#eef2e6','#fff4c8',-1,.14]},
@@ -2358,11 +2359,11 @@ function hdMove(c,k,now){const v=MV[k];if(!v||rmStill())return c;const f=Math.fl
     for(let y=0;y<H;y++){const sy=y+Math.round(br*cl((gr-y)/(gr-chin))),vy=cl((y-chin+24)/60)*cl((156-y)/26),sw=3.4*vy*Math.sin(p-y*.045);if(sy>=H)continue;
       for(let x=0;x<W;x++){const sx=x-Math.round(sw*cl(((left?104-x:Math.abs(x-104))-18)/30));if(sx>=0&&sx<W)B[y*W+x]=A[sy*W+sx];}}
     g.putImageData(D,0,0);return LITC.c[n]=m;}catch(e){return c;}}
-// 挖礦的節奏：q 是開挖後幾秒、hits 是敲了幾下。每下＝往後蓄力 → 0.1 秒內快揮 → 敲到時前傾再彈回；敲完三下收鎬站好
-function mineSwing(q,hits){const s=q-hits*.5,e=x=>x*x*(3-2*x);
-  if(hits>=3)return q>2.2?['stand',0]:['mineDn',.12*Math.max(0,1-s/.3)];
-  if(hits&&s<.16)return ['mineDn',.12*(1-s/.16)];
-  const a=.5-s,w=hits?.16:0;return ['mine',a>.1?-.14*e(Math.max(0,Math.min(1,(s-w)/(.4-w)))):-.14+.3*(1-Math.max(0,a)/.1)**2];}
+// 挖礦的節奏：q 是開挖後幾秒、hits 是敲了幾下（每 0.5 秒一下）。m0–m6＝準備、舉起、最高、最高、開始揮、敲到、收回；rot 是整個人的前傾，連續變化補足格與格之間
+function mineSwing(q,hits){const s=q-hits*.5,L=T=>T.find(a=>s<a[0])[1],e=x=>x*x*(3-2*x);
+  if(hits>=3)return s>.62?['stand',0]:[s<.24?'m5':s<.42?'m6':'m0',.1*Math.max(0,1-s/.4)];
+  const w=hits?.1:0,r=s<w?.1*(1-s/w):s<.4?-.08*e((s-w)/(.4-w)):-.08+.18*Math.min(1,(s-.4)/.1)**2;
+  return [L(hits?[[.12,'m5'],[.19,'m6'],[.25,'m1'],[.33,'m2'],[.43,'m3'],[9,'m4']]:[[.1,'m0'],[.2,'m1'],[.31,'m2'],[.43,'m3'],[9,'m4']]),r];}
 // 掄鎚：q 是開打後幾秒，每 0.6 秒一下、第 0.45 秒敲到（跟火花同一刻）。往後蓄力 → 快揮 → 前傾壓住 → 收回
 function forgeSwing(q){const c=q%.6;if(c>=.45)return ['hammerDn',.28+.08*(1-(c-.45)/.15)];if(q>=.6&&c<.1)return ['hammerDn',.28*(1-c/.1)];
   const w=q>=.6?.1:0;return ['hammer',c<.35?-.14*Math.sin((c-w)/(.35-w)*Math.PI/2):-.14+.5*((c-.35)/.1)**2];}
@@ -2375,7 +2376,7 @@ const hitLean=(k,u)=>{const b=Math.sin(Math.min(1,Math.max(0,u))**.6*Math.PI);re
 function hdSmear(o,a,b,s){if(!hdOn()||s<0||s>=.1)return;o.save();o.fillStyle='#e8f0ff';for(let i=0;i<22;i++){const g=a+(b-a)*i/21;o.globalAlpha=(1-s/.1)*i/22*.75;o.fillRect(37+Math.cos(g)*36,34+Math.sin(g)*36,2,2);}o.restore();}
 // 站定畫主角：k 是動作名、rot 是以腳底為軸往前傾；沒有新圖就畫原本的站姿（sx 69＝閉眼）
 function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){const now=Date.now();RM.spr.hd=k;RM.spr.rot=rot;o.save();o.translate(x,y);hdShadow(o,k);
-  const gp=/^w\d/.test(k)?'walk':k==='shut'?'stand':k.replace(/2$|Dn$/,'');if(gp!==HM.g){HM.g=gp;HM.t=now;}const q=(now-HM.t)/180;if(q>=0&&q<1&&!rmStill()){const d=.07*(1-q)**2;o.translate(37,69);o.scale(1+d*.6,1-d);o.translate(-37,-69);}// 換動作：先微微一蹲再彈起，不硬切
+  const gp=/^w\d/.test(k)?'walk':/^m\d/.test(k)?'mine':k==='shut'?'stand':k.replace(/2$|Dn$/,'');if(gp!==HM.g){HM.g=gp;HM.t=now;}const q=(now-HM.t)/180;if(q>=0&&q<1&&!rmStill()){const d=.07*(1-q)**2;o.translate(37,69);o.scale(1+d*.6,1-d);o.translate(-37,-69);}// 換動作：先微微一蹲再彈起，不硬切
   if(rot){o.translate(37,69);o.rotate(rot);o.translate(-37,-69);}let c=hdLit(k);if(c)c=hdMove(c,k,now);RM.spr.cv=c;if(c)o.drawImage(c,0,0,208,160,-15,-11,104,80);else hdPut(o,k);o.restore();}else o.drawImage(tz,sx,0,69,69,x,y,69,69);}
 const HOF=()=>HERO()==='xm'?{f:1,y:2,h:-1,sw:[29,39],sk:'#feebdc'}:{f:0,y:0,h:0,sw:[28,40],sk:'#feefd4'};
 const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);return rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));};
