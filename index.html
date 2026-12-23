@@ -478,8 +478,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.04';
+const VERSION='0.07.05';
 const PATCH_NOTES=[
+  ['0.07.05','2026-12-23',['廚房、浴室和洞府二階（雲霧山莊起）的背景換成高清手繪']],
   ['0.07.04','2026-12-23',['動作視窗放大約一成，外框貼齊卡片邊緣']],
   ['0.07.03','2026-12-23',['渡天劫換成高清山頂：在雲海上打坐，雷雲從兩側聚攏；閃電、靈氣護罩和金光重畫得更細緻；天劫未過時，天尊會側躺昏倒']],
   ['0.07.02','2026-12-23',['渡天劫一律打坐：以前在採礦、歷練或發呆時突破，天劫畫面會變成站著']],
@@ -2424,7 +2425,7 @@ function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){const now=Date.now();RM.spr.hd
 const HOF=()=>HERO()==='xm'?{f:1,y:2,h:-1,sw:[29,39],sk:'#feebdc'}:{f:0,y:0,h:0,sw:[28,40],sk:'#feefd4'};
 const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);return rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));};
 // 洞府外觀跟著擴建換：雲霧山莊（第 4 階）起換成雅緻居所 img/room-dongfu2.webp（木造廳堂、雲海圓窗，0.05.29）；太虛洞天（第 7 階）起換成仙宮 img/room-dongfu3.webp（白玉金邊、星空圓窗、北斗星圖，0.05.30）。各底圖的圓窗、燈籠、香爐位置不同，特效照表對位；cc 是圓窗裡飄過的雲（仙宮是夜裡，雲偏暗藍）；win:null＝高清底圖，不畫像素雲
-const RMBG=[{n:'room-dongfu',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu2',win:[75,56,22,42],lamp:[222,72],smk:[263,109],coal:[263,141]},{n:'room-dongfu3',win:[75,56,22,42],lamp:[221,74],smk:[264,109],coal:[264,141],cc:['#b8c6e2','#93a4c8']}],
+const RMBG=[{n:'room-dongfu',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu2',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu3',win:[75,56,22,42],lamp:[221,74],smk:[264,109],coal:[264,141],cc:['#b8c6e2','#93a4c8']}],
   rmBase=()=>{const d=(typeof S!=='undefined'&&S&&S.dt)||0;return RMBG[d>=6?2:d>=3?1:0];};
 // 擺件（0.05.29）：一張算圖的道具圖集 img/dongfu-props.webp，各階放不同擺件；位置是 [左緣, 落地那一列]。荒山：破碗接漏水＋生鏽空罐；青竹：竹子盆栽；靈泉：再加石砌小靈泉；雲霧山莊換底圖；紫府：紫晶簇；玄天：再加仙鶴。
 // 太虛洞天換仙宮底圖；九霄仙宮：渾天儀；混元聖境：再加混沌青蓮盆。演武場：兵器架一直在，劍照演武場等級插上 1～3 把（有等級、四成、八成上限）
@@ -2969,7 +2970,7 @@ function drawForge(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,RM.cx*4,0,640,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
-// 烹飪：洞府的灶房（img/cook-room.webp，320×180，AI 繪圖像素化：木板牆、醬菜罐架、掛辣椒蒜頭、大水缸、小木桌、紅磚灶和煙囪、柴堆；桌面 y129、灶台 y114、灶口火底 y139 跟舊圖一樣）。天尊戴白色高筒廚師帽站在砧板桌旁，不走動，鏡頭固定。一輪 7.2 秒照配方（一條魚、兩株靈草）：
+// 烹飪：洞府的灶房（img/cook-room.webp，1280×720 高清圖，座標照舊寫 320×180：木板牆、陶罐架、掛辣椒蒜頭、大木桶、矮木桌、紅磚灶和煙囪、柴堆；桌面 y123、灶台 y114、灶口 x178～204、火底 y139）。天尊戴白色高筒廚師帽站在砧板桌旁，不走動，鏡頭固定。一輪 7.2 秒照配方（一條魚、兩株靈草）：
 // 魚和靈草從袖子飛上砧板，懸空的大菜刀（刀口朝下、木柄朝天尊）直上直下剁三下；湯、羹、膾、燉、粥、煲、宴切塊下鍋，勺子自己繞圈攪、冒泡冒熱氣；烤、炙劃三刀放上烤架翻面烤熟，火舌竄上來、滴油冒火星。
 // 起鍋上桌冒香氣，約四分之一的時候天尊先偷吃一口（盤裡少一角），再收進袖子。熱氣只從鍋和菜冒上來，不從天尊身上拉線。灰階與減少動態時停在剁菜的畫面不動
 const CK_FISH=['...dddd.....','.ddyyyyyd..d','dyeyhhyyyddt','.ddyyyyyd..d','...dddd.....'],
@@ -2980,7 +2981,7 @@ const CK={t0:0,k:'soup',bite:0,S:[],E:[],B:[],W:[],chops:[],flash:-9};
 function ckKind(){const a=S.act&&getAct(S.act.sk,S.act.id),i=a?a.id-600:1;return i===0||i===5?'grill':'soup';}// 烤青鱗、鯤背炙用烤架，其他是一口鍋
 function drawCook(c){
   const bg=rmImg('cook-room'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
-  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=CK,TX=82,CX=90,AX=159,AY=129,MX=202,MY=114,SX=TX+50,SY=124,R=Math.random;RM.t=now;
+  const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=CK,TX=82,CX=90,AX=152,AY=123,MX=190,MY=114,SX=TX+50,SY=124,R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q)),lerpC=fgLerp,
     begin=()=>{F.t0=t;F.k=ckKind();F.bite=R()<.25;F.chops=[];};
@@ -3006,7 +3007,7 @@ function drawCook(c){
   // 灶火：煮的時候轉旺
   const heat=still?.6:ph==='cook'?.7+.3*Math.sin(p*3):ph==='toss'?.5:.25,fl=still?0:Math.sin(t*13)*.05+Math.sin(t*7.3)*.05;
   rmGlow(o,MX,134,14+heat*10,8+heat*5,'255,150,60',.3+heat*.35+fl);
-  for(let i=0;i<5;i++){const fx=194+i*3.6,h=Math.round(2+heat*7+(still?0:Math.sin(t*11+i*2.1)*1.6*(.4+heat))),b=139;
+  for(let i=0;i<5;i++){const fx=MX-8+i*3.6,h=Math.round(2+heat*7+(still?0:Math.sin(t*11+i*2.1)*1.6*(.4+heat))),b=139;
     for(let j=0;j<h;j++){const w=j<h*.55?3:j<h*.85?2:1;px(fx+(3-w>>1),b-j,heat>.6&&j<h*.5?'#ffb050':'#ff7a30',w,1);}for(let j=0;j<h*.5;j++)px(fx+1,b-j,'#fff0b0');}
   RM.spr={sx:0,x:TX,y:81,face:1};{const l=hdOn()&&!still&&ph==='cook'?Math.sin(t*3.4)*.035*Math.min(1,(p-2.6)/.3,(4.6-p)/.3):0;heroAt(o,tz,ph==='cook'||ph==='toss'?'stir':'stand',TX,81,0,l);o.save();o.translate(TX+37,150);o.rotate(l);o.translate(-TX-37,-150);}if(hdOn()){o.translate(TX+37,85);o.scale(.75,.75);o.translate(-TX-37,-85);}hat(TX,hdOn()&&(ph==='cook'||ph==='toss')?78:81);o.restore();
   // 鍋：湯類一直在灶上；烤類換成灶口上的烤架
@@ -3060,7 +3061,7 @@ function drawCook(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,RM.cx*4,0,640,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
-// 煉體的像素場景（背景是 AI 繪圖像素化：青磚牆、紅燈籠、屏風、藥櫃、盆栽與香爐）：浴房裡天尊像泡溫泉一樣泡在木桶藥浴裡（頭頂摺好的白毛巾、頭髮綁馬尾，水面上只露出肩膀）。一輪六秒：懸空的藥葫蘆一歪倒出三顆丹藥，撲通掉進桶裡濺水花；
+// 煉體的像素場景（背景 img/bath-room.webp 是 1280×720 高清圖：青磚牆、紅燈籠、屏風、藥櫃）：浴房裡天尊像泡溫泉一樣泡在木桶藥浴裡（頭頂摺好的白毛巾、頭髮綁馬尾，水面上只露出肩膀）。一輪六秒：懸空的藥葫蘆一歪倒出三顆丹藥，撲通掉進桶裡濺水花；
 // 藥力發作三次，每次藥湯一亮、金色光點從水面直直往上飄，天尊抖一下、頭上甩出汗珠，頭頂飄「+1」。小黃鴨頭朝左從桶右邊游到左邊。熱氣和光點都從藥湯冒上來，不從天尊身上拉線。灰階與減少動態時靜止
 const BD={t0:0,hit:[],P:[],D:[],M:[],U:[],W:[],R:[]},BD_PULSE=[2.1,3.3,4.5];
 function drawBody(c){
@@ -3079,7 +3080,7 @@ function drawBody(c){
   if(!F.t0){F.t0=t;F.hit=[];}let p=t-F.t0;if(p>6||p<0){F.t0=t;F.hit=[];p=0;}if(still){p=1.6;F.P=[];F.D=[];F.M=[];F.U=[];F.W=[];F.R=[];}
   const ph=p<1.4?'pour':p<1.9?'soak':p<5.1?'temper':'rest';
   o.globalAlpha=1;o.globalCompositeOperation='source-over';o.drawImage(bg,0,0,320,180);
-  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,146,66,14,12,'255,120,80',.35);}// 賽博：夜裡燈籠亮著
+  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,155,69,14,12,'255,120,80',.35);}// 賽博：夜裡燈籠亮著
   // 藥力發作：每次藥湯一亮，天尊抖一下
   let flash=0,shake=0;if(!still)for(const pt of BD_PULSE){const a=p-pt;if(a>=0&&a<.5){flash=Math.max(flash,1-a/.5);if(a<.25)shake=Math.round(Math.sin(a*80));}}
   rmGlow(o,BX,BY+2,BW+8,10,'190,150,70',.25+flash*.45);
