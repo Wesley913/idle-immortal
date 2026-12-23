@@ -480,8 +480,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.27';
+const VERSION='0.07.28';
 const PATCH_NOTES=[
+  ['0.07.28','2026-12-23',['再修正手機上天尊消失：人物圖被系統清掉時會自動重畫、重新載入，等待時先用舊圖頂著','修正進藥浴時偶爾還是上一個動作的姿勢']],
   ['0.07.27','2026-12-23',['三隻靈寵動起來了：會跳會走、吃東西、被摸會開心，閒著會做小動作，沒事做就打瞌睡（摸一下會醒）']],
   ['0.07.26','2026-12-23',['修正手機上天尊有時會消失：人物圖拆成小張，用到才載入']],
   ['0.07.25','2026-12-23',['天尊走路重畫，跟站姿和其他動作同一套畫風']],
@@ -2396,7 +2397,12 @@ function rmOff2(){RM.off.width=1280;RM.off.height=384;const o=RM.off.getContext(
 // 天尊四倍細緻度（img/tz-h0～5.webp，每張 16 格、4×4，每格 416×320＝場景 104×80；併成一張大圖手機會解不開、人物消失）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
 const HD={stand:0,shut:1,p1:2,p2:3,pick:4,fish:5,stir:6,hammer:7,sit:8,p3:9,cast:10,hurt:11,p4:12,p5:13,hammerDn:14,pull:15,bath:16},hdOn=()=>HERO()==='tz'&&!![0,1,2,3,4,5].map(i=>rmImg('tz-h'+i))[0].naturalWidth,
   hdIm=k=>rmImg('tz-h'+(HD[k]>>4)),hdK=k=>hdIm(k).naturalWidth?k:'stand',// 那張圖還沒載到就先站著
-  hdSeen=g=>{try{return g.getImageData(140,200,130,1).data.some((v,i)=>i%4===3&&v>0);}catch(e){return true;}};// 記憶體吃緊時瀏覽器會漏畫，畫布是空的
+  hdSeen=g=>{try{return g.getImageData(204,60,8,200).data.some((v,i)=>i%4===3&&v>0);}catch(e){return true;}};// 記憶體吃緊時瀏覽器會漏畫，畫布是空的
+// 存好的小畫布之後也可能被系統清空，每次拿出來都要再看一眼，空了就丟掉重抄
+const litGet=n=>{const c=LITC.c[n];if(c&&hdSeen(c.getContext('2d')))return c;delete LITC.c[n];return null;},
+  // 這一格抄不出來：先沿用上一張好的，並每 5 秒重新下載一次那張大圖（換網址才不會拿到同一份壞的），最多 5 次
+  litFail=k=>{const n='tz-h'+(HD[k]>>4),now=Date.now();LITC.bad=1;if(LITC.ok&&!hdSeen(LITC.ok.getContext('2d')))LITC.ok=null;
+    if(LITC.n<5&&now-LITC.t>5000){LITC.t=now;LITC.n++;const im=new Image();im.onload=()=>{rmIm[n]=im;};im.src='img/'+n+'.webp?v='+VERSION+'&r='+LITC.n;}return LITC.ok;};
 function hdPut(g,k){k=hdK(k);g.drawImage(hdIm(k),...hdAt(k),-15,-11,104,80);}
 const hdAt=k=>[HD[k]%4*416,(HD[k]%16>>2)*320,416,320];
 // 走路（0.06.78）：tz-hd 第 17–32 格是 16 格左右腳交替的循環，斜前方、逐格重畫（tianzun-q/walk34/）。v 是每秒走幾格，一輪走約 24 格路，步頻跟著速度走才不會打滑；太慢或太快就夾住
@@ -2410,19 +2416,19 @@ const LIT={herb:['#eef2e2','#fff4c8',-1,.16],mine:['#ece4dc','#ffd08a',1,.35],fi
   LIT_Z=[['#d6e6e6','#fff8d0',1,.12],['#d6c6da','#f0a8b8',1,.35],['#cfe0c4','#d8ffc0',1,.2],['#e8c4b8','#ff7a30',1,.48],['#c4e2f2','#e8fcff',1,.24],['#ccc0d8','#d08aff',1,.42],['#c0dcda','#6affe0',1,.4],['#c4ccd4','#dce8ff',1,.3],['#c4c8e6','#fff0c8',1,.22]];
 function hdLit(k){const fight=RM.m==='fight',b=fight?FT.z:rmBase(),L=theme==='gray'?null:fight?LIT_Z[b]:LIT[RM.m]||LIT_RM[b];// 沒有光色的場景也要抄成小畫布：每格都從大圖裁，手機解不開時人物會整個消失
   const s=!L?0:RM.spr.face<0?-L[2]:L[2],key=[RM.m,b,theme].join();if(LITC.key!==key){LITC.key=key;LITC.c={};}// 換場景才重算，同一格圖只染一次；左右翻面時光的方向跟著反
-  const n=k+s;if(LITC.c[n])return LITC.c[n];const im=hdIm(k),c=document.createElement('canvas');c.width=416;c.height=320;const g=c.getContext('2d',{willReadFrequently:true}),put=()=>g.drawImage(im,...hdAt(k),0,0,208,160);
-  g.setTransform(2,0,0,2,0,0);put();if(!hdSeen(g))return LITC.bad=1,LITC.ok;if(!L)return LITC.ok=litPut(n,c);g.globalCompositeOperation='multiply';for(const col of theme==='cyber'?[L[0],'#b8bcec']:[L[0]]){g.fillStyle=col;g.fillRect(0,0,208,160);}
+  const n=k+s,old=litGet(n);if(old)return old;const im=hdIm(k),c=document.createElement('canvas');c.width=416;c.height=320;const g=c.getContext('2d',{willReadFrequently:true}),put=()=>g.drawImage(im,...hdAt(k),0,0,208,160);
+  g.setTransform(2,0,0,2,0,0);put();if(!hdSeen(g))return litFail(k);if(!L)return LITC.ok=litPut(n,c);g.globalCompositeOperation='multiply';for(const col of theme==='cyber'?[L[0],'#b8bcec']:[L[0]]){g.fillStyle=col;g.fillRect(0,0,208,160);}
   g.globalCompositeOperation='overlay';g.fillStyle=L[1];for(let i=0;i<48;i++){g.globalAlpha=L[3]*Math.min(1,(i+1)/36);g.fillRect(s>0?100+i*2:106-i*2,0,2,160);}// 從身體中線往光源那側漸亮；用 overlay 保留衣服的明暗
   g.globalAlpha=1;g.globalCompositeOperation='destination-in';put();
-  try{if(g.getImageData(0,0,1,1).data[3]||!hdSeen(g))return LITC.bad=1,LITC.ok;}catch(e){}// 記憶體吃緊時瀏覽器會漏畫原圖，只剩一塊染色方塊：不存，這格先沿用上一張好的，下次再染（左上角一定是透明的）
-  return LITC.ok=litPut(n,c);}
-const LITC={key:'',c:{},ok:null},litPut=(n,c)=>{if(Object.keys(LITC.c).length>48)LITC.c={};return LITC.c[n]=c;};// 一張約半 MB，最多留 48 張
+  try{if(g.getImageData(0,0,1,1).data[3]||!hdSeen(g))return litFail(k);}catch(e){}// 記憶體吃緊時瀏覽器會漏畫原圖，只剩一塊染色方塊：不存，這格先沿用上一張好的，下次再染（左上角一定是透明的）
+  LITC.n=0;return LITC.ok=litPut(n,c);}
+const LITC={key:'',c:{},ok:null,t:0,n:0},litPut=(n,c)=>{if(Object.keys(LITC.c).length>48)LITC.c={};return LITC.c[n]=c;};// 一張約半 MB，最多留 48 張
 // 腳下的影子：三層疊出軟邊；坐著、蹲著比較寬。坐船、泡澡沒有
 function hdShadow(o,k){if(k==='bath'||k==='pull'||/^f/.test(k))return;const w=/^sit|^t\d/.test(k)?27:/^p\d|^pick/.test(k)?21:16;o.save();o.fillStyle='#120e1a';o.globalAlpha=.16;for(const [a,h] of [[w,2.5],[w-3,2],[w-7,1.5]]){o.beginPath();o.ellipse(37,68.5,a,h,0,0,7);o.fill();}o.restore();}
 // 動作補間（0.06.74，只有天尊新圖）：MV 裡的姿勢（以 208×160 計）[下巴 y, 貼地 y, 只飄左邊（右手拿東西）, 不呼吸（竿尖要對準魚線）] 各算 24 格循環（3.4 秒）：胸口以上隨呼吸升降，離身體中線越遠的頭髮、袖子、衣擺越會飄，臉、手和貼地處不動。
 // 每格第一次用到才算，跟著 LITC 換場景清掉；嘴邊另外畫東西的場景（孵蛋、治療、咖啡）和戴廚師帽的下廚只飄不呼吸，免得對不準。讀不到像素（直接開檔案）就用原圖
 const MV={stand:[66,150],b0:[66,150],shut:[66,150],sit:[78,136],pick:[80,136,1],stir:[61,150,1],fish:[80,136,1,1],pull:[80,136,1,1],bath:[78,92]},MV_N=24,MV_MS=3400,HM={g:'',t:0};
-function hdMove(c,k,now){const v=MV[k];if(!v||rmStill())return c;const f=Math.floor(now/MV_MS*MV_N)%MV_N,n=k+f+'m'+(RM.spr.face<0?1:0);if(LITC.c[n])return LITC.c[n];
+function hdMove(c,k,now){const v=MV[k];if(!v||rmStill())return c;const f=Math.floor(now/MV_MS*MV_N)%MV_N,n=k+f+'m'+(RM.spr.face<0?1:0),old=litGet(n);if(old)return old;
   try{const W=416,H=320,A=new Uint32Array(c.getContext('2d').getImageData(0,0,W,H).data.buffer),m=document.createElement('canvas');m.width=W;m.height=H;const g=m.getContext('2d',{willReadFrequently:true}),D=g.createImageData(W,H),B=new Uint32Array(D.data.buffer),
     [chin,gr,left,nb]=v,cl=q=>Math.max(0,Math.min(1,q)),p=f/MV_N*Math.PI*2,br=nb||['hatch','heal','coffee','cook'].includes(RM.m)?0:1-Math.cos(p);
     for(let Y=0;Y<H;Y++){const y=Y/2,sy=Y+Math.round(2*br*cl((gr-y)/(gr-chin))),vy=cl((y-chin+24)/60)*cl((156-y)/26),sw=6.8*vy*Math.sin(p-y*.045);if(sy>=H)continue;
@@ -2452,7 +2458,7 @@ const hitLean=(k,u)=>{const b=Math.sin(Math.min(1,Math.max(0,u))**.6*Math.PI);re
 // 站定畫主角：k 是動作名、rot 是以腳底為軸往前傾；沒有新圖就畫原本的站姿（sx 69＝閉眼）
 function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){k=hdK(k);const now=Date.now();RM.spr.hd=k;RM.spr.rot=rot;o.save();o.translate(x,y);hdShadow(o,k);
   const gp=/^w\d/.test(k)?'walk':/^m\d/.test(k)?'mine':/^[bu]\d/.test(k)?'cast':/^p\d/.test(k)?'pick':/^h\d/.test(k)?'hammer':/^f\d|^pull/.test(k)?'fish':/^s\d/.test(k)?'stir':k==='shut'||/^[cdij]\d/.test(k)?'stand':/^t\d/.test(k)?'sit':k.replace(/2$|Dn$/,'');if(gp!==HM.g){HM.t=/mine|hammer|cast/.test(gp+HM.g)?0:now;HM.g=gp;}const q=(now-HM.t)/180;if(q>=0&&q<1&&!rmStill()){const d=.07*(1-q)**2;o.translate(37,69);o.scale(1+d*.6,1-d);o.translate(-37,-69);}// 換動作：先微微一蹲再彈起，不硬切（挖礦、打鐵、御劍前後不壓，免得忽胖忽瘦）
-  if(rot){o.translate(37,69);o.rotate(rot);o.translate(-37,-69);}LITC.bad=0;let c=hdLit(k);if(c&&!LITC.bad&&theme!=='gray')c=hdMove(c,k,now);RM.spr.cv=c;if(c)o.drawImage(c,0,0,416,320,-15,-11,104,80);else hdPut(o,k);o.restore();}else o.drawImage(tz,sx,0,69,69,x,y,69,69);}
+  if(rot){o.translate(37,69);o.rotate(rot);o.translate(-37,-69);}LITC.bad=0;let c=hdLit(k);if(c&&!LITC.bad&&theme!=='gray')c=hdMove(c,k,now);RM.spr.cv=c;if(c)o.drawImage(c,0,0,416,320,-15,-11,104,80);else{const s=RM.spr,w=s.w||69;s.hd=null;o.drawImage(rmImg(s.img||'px-tz'),s.sx,0,w,69,-(s.ox||0),0,w,69);}o.restore();}else o.drawImage(tz,sx,0,69,69,x,y,69,69);}
 const HOF=()=>HERO()==='xm'?{f:1,y:2,h:-1,sw:[29,39],sk:'#feebdc'}:{f:0,y:0,h:0,sw:[28,40],sk:'#feefd4'};
 const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);return rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'+(/^tz-h/.test(n)?'?v='+VERSION:'')}));};
 // 洞府外觀跟著擴建換：雲霧山莊（第 4 階）起換成雅緻居所 img/room-dongfu2.webp（木造廳堂、雲海圓窗，0.05.29）；太虛洞天（第 7 階）起換成仙宮 img/room-dongfu3.webp（白玉金邊、星空圓窗、北斗星圖，0.05.30）。各底圖的圓窗、燈籠、香爐位置不同，特效照表對位；cc 是圓窗裡飄過的雲（仙宮是夜裡，雲偏暗藍）；win:null＝高清底圖，不畫像素雲
