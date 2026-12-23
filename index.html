@@ -480,8 +480,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.33';
+const VERSION='0.07.34';
 const PATCH_NOTES=[
+  ['0.07.34','2026-12-24',['九區首領會動了：蓄力、撲咬、收招、受傷、倒下，外觀也換成同一套新圖']],
   ['0.07.33','2026-12-24',['打鐵、採藥、攪湯、施法、受擊、喝茶、天劫都改成挖礦那種節奏：蓄力停久、出力要快、打中停一下','省記憶體：天尊動作圖改成一個場景一小張，減掉重複的格子']],
   ['0.07.32','2026-12-24',['天尊走路改成 8 格試試看，快慢不變','挖礦更有力道：敲到停一下、舉高蓄力、快速揮下']],
   ['0.07.31','2026-12-24',['魔血、魔氣爆擊不再寫進修行日誌，特效照舊','修正修行時天尊偶爾站著不打坐；圖片因網路不穩沒載到時會自動重試','省記憶體：天尊走路的圖縮小四分之一試試看，動作和速度不變']],
@@ -2489,7 +2490,7 @@ function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){const now=Date.now();for(const
   const gp=/^w\d/.test(k)?'walk':/^m\d/.test(k)?'mine':/^[bu]\d/.test(k)?'cast':/^p\d/.test(k)?'pick':/^h\d/.test(k)?'hammer':/^f\d|^pull/.test(k)?'fish':/^s\d/.test(k)?'stir':k==='shut'||/^[cdij]\d/.test(k)?'stand':/^t\d/.test(k)?'sit':/^y\d/.test(k)?'bath':k.replace(/2$|Dn$/,'');if(gp!==HM.g){HM.t=/mine|hammer|cast/.test(gp+HM.g)?0:now;HM.g=gp;}const q=(now-HM.t)/180;if(q>=0&&q<1&&!rmStill()){const d=.07*(1-q)**2;o.translate(37,69);o.scale(1+d*.6,1-d);o.translate(-37,-69);}// 換動作：先微微一蹲再彈起，不硬切（挖礦、打鐵、御劍前後不壓，免得忽胖忽瘦）
   if(rot){o.translate(37,69);o.rotate(rot);o.translate(-37,-69);}LITC.bad=0;let c=hdLit(k);if(!c&&hdK(k)!==k)c=hdLit(hdK(k));if(c&&!LITC.bad&&theme!=='gray')c=hdMove(c,k,now);RM.spr.cv=c;if(c){if(c.width!==416)o.imageSmoothingEnabled=true;o.drawImage(c,-15,-11,104,80);}else{const s=RM.spr,w=s.w||69;s.hd=null;o.drawImage(rmImg(s.img||'px-tz'),s.sx,0,w,69,-(s.ox||0),0,w,69);}o.restore();}else o.drawImage(tz,sx,0,69,69,x,y,69,69);}
 const HOF=()=>HERO()==='xm'?{f:1,y:2,h:-1,sw:[29,39],sk:'#feebdc'}:{f:0,y:0,h:0,sw:[28,40],sk:'#feefd4'};
-const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);if(rmIm[n])return rmIm[n];const im=new Image();im.onerror=()=>setTimeout(()=>{if(rmIm[n]===im)delete rmIm[n];},3000);im.src='img/'+n+'.webp'+(/^tz-[hw]/.test(n)?'?v='+VERSION:'');return rmIm[n]=im;};// 沒載到（網路不穩）就 3 秒後重試，不然那張圖會一直缺到重新整理
+const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);if(rmIm[n])return rmIm[n];const im=new Image();im.onerror=()=>setTimeout(()=>{if(rmIm[n]===im)delete rmIm[n];},3000);im.src='img/'+n+'.webp'+(/^(tz-[hw]|bossa?-)/.test(n)?'?v='+VERSION:'');return rmIm[n]=im;};// 沒載到（網路不穩）就 3 秒後重試，不然那張圖會一直缺到重新整理
 // 洞府外觀跟著擴建換：雲霧山莊（第 4 階）起換成雅緻居所 img/room-dongfu2.webp（木造廳堂、雲海圓窗，0.05.29）；太虛洞天（第 7 階）起換成仙宮 img/room-dongfu3.webp（白玉金邊、星空圓窗、北斗星圖，0.05.30）。各底圖的圓窗、燈籠、香爐位置不同，特效照表對位；cc 是圓窗裡飄過的雲（仙宮是夜裡，雲偏暗藍）；win:null＝高清底圖，不畫像素雲
 const RMBG=[{n:'room-dongfu',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu2',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu3',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]}],
   rmBase=()=>{const d=(typeof S!=='undefined'&&S&&S.dt)||0;return RMBG[d>=6?2:d>=3?1:0];};
@@ -2876,6 +2877,11 @@ const FT_HD={'0boss':'boss-wolf','1boss':'boss-mandrill','2boss':'boss-tiger','3
 function ftHd(key,got){const n=FT_HD[key],im=n&&rmImg(n);if(!im||!im.naturalWidth)return null;const k=key+(got?'hc':'hs');if(FT_PC[k])return FT_PC[k];
   const W=im.naturalWidth,H=im.naturalHeight,mk=(col,a)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);if(col){g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,W,H);}return c;},v=got?mk():mk('#0d0b12',1);
   return FT_PC[k]={fr:[v,v],w:Math.round(W/4),h:Math.round(H/4),fly:key[0]==='7',k,got,hd:mk('#ffffff',.85)};}
+// 0.07.34 首領動作：bossa-*.webp 橫排五格（1 蓄力 2 撲咬 3 收招 4 受傷 5 倒下），每格裡待機格的位置是水平置中、貼齊底邊；只留眼前這隻，沒載到就照舊用待機圖
+const FT_AC={};
+function ftAct(sp){const n=sp.hd&&FT_HD[sp.k.slice(0,-2)];if(!n||!n.startsWith('boss-'))return null;const im=rmImg('bossa-'+n.slice(5));if(!im.naturalWidth)return null;const k=sp.k;if(FT_AC.k===k&&FT_AC.im===im)return FT_AC;
+  const w=im.naturalWidth/5,h=im.naturalHeight,mk=(i,m,col,a)=>{const c=document.createElement('canvas');c.width=w*m;c.height=h;const g=c.getContext('2d');g.drawImage(im,-i*w,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,w*m,h);return c;};
+  return Object.assign(FT_AC,{k,im,w,h,src:sp.got?im:mk(0,5,'#0d0b12',1),hd:mk(3,1,'#ffffff',.85)});}
 function ftFoe(z,m){if(!m)return FT.sp&&FT.sp.z===z?FT.sp:FOEG(z,0);const e=m.e==='rare'?'rare':m.e==='mob'?'mob':'boss',got=!!((S.cl||{}).m||{})[z+e],p=ftHd(z+e,got)||ftPic(z,e,got);
   if(p){FT.sp=p;p.z=z;return p;}
   let k=FT_K.get(m);if(k==null){k=m.e!=='mob'?4:Math.floor(Math.random()*4);FT_K.set(m,k);}
@@ -2890,6 +2896,7 @@ function drawBattle(c){
   if(RM.m!=='fight'||F.z!==z){RM.m='fight';F.z=z;F.ph=cm?'fight':'walk';F.t0=t;F.ref=cm;F.e=cm?cm.e:'mob';F.mx=cm?MXT:330;F.cx=cm?CXF:10;F.hp=cm?hpf():1;F.dead=0;F.drop=null;
     F.SW=[];F.N=[];F.S=[];F.P=[];F.bite=null;F.seenH=lastHit?lastHit.n:0;F.seenT=lastTaken?lastTaken.n:0;F.seenB=BEV.n;}// 換進來時不重播以前的攻防
   const sp=ftFoe(z,F.ref||cm),fly=sp.fly,fw=sp.w,fh=sp.h,fi=sp.fr[calm?0:Math.floor(t*2)%2];
+  if(!calm)rmImg('bossa-'+FT_HD[z+'boss'].slice(5));// 進這一區就先載首領動作圖
   let walking=0,mOff=0;const swH=[TX+57,104];
   if(F.ref&&F.ref!==cm)F.dead=1;// 這隻已經被打倒（或換成下一隻）
   if(BEV.n!==F.seenB){F.seenB=BEV.n;F.drop={r:BEV.r,g:BEV.g};}
@@ -2931,11 +2938,15 @@ function drawBattle(c){
   if(!RM.spr.hd)RM.spr=pose<0?{sx:0,x:TX,y:by,face:1}:{img:'px-tz-act',sx:pose*ACT_W,w:ACT_W,ox:ACT_OX,x:TX-(hurt?2:0),y:by,face:1};// 升層金身照著當下的動作描
   // 妖獸
   if(F.ph!=='walk'){const fl=!calm&&t-F.flash<.12&&F.ph==='fight',mx=Math.round(F.mx+mOff+(fl?3:0)),my=GY-fh+3+(fly?(calm?0:Math.round(Math.sin(t*2.4)*2))-6:0);
-    if(F.ph==='win'){const q=t-F.t0;if(q<.35&&Math.floor(q*20)%2===0)o.drawImage(fi,mx,my,fw,fh);}
+    const ac=!calm&&ftAct(sp),bq=F.bite?t-F.bite.t0:9,pose=!ac?0:F.ph==='win'?5:bq<.25?1:bq<.5?2:bq<.75?3:t-F.flash<.3&&F.ph==='fight'?4:0,
+      dp=(y,f)=>{const W=ac.w/4,H=ac.h/4,X=mx-(W-fw)/2-(pose===5?6:0);f?o.drawImage(ac.hd,X,y+fh-H,W,H):o.drawImage(ac.src,(pose-1)*ac.w,0,ac.w,ac.h,X,y+fh-H,W,H);};
+    if(F.ph==='win'&&pose){const q=t-F.t0;if(q<1.15){o.globalAlpha=q<.75?1:(1.15-q)/.4;dp(GY-fh+3);o.globalAlpha=1;}}// 首領：倒在地上，再淡掉
+    else if(F.ph==='win'){const q=t-F.t0;if(q<.35&&Math.floor(q*20)%2===0)o.drawImage(fi,mx,my,fw,fh);}
     else{o.globalAlpha=.25;px(mx+(fly?6:4),GY,'#1d1a22',fw-(fly?10:8),fly?2:1);o.globalAlpha=1;
       if(F.e!=='mob')rmGlow(o,mx+fw/2,my+fh*.55,fw*.9,fh*.75,F.e==='rare'?'130,30,220':'255,90,70',(calm?.35:.3+.12*Math.sin(t*3))*(F.e==='rare'?2:1));// 首領、稀有首領的光暈
       else if(FT_BL[z])rmGlow(o,mx+fw/2,my+fh*.55,fw*.8,fh*.7,FT_BL[z],.22);// 暗的區域：妖獸身後一點微光，免得融進背景
-      if(sp.hd){const b=calm?0:.6*Math.sin(t*2.2);o.drawImage(fl?sp.hd:fi,mx,my-b,fw,fh+b);}// 高清妖獸：腳不動、身體微微起伏
+      if(pose)dp(my,fl&&pose===4);
+      else if(sp.hd){const b=calm?0:.6*Math.sin(t*2.2);o.drawImage(fl?sp.hd:fi,mx,my-b,fw,fh+b);}// 高清妖獸：腳不動、身體微微起伏
       else o.drawImage(fl?ftTint('f'+z+'_'+sp.k+'_'+sp.fr.indexOf(fi),fi,0,fw,fh,'#ffffff',.85):fi,mx,my);// 被砍中閃白
       const w=24,hy=my-6,hm=mx+Math.round(fw/2)-w/2,hx=hy<77?Math.min(hm,Math.round(F.cx)+58):hm;px(hx-1,hy-1,F.e==='mob'?'#1d1a22':'#c89a2a',w+2,4);px(hx,hy,'#4a2a2a',w,2);px(hx,hy,F.hp>.3?'#d8404a':'#ff7a3a',Math.max(0,Math.round(w*F.hp)),2);}// 高的首領血條會碰到右上的突破鈕，往左讓開
     if(fl){o.globalAlpha=.5;rmGlow(o,mx+fw/2,my+fh/2,14,14,'255,255,255',.9);o.globalAlpha=1;}}

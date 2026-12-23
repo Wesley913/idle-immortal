@@ -15,7 +15,7 @@ const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({match
 global.Image=function(){Object.defineProperty(this,'naturalWidth',{get:()=>loaded?320:0});this.naturalHeight=180;};
 global.document={documentElement:{dataset:{}},createElement:cv,getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};
-eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={drawBattle,FT,FT_PC,FOEG,ftFoe,ftPic,cxN,FOE_CX,FT_HD,FT_SZ,FT_MW,'));
+eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={drawBattle,ftAct,FT,FT_PC,FOEG,ftFoe,ftPic,cxN,FOE_CX,FT_HD,FT_SZ,FT_MW,'));
 const d=window.__dbg,S=d.S;S.cl={i:{},m:{},p:{}};
 // 每區、每種都用圖鑑那一格，大小不超過場景能放的寬度
 for(let z=0;z<9;z++)for(const e of ['mob','boss','rare']){log.length=0;let p=d.ftFoe(z,{e});assert(p.hd&&!p.got&&!log.length,'全部妖獸用高清立繪，沒收集到仍是黑影');S.cl.m[z+e]=1;assert(d.ftFoe(z,{e}).got&&d.ftFoe(z,{e})!==p,'收集後換彩色');delete S.cl.m[z+e];
@@ -46,5 +46,9 @@ assert.deepStrictEqual([d.FT_SZ.mob,d.FT_SZ.boss,d.FT_SZ.rare],[64,72,72]);asser
 // 站位與鏡頭：最寬的首領也整隻在畫面裡（畫面 128 寬），傷害數字不飄出畫面頂端（58）
 assert(/MXT=TX\+58,CXF=TX\+10/.test(h)&&40+58+76<=40+10+128,'widest foe fits in the view');
 assert((h.match(/y:Math\.max\(70,GY-fh-/g)||[]).length===2,'hit numbers start inside the view');
+// 0.07.34 首領動作圖：只有首領有，小怪與稀有首領照舊；黑影與彩色分開、同一隻不重做
+{delete S.cl.m['1boss'];const b=d.ftFoe(1,{e:'boss'}),a=d.ftAct(b);assert(a&&a.w===64&&a.src.getContext,'shadow sheet');assert.strictEqual(d.ftAct(b).src,a.src);S.cl.m['1boss']=1;const g=d.ftAct(d.ftFoe(1,{e:'boss'}));assert(!g.src.getContext,'collected draws the picture itself');
+  assert(!d.ftAct(d.ftFoe(1,{e:'mob'}))&&!d.ftAct(d.ftFoe(1,{e:'rare'})));loaded=false;assert(!d.ftAct(d.ftFoe(1,{e:'boss'})),'not loaded: idle picture');loaded=true;}
+for(let z=0;z<9;z++)assert(fs.existsSync(path.join(__dirname,'..','img',d.FT_HD[z+'boss'].replace('boss-','bossa-')+'.webp')));
 console.log('scenefoe ok');
 for(const n of [...Object.values(d.FT_HD),...[0,1,2,3,4,5,6,7,8].flatMap(z=>['zone'+z,'zone'+z+'-near']),'boat','dongfu-hd'])assert(fs.existsSync(path.join(__dirname,'..','img',n+'.webp')),n);
