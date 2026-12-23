@@ -31,7 +31,7 @@ assert(/prefers-reduced-motion:reduce\)\{\.qfx\.crit\{animation:none/.test(html)
 d.setTheme('gray');d.qiCrit(5);d.qiFx=1000;d.qiFxT=0;d.qiFloat();f=made[made.length-1];assert(/crit/.test(f.className)&&/ still$/.test(f.className)&&/×5/.test(f.innerHTML),'gray float '+f.className);
 d.setTheme('shan');RMO=true;d.qiCrit(5);d.qiFx=1000;d.qiFxT=0;d.qiFloat();f=made[made.length-1];assert(/crit still$/.test(f.className),'reduced float '+f.className);RMO=false;
 // 離線結算不播
-assert(/if\(!T\)qiCrit\(xc\);/.test(js),'offline crits skip the fx');
+assert(/if\(xc>1&&!T\)qiCrit\(xc\);/.test(js),'offline crits skip the fx');
 // 場景：修行站定時爆擊 → 身上藍綠靈氣變亮、多噴光點，全部往上
 const cv={width:384,height:288,getContext:ctx},scene=()=>{rec=[];d.drawRoom(cv,'meditate');return rec;};
 S.act={t:'skill',sk:'meditate',id:0,prog:0};d.RM.tx=d.RM.goal=125;d.RM.m='cult';d.RM.P=[];d.CRIT.t0=0;

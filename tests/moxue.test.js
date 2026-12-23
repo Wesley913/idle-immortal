@@ -20,7 +20,7 @@ S.inv.p3=2;S.hp=d.maxHp();go({a:'eat',i:'p3'});assert(S.inv.p3===1&&S.xb>Date.no
 go({a:'eat',i:'p3'});assert(!S.inv.p3&&S.xb>Date.now()+9.9*60000,'stacks');
 rnd=0.99;assert.strictEqual(run(6),base,'no crit at 0.99');
 S.log=[];rnd=0;near(run(6),base0*5,'crit ×5');
-assert(JSON.stringify(S.log).includes('魔血沸騰'),'diary says crit');
+assert(!JSON.stringify(S.log).includes('×5'),'crits stay out of the diary');
 assert.strictEqual(run(6,1),0,'none while 神識受損');
 // with 造化 and 培元: the whole round ×5
 S.zh=Date.now()+60000;S.py=Date.now()+60000;S.xb=0;rnd=0;const all0=run(6);rnd=0.99;const all=run(6);S.xb=Date.now()+60000;assert.strictEqual(run(6),all,'no crit, same');rnd=0;near(run(6),all0*5,'buffs and 造化 also ×5');

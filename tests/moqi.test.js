@@ -21,15 +21,13 @@ go({a:'eat',i:'p5'});assert(!S.inv.p5&&S.mq>Date.now()+9.9*60000,'stacks');
 // 魔氣 alone: 5%
 rnd=0.051;assert.strictEqual(run(6),base,'no crit just above 5%');
 S.log=[];rnd=0.049;near(run(6),base*5,'crit ×5 just under 5%');
-assert(JSON.stringify(S.log).includes('魔氣翻湧')&&!JSON.stringify(S.log).includes('魔血沸騰'),'diary says 魔氣 crit');
+assert(!JSON.stringify(S.log).includes('×5'),'crits stay out of the diary');
 assert.strictEqual(run(6,1),0,'none while 神識受損');
 // both: 1% + 5% = 6%, still ×5 once
 S.xb=Date.now()+60000;
 rnd=0.061;assert.strictEqual(run(6),base,'no crit just above 6%');
 S.log=[];rnd=0.059;near(run(6),base*5,'crit ×5 under 6% with both, not ×25');
-assert(JSON.stringify(S.log).includes('魔氣翻湧'),'roll past 1% reads as 魔氣');
 S.log=[];rnd=0.005;near(run(6),baseLo*5,'crit under 1% still ×5');
-assert(JSON.stringify(S.log).includes('魔血沸騰')&&!JSON.stringify(S.log).includes('魔氣翻湧'),'roll under 1% reads as 魔血, one line');
 S.xb=0;
 // with 造化 and 培元: the whole round ×5
 S.zh=Date.now()+60000;S.py=Date.now()+60000;const mq=S.mq;S.mq=0;rnd=0.04;const allLo=run(6);S.mq=mq;near(run(6),allLo*5,'buffs and 造化 also ×5');assert(allLo-baseLo>=100000,'造化 still adds 10萬');
