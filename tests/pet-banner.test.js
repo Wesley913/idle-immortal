@@ -25,3 +25,5 @@ S.pet.dp.t=Date.now()-2*H;go({tab:'pet'});assert(P().includes('領取：靈氣 +
 go({a:'dpGet'});go({tab:'pet'});go({a:'poke'});go({tab:'pet'});assert(P().includes('摸頭不加同步率，但可以多摸。'),'poke');
 S.pet.fz=Date.now()+0.5*H;go({tab:'pet'});go({a:'poke'});go({a:'poke'});go({tab:'pet'});assert(P().includes('肚子在打雷，不是天劫。'),'hungry line');
 console.log('pet-banner ok');
+// 三隻靈寵各一張動作圖，5 欄 5 列、每格 208×184（有損 WebP 帶透明：VP8X 標頭的寬高）
+for(const k of [0,1,2]){const b=fs.readFileSync(require('path').join(__dirname,'..','img','pet-'+k+'.webp'));assert(b.toString('latin1',12,16)==='VP8X'&&b.readUIntLE(24,3)+1===1040&&b.readUIntLE(27,3)+1===920,'pet sheet '+k);}

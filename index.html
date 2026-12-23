@@ -480,8 +480,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.26';
+const VERSION='0.07.27';
 const PATCH_NOTES=[
+  ['0.07.27','2026-12-23',['三隻靈寵動起來了：會跳會走、吃東西、被摸會開心，閒著會做小動作，沒事做就打瞌睡（摸一下會醒）']],
   ['0.07.26','2026-12-23',['修正手機上天尊有時會消失：人物圖拆成小張，用到才載入']],
   ['0.07.25','2026-12-23',['天尊走路重畫，跟站姿和其他動作同一套畫風']],
   ['0.07.24','2026-12-23',['天尊站姿、打坐、孵蛋唱歌重畫：會眨眼，打坐時頭髮與衣袖隨靈氣飄起']],
@@ -4164,16 +4165,17 @@ const PET_SAY=['地底下有東西在發光，我先不說。','老虎是我朋�
   PET_POKE=['摸頭不加同步率，但可以多摸。','今日宜修煉，忌加班。'],
   PET_JOB={med:'吸氣，吐氣，這口算你的。',vit:'我舉的是石頭，不是態度。',herb:'這株我先聞過了，沒毒。大概。',ore:'敲三下，沒回音的才是好礦。',bug:'蟲子比我還早上工。',fight:'打輸的都說是路過。'},
   PET_FX={med:['#4fa3c7','#d8f2fb'],vit:['#a06a48','#e8c8a8'],herb:['#3f8a4c','#a8dc8c'],ore:['#6f7684','#d4dae4'],bug:['#b98a2c','#f4dc8c'],fight:['#b4483c','#f4b49c']},// 幹活時冒出的小東西：[底色, 亮面]
-  PB={x:156,dir:1,pause:0,t:0,hop:0,fed:0,say:'',sayT:0,pk:0},PB_SAY_MS=6000;
+  PB={x:156,dir:1,pause:0,t:0,hop:0,fed:0,say:'',sayT:0,pk:0,m:0,q:0,act:0,idle:0},PB_SAY_MS=6000,
+  PET_GAIT=[[.95,8],[.85,15],[1.3,9]],PET_NAP=25,PET_NAP_END=45;// 步態：每趟八格幾秒、走幾格；閒幾秒後打哈欠睡著、幾秒後醒來
 let ptab=null;// 靈寵分頁：null＝自動（幫工中看幫工，餓了或沒工作看餵食）；換主分頁時回到自動
 const petTab=()=>ptab||((S.pet.dp||S.pet.bag)&&petFull()>=PET_LOW?'dp':'feed');
 const petSayNow=()=>{if(PB.say&&Date.now()-PB.sayT<PB_SAY_MS)return PB.say;const f=petFull();
   return f<PET_LOW?'肚子在打雷，不是天劫。':bagFull()?'戒指滿了，我先幫你揹著。':S.pet.dp?PET_JOB[dpK()]:S.pet.fl||f>=100?'好吃。下一頓幾點？':PET_SAY[S.pet.cur]||'';};
 function petSay(t,hop){PB.say=t;PB.sayT=Date.now();if(hop&&!petStill())PB.hop=Date.now()+350;const s=$('psay');if(s)s.innerHTML=t;}
 const petStill=()=>theme==='gray'||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-// 靈寵（img/pets-hd.webp，每格 176×160，畫成 38×34.5 格，頭才不會被對話框蓋住；朝右，底邊＝腳底）：三欄是鼠、狐、鶴，三列是平常、開心（摸頭、餵食時）、眨眼
-function petSprite(o,k,x0,y0,flip,blink,sack,joy){const im=rmImg('pets-hd');if(!im.naturalWidth)return;
-  o.save();o.imageSmoothingEnabled=true;o.translate(x0+(flip?44:0),y0);if(flip)o.scale(-1,1);o.drawImage(im,k*176,joy?160:blink?320:0,176,160,3,5.5,38,34.5);o.restore();
+// 靈寵（img/pet-0～2.webp＝鼠、狐、鶴，只載帶在身邊那隻；每格 208×184、5 欄，畫成 41×36.2 格；朝右，腳底在格內 180）：0–7 移動（鼠狐跳、鶴走）、8–11 吃、12 哈欠 13 趴下 14 睡、16–19 被摸、20–23 日常、24 眨眼
+function petSprite(o,k,x0,y0,flip,f,sack,b){const im=rmImg('pet-'+k);if(!im.naturalWidth)return;
+  o.save();o.imageSmoothingEnabled=true;o.translate(x0+(flip?44:0),y0+40);if(flip)o.scale(-1,1);o.scale(1,b||1);o.drawImage(im,f%5*208,(f/5|0)*184,208,184,1.5,-35.5,41,36.25);o.restore();
   if(sack){const sx=flip?x0-2:x0+46,e=(c,x,y,a,b)=>{o.fillStyle=c;o.beginPath();o.ellipse(x,y,a,b,0,0,7);o.fill();};e('#7a5530',sx,y0+36,3.2,3.4);e('#a87a48',sx-.3,y0+35.7,2.4,2.6);e('#5a3c1e',sx,y0+32.4,1.4,.9);}}
 function petHeart(o,x,y){o.fillRect(x,y,2,1);o.fillRect(x+3,y,2,1);o.fillRect(x-1,y+1,7,2);o.fillRect(x,y+3,5,1);o.fillRect(x+1,y+4,3,1);o.fillRect(x+2,y+5,1,1);}
 // 橫幅：從洞府底圖切一條地板（高 54 格，寬度照橫幅比例，最寬整張 320），靈寵在 90～236 之間走
@@ -4185,11 +4187,15 @@ function drawPetBan(){const c=$('pcv');if(!c||!c.getContext||S.pet.cur==null)ret
   o.setTransform(4,0,0,4,0,0);o.globalAlpha=1;o.globalCompositeOperation='source-over';o.clearRect(0,0,W,H);if(room.naturalWidth)rmCut(o,room,sx,sy,W,H);
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,W,H);o.globalCompositeOperation='source-over';}
   const lo=Math.max(90,sx+20),hi=Math.min(236,sx+W-20);
-  if(live){if(PB.pause>0)PB.pause-=dt;else{PB.x+=PB.dir*7*dt;if(PB.x>hi||PB.x<lo||Math.random()<.004){PB.dir=PB.x>hi?-1:PB.x<lo?1:-PB.dir;PB.pause=1+Math.random()*2;}}}
+  const hungry=petFull()<PET_LOW,k=S.pet.cur,[gt,gd]=PET_GAIT[k],fed=(now-PB.fed)/2800,pat=(now-PB.hop+350)/1700,busy=fed<1||pat<1;
+  // 一趟八格走完才停下或轉身；鼠狐只在騰空那三格前進。停下時挑一個日常小動作做一下
+  if(live){if(busy||S.pet.dp||hungry)PB.idle=0;else if(PB.idle+dt<PET_NAP||PB.m===0){if((PB.idle+=dt)>PET_NAP_END)PB.idle=0;}
+    if(busy)PB.m=PB.act=0;else if(PB.pause>0)PB.pause-=dt;else if(PB.idle<PET_NAP&&(PB.m>0||PB.idle+dt<PET_NAP)){const a=PB.m,g=p=>k===2?p:Math.max(0,Math.min(1,(p*8-1.5)/3));PB.m=Math.min(1,a+dt/gt);PB.x+=PB.dir*gd*(g(PB.m)-g(a));
+      if(PB.m>=1){PB.m=0;const out=PB.x>hi-gd?-1:PB.x<lo+gd?1:0;if(out)PB.dir=out;if(Math.random()<.4){if(!out&&Math.random()<.5)PB.dir=-PB.dir;PB.q=PB.pause=2.2+Math.random()*1.5;PB.act=hungry?0:21+Math.floor(Math.random()*3);}}}}
   PB.x=Math.max(lo,Math.min(hi,PB.x));
-  const bob=live&&PB.pause<=0&&Math.floor(now/700)%2?1:0,hungry=petFull()<PET_LOW,blink=live&&(now%4200<160||hungry&&now%1800<700),
-    up=live&&now<PB.hop?Math.round(3*Math.sin((PB.hop-now)/350*Math.PI)):0,x=Math.round(PB.x-sx)-22,y=11-bob-up+(hungry?1:0),joy=live&&(now<PB.hop+900||now<PB.fed+1400);
-  petSprite(o,S.pet.cur,x,y,PB.dir<0,blink,!!S.pet.bag,joy);
+  const blink=now%4200<160||hungry&&now%1800<700,nap=PB.idle-PET_NAP,sit=PB.q-PB.pause,x=PB.x-sx-22,y=11+(hungry?1:0),
+    f=!live?0:fed<1?8+Math.min(3,Math.floor(fed*4)):pat<1?(pat<.3?17:pat<.7?18:19):PB.m>0?Math.floor(PB.m*8)%8:nap>0?(nap<1.2?12:nap<2.4?13:14):PB.pause>0&&PB.act&&sit>.5&&sit<1.9?PB.act:blink?24:0;
+  petSprite(o,k,x,y,PB.dir<0,f,!!S.pet.bag,f===14?1+.02*Math.sin(now/700):1);
   if(live&&S.pet.dp&&petFull()>0){const p=dpPct()/100,X=x+(PB.dir<0?-5:43),Y=Math.round(y+30-p*16),[a,c]=PET_FX[dpK()];o.globalAlpha=Math.min(1,p*5,(1-p)*3);o.fillStyle=a;o.fillRect(X,Y+1,5,3);o.fillRect(X+1,Y,3,5);o.fillStyle=c;o.fillRect(X+1,Y+1,2,2);o.globalAlpha=1;}
   if(live&&now<PB.fed+1400){const p=(now-PB.fed)/1400;o.globalAlpha=1-p;o.fillStyle=theme==='cyber'?'#ff3d9a':'#e0566a';petHeart(o,x+30,Math.round(y+6-p*14));petHeart(o,x+8,Math.round(y+10-p*10));o.globalAlpha=1;}
   const s=$('psay');if(s&&b&&b.clientWidth){const t=petSayNow();if(s.dataset.t!==t){s.dataset.t=t;s.innerHTML=t;}
