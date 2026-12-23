@@ -468,8 +468,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.91';
+const VERSION='0.06.92';
 const PATCH_NOTES=[
+  ['0.06.92','2026-12-23',['採藥、釣魚、煉丹、打鐵也換上刺繡服裝，天尊各動作穿同一套了']],
   ['0.06.91','2026-12-23',['天尊站立、走路、挖礦換上完整的刺繡服裝，跟歷練時穿同一套','天尊表示：出門挖礦也要穿得體面']],
   ['0.06.90','2026-12-23',['修正天劫畫面破碎、有雜點','升層與突破成功的金光變淡，看得到天尊的臉和衣服','天劫未過改成全身燻黑冒煙，不再是對不準的黑臉和爆炸頭']],
   ['0.06.89','2026-12-23',['天尊在動作視窗的細緻度加倍，臉、佛珠、刺繡都看得清楚','歷練改成御劍：結印對敵、劍指出劍、收印，天尊手上不再拿劍劈砍；暴擊時舉手喚劍，三劍齊出','受傷、天劫施法的姿勢重畫','天尊表示：動手是粗人的事']],
@@ -2585,7 +2586,7 @@ function drawLakeBoat(c){
   if(theme==='cyber')rmGlow(o,tx+64,SY+47,9,9,'255,214,120',.35);
   const bend=ph==='bite'&&dip?(big?10:6):(ph==='wait'||ph==='come'||ph==='sniff'||ph==='drop')?2:ph==='catch'&&r==='fish'&&p<.8?(big?12:8):1,a=FB.rod*Math.PI/180,P=[];
   for(let i=0;i<=40;i++){const u=i/40,b=bend*u*u;P.push([tx+54+Math.cos(a)*i+Math.sin(a)*b,SY+45-Math.sin(a)*i+Math.cos(a)*b]);}
-  if(hd){const X=pull?40:34,Y=pull?-72:-55,C=Math.cos(fl),N=Math.sin(fl);P[40]=[tx+37+X*C-Y*N,SY+69+(dip?1:0)+X*N+Y*C];}else P.forEach(([x,y],i)=>{px(x,y,i<8?'#5e4026':i>34?'#dccb92':(i-8)%7===0?'#7a6230':'#b8994e');if(i<34&&i>=8&&i%2)px(x,y+1,'#8d7438');});const tip=P[40];// 竹釣竿
+  if(hd){const X=pull?44:37,Y=pull?-74:-59,C=Math.cos(fl),N=Math.sin(fl);P[40]=[tx+37+X*C-Y*N,SY+69+(dip?1:0)+X*N+Y*C];}else P.forEach(([x,y],i)=>{px(x,y,i<8?'#5e4026':i>34?'#dccb92':(i-8)%7===0?'#7a6230':'#b8994e');if(i<34&&i>=8&&i%2)px(x,y+1,'#8d7438');});const tip=P[40];// 竹釣竿
   const fY=WL+dip;
   if(line>0&&(calm||ph==='cast'||ph==='wait'||ph==='come'||ph==='sniff'||ph==='drop'||ph==='bite')){const e=lineTo(tip,FB.bx,fY-3,line,7);
     if(line>=1){const hy=WL+(FB.hd-WL)*sink;o.globalAlpha=.35;for(let y=WL+1;y<hy;y++)if(y%2)px(FB.bx,y,'#ece6d6');o.globalAlpha=1;px(FB.bx,hy,'#c8c8c8');px(FB.bx+1,hy-1,'#c8c8c8');// 浮標下的魚線和魚鉤
