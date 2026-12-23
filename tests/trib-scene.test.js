@@ -40,7 +40,7 @@ assert(!swirl(at(mk('trib',1),d.tbTE(mk('trib',1))+1)),'no swirl eyes on 天劫�
  const h0=S.hero;S.hero='xm';const body=b=>at2(b,end(b)).filter(e=>e[4]===69&&e[5]===69),sit=body({...mk('ok',1),sit:true}),st=body(mk('ok',1));
  assert(sit.length===2&&sit.every(e=>e[1]===d.rmImg('px-tz-act')&&e[2]===15),'玄命 sitting');assert(st.length===2&&st.every(e=>e[1]===d.rmImg('px-tz')),'玄命 standing');S.hero=h0;
  for(const res of ['trib','roll'])for(const sh of [0,1])for(let t=0;t<d.tbTE(mk(res,sh))+3;t+=.1)assert(d.drawTrib(cv(),{...mk(res,sh),sit:true},t,false)===true,'sit '+res);
- for(const [a,w] of [[{t:'skill',sk:'meditate',id:0},true],[null,false]]){ready(3);S.hp=d.maxHp();S.act=a;d.mats();d.breakthrough();assert(d.bk.sit===w,'records the pose '+w);}S.act=null;}
+ for(const [a,w] of [[{t:'skill',sk:'meditate',id:0},true],[{t:'skill',sk:'gather',id:100},true],[null,true]]){ready(3);S.hp=d.maxHp();S.act=a;d.mats();d.breakthrough();assert(d.bk.sit===w,'records the pose '+w);}S.act=null;}
 // 靜止：直接畫結局，不放閃電與火花
 d.TB.FX=[];r=at(mk('trib',0),0,true);assert(r.some(e=>e[0]==='rot'&&Math.abs(e[1]+Math.PI/2)<1e-9)&&!d.TB.FX.length,'still shows the fall');
 console.log('trib scene ok');

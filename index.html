@@ -476,8 +476,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.01';
+const VERSION='0.07.02';
 const PATCH_NOTES=[
+  ['0.07.02','2026-12-23',['渡天劫一律打坐：以前在採礦、歷練或發呆時突破，天劫畫面會變成站著']],
   ['0.07.01','2026-12-23',['礦洞、靈草田、養殖園的背景換成高清手繪，採集的四個場景都換好了；渡天劫的背景也跟著換新']],
   ['0.07.00','2026-12-23',['洞府（初階）、湖畔、煉器房、後山野林的背景換成高清手繪，和天尊的畫風一致','首領狼王換成高清立繪（還沒打敗過的仍是黑影）；釣魚小船、兵器架和破碗也重畫了']],
   ['0.06.99','2026-12-23',['動作視窗加上外圍花紋：山水是青玉雲紋，賽博是鎏金回紋，灰階是黑白雲紋','修正小螢幕手機上，修煉卡的靈氣數字超出畫面']],
@@ -1974,7 +1975,7 @@ function breakthrough(){
   const ch=breakChance();S.qi-=breakCost();
   for(const [k,n] of Object.entries(breakMat(S.realm)))take(k,n);
   if(pillOn())take(bpItem(S.realm),1);
-  bk={before:snap(),n:S.realm>=1?tribN():0,strikes:[],ch,res:'',sit:ROOMK[petScene()]==='cult'};// sit：打坐中突破，天劫畫面照打坐的身形
+  bk={before:snap(),n:S.realm>=1?tribN():0,strikes:[],ch,res:'',sit:true};// sit：渡劫一律打坐，不管突破前在做什麼
   if(S.realm>=1&&!tribulation()){bk.res='trib';bk.after=snap();return;}
   if(Math.random()*100<ch){
     S.realm++;if(lkAt(S.realm)!==lkAt(S.realm-1))S.look=null;S.qi=Math.round(S.qi*QK[S.realm]/QK[S.realm-1]);S.layer=1;S.hp=maxHp();(S.ms||(S.ms={}))[S.realm]=Date.now();L('突破成功，踏入'+REALMS[S.realm]+'！','up');bk.res='ok';bk.aw=shAwake();upFx();}
@@ -2041,7 +2042,7 @@ function tbBolt(x0,y0,x1,y1){const pts=[[x0,y0]];let x=x0;for(let y=y0+4;y<y1;y+
   const br=[],i=1+Math.floor(Math.random()*(pts.length-3)),dir=Math.random()<.5?-1:1;let bx=pts[i][0],by=pts[i][1];for(let k=0;k<4;k++){bx+=dir*(2+Math.round(Math.random()*2));by+=3;br.push([bx,by]);}
   return {pts,br,from:pts[i]};}
 function drawTrib(cv,b,t,still){
-  if(!cv||!cv.getContext)return false;const bg=rmImg('herb-field'),im=rmImg('px-tz');if(!bg.naturalWidth||!im.naturalWidth)return false;
+  if(!cv||!cv.getContext)return false;const bg=rmImg('herb-field'),im=rmImg('px-tz');if(!bg.naturalWidth||!im.naturalWidth||b.sit&&!tzAct())return false;
   if(!TB.off){TB.off=document.createElement('canvas');TB.off.width=1280;TB.off.height=720;TB.spr=document.createElement('canvas');TB.spr.width=416;TB.spr.height=320;}
   const o=TB.off.getContext('2d'),so=TB.spr.getContext('2d'),G=TB_G,HX=TB_HX,SC=TB_SC,RX=TB_RX,RY=TB_RY,n=b.strikes.length,TE=tbTE(b),res=b.res,act=b.sit&&tzAct(),pim=act||im,sy=act?10:0,hd=hdOn();o.setTransform(4,0,0,4,0,0);so.setTransform(4,0,0,4,0,0);o.imageSmoothingEnabled=so.imageSmoothingEnabled=false;// 打坐的頭比站姿低 10 格
   const px=(X,Y,c,w=1,h=1)=>{o.fillStyle=c;o.fillRect(Math.round(X),Math.round(Y),w,h);},cl=q=>Math.max(0,Math.min(1,q));
