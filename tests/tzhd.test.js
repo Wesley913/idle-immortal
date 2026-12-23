@@ -1,8 +1,8 @@
 // 天尊四倍細緻度小人：圖的格數要跟 HD 表一致，玄命照舊用原圖
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),im=i=>fs.readFileSync(path.join(__dirname,'..','img','tz-h'+i+'.webp'));
-const HD=eval('('+h.match(/const HD=(\{[^}]*\})/)[1]+')'),W12=+h.match(/const HD_W=(\d+)/)[1];for(let i=0;i<W12;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;for(let i=0;i<8;i++)HD['b'+i]=40+i;['h0','h1','h2','h4','h6','h7','f2','f4','f5','s1','s2','s3','s4','s5','p6','p7','m7','u1','u2','u4','u5','c1','c2','c3','c5','c6','d0','d1','d2','d3','d4','d5','d6','j2','j3','j4','j5','j6','t1','t2','t3','t4','t5','t6','t7','i4'].forEach((k,i)=>HD[k]=48+i);const v=Object.values(HD);
-assert.strictEqual(Math.ceil(v.length/16),6);for(let i=0;i<6;i++){const b=im(i);assert.strictEqual(b.toString('latin1',12,16),'VP8X');assert.deepStrictEqual([b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1],[1664,1280]);}assert.deepStrictEqual([...v].sort((a,b)=>a-b),v.map((_,i)=>i));
+const HD=eval('('+h.match(/const HD=(\{[^}]*\})/)[1]+')'),W12=+h.match(/const HD_W=(\d+)/)[1];for(let i=0;i<W12;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;for(let i=0;i<8;i++)HD['b'+i]=40+i;['h0','h1','h2','h4','h6','h7','f2','f4','f5','s1','s2','s3','s4','s5','p6','p7','m7','u1','u2','u4','u5','c1','c2','c3','c5','c6','d0','d1','d2','d3','d4','d5','d6','j2','j3','j4','j5','j6','t1','t2','t3','t4','t5','t6','t7','i4'].concat(h.match(/'t7','i4',\n([^\]]*)\]/)[1].split(',').map(s=>s.trim().slice(1,-1))).forEach((k,i)=>HD[k]=48+i);const v=Object.values(HD);
+assert.strictEqual(Math.ceil(v.length/16),8);for(let i=0;i<8;i++){const b=im(i);assert.strictEqual(b.toString('latin1',12,16),'VP8X');assert.deepStrictEqual([b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1],[1664,1280]);}assert.deepStrictEqual([...v].sort((a,b)=>a-b),v.map((_,i)=>i));
 for(const m of h.matchAll(/hdPut\(\w+,'(\w+)'/g))assert(m[1] in HD,m[1]);
 assert(/hdOn=\(\)=>HERO\(\)==='tz'/.test(h));assert(!/RM\.off\.width=(320|640)|RM\.off,c?x\*2|RM\.off,CX\*2|[^s]o\.setTransform\(2,/.test(h),'every scene uses the 4x canvas');
 // 動作視窗的畫布要跟場景輸出（SILW×SILH）一樣大，不然只看得到左上角
