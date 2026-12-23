@@ -59,8 +59,10 @@ html[data-embed] .card.cc .ck .tw{display:none}html[data-embed] .card.cc .cn{min
 .wallet b{white-space:nowrap;font-size:17px;font-weight:420;font-variant-numeric:tabular-nums}
 
 .active{margin:8px 0 10px;background:var(--surface);border-radius:12px;padding:12px}
-/* 0.06.96 動作視窗：四周留 10px 給外圍花紋（::before，墊在文字和狀態窗底下），寬度封頂 336，itch 內嵌也不會撐滿。狀態窗在左下、突破提示框在右上，都疊在場景上 */
-.photo{position:relative;width:min(336px,100% - 20px);margin:10px auto}
+/* 0.06.96 動作視窗：四周留 6px 給外圍花紋（::before，墊在文字和狀態窗底下），寬度封頂 400（矮視窗 336），itch 內嵌也不會撐滿。狀態窗在左下、突破提示框在右上，都疊在場景上 */
+/* 外框（外擴 6px）貼齊卡片邊緣：左右各借用卡片 12px 內距的 6px；矮視窗（電腦版 itch 內嵌）不放大 */
+.photo{position:relative;--pw:400px;width:min(var(--pw),100% + 12px);margin:-6px 0 12px max(-6px,(100% - var(--pw))/2)}
+@media(max-height:500px){.photo{--pw:336px}}
 .photo::before{content:'';position:absolute;inset:-6px;border:42px solid;border-image:url(img/fr-jade.webp) 151 stretch;pointer-events:none}
 html[data-theme=cyber] .photo::before{inset:-4px;border-width:40px;border-image-source:url(img/fr-gilt.webp)}html[data-theme=gray] .photo::before{filter:grayscale(1)}
 .hud{position:absolute;left:9px;bottom:9px;z-index:1;width:50px;padding:3px 5px;border:1.5px solid #f1ede0;border-radius:8px;background:rgba(9,16,22,.62);color:#f6f3e8;box-shadow:0 0 0 1px #10181e,inset 0 0 0 1px #10181e;pointer-events:none;--track:rgba(255,255,255,.22);--ink2:#f6f3e8;--en-j:#f08a6c;--en-q:#5ab4e6;--en-s:#e6c370;--warn:#ff5a45;--warn-a:#ff8a76}
@@ -476,8 +478,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.03';
+const VERSION='0.07.04';
 const PATCH_NOTES=[
+  ['0.07.04','2026-12-23',['動作視窗放大約一成，外框貼齊卡片邊緣']],
   ['0.07.03','2026-12-23',['渡天劫換成高清山頂：在雲海上打坐，雷雲從兩側聚攏；閃電、靈氣護罩和金光重畫得更細緻；天劫未過時，天尊會側躺昏倒']],
   ['0.07.02','2026-12-23',['渡天劫一律打坐：以前在採礦、歷練或發呆時突破，天劫畫面會變成站著']],
   ['0.07.01','2026-12-23',['礦洞、靈草田、養殖園的背景換成高清手繪，採集的四個場景都換好了；渡天劫的背景也跟著換新']],

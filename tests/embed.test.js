@@ -6,7 +6,7 @@ assert(css.includes('html[data-embed]{height:100%;overflow:hidden}'),'embed: roo
 assert(/html\[data-embed\] body\{height:100%;overflow-y:auto/.test(css),'embed: body is the scroll container');
 assert(/@media\(max-height:600px\)\{html\[data-embed\] \.pin\{position:static\}\}/.test(css),'embed: short frame unpins the top');
 // 0.06.96 動作視窗：寬度封頂、兩側留邊，內嵌與一般頁面同一條規則
-assert(css.includes('.photo{position:relative;width:min(336px,100% - 20px);margin:10px auto}')&&/\.active canvas\{display:block;width:100%;height:auto;aspect-ratio:5\/3/.test(css),'scene window is capped and keeps a margin');
+assert(css.includes('.photo{position:relative;--pw:400px;width:min(var(--pw),100% + 12px);')&&css.includes('@media(max-height:500px){.photo{--pw:336px}}')&&/\.active canvas\{display:block;width:100%;height:auto;aspect-ratio:5\/3/.test(css),'scene window is capped, smaller in short embeds');
 assert(css.includes('html[data-embed] .card.cc .ck .tw{display:none}')&&css.includes('html[data-embed] .card.cc .cn{min-width:2.2em}'),'embed: compact card tier shortens to T1, name keeps room');
 assert(!/\.card\.cc \.ck \.tw\{display:none/.test(css.replace(/html\[data-embed\] \.card\.cc \.ck \.tw/g,'')),'plain page keeps full Tier label');
 assert(!/^html,body\{[^}]*overflow/m.test(css),'plain page keeps normal document scroll');
