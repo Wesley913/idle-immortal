@@ -480,8 +480,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.18';
+const VERSION='0.07.19';
 const PATCH_NOTES=[
+  ['0.07.19','2026-12-23',['天尊歷練的動作整套重畫：合掌待機、推掌御劍、收回，一氣呵成']],
   ['0.07.18','2026-12-23',['煉器時燒紅的鐵重畫：鐵塊、鐵板、粗胚一步步成形','咖啡的手沖壺、孵蛋唱歌的音符重畫']],
   ['0.07.17','2026-12-23',['歷練時天尊不再單手豎指，平常自然站著，出手才並指御劍','飛劍平常收起來，出手時才凝聚出現']],
   ['0.07.16','2026-12-23',['靈寵重畫：尋寶鼠、碧水靈狐、靈鶴都有平常、開心與眨眼的樣子','室內器物重畫：煉器成品、靈蛋與草窩、陣圖的毛筆與硯台、咖啡與熱水的器具']],
@@ -2384,13 +2385,13 @@ const HEROES={tz:{n:'天尊',l:'仙氣飄飄，看起來什麼都懂。'},xm:{n:
 // 場景畫布 1280×720：座標照舊寫 320×180，每格放大四倍，天尊才放得下四倍細緻度
 // 場景座標仍寫 320×180，但畫布只留看得到的 y 58～154（384 點高），搬到畫面上才省力
 function rmOff2(){RM.off.width=1280;RM.off.height=384;const o=RM.off.getContext('2d');o.setTransform(4,0,0,4,0,-232);o.imageSmoothingEnabled=false;}
-// 天尊四倍細緻度（img/tz-hd.webp，42 格排成 11 欄，每格 416×320＝場景 104×80；WebP 最寬 16383，不能排一列）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
+// 天尊四倍細緻度（img/tz-hd.webp，48 格排成 11 欄，每格 416×320＝場景 104×80；WebP 最寬 16383，不能排一列）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
 const HD={stand:0,shut:1,walk:2,mine:3,pick:4,fish:5,stir:6,hammer:7,sit:8,seal:9,cast:10,hurt:11,walk2:12,mineDn:13,hammerDn:14,pull:15,bath:16},hdOn=()=>HERO()==='tz'&&!!rmImg('tz-hd').naturalWidth;
 function hdPut(g,k){g.drawImage(rmImg('tz-hd'),...hdAt(k),-15,-11,104,80);}
 const hdAt=k=>[HD[k]%11*416,Math.floor(HD[k]/11)*320,416,320];
 // 走路（0.06.78）：tz-hd 第 17–32 格是 16 格左右腳交替的循環，斜前方、逐格重畫（tianzun-q/walk34/）。v 是每秒走幾格，一輪走約 24 格路，步頻跟著速度走才不會打滑；太慢或太快就夾住
 const HD_W=16,hdStep=(now,v=30)=>'w'+Math.floor(now/(Math.max(560,Math.min(1140,24000/v))/HD_W))%HD_W,stepUp=now=>hdOn()?0:Math.floor(now/180)%2;
-for(let i=0;i<HD_W;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;HD.y0=40;HD.y1=41;
+for(let i=0;i<HD_W;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;for(let i=0;i<8;i++)HD['b'+i]=40+i;// b0–b7：打怪的 8 格連續圖（待機、推掌、收回；demo-out/muse-13/）
 function hdTint(k,col,a){const n='hd'+k;if(FT.tc[n])return FT.tc[n];const c=document.createElement('canvas');c.width=416;c.height=320;const g=c.getContext('2d');g.drawImage(rmImg('tz-hd'),...hdAt(k),0,0,416,320);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,416,320);return FT.tc[n]=c;}
 // 光影（0.06.73，只有天尊新圖）：LIT 每個場景一筆 [整體染色（乘上去）, 光的顏色, 光從哪邊來（1 右、−1 左）, 光的強度]，照底圖的燈籠、爐火、天光訂；洞府照三種底圖、歷練照九區
 const LIT={herb:['#eef2e2','#fff4c8',-1,.16],mine:['#ece4dc','#ffd08a',1,.35],fish:['#e4f0f2','#f6ffff',-1,.14],forge:['#e6d6ce','#ff9a4a',1,.48],cook:['#f0e0d0','#ffa860',1,.42],body:['#dcdde8','#ffb070',1,.35],brood:['#eef2e6','#fff4c8',-1,.14]},
@@ -2409,7 +2410,7 @@ const LITC={key:'',c:{}};
 function hdShadow(o,k){if(k==='bath'||k==='fish'||k==='pull')return;const w=k==='sit'?27:k==='pick'?21:16;o.save();o.fillStyle='#120e1a';o.globalAlpha=.16;for(const [a,h] of [[w,2.5],[w-3,2],[w-7,1.5]]){o.beginPath();o.ellipse(37,68.5,a,h,0,0,7);o.fill();}o.restore();}
 // 動作補間（0.06.74，只有天尊新圖）：MV 裡的姿勢（以 208×160 計）[下巴 y, 貼地 y, 只飄左邊（右手拿東西）, 不呼吸（竿尖要對準魚線）] 各算 24 格循環（3.4 秒）：胸口以上隨呼吸升降，離身體中線越遠的頭髮、袖子、衣擺越會飄，臉、手和貼地處不動。
 // 每格第一次用到才算，跟著 LITC 換場景清掉；嘴邊另外畫東西的場景（孵蛋、治療、咖啡）和戴廚師帽的下廚只飄不呼吸，免得對不準。讀不到像素（直接開檔案）就用原圖
-const MV={stand:[64,150],y0:[64,150],shut:[64,150],sit:[78,136],pick:[80,136,1],stir:[61,150,1],fish:[80,136,1,1],pull:[80,136,1,1],bath:[78,92]},MV_N=24,MV_MS=3400,HM={g:'',t:0};
+const MV={stand:[64,150],b0:[66,150],shut:[64,150],sit:[78,136],pick:[80,136,1],stir:[61,150,1],fish:[80,136,1,1],pull:[80,136,1,1],bath:[78,92]},MV_N=24,MV_MS=3400,HM={g:'',t:0};
 function hdMove(c,k,now){const v=MV[k];if(!v||rmStill())return c;const f=Math.floor(now/MV_MS*MV_N)%MV_N,n=k+f+'m'+(RM.spr.face<0?1:0);if(LITC.c[n])return LITC.c[n];
   try{const W=416,H=320,A=new Uint32Array(c.getContext('2d').getImageData(0,0,W,H).data.buffer),m=document.createElement('canvas');m.width=W;m.height=H;const g=m.getContext('2d'),D=g.createImageData(W,H),B=new Uint32Array(D.data.buffer),
     [chin,gr,left,nb]=v,cl=q=>Math.max(0,Math.min(1,q)),p=f/MV_N*Math.PI*2,br=nb||['hatch','heal','coffee','cook'].includes(RM.m)?0:1-Math.cos(p);
@@ -2428,14 +2429,14 @@ function forgeSwing(q){const c=q%.6;if(c>=.45)return ['hammerDn',.28+.08*(1-(c-.
 const pickLean=p=>p>2.05?null:p<.45?.08*Math.sin(p/.45*Math.PI/2):p<.65?.08:p<.85?.08-.13*(p-.65)/.2:p<1.25?-.05*(1-(p-.85)/.4):0,
   fishLean=(ph,p,dip,fi)=>ph==='cast'?(p<.2?-.14*p/.2:p<.38?-.14+.2*(p-.2)/.18:p<.62?.06*(1-(p-.38)/.24):0):ph==='bite'?(dip?.035:0):ph==='catch'&&fi&&p<.8?.03+Math.sin(p*18)*.03:ph==='catch'||ph==='reel'?-.07*Math.max(0,1-(p-(ph==='catch'&&fi?.8:0))/.5):0;
 // 戰鬥：u 是這一招演到幾成。揮劍往前撲、施法往前推、受傷往後仰，都會收回來。回傳 [前傾, 往前幾格]
-// 御劍：q 是出手後幾秒，第 0.22 秒飛劍命中。暴擊先舉手喚劍，再劍指、收印
-const castStep=(q,c)=>c?(q<.12?'seal':q<.4?'cast':'seal'):q<.3?'cast':'seal';
-const hitLean=(k,u)=>{const b=Math.sin(Math.min(1,Math.max(0,u))**.6*Math.PI);return k==='hurt'?[-.13*b,-2*b]:k==='y0'?[0,0]:[.06*b,2*b];};
+// 御劍：q 是出手後幾秒，第 0.22 秒飛劍命中。胸前合掌 → 推掌 → 頭髮揚起停一下 → 收回合掌
+const CAST_T=.56,castStep=q=>'b'+(q<.04?1:q<.08?3:q<.14?4:q<.36?5:q<.47?6:q<CAST_T?7:0);
+const hitLean=(k,u)=>{const b=Math.sin(Math.min(1,Math.max(0,u))**.6*Math.PI);return k==='hurt'?[-.13*b,-2*b]:[.06*b,2*b];};
 // 揮下的殘影：以肩膀為圓心、從角度 a 掃到 b，s 是敲到後幾秒
 function hdSmear(o,a,b,s){if(!hdOn()||s<0||s>=.1)return;o.save();o.fillStyle='#e8f0ff';for(let i=0;i<22;i++){const g=a+(b-a)*i/21;o.globalAlpha=(1-s/.1)*i/22*.75;o.fillRect(37+Math.cos(g)*36,34+Math.sin(g)*36,2,2);}o.restore();}
 // 站定畫主角：k 是動作名、rot 是以腳底為軸往前傾；沒有新圖就畫原本的站姿（sx 69＝閉眼）
 function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){const now=Date.now();RM.spr.hd=k;RM.spr.rot=rot;o.save();o.translate(x,y);hdShadow(o,k);
-  const gp=/^w\d/.test(k)?'walk':/^m\d/.test(k)?'mine':/^y\d|^seal/.test(k)?'cast':k==='shut'?'stand':k.replace(/2$|Dn$/,'');if(gp!==HM.g){HM.t=/mine|hammer|cast/.test(gp+HM.g)?0:now;HM.g=gp;}const q=(now-HM.t)/180;if(q>=0&&q<1&&!rmStill()){const d=.07*(1-q)**2;o.translate(37,69);o.scale(1+d*.6,1-d);o.translate(-37,-69);}// 換動作：先微微一蹲再彈起，不硬切（挖礦、打鐵、御劍前後不壓，免得忽胖忽瘦）
+  const gp=/^w\d/.test(k)?'walk':/^m\d/.test(k)?'mine':/^b\d|^seal/.test(k)?'cast':k==='shut'?'stand':k.replace(/2$|Dn$/,'');if(gp!==HM.g){HM.t=/mine|hammer|cast/.test(gp+HM.g)?0:now;HM.g=gp;}const q=(now-HM.t)/180;if(q>=0&&q<1&&!rmStill()){const d=.07*(1-q)**2;o.translate(37,69);o.scale(1+d*.6,1-d);o.translate(-37,-69);}// 換動作：先微微一蹲再彈起，不硬切（挖礦、打鐵、御劍前後不壓，免得忽胖忽瘦）
   if(rot){o.translate(37,69);o.rotate(rot);o.translate(-37,-69);}let c=hdLit(k);if(c)c=hdMove(c,k,now);RM.spr.cv=c;if(c)o.drawImage(c,0,0,416,320,-15,-11,104,80);else hdPut(o,k);o.restore();}else o.drawImage(tz,sx,0,69,69,x,y,69,69);}
 const HOF=()=>HERO()==='xm'?{f:1,y:2,h:-1,sw:[29,39],sk:'#feebdc'}:{f:0,y:0,h:0,sw:[28,40],sk:'#feefd4'};
 const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);return rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));};
@@ -2867,10 +2868,10 @@ function drawBattle(c){
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(-2,0,324,180);o.globalCompositeOperation='source-over';}
   // 天尊
   const by=81-(walking&&stepUp(now)?1:0),hurt=!calm&&t-F.hurt<.25;
-  // 被打＝受傷，出手＝御劍（玄命的暴擊仍是揮劍），其餘站姿（0.07.17 不用 y0、y1 兩格：單豎一指像比中指）
-  const act=!calm&&tzAct(),hit=F.SW[0],pose=!act?-1:t-F.hurt<.35?3:hit&&t-hit.t0<(hit.c?.55:.4)?(hit.c?1:2):-1;
+  // 被打＝往後仰、閃紅（天尊用 b0，跟出手同一套圖才不會跳），出手＝御劍（玄命的暴擊仍是揮劍），面對妖獸時合掌待機（b0），其餘站姿
+  const act=!calm&&tzAct(),hit=F.SW[0],pose=!act?-1:t-F.hurt<.35?3:hit&&t-hit.t0<(hdOn()?CAST_T:hit.c?.55:.4)?(hit.c?1:2):-1;
   RM.spr={x:TX-(hurt?2:0),y:by,face:1};
-  if(hdOn()){const k=pose===3?'hurt':pose>0?castStep(t-hit.t0,hit.c):walking?hdStep(now):'stand',[rot,dx]=pose<0?[0,0]:hitLean(k,k==='hurt'?(t-F.hurt)/.35:(t-hit.t0)/(hit.c?.55:.4));RM.spr.x=TX+dx;heroAt(o,tz,k,TX+dx,by,0,rot);
+  if(hdOn()){const k=pose===3?'b0':pose>0?castStep(t-hit.t0):walking?hdStep(now):F.ref?'b0':'stand',[rot,dx]=pose<0?[0,0]:hitLean(pose===3?'hurt':k,pose===3?(t-F.hurt)/.35:(t-hit.t0)/CAST_T);RM.spr.x=TX+dx;heroAt(o,tz,k,TX+dx,by,0,rot);
     if(hurt){o.save();o.translate(TX+dx+37,by+69);o.rotate(rot);o.drawImage(hdTint(k,'#ff3a3a',.45),0,0,416,320,-52,-80,104,80);o.restore();}}
   else if(pose>=0){const X=TX-ACT_OX-(hurt?2:0);o.drawImage(act,pose*ACT_W,0,ACT_W,69,X,by,ACT_W,69);if(hurt)o.drawImage(ftTint('act'+HERO(),act,3*ACT_W,ACT_W,69,'#ff3a3a',.45),X,by);}
   else{o.drawImage(tz,0,0,69,69,TX-(hurt?2:0),by,69,69);if(hurt)o.drawImage(ftTint(HERO(),tz,0,69,69,'#ff3a3a',.45),TX-2,by);}// 被咬到閃紅

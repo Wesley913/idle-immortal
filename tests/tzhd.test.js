@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),b=fs.readFileSync(path.join(__dirname,'..','img','tz-hd.webp'));
 assert.strictEqual(b.toString('latin1',12,16),'VP8X');const W=b.readUIntLE(24,3)+1,H=b.readUIntLE(27,3)+1;
-const HD=eval('('+h.match(/const HD=(\{[^}]*\})/)[1]+')'),W12=+h.match(/const HD_W=(\d+)/)[1];for(let i=0;i<W12;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;HD.y0=40;HD.y1=41;const v=Object.values(HD);
+const HD=eval('('+h.match(/const HD=(\{[^}]*\})/)[1]+')'),W12=+h.match(/const HD_W=(\d+)/)[1];for(let i=0;i<W12;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;for(let i=0;i<8;i++)HD['b'+i]=40+i;const v=Object.values(HD);
 assert.strictEqual(W,416*11);assert.strictEqual(H,320*Math.ceil(v.length/11));assert.deepStrictEqual([...v].sort((a,b)=>a-b),v.map((_,i)=>i));
 for(const m of h.matchAll(/hdPut\(\w+,'(\w+)'/g))assert(m[1] in HD,m[1]);
 assert(/hdOn=\(\)=>HERO\(\)==='tz'/.test(h));assert(!/RM\.off\.width=(320|640)|RM\.off,c?x\*2|RM\.off,CX\*2|[^s]o\.setTransform\(2,/.test(h),'every scene uses the 4x canvas');
@@ -17,7 +17,7 @@ const swing=eval('('+h.match(/function mineSwing[\s\S]*?\n(?=\/\/ 掄鎚)/)[0]+'
 for(let q=0,n=0;q<3.4;q+=1/60){if(n<3&&q>.8+n*.8)n++;const [k,a]=swing(q,n);assert(k in HD&&Math.abs(a)<=.17,k+a);assert(Math.abs(a-pr)<.12,'jump at '+q);pr=a;}
 assert.strictEqual(swing(.81,1)[0],'m5');assert.strictEqual(swing(.6,0)[0],'m3');assert.deepStrictEqual(swing(3.3,3),['stand',0]);
 // 掄鎚：每 0.6 秒的第 0.45 秒換成落下格，角度連續（快揮那 0.1 秒除外）；採藥、釣魚的前傾不跳動
-const cst=eval('('+h.match(/const castStep=([^;]+);/)[1]+')');for(const c of [0,1]){assert.strictEqual(cst(.22,c),'cast');for(let q=0;q<.55;q+=.01)assert(cst(q,c) in HD);}
+const cst=eval('(()=>{'+h.match(/const CAST_T=[^;]+;/)[0]+'return castStep;})()');assert.strictEqual(cst(.22),'b5');assert.strictEqual(cst(.6),'b0');for(let q=0;q<.7;q+=.01)assert(cst(q) in HD);
 const fsw=eval('('+h.match(/function forgeSwing[\s\S]*?\n(?=\/\/ 採藥)/)[0]+')');pr=0;for(let q=0;q<2.4;q+=1/60){const [k,a]=fsw(q);assert(k in HD&&Math.abs(a)<.37);assert(Math.abs(a-pr)<.2,'forge jump at '+q);pr=a;}
 for(let n=0;n<4;n++){assert.strictEqual(fsw(n*.6+.44)[0],'hammer');assert.strictEqual(fsw(n*.6+.46)[0],'hammerDn');}
 const [pl,fl]=eval('(()=>{'+h.match(/const pickLean=[\s\S]*?;\n(?=\/\/ 戰鬥)/)[0]+'return [pickLean,fishLean];})()');pr=0;for(let p=0;p<2;p+=1/60){assert(Math.abs(pl(p)-pr)<.03,'pick jump at '+p);pr=pl(p);}assert.strictEqual(pl(2.2),null);
