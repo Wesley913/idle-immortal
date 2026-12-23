@@ -482,8 +482,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.37';
+const VERSION='0.07.38';
 const PATCH_NOTES=[
+  ['0.07.38','2026-12-24',['打鐵舉鎚補上中間動作，不再一下跳到頭後']],
   ['0.07.37','2026-12-24',['玄命打鬥換成新的像素揮劍：舉劍、劈下、砍中、收勢','天尊隔空御物不再換手、受擊不再轉身背對敵人、打坐頭髮飄動更順']],
   ['0.07.36','2026-12-24',['天劫開始前加上 3、2、1 倒數']],
   ['0.07.35','2026-12-24',['修正突破大境界時天尊動作錯亂：圖載好才開演，天雷再多也演得完，成功的動作不再漏掉']],
@@ -2420,7 +2421,7 @@ const HEROES={tz:{n:'天尊',l:'仙氣飄飄，看起來什麼都懂。'},xm:{n:
 function rmOff2(){RM.off.width=1280;RM.off.height=384;const o=RM.off.getContext('2d');o.setTransform(4,0,0,4,0,-232);o.imageSmoothingEnabled=false;}
 // 天尊四倍細緻度（img/tz-h0～10.webp，分張見下面 HDS，用到才載，每格 416×320＝場景 104×80；併成一張大圖手機會解不開、人物消失）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
 // 0.07.33 一個場景一張：每列是一張圖（tz-h0、tz-h1…，每排 4 格），只載畫面上那個場景要的；改這張表要重跑 ~/projects/demo-out/muse-20/pack.py（減掉的格子在 muse-20/full/）
-const HDS=['stand shut i4 sit t1 t2 t3 t5','b1 cast c3 c5 j3 j4 j6 hurt','m0 m1 m2 m3 m4 m5 m6 m7','b0 b2 b4 b5 b7 u1 u4 u5','hammer h1 h4 hammerDn','pick p2 p5 p7','stir s3 s4 s5','fish f2 f4 f5 pull d1 d4 d6','t7 g1 g3 g4 g7 z1 z2 z4','z6 l1 l2 l3 l4 l5 k1 k3 k4 k6 k7','bath y2 y3 y4 y5 y6'].map(s=>s.split(' ')),HD={};
+const HDS=['stand shut i4 sit t1 t2 t3 t5','b1 cast c3 c5 j3 j4 j6 hurt','m0 m1 m2 m3 m4 m5 m6 m7','b0 b2 b4 b5 b7 u1 u4 u5','hammer h1 h2 h4 hammerDn','pick p2 p5 p7','stir s3 s4 s5','fish f2 f4 f5 pull d1 d4 d6','t7 g1 g3 g4 g7 z1 z2 z4','z6 l1 l2 l3 l4 l5 k1 k3 k4 k6 k7','bath y2 y3 y4 y5 y6'].map(s=>s.split(' ')),HD={};
 HDS.forEach((a,i)=>a.forEach((k,j)=>HD[k]=i*16+j));for(let i=0;i<16;i++)HD['w'+i]=999+i;// 走路另外放在 tz-w
 // 場景用得到的那幾張先載好、演到一半不釋放，換動作才不會等圖
 const HD_PRE={herb:['pick'],mine:['m0'],fish:['fish'],fight:['b0'],forge:['hammer','b1'],cook:['stir','b1'],alch:['stir'],heal:['fish','b1'],coffee:['b1'],array:['b1'],brood:['b1']};
@@ -2481,7 +2482,7 @@ function mineSwing(q,hits){const s=q-hits*.8,L=T=>T.find(a=>s<a[0])[1],e=x=>{x=M
   return [L(hits?[[.26,'m5'],[.34,'m6'],[.42,'m1'],[.74,'m3'],[9,'m4']]:[[.18,'m0'],[.28,'m1'],[.36,'m2'],[.74,'m3'],[9,'m4']]),r];}
 // 掄鎚：q 是開打後幾秒，每 0.6 秒一下、第 0.45 秒敲到（跟火花同一刻）。敲到壓住一下 → 快收 → 舉高蓄力停久 → 快揮
 function forgeSwing(q){const c=q%.6,e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},a=q>=.6;if(c>=.45||a&&c<.05)return ['hammerDn',.08];
-  return [c<.13?'h1':c<.39?'hammer':'h4',c<.35?(a?.08-.14*e((c-.05)/.2):-.06*e(c/.25)):-.06+.14*((c-.35)/.1)**2];}
+  return [c<.11?'h1':c<.18?'h2':c<.39?'hammer':'h4',c<.35?(a?.08-.14*e((c-.05)/.2):-.06*e(c/.25)):-.06+.14*((c-.35)/.1)**2];}
 // 採藥：跪好、伸手、摘下、抬到胸前看、收進袖口，最後站起來（回 null）。隔空御物：s 秒抬手，g 秒起往回帶、收進袖子，e 秒放下。喝茶、開心：q 是開始後幾秒
 const pickK=p=>p<.25?'pick':p<.9?'p2':p<1.75?'p5':p<2.05?'p7':null,
   sitK=()=>theme!=='gray'&&!rmStill()?['sit','sit','sit','t1','t2','t3','t3','t3','t2','t1','t5','sit'][Math.floor(Date.now()/320)%12]:'sit',stK=()=>theme!=='gray'&&!rmStill()&&Date.now()%3400<140?'shut':'stand',ctlK=(p,s,g=99,e=99)=>p<s||p>=e?stK():p<s+.18?'b1':p<g?(Math.floor(p/.7)%2?'c3':'cast'):p<g+(e-g)*.6?'c5':'b1',
