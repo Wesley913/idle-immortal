@@ -480,8 +480,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.20';
+const VERSION='0.07.21';
 const PATCH_NOTES=[
+  ['0.07.21','2026-12-23',['天尊打鐵、釣魚、下廚、煉丹的動作重畫，揮鎚、拋竿、攪動都是連續動作']],
   ['0.07.20','2026-12-23',['三魂輪轉提早到金丹三層開放，靈田改到金丹九層開放；已經開放的功能不受影響']],
   ['0.07.19','2026-12-23',['天尊歷練的動作整套重畫：合掌待機、推掌御劍、收回，一氣呵成']],
   ['0.07.18','2026-12-23',['煉器時燒紅的鐵重畫：鐵塊、鐵板、粗胚一步步成形','咖啡的手沖壺、孵蛋唱歌的音符重畫']],
@@ -2386,13 +2387,13 @@ const HEROES={tz:{n:'天尊',l:'仙氣飄飄，看起來什麼都懂。'},xm:{n:
 // 場景畫布 1280×720：座標照舊寫 320×180，每格放大四倍，天尊才放得下四倍細緻度
 // 場景座標仍寫 320×180，但畫布只留看得到的 y 58～154（384 點高），搬到畫面上才省力
 function rmOff2(){RM.off.width=1280;RM.off.height=384;const o=RM.off.getContext('2d');o.setTransform(4,0,0,4,0,-232);o.imageSmoothingEnabled=false;}
-// 天尊四倍細緻度（img/tz-hd.webp，48 格排成 11 欄，每格 416×320＝場景 104×80；WebP 最寬 16383，不能排一列）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
+// 天尊四倍細緻度（img/tz-hd.webp，62 格排成 11 欄，每格 416×320＝場景 104×80；WebP 最寬 16383，不能排一列）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
 const HD={stand:0,shut:1,walk:2,mine:3,pick:4,fish:5,stir:6,hammer:7,sit:8,seal:9,cast:10,hurt:11,walk2:12,mineDn:13,hammerDn:14,pull:15,bath:16},hdOn=()=>HERO()==='tz'&&!!rmImg('tz-hd').naturalWidth;
 function hdPut(g,k){g.drawImage(rmImg('tz-hd'),...hdAt(k),-15,-11,104,80);}
 const hdAt=k=>[HD[k]%11*416,Math.floor(HD[k]/11)*320,416,320];
 // 走路（0.06.78）：tz-hd 第 17–32 格是 16 格左右腳交替的循環，斜前方、逐格重畫（tianzun-q/walk34/）。v 是每秒走幾格，一輪走約 24 格路，步頻跟著速度走才不會打滑；太慢或太快就夾住
 const HD_W=16,hdStep=(now,v=30)=>'w'+Math.floor(now/(Math.max(560,Math.min(1140,24000/v))/HD_W))%HD_W,stepUp=now=>hdOn()?0:Math.floor(now/180)%2;
-for(let i=0;i<HD_W;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;for(let i=0;i<8;i++)HD['b'+i]=40+i;// b0–b7：打怪的 8 格連續圖（待機、推掌、收回；demo-out/muse-13/）
+for(let i=0;i<HD_W;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;for(let i=0;i<8;i++)HD['b'+i]=40+i;['h0','h1','h2','h4','h6','h7','f2','f4','f5','s1','s2','s3','s4','s5'].forEach((k,i)=>HD[k]=48+i);// h＝打鐵、f＝釣魚、s＝攪湯的連續圖（demo-out/muse-14/；h3＝hammer、h5＝hammerDn、f0＝fish、f6＝pull、s0＝stir）。 b0–b7：打怪的 8 格連續圖（待機、推掌、收回；demo-out/muse-13/）
 function hdTint(k,col,a){const n='hd'+k;if(FT.tc[n])return FT.tc[n];const c=document.createElement('canvas');c.width=416;c.height=320;const g=c.getContext('2d');g.drawImage(rmImg('tz-hd'),...hdAt(k),0,0,416,320);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,416,320);return FT.tc[n]=c;}
 // 光影（0.06.73，只有天尊新圖）：LIT 每個場景一筆 [整體染色（乘上去）, 光的顏色, 光從哪邊來（1 右、−1 左）, 光的強度]，照底圖的燈籠、爐火、天光訂；洞府照三種底圖、歷練照九區
 const LIT={herb:['#eef2e2','#fff4c8',-1,.16],mine:['#ece4dc','#ffd08a',1,.35],fish:['#e4f0f2','#f6ffff',-1,.14],forge:['#e6d6ce','#ff9a4a',1,.48],cook:['#f0e0d0','#ffa860',1,.42],body:['#dcdde8','#ffb070',1,.35],brood:['#eef2e6','#fff4c8',-1,.14]},
@@ -2408,7 +2409,7 @@ function hdLit(k){const fight=RM.m==='fight',b=fight?FT.z:rmBase(),L=fight?LIT_Z
   return LITC.c[n]=c;}
 const LITC={key:'',c:{}};
 // 腳下的影子：三層疊出軟邊；坐著、蹲著比較寬。坐船、泡澡沒有
-function hdShadow(o,k){if(k==='bath'||k==='fish'||k==='pull')return;const w=k==='sit'?27:k==='pick'?21:16;o.save();o.fillStyle='#120e1a';o.globalAlpha=.16;for(const [a,h] of [[w,2.5],[w-3,2],[w-7,1.5]]){o.beginPath();o.ellipse(37,68.5,a,h,0,0,7);o.fill();}o.restore();}
+function hdShadow(o,k){if(k==='bath'||k==='pull'||/^f/.test(k))return;const w=k==='sit'?27:k==='pick'?21:16;o.save();o.fillStyle='#120e1a';o.globalAlpha=.16;for(const [a,h] of [[w,2.5],[w-3,2],[w-7,1.5]]){o.beginPath();o.ellipse(37,68.5,a,h,0,0,7);o.fill();}o.restore();}
 // 動作補間（0.06.74，只有天尊新圖）：MV 裡的姿勢（以 208×160 計）[下巴 y, 貼地 y, 只飄左邊（右手拿東西）, 不呼吸（竿尖要對準魚線）] 各算 24 格循環（3.4 秒）：胸口以上隨呼吸升降，離身體中線越遠的頭髮、袖子、衣擺越會飄，臉、手和貼地處不動。
 // 每格第一次用到才算，跟著 LITC 換場景清掉；嘴邊另外畫東西的場景（孵蛋、治療、咖啡）和戴廚師帽的下廚只飄不呼吸，免得對不準。讀不到像素（直接開檔案）就用原圖
 const MV={stand:[64,150],b0:[66,150],shut:[64,150],sit:[78,136],pick:[80,136,1],stir:[61,150,1],fish:[80,136,1,1],pull:[80,136,1,1],bath:[78,92]},MV_N=24,MV_MS=3400,HM={g:'',t:0};
@@ -2418,14 +2419,16 @@ function hdMove(c,k,now){const v=MV[k];if(!v||rmStill())return c;const f=Math.fl
     for(let Y=0;Y<H;Y++){const y=Y/2,sy=Y+Math.round(2*br*cl((gr-y)/(gr-chin))),vy=cl((y-chin+24)/60)*cl((156-y)/26),sw=6.8*vy*Math.sin(p-y*.045);if(sy>=H)continue;
       for(let x=0;x<W;x++){const sx=x-Math.round(sw*cl(((left?104-x/2:Math.abs(x/2-104))-18)/30));if(sx>=0&&sx<W)B[Y*W+x]=A[sy*W+sx];}}
     g.putImageData(D,0,0);return LITC.c[n]=m;}catch(e){return c;}}
+// 攪湯：六格一圈，1.2 秒
+const stirK=now=>rmStill()||theme==='gray'?'stir':['stir','s1','s2','s3','s4','s5'][Math.floor(now/200)%6];
 // 挖礦的節奏：q 是開挖後幾秒、hits 是敲了幾下（每 0.8 秒一下，太快的話寬袖一攤一收會像忽胖忽瘦）。m0–m6＝準備、舉起、最高、最高、開始揮、敲到、收回；rot 是整個人的前傾，連續變化補足格與格之間
 function mineSwing(q,hits){const s=q-hits*.8,L=T=>T.find(a=>s<a[0])[1],e=x=>x*x*(3-2*x);
   if(hits>=3)return s>.8?['stand',0]:[s<.3?'m5':s<.55?'m6':'m0',.1*Math.max(0,1-s/.5)];
   const w=hits?.2:0,r=s<w?.1*(1-s/w):s<.68?-.08*e((s-w)/(.68-w)):-.08+.18*Math.min(1,(s-.68)/.12)**2;
   return [L(hits?[[.2,'m5'],[.32,'m6'],[.42,'m1'],[.55,'m2'],[.71,'m3'],[9,'m4']]:[[.15,'m0'],[.3,'m1'],[.5,'m2'],[.71,'m3'],[9,'m4']]),r];}
 // 掄鎚：q 是開打後幾秒，每 0.6 秒一下、第 0.45 秒敲到（跟火花同一刻）。往後蓄力 → 快揮 → 前傾壓住 → 收回
-function forgeSwing(q){const c=q%.6;if(c>=.45)return ['hammerDn',.28+.08*(1-(c-.45)/.15)];if(q>=.6&&c<.1)return ['hammerDn',.28*(1-c/.1)];
-  const w=q>=.6?.1:0;return ['hammer',c<.35?-.14*Math.sin((c-w)/(.35-w)*Math.PI/2):-.14+.5*((c-.35)/.1)**2];}
+function forgeSwing(q){const c=q%.6;if(c>=.45)return [c<.51?'hammerDn':'h6',.08*(1-(c-.45)/.15)];
+  return [c<.06&&q>=.6?'h7':c<.12?'h0':c<.18?'h1':c<.24?'h2':c<.4?'hammer':'h4',c<.35?-.04*Math.sin(c/.35*Math.PI/2):-.04+.12*((c-.35)/.1)**2];}
 // 採藥：伸手往前探 → 摘下往回帶 → 坐正，最後站起來。釣魚：拋竿先後仰再往前甩，中魚被扯著晃，提竿往後仰
 const pickLean=p=>p>2.05?null:p<.45?.08*Math.sin(p/.45*Math.PI/2):p<.65?.08:p<.85?.08-.13*(p-.65)/.2:p<1.25?-.05*(1-(p-.85)/.4):0,
   fishLean=(ph,p,dip,fi)=>ph==='cast'?(p<.2?-.14*p/.2:p<.38?-.14+.2*(p-.2)/.18:p<.62?.06*(1-(p-.38)/.24):0):ph==='bite'?(dip?.035:0):ph==='catch'&&fi&&p<.8?.03+Math.sin(p*18)*.03:ph==='catch'||ph==='reel'?-.07*Math.max(0,1-(p-(ph==='catch'&&fi?.8:0))/.5):0;
@@ -2437,7 +2440,7 @@ const hitLean=(k,u)=>{const b=Math.sin(Math.min(1,Math.max(0,u))**.6*Math.PI);re
 function hdSmear(o,a,b,s){if(!hdOn()||s<0||s>=.1)return;o.save();o.fillStyle='#e8f0ff';for(let i=0;i<22;i++){const g=a+(b-a)*i/21;o.globalAlpha=(1-s/.1)*i/22*.75;o.fillRect(37+Math.cos(g)*36,34+Math.sin(g)*36,2,2);}o.restore();}
 // 站定畫主角：k 是動作名、rot 是以腳底為軸往前傾；沒有新圖就畫原本的站姿（sx 69＝閉眼）
 function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){const now=Date.now();RM.spr.hd=k;RM.spr.rot=rot;o.save();o.translate(x,y);hdShadow(o,k);
-  const gp=/^w\d/.test(k)?'walk':/^m\d/.test(k)?'mine':/^b\d|^seal/.test(k)?'cast':k==='shut'?'stand':k.replace(/2$|Dn$/,'');if(gp!==HM.g){HM.t=/mine|hammer|cast/.test(gp+HM.g)?0:now;HM.g=gp;}const q=(now-HM.t)/180;if(q>=0&&q<1&&!rmStill()){const d=.07*(1-q)**2;o.translate(37,69);o.scale(1+d*.6,1-d);o.translate(-37,-69);}// 換動作：先微微一蹲再彈起，不硬切（挖礦、打鐵、御劍前後不壓，免得忽胖忽瘦）
+  const gp=/^w\d/.test(k)?'walk':/^m\d/.test(k)?'mine':/^b\d|^seal/.test(k)?'cast':/^h\d/.test(k)?'hammer':/^f\d|^pull/.test(k)?'fish':/^s\d/.test(k)?'stir':k==='shut'?'stand':k.replace(/2$|Dn$/,'');if(gp!==HM.g){HM.t=/mine|hammer|cast/.test(gp+HM.g)?0:now;HM.g=gp;}const q=(now-HM.t)/180;if(q>=0&&q<1&&!rmStill()){const d=.07*(1-q)**2;o.translate(37,69);o.scale(1+d*.6,1-d);o.translate(-37,-69);}// 換動作：先微微一蹲再彈起，不硬切（挖礦、打鐵、御劍前後不壓，免得忽胖忽瘦）
   if(rot){o.translate(37,69);o.rotate(rot);o.translate(-37,-69);}let c=hdLit(k);if(c)c=hdMove(c,k,now);RM.spr.cv=c;if(c)o.drawImage(c,0,0,416,320,-15,-11,104,80);else hdPut(o,k);o.restore();}else o.drawImage(tz,sx,0,69,69,x,y,69,69);}
 const HOF=()=>HERO()==='xm'?{f:1,y:2,h:-1,sw:[29,39],sk:'#feebdc'}:{f:0,y:0,h:0,sw:[28,40],sk:'#feefd4'};
 const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);return rmIm[n]||(rmIm[n]=Object.assign(new Image(),{src:'img/'+n+'.webp'}));};
@@ -2575,6 +2578,8 @@ function drawMineCave(c){
 // 釣魚：湖的剖面（img/lake-side.webp，1280×720 高清圖，座標照舊寫 320×180：雲霧山水、湖面、睡蓮、右邊香蒲，水面在 y128，湖底在 y166）。上半看得到小船和天尊，下半看得到水裡。船和浮標都切在同一條水面線上，不上下晃；
 // 每一竿完成時照遊戲的真實結果演（FEV）：空軍時有時魚游過來聞一聞又走掉，收空鉤冒「…」；垃圾、快樂水、咖啡豆、靈草礦材是魚鉤沉到湖底勾上來的，垃圾看一眼「？」甩回去沉到湖底；
 // 上鉤的魚游過來咬鉤、在水裡掙扎，拉出水面飛進袖子（第 7 階起是大魚）。每四竿船划到另一個位置。灰階與減少動態時靜止。整個場景往上移 6 格，好讓畫框看到水裡
+// 竿尖：每一格離身體底部中心 (37,69) 多遠
+const FB_TIP={fish:[28.8,-59],pull:[38.8,-62.5],f2:[16,-68],f4:[36.2,-40.5],f5:[43.2,-44.8]};
 const FB={tx:64,goal:64,ph:'cast',t0:0,bx:150,hd:144,hd0:144,seen:0,ev:null,vis:null,n:0,si:0,S:[],R:[],W:[],bxSet:0,spl:0,tossed:0,tossX:0,ts:0,
   bed:[{o:'junk0',x:40},{o:'junk2',x:230}],amb:[{x:40,y:142,v:6,k:2},{x:200,y:152,v:-5,k:2},{x:260,y:138,v:4,k:0}]},FB_SPOT=[64,108],FB_WL=128,FB_BED=164,FB_SY=59,FB_DY=-6,
   FB_FCK=[2,2,2,0,0,0,1,1,1],
@@ -2624,12 +2629,12 @@ function drawLakeBoat(c){
   for(const f of FB.amb)fish(f.x,f.y+Math.round(Math.sin(t*3+f.x)*.6),f.k,f.v,.42,.55);// 水裡游來游去的小魚
   FB.W=FB.W.filter(w=>{const q=t-w.t0;if(q>2.4)return false;o.globalAlpha=Math.sin(q/2.4*Math.PI)*.7;px(w.x+w.v*q,WL+1,'#f4fbfa',3+Math.round(q),1);o.globalAlpha=1;return true;});// 水面波光
   FB.R=FB.R.filter(q0=>{const q=(t-q0.t0)/1.4;if(q>1)return false;o.globalAlpha=(1-q)*.8;const w=2+q*10;px(q0.x-w,WL-1,'#f4fbfa',2,1);px(q0.x+w-1,WL-1,'#f4fbfa',2,1);o.globalAlpha=1;return true;});// 漣漪往兩邊散
-  RM.spr={sx:0,x:tx,y:SY+FB_DY,face:1};RM.ft=SY+FB_DY+68-58;RM.hd=0;const hd=hdOn(),pull=ph==='catch'||ph==='reel'||ph==='look'||ph==='pocket'||ph==='toss';const fl=calm||!hd?0:fishLean(ph,p,dip,r==='fish');heroAt(o,tz,pull?'pull':'fish',tx,SY+(hd&&dip?1:0),0,fl);// 新圖自帶釣竿，竿尖固定
+  RM.spr={sx:0,x:tx,y:SY+FB_DY,face:1};RM.ft=SY+FB_DY+68-58;RM.hd=0;const hd=hdOn(),pull=ph==='catch'||ph==='reel'||ph==='look'||ph==='pocket'||ph==='toss';const fl=calm||!hd?0:fishLean(ph,p,dip,r==='fish');const rk=calm?'fish':ph==='cast'?(p<.2?'f2':p<.45?'f4':'fish'):ph==='bite'&&(r==='fish'||dip)||ph==='catch'&&r==='fish'&&p<.8?'f5':ph==='reel'&&p<.2||ph==='toss'&&p<.2?'f2':ph==='toss'?'f4':pull?'pull':'fish';heroAt(o,tz,rk,tx,SY+(hd&&dip?1:0),0,fl);// 新圖自帶釣竿，竿尖固定
   o.drawImage(boat,tx-4,SY+48.5,78,25.5);// 小船（img/boat.webp，船頭朝右；水面以下那段圖上已帶水色）
   if(theme==='cyber')rmGlow(o,tx+60,SY+53,9,9,'255,214,120',.35);
   const bend=ph==='bite'&&dip?(big?10:6):(ph==='wait'||ph==='come'||ph==='sniff'||ph==='drop')?2:ph==='catch'&&r==='fish'&&p<.8?(big?12:8):1,a=FB.rod*Math.PI/180,P=[];
   for(let i=0;i<=40;i++){const u=i/40,b=bend*u*u;P.push([tx+54+Math.cos(a)*i+Math.sin(a)*b,SY+45-Math.sin(a)*i+Math.cos(a)*b]);}
-  if(hd){const X=pull?44:37,Y=pull?-74:-59,C=Math.cos(fl),N=Math.sin(fl);P[40]=[tx+37+X*C-Y*N,SY+69+(dip?1:0)+X*N+Y*C];}else P.forEach(([x,y],i)=>{px(x,y,i<8?'#5e4026':i>34?'#dccb92':(i-8)%7===0?'#7a6230':'#b8994e');if(i<34&&i>=8&&i%2)px(x,y+1,'#8d7438');});const tip=P[40];// 竹釣竿
+  if(hd){const [X,Y]=FB_TIP[rk],C=Math.cos(fl),N=Math.sin(fl);P[40]=[tx+37+X*C-Y*N,SY+69+(dip?1:0)+X*N+Y*C];}else P.forEach(([x,y],i)=>{px(x,y,i<8?'#5e4026':i>34?'#dccb92':(i-8)%7===0?'#7a6230':'#b8994e');if(i<34&&i>=8&&i%2)px(x,y+1,'#8d7438');});const tip=P[40];// 竹釣竿
   const fY=WL+dip;
   if(line>0&&(calm||ph==='cast'||ph==='wait'||ph==='come'||ph==='sniff'||ph==='drop'||ph==='bite')){const e=lineTo(tip,FB.bx,fY-3,line,7);
     if(line>=1){const hy=WL+(FB.hd-WL)*sink;o.globalAlpha=.35;for(let y=WL+1;y<hy;y++)if(y%2)px(FB.bx,y,'#ece6d6');o.globalAlpha=1;px(FB.bx,hy,'#c8c8c8');px(FB.bx+1,hy-1,'#c8c8c8');// 浮標下的魚線和魚鉤
@@ -2941,7 +2946,7 @@ function drawForge(c){
     for(let j=0;j<h;j++){const w=j<h*.55?3:j<h*.85?2:1;px(fx+(3-w>>1),b-j,heat>.6&&j<h*.5?'#ffb050':'#ff7a30',w,1);}for(let j=0;j<h*.5;j++)px(fx+1,b-j,'#fff0b0');}
   if(!still&&R()<.08+heat*.4)F.E.push({x:MX-6+R()*12,y:112,vx:(R()-.5)*8,vy:-12-R()*20,t0:t});
   F.E=F.E.filter(e=>{const a=t-e.t0;if(a>1.6||a<0)return false;o.globalAlpha=1-a/1.6;px(e.x+e.vx*a+Math.sin(a*6+e.x)*1.5,e.y+e.vy*a,a<.5?'#ffd27a':'#ff8a3a');o.globalAlpha=1;return true;});// 火星往上飄
-  RM.spr={sx:0,x:TX,y:81,face:1};if(ph==='forge'){const q=p-2.8,[k,rot]=still?['hammer',0]:forgeSwing(q),dx=Math.max(0,rot)/.28*4;RM.spr.x+=dx;heroAt(o,tz,k,TX+dx,81,0,rot);if(!still){o.save();o.translate(TX+4,81);hdSmear(o,-2.2,-.1,q%.6-.45);o.restore();}}else heroAt(o,tz,'stand',TX,81);
+  RM.spr={sx:0,x:TX,y:81,face:1};if(ph==='forge'){const q=p-2.8,[k,rot]=still?['hammer',0]:forgeSwing(q),dx=Math.max(0,rot)/.08*3;RM.spr.x+=dx;heroAt(o,tz,k,TX+dx,81,0,rot);}else heroAt(o,tz,'stand',TX,81);
   if(ph==='feed')for(let i=0;i<2;i++){const q=(p-i*.25)/.5;if(q<0||q>1)continue;const x=ease(SX,MX,q),y=ease(SY,MY,q)-Math.sin(q*Math.PI)*16;px(x,y,i?'#c8893e':'#a8b0b8',5,3);px(x,y,'#ffffff',4,1);}// 礦錠從袖子飛進爐口
   const st=FG_STG(k),fgW=f=>GHD[f][2]/4,fgH=f=>GHD[f][3]/4,sag=k==='sword'?4:0,fw=fgW(k),fh=fgH(k)-sag,X0=AX-fw/2,item=(a=0,w)=>{const x=ix+fgW(form)/2,b=iy+fgH(form);if(w)return gpDye(o,form,x,b,'#ffffff',1);gp(o,form,x,b);if(a>0){const g=o.globalAlpha;o.globalAlpha=g*a;gpDye(o,form,x,b,'#ff7a30',.85);o.globalAlpha=g;}},cx0=f=>AX-fgW(f)/2;
   let ix=X0,iy=AY-fh,form=null,hot=0;// form：正在畫的圖，等於 k 就是成品（劍穗 sag 垂在鐵砧邊）；hot 是成品還有多燙
@@ -2965,7 +2970,7 @@ function drawForge(c){
   if(ph==='forge'||still){const q=still?.5:p-2.8,cc=q%.6,fade=Math.min(1,q/.2,(2.4-q)/.2),ang=cc<.35?ease(0,-.75,cc/.35):cc<.45?ease(-.75,0,(cc-.35)/.1):0,fh2=form===k?fh:form?fgH(form):3;
     if(!still&&q>.4&&q<2.4&&cc>=.45&&cc<.6){const n=Math.floor((q-.45)/.6);if(!F.Q[n]){F.Q[n]=1;F.flash=t;F.U.push({t0:t,x:AX,y:AY-fh2-16,g:F.top&&n===3});for(let i=0;i<14;i++)F.S.push({x:AX,y:AY-3,vx:(R()-.5)*70,vy:-15-R()*45,t0:t,c:R()<.5?'#ffd27a':'#fff4c0'});}}
     o.globalAlpha=still?1:Math.max(0,fade);o.save();o.translate(AX-13,AY-fh2-5);o.rotate(ang);
-    if(!hdOn()||still){px(0,-1,'#7a5a36',13,2);px(0,-1,'#9a7a50',13,1);px(11,-4,'#4a4a56',5,9);px(11,-4,'#8a8a9a',5,1);px(11,-4,'#6a6a78',1,9);px(11,4,'#2e2e36',5,1);}o.restore();o.globalAlpha=1;
+    if(!hdOn()){px(0,-1,'#7a5a36',13,2);px(0,-1,'#9a7a50',13,1);px(11,-4,'#4a4a56',5,9);px(11,-4,'#8a8a9a',5,1);px(11,-4,'#6a6a78',1,9);px(11,4,'#2e2e36',5,1);}o.restore();o.globalAlpha=1;
     if(!still&&cc>=.45&&cc<.52)rmGlow(o,AX,AY-2,8,4,'255,240,200',.7);}
   F.S=F.S.filter(s=>{const a=t-s.t0;if(a>.5||a<0)return false;o.globalAlpha=1-a/.5;px(s.x+s.vx*a,Math.min(AY+1,s.y+s.vy*a+120*a*a),s.c);o.globalAlpha=1;return true;});
   // 鍛造成功：每敲一下，器物上方飄一個描黑邊的「+1」，往上飄、變淡
@@ -3014,7 +3019,7 @@ function drawCook(c){
   rmGlow(o,MX,134,14+heat*10,8+heat*5,'255,150,60',.3+heat*.35+fl);
   for(let i=0;i<5;i++){const fx=MX-8+i*3.6,h=Math.round(2+heat*7+(still?0:Math.sin(t*11+i*2.1)*1.6*(.4+heat))),b=139;
     for(let j=0;j<h;j++){const w=j<h*.55?3:j<h*.85?2:1;px(fx+(3-w>>1),b-j,heat>.6&&j<h*.5?'#ffb050':'#ff7a30',w,1);}for(let j=0;j<h*.5;j++)px(fx+1,b-j,'#fff0b0');}
-  RM.spr={sx:0,x:TX,y:81,face:1};{const l=hdOn()&&!still&&ph==='cook'?Math.sin(t*3.4)*.035*Math.min(1,(p-2.6)/.3,(4.6-p)/.3):0;heroAt(o,tz,ph==='cook'||ph==='toss'?'stir':'stand',TX,81,0,l);o.save();o.translate(TX+37,150);o.rotate(l);o.translate(-TX-37,-150);}if(hdOn()){o.translate(TX+37,85);o.scale(.75,.75);o.translate(-TX-37,-85);}hat(TX,hdOn()&&(ph==='cook'||ph==='toss')?78:81);o.restore();
+  RM.spr={sx:0,x:TX,y:81,face:1};{const l=hdOn()&&!still&&ph==='cook'?Math.sin(t*3.4)*.035*Math.min(1,(p-2.6)/.3,(4.6-p)/.3):0;heroAt(o,tz,ph==='cook'?stirK(now):ph==='toss'?'stir':'stand',TX,81,0,l);o.save();o.translate(TX+37,150);o.rotate(l);o.translate(-TX-37,-150);}if(hdOn()){o.translate(TX+37,85);o.scale(.75,.75);o.translate(-TX-37,-85);}hat(TX,hdOn()&&(ph==='cook'||ph==='toss')?78:81);o.restore();
   // 鍋：湯類一直在灶上；烤類換成灶口上的烤架
   const wok=()=>prop(o,'pot',MX-17,MY-10);// 正側面看不到鍋裡，煮的東西先畫、鍋再蓋上去
   if(soup)wok();
@@ -3447,7 +3452,7 @@ function drawRoom(c,k){
   const sit=shut&&m==='cult'&&!!tzAct();if(sit)RM.hd=hdOn()?30:36;
   RM.spr={img:sit?'px-tz-act':'px-tz',sx:sit?ACT_OX:shut?69:0,x:Math.round(tx),y:81-(moving&&stepUp(now)?1:0)+nod,face:RM.face};// 升層金身要照著同一個姿勢描
   o.save();o.translate(Math.round(tx)+(RM.face<0?69:0),RM.spr.y);o.scale(RM.face,1);
-  if(hdOn())heroAt(o,tz,sit?'sit':shut?'shut':moving?hdStep(now,m==='roam'?22:48):m==='alch'?'stir':'stand',0,0);else o.drawImage(rmImg(RM.spr.img),RM.spr.sx,0,69,69,0,0,69,69);o.restore();// 修行站定時打坐
+  if(hdOn())heroAt(o,tz,sit?'sit':shut?'shut':moving?hdStep(now,m==='roam'?22:48):m==='alch'?stirK(now):'stand',0,0);else o.drawImage(rmImg(RM.spr.img),RM.spr.sx,0,69,69,0,0,69,69);o.restore();// 修行站定時打坐
   for(const p of RM.P){const f=1-p.a/p.life;
     if(p.k===0){o.globalAlpha=.55*f;const s=p.a>1.5?3:2;px(p.x,p.y,'#f4f6f3',s,s);}
     else if(p.k===1){p.vy+=30*dt;o.globalAlpha=f;px(p.x,p.y,'#ffd36b');}
