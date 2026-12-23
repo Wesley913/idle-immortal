@@ -15,6 +15,8 @@ for(const L of [...Object.values(LIT),...RMs,...Z])assert(/^#[0-9a-f]{6}$/.test(
 const swing=eval('('+h.match(/function mineSwing[\s\S]*?\n(?=\/\/ 掄鎚)/)[0]+')');let pr=0;
 for(let q=0,n=0;q<3.4;q+=1/60){if(n<3&&q>.8+n*.8)n++;const [k,a]=swing(q,n);assert(k in HD&&Math.abs(a)<=.17,k+a);assert(Math.abs(a-pr)<.12,'jump at '+q);pr=a;}
 assert.strictEqual(swing(.81,1)[0],'m5');assert.strictEqual(swing(.6,0)[0],'m3');assert.deepStrictEqual(swing(3.3,3),['stand',0]);
+// 走路減格：一圈只用 8 格、間隔平均、一圈時間不變
+{const st=eval('(()=>{'+h.match(/const HD_W=16,WALK_N=8,hdStep=[^\n]*?(?=,stepUp)/)[0]+';return hdStep;})()'),ks=[];for(let i=0;i<920;i+=5){const k=st(i+.5);if(ks[ks.length-1]!==k)ks.push(k);}assert.deepStrictEqual(ks,['w0','w2','w4','w6','w8','w10','w12','w14']);assert.strictEqual(st(920.5),'w0');}
 // 掄鎚：每 0.6 秒的第 0.45 秒換成落下格，角度連續（快揮那 0.1 秒除外）；採藥、釣魚的前傾不跳動
 const cst=eval('(()=>{'+h.match(/const CAST_T=[^;]+;/)[0]+'return castStep;})()');assert.strictEqual(cst(.22),'b5');assert.strictEqual(cst(.6),'b0');for(let q=0;q<.7;q+=.01)assert(cst(q) in HD);
 const fsw=eval('('+h.match(/function forgeSwing[\s\S]*?\n(?=\/\/ 採藥)/)[0]+')');pr=0;for(let q=0;q<2.4;q+=1/60){const [k,a]=fsw(q);assert(k in HD&&Math.abs(a)<.37);assert(Math.abs(a-pr)<.2,'forge jump at '+q);pr=a;}
