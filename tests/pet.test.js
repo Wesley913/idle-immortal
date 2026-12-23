@@ -57,4 +57,6 @@ const h0=(S.pet.cur=null,d.maxHit());S.pet.cur=2;assert(Math.abs(d.maxHit()-h0*1
 S.ring=0;S.inv={};['h','o','l'].forEach(k=>{for(let i=0;i<6;i++)S.inv[k+i]=1;});go({a:'abandon'});go({a:'abandon'});assert(S.pet.cur===2&&S.log[0].m.includes('儲物戒放不下'),'ring guard');
 // old save with several pets keeps one and returns the others as eggs
 const o=JSON.parse(JSON.stringify(S));o.pet={own:{0:1,2:1},h:null};o.inv={};const n=d.normalize(o);assert(n.pet.cur===0&&n.inv.eg2===1,'migrate');
+// 0.06.94: the turtle became the fox: same slot, old diary lines are renamed
+{const q=JSON.parse(JSON.stringify(S));q.pet={cur:1,h:null};q.log=[{m:'碧水靈龜吃飽了',t:1}];const m=d.normalize(q);assert(m.pet.cur===1&&m.log.some(e=>e.m==='碧水靈狐吃飽了'),'turtle to fox');}
 console.log('pet ok');
