@@ -20,5 +20,5 @@ const sz=f=>fs.statSync(path.join(__dirname,'..','img',f+'.webp')).size,r=sz('po
 assert(r>0.8&&r<1.3,'xm fallback carries a scenic background like tianzun ('+r.toFixed(2)+')');
 // 角色頁照主角換備用圖
 d.S.hero='xm';go({tab:'char'});assert(/<div id="tz" class="portrait"><img src="img\/portrait-xm\.webp"/.test(els.panel.innerHTML),'xm fallback');
-d.S.hero='tz';go({tab:'char'});assert(els.panel.innerHTML.includes('<div class="portrait full"><img src="img/tz-child.webp"'),'tz shows the growth picture');
+d.S.hero='tz';go({tab:'char'});assert(els.panel.innerHTML.includes('<div id="tz" class="portrait full"><img src="img/tz-child.webp"'),'tz shows the growth picture');
 console.log('portrait-bg ok');
