@@ -480,8 +480,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.22';
+const VERSION='0.07.23';
 const PATCH_NOTES=[
+  ['0.07.23','2026-12-23',['修正孵蛋唱歌時音符偶爾變成一塊方塊']],
   ['0.07.22','2026-12-23',['天尊採藥、挖礦、被打的動作重畫，都是連續動作','煉器、陣圖、咖啡、養殖、下廚時會隔空御物、把成品收進袖子，煉器成功會開心；療傷時自己捧杯子喝']],
   ['0.07.21','2026-12-23',['天尊打鐵、釣魚、下廚、煉丹的動作重畫，揮鎚、拋竿、攪動都是連續動作']],
   ['0.07.20','2026-12-23',['三魂輪轉提早到金丹三層開放，靈田改到金丹九層開放；已經開放的功能不受影響']],
@@ -2688,7 +2689,9 @@ const FT={ph:'walk',t0:0,z:-1,scroll:0,mx:330,cx:10,hp:1,ref:null,e:'mob',dead:0
 function ftNum(v){v=Math.max(0,Math.round(v));if(v<1e4)return ''+v;for(const [u,d] of [['T',1e12],['B',1e9],['M',1e6],['K',1e3]])if(v>=d){const n=v/d;return (n<10?(Math.floor(n*10)/10+''):n<1e4?''+Math.floor(n):'9999')+u;}return ''+v;}
 function ftTint(key,im,sx,w,h,col,a,m){if(FT.tc[key])return FT.tc[key];const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,sx,0,w,h,0,0,w,h);
   g.globalCompositeOperation=m?'multiply':'source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,w,h);
-  if(m){g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(im,sx,0,w,h,0,0,w,h);}return FT.tc[key]=c;}// m：相乘，深色描邊留著
+  if(m){g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(im,sx,0,w,h,0,0,w,h);
+    try{if([[0,0],[w-1,0],[0,h-1],[w-1,h-1]].every(([x,y])=>g.getImageData(x,y,1,1).data[3]>250)){g.clearRect(0,0,w,h);return c;}}catch(e){}}// 瀏覽器漏畫原圖時只剩實心方塊：不存、這格空著，下次再染（同 hdLit）
+  return FT.tc[key]=c;}// m：相乘，深色描邊留著
 // 妖獸黑影：程式依「固定種子 × 區域體型」畫像素黑影怪（取代 img/px-foe.webp）。每區四種小怪、一隻首領，外形固定；兩個姿勢輪流，眼睛發該區的光
 // 體型：quad 四足、bird 飛禽、serpent 蛇形、humanoid 人形、ghost 遊魂、tentacle 觸手（另有 blob、insect 備用）。面向左（朝天尊），鏡頭只看 128 寬，所以寬度有上限
 const FOEG=(()=>{
