@@ -13,7 +13,7 @@ const R=Math.random;Math.random=()=>.99;// 不爆擊
 const h0=S.hp;d.advance(3000);const g=S.hp-h0;assert(g>0&&Math.abs(d.hlFx-g)<1e-6,'records the real heal '+[g,d.hlFx]);
 d.hlFxT=0;d.hlFloat();assert.strictEqual(made.length,1,'one float');let f=made[0];
 assert(f.className==='hfx','plain '+f.className);assert(/^\+[\d.,]+(萬|億)?$/.test(f.innerHTML)&&f.innerHTML.length===('+'+d.fmt(g)).length,'number shape while decoding '+f.innerHTML);
-assert(f.style.left==='105px'||Math.abs(parseInt(f.style.left)-(12+226*53/128))<=6,'over 天尊 head x '+f.style.left);assert.strictEqual(f.style.top,Math.round(40+169.5*8/96)+'px');
+assert(Math.abs(parseInt(f.style.left)-(12+226*85/160))<=6,'over 天尊 head x '+f.style.left);assert.strictEqual(f.style.top,Math.round(40+169.5*8/96)+'px');
 assert(f.attrs['aria-hidden']==='true');
 to.filter(([,ms])=>ms===280).forEach(([fn])=>fn());assert.strictEqual(f.innerHTML,'+'+d.fmt(g),'settles on the real number');
 assert(to.some(([,ms])=>ms===1400),'removed after the float');

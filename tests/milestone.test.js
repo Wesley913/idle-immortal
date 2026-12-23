@@ -18,6 +18,6 @@ assert(d.normalize({realm:8,layer:10,xp:{},ms:{0:5,top:7}}).ms.top===7,'kept on 
 // old save without 里程碑: realms reached so far show 早於紀錄, later ones are recorded
 const o=d.normalize({realm:2,xp:{}});assert(o.ms[0]===0&&o.ms[2]===0&&o.ms[3]==null,'old save');
 d.S=o;go({tab:'set'});assert(els.panel.innerHTML.includes('早於紀錄'),'old shown');
-// the top bar says 天道版本
-assert(els.top.innerHTML.includes('天道版本'),'label');
+// the settings page says 天道版本
+assert(els.panel.innerHTML.includes('天道版本'),'label');
 console.log('milestone ok');

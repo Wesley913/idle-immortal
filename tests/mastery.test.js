@@ -16,8 +16,8 @@ d.S.inv.h0=0;d.start('craft',0);// no inputs -> no crash
 // old save without mx loads
 store.wendao_dongfu_v1=JSON.stringify({xp:{herb:5000},t:Date.now()});
 console.log('ok');
-// header shows the current VERSION exactly once (read from the game, so releases need no test edit)
-const ver=html.match(/const VERSION='([^']+)'/)[1];assert(document.getElementById('top').innerHTML.split('>'+ver+'<').length===2,'version '+ver);
+// the settings page shows the current VERSION once under 天道版本, and the top no longer repeats it
+const ver=html.match(/const VERSION='([^']+)'/)[1];assert(html.split("<small>天道版本</small><b class=\"num\">'+VERSION+'<").length===2&&!document.getElementById('top').innerHTML.includes(ver),'version '+ver);
 // one gain lifts mastery at most one level; the excess is dropped
 {d.S.mx={};d.mxAdd('gather',0,1e9);assert(d.mLv('gather',0)===2,'cap +1 from 1: '+d.mLv('gather',0));
  d.mxAdd('gather',0,1e9);assert(d.mLv('gather',0)===3,'cap +1 again');
