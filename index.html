@@ -476,8 +476,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.00';
+const VERSION='0.07.01';
 const PATCH_NOTES=[
+  ['0.07.01','2026-12-23',['礦洞、靈草田、養殖園的背景換成高清手繪，採集的四個場景都換好了；渡天劫的背景也跟著換新']],
   ['0.07.00','2026-12-23',['洞府（初階）、湖畔、煉器房、後山野林的背景換成高清手繪，和天尊的畫風一致','首領狼王換成高清立繪（還沒打敗過的仍是黑影）；釣魚小船、兵器架和破碗也重畫了']],
   ['0.06.99','2026-12-23',['動作視窗加上外圍花紋：山水是青玉雲紋，賽博是鎏金回紋，灰階是黑白雲紋','修正小螢幕手機上，修煉卡的靈氣數字超出畫面']],
   ['0.06.98','2026-12-23',['角色頁的天尊立繪又會動了：會眨眼、呼吸，頭髮、袖子和衣襬輕輕飄，三種樣貌都有','修行時閉眼浮起；點一下立繪，風起、靈氣上升']],
@@ -2371,7 +2372,7 @@ const HD_W=16,hdStep=(now,v=30)=>'w'+Math.floor(now/(Math.max(560,Math.min(1140,
 for(let i=0;i<HD_W;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;HD.y0=40;HD.y1=41;
 function hdTint(k,col,a){const n='hd'+k;if(FT.tc[n])return FT.tc[n];const c=document.createElement('canvas');c.width=416;c.height=320;const g=c.getContext('2d');g.drawImage(rmImg('tz-hd'),...hdAt(k),0,0,416,320);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,416,320);return FT.tc[n]=c;}
 // 光影（0.06.73，只有天尊新圖）：LIT 每個場景一筆 [整體染色（乘上去）, 光的顏色, 光從哪邊來（1 右、−1 左）, 光的強度]，照底圖的燈籠、爐火、天光訂；洞府照三種底圖、歷練照九區
-const LIT={herb:['#eef2e2','#fff4c8',-1,.16],mine:['#c6cce2','#ffd08a',1,.45],fish:['#e4f0f2','#f6ffff',-1,.14],forge:['#e6d6ce','#ff9a4a',1,.48],cook:['#f0e0d0','#ffa860',1,.42],body:['#dcdde8','#ffb070',1,.35],brood:['#eef2e6','#fff4c8',-1,.14]},
+const LIT={herb:['#eef2e2','#fff4c8',-1,.16],mine:['#ece4dc','#ffd08a',1,.35],fish:['#e4f0f2','#f6ffff',-1,.14],forge:['#e6d6ce','#ff9a4a',1,.48],cook:['#f0e0d0','#ffa860',1,.42],body:['#dcdde8','#ffb070',1,.35],brood:['#eef2e6','#fff4c8',-1,.14]},
   LIT_RM=[['#d8d4c8','#ffd89a',1,.26],['#f0e2d6','#ffdca0',1,.24],['#dfe4f6','#ffe6b0',1,.2]],
   LIT_Z=[['#d6e6e6','#fff8d0',1,.12],['#d6c6da','#f0a8b8',1,.35],['#cfe0c4','#d8ffc0',1,.2],['#e8c4b8','#ff7a30',1,.48],['#c4e2f2','#e8fcff',1,.24],['#ccc0d8','#d08aff',1,.42],['#c0dcda','#6affe0',1,.4],['#c4ccd4','#dce8ff',1,.3],['#c4c8e6','#fff0c8',1,.22]];
 function hdLit(k){const fight=RM.m==='fight',b=fight?FT.z:rmBase(),L=fight?LIT_Z[b]:LIT[RM.m]||LIT_RM[b];if(!L||theme==='gray')return null;
@@ -2465,7 +2466,7 @@ function drawNap(o,t,ox,oy,still,nod){
     o.globalAlpha=1;}
 }
 const rmStill=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-// 採靈草：山腳下的靈草田（img/herb-field.webp，320×180 像素，AI 繪圖再像素化：三個木框菜圃、籬笆、山水瀑布；程式畫的靈草長在每圃最前排）。三畦田共 18 株，每三株一株發青光的靈草；天尊走到長好的那株旁停下，草發亮，葉子飛進袖子（袖裡乾坤），縮回嫩芽、約 14 秒長回來。灰階與減少動態時站定不動
+// 採靈草：山腳下的靈草田（img/herb-field.webp，1280×720 高清圖，座標照舊寫 320×180：三個木框菜圃、籬笆、山水瀑布，前緣木板在 y134；程式畫的靈草長在每圃最前排）。三畦田共 18 株，每三株一株發青光的靈草；天尊走到長好的那株旁停下，草發亮，葉子飛進袖子（袖裡乾坤），縮回嫩芽、約 14 秒長回來。灰階與減少動態時站定不動
 const HF={tx:150,goal:150,face:1,want:1,ph:'walk',t0:0,tgt:-1,oi:0,sent:0,M:[],F:[],H:[]},HF_ORDER=[4,8,6,13,15,11,2,9];
 [32,44,56,68,80,92,128,140,152,164,176,188,232,244,256,268,280,292].forEach((x,i)=>HF.H.push({x,g:.55+(i*37%45)/100,sp:i%3===1,gl:0}));
 function hfFan(px,x,y,L,leaf,hi){for(let i=1;i<=L;i++){px(x,y-i,leaf);px(x-i,y-i+1,leaf);px(x+i,y-i+1,leaf);if(i<L){px(x-i-1,y+1,leaf);px(x+i+1,y+1,leaf);}}px(x,y-1,hi);px(x-1,y,hi);px(x+1,y,hi);}
@@ -2503,7 +2504,7 @@ function drawHerbField(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,RM.cx*4,0,640,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
-// 挖礦：礦洞（img/mine-cave.webp，320×180，AI 繪圖像素化：兩側岩壁、木樑掛兩盞燈籠，中間洞口看得到外面的山水，右邊木橇上兩個裝滿靈石的竹簍，地上鋪木板路、沒有鐵軌）。六條礦脈長在兩側岩壁上分靈石（藍）、金礦（金）、赤銅（紅）；天尊走到長滿的礦脈旁用指力點三下，每下礦石一閃、碎石噴出、礦脈抖一下，第三下礦晶蹦出飛進袖子，礦脈留下空洞、約 16 秒長回來。油燈會閃、偶爾落塵。灰階與減少動態時站定不動
+// 挖礦：礦洞（img/mine-cave.webp，1280×720 高清圖，座標照舊寫 320×180：兩側岩壁、木樑掛兩盞油燈，中間洞口看得到外面的山水，右邊一簍靈石，地面從 y150 起）。六條礦脈長在兩側岩壁上分靈石（藍）、金礦（金）、赤銅（紅）；天尊走到長滿的礦脈旁用指力點三下，每下礦石一閃、碎石噴出、礦脈抖一下，第三下礦晶蹦出飛進袖子，礦脈留下空洞、約 16 秒長回來。油燈會閃、偶爾落塵。灰階與減少動態時站定不動
 const MC={tx:150,goal:150,face:1,want:1,ph:'walk',t0:0,tgt:-1,oi:0,hits:0,C:[],M:[],D:[],O:[]},MC_ORDER=[1,2,4,0,3,5],
   MC_PAL=[['#7fd8ff','#3f9fd0','#c8f2ff','127,216,255'],['#f0c75a','#b8892c','#fff0b0','240,199,90'],['#e8806a','#a8483a','#ffc4b0','232,128,106']];
 [[62,148,0],[92,144,1],[128,150,2],[160,146,0],[190,150,1],[214,147,2]].forEach(([x,y,k],i)=>MC.O.push({x,y,k,g:.7+i*.06,hit:0,sh:0}));
@@ -2514,7 +2515,7 @@ function mcOre(px,o,e,t,calm){const [c,dk,hi]=MC_PAL[e.k],x=e.x+(e.sh?(Math.roun
   if(n===0&&e.g>.1)px(x-1,y+1,dk,3,3);
   if(n===4&&!calm&&Math.sin(t*1.7+e.x)>.92)px(x,y-5,'#ffffff');
   if(e.hit>0){o.globalAlpha=e.hit;for(let i=0;i<Math.max(1,n);i++){const [dx,dy,w,h]=sh[i];px(x+dx,y+dy,'#ffffff',w,h);}o.globalAlpha=1;}}
-// 木板路在底圖 y158 左右：整個場景往上移 MC_DY 格、腳站在路中間；礦脈長在路邊地上，天尊只在路上走，不會踩到岩壁和竹簍（0.06.77）
+// 天尊腳踩在底圖 y159：整個場景往上移 MC_DY 格、腳站在路中間；礦脈長在路邊地上，天尊只在路上走，不會踩到岩壁和竹簍（0.06.77）
 const MC_DY=10;
 function drawMineCave(c){
   const bg=rmImg('mine-cave'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
@@ -2533,7 +2534,7 @@ function drawMineCave(c){
     if(Math.random()<dt*.8){const r=Math.random();MC.D.push({x:r<.5?5+r*180:205+(r-.5)*220,y:62,v:6+Math.random()*6,t0:t});}}// 落塵只從兩側岩頂掉，中間是洞口
   o.globalCompositeOperation='source-over';o.globalAlpha=1;o.setTransform(4,0,0,4,0,-MC_DY*4-232);o.drawImage(bg,0,0,320,180);
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 賽博：更暗的礦洞
-  for(const [x,y] of [[84,62],[244,70]])rmGlow(o,x,y,30,30,'255,200,110',calm?.3:.26+.06*Math.sin(t*9+x)+(Math.random()<.05?.05:0));// 油燈光暈
+  for(const [x,y] of [[69,67],[247,67]])rmGlow(o,x,y,30,30,'255,200,110',calm?.3:.26+.06*Math.sin(t*9+x)+(Math.random()<.05?.05:0));// 油燈光暈
   for(const e of O){mcOre(px,o,e,t,calm);if(e.g>=1&&(theme==='cyber'||e.k===0))rmGlow(o,e.x,e.y+2,theme==='cyber'?12:8,theme==='cyber'?12:8,MC_PAL[e.k][3],theme==='cyber'?.35:.18);}
   const tx=Math.round(MC.tx),MY=MC_DY,moving=MC.ph==='walk'&&Math.abs(MC.goal-MC.tx)>.5,tap=MC.ph==='mine'&&O[MC.tgt]&&O[MC.tgt].hit>.6;
   RM.spr={sx:0,x:tx,y:81-(moving&&stepUp(now)?1:0)+(tap?1:0),face:MC.face};
@@ -3150,7 +3151,7 @@ function drawBrood(c){
   if(!F.t0){F.t0=t;F.hit=[];}let p=t-F.t0;if(p>6||p<0){F.t0=t;F.hit=[];p=0;}if(still){p=.6;F.D=[];F.U=[];}
   const ph=p<1.2?'tend':p<2?'open':p<3.6?'harvest':p<4.2?'close':p<5.2?'pocket':'rest';
   o.globalAlpha=1;o.globalCompositeOperation='source-over';o.drawImage(bg,0,0,320,180);
-  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,266,131,8,6,'255,220,140',.5);}// 賽博：石燈籠亮著
+  if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';rmGlow(o,262,133,8,6,'255,220,140',.5);}// 賽博：石燈籠亮著
   RM.spr={sx:0,x:TX,y:81,face:1};heroAt(o,tz,'stand',TX,81);
   const open=ph==='open'||ph==='harvest'||ph==='close',lidY=BY-3-(ph==='open'?ease(0,10,(p-1.2)/.5):ph==='harvest'?10:ph==='close'?ease(10,0,(p-3.6)/.4):0);
   if(ph==='tend'||ph==='open')F.lvl=0;
