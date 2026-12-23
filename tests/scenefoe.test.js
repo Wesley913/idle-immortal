@@ -18,7 +18,7 @@ global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};
 eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={drawBattle,FT,FT_PC,FOEG,ftFoe,ftPic,cxN,FOE_CX,FT_SZ,FT_MW,'));
 const d=window.__dbg,S=d.S;S.cl={i:{},m:{},p:{}};
 // 每區、每種都用圖鑑那一格，大小不超過場景能放的寬度
-for(let z=0;z<9;z++)for(const e of ['mob','boss','rare']){log.length=0;const p=d.ftFoe(z,{e});const n=d.cxN(d.FOE_CX[e]+z);
+for(let z=0;z<9;z++)for(const e of ['mob','boss','rare']){log.length=0;const p=d.ftFoe(z,{e});if(z+e==='0boss'){assert(p.hd&&!p.got&&!log.length,'0.07.00 狼王用高清立繪，沒收集到仍是黑影');S.cl.m['0boss']=1;assert(d.ftFoe(z,{e}).got&&d.ftFoe(z,{e})!==p,'收集後換彩色');delete S.cl.m['0boss'];continue;}const n=d.cxN(d.FOE_CX[e]+z);
   assert.deepStrictEqual(log[0],[64*(n%9),64*Math.floor(n/9),64,64],z+e+' uses its codex cell');assert.strictEqual(p.pic,n);
   assert(p.fr.length===2&&p.w<=72&&p.h<=84,z+e+' size '+p.w+'x'+p.h);assert.strictEqual(p.got,false,'not collected yet = shadow');}
 assert.notStrictEqual(d.ftFoe(2,{e:'boss'}).pic,d.ftFoe(2,{e:'rare'}).pic,'rare is not the boss picture any more');
@@ -46,3 +46,4 @@ assert.deepStrictEqual([d.FT_SZ.mob,d.FT_SZ.boss,d.FT_SZ.rare],[64,72,72]);asser
 assert(/MXT=TX\+58,CXF=TX\+2/.test(h)&&40+58+72<=40+2+128,'widest foe fits in the view');
 assert((h.match(/y:Math\.max\(70,GY-fh-/g)||[]).length===2,'hit numbers start inside the view');
 console.log('scenefoe ok');
+for(const n of ['boss-wolf','zone0','zone0-near','boat','dongfu-hd'])assert(fs.existsSync(path.join(__dirname,'..','img',n+'.webp')),n);
