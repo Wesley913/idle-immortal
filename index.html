@@ -59,13 +59,15 @@ html[data-embed] .card.cc .ck .tw{display:none}html[data-embed] .card.cc .cn{min
 .wallet b{white-space:nowrap;font-size:17px;font-weight:420;font-variant-numeric:tabular-nums}
 
 .active{margin:8px 0 10px;background:var(--surface);border-radius:12px;padding:12px}
-/* 0.06.96 動作視窗：四周留 10px 給外圍花紋，寬度封頂 336，itch 內嵌也不會撐滿。狀態窗在左下、突破提示框在右上，都疊在場景上 */
+/* 0.06.96 動作視窗：四周留 10px 給外圍花紋（::before，墊在文字和狀態窗底下），寬度封頂 336，itch 內嵌也不會撐滿。狀態窗在左下、突破提示框在右上，都疊在場景上 */
 .photo{position:relative;width:min(336px,100% - 20px);margin:10px auto}
-.hud{position:absolute;left:5px;bottom:5px;z-index:1;width:50px;padding:3px 5px;border:1.5px solid #f1ede0;border-radius:8px;background:rgba(9,16,22,.62);color:#f6f3e8;box-shadow:0 0 0 1px #10181e,inset 0 0 0 1px #10181e;pointer-events:none;--track:rgba(255,255,255,.22);--ink2:#f6f3e8;--en-j:#f08a6c;--en-q:#5ab4e6;--en-s:#e6c370;--warn:#ff5a45;--warn-a:#ff8a76}
+.photo::before{content:'';position:absolute;inset:-6px;border:42px solid;border-image:url(img/fr-jade.webp) 151 stretch;pointer-events:none}
+html[data-theme=cyber] .photo::before{inset:-4px;border-width:40px;border-image-source:url(img/fr-gilt.webp)}html[data-theme=gray] .photo::before{filter:grayscale(1)}
+.hud{position:absolute;left:9px;bottom:9px;z-index:1;width:50px;padding:3px 5px;border:1.5px solid #f1ede0;border-radius:8px;background:rgba(9,16,22,.62);color:#f6f3e8;box-shadow:0 0 0 1px #10181e,inset 0 0 0 1px #10181e;pointer-events:none;--track:rgba(255,255,255,.22);--ink2:#f6f3e8;--en-j:#f08a6c;--en-q:#5ab4e6;--en-s:#e6c370;--warn:#ff5a45;--warn-a:#ff8a76}
 .hud .enl{grid-template-columns:1fr;gap:2px}.hud .en{gap:4px}.hud .en:first-child{grid-column:auto}.hud .en small{font-size:11px;line-height:1.1;min-width:0}.hud .en .bar,.hud .en:first-child .bar{height:4px}
 html[data-theme=gray] .hud{background:#fff;color:#000;border-color:#000;box-shadow:none;--track:#fff;--ink2:#000;--en-j:#000;--en-q:#555;--en-s:#888;--warn:#000;--warn-a:#000}
-.gname{position:absolute;left:5px;top:5px;z-index:1;max-width:calc(100% - 101px);color:#fff;line-height:1.25;text-shadow:0 0 2px #05090c,0 0 3px #05090c,0 1px 2px #05090c;pointer-events:none}.gname b,.gname small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gname b{font:600 11px/1.25 var(--font-d)}.gname small{font-size:11px;color:inherit}html[data-theme=gray] .gname{color:#000;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
-#top{position:absolute;right:5px;top:5px;z-index:1;width:86px}#top .sig{margin:0}#top .sig.off,#top .sig.lv{background:rgba(9,16,22,.7);border-radius:8px}#top .sig.off{--c:#c3ccc7;opacity:.8}#top .sig.lv{--c:#ffd873}
+.gname{position:absolute;left:14px;top:9px;z-index:1;max-width:calc(100% - 114px);color:#fff;line-height:1.25;text-shadow:0 0 2px #05090c,0 0 3px #05090c,0 1px 2px #05090c;pointer-events:none}.gname b,.gname small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gname b{font:600 11px/1.25 var(--font-d)}.gname small{font-size:11px;color:inherit}html[data-theme=gray] .gname{color:#000;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+#top{position:absolute;right:9px;top:9px;z-index:1;width:86px}#top .sig{margin:0}#top .sig.off,#top .sig.lv{background:rgba(9,16,22,.7);border-radius:8px}#top .sig.off{--c:#c3ccc7;opacity:.8}#top .sig.lv{--c:#ffd873}
 html[data-theme=gray] #top .sig.off,html[data-theme=gray] #top .sig.lv{background:#fff;--c:#000}
 /* 天劫時動作框蓋一層暗色（只有天劫對話框亮著），天尊照常在後面動；灰階與減少動態時直接變暗 */
 .photo::after{content:'';position:absolute;inset:0;border-radius:8px;background:#05070a;opacity:0;transition:opacity .5s;pointer-events:none}
@@ -73,7 +75,7 @@ html[data-theme=gray] #top .sig.off,html[data-theme=gray] #top .sig.lv{backgroun
 @media(prefers-reduced-motion:reduce){.photo::after{transition:none}}
 html[data-theme=gray] .photo::after{transition:none}
 /* 場景名標籤：動作框右下角，終端機風格，地點＋時辰 */
-.photo .loc{position:absolute;right:5px;bottom:5px;font:600 11px/1 var(--mono);padding:3px 5px;border-radius:2px;background:rgba(5,9,12,.55);color:#e8f1ff;box-shadow:inset 0 0 0 1px rgba(122,246,255,.3);letter-spacing:.02em;white-space:nowrap;pointer-events:none}.photo .loc:empty{display:none}
+.photo .loc{position:absolute;right:11px;bottom:9px;font:600 11px/1 var(--mono);padding:3px 5px;border-radius:2px;background:rgba(5,9,12,.55);color:#e8f1ff;box-shadow:inset 0 0 0 1px rgba(122,246,255,.3);letter-spacing:.02em;white-space:nowrap;pointer-events:none}.photo .loc:empty{display:none}
 .photo .loc::before{content:'> ';color:#7af6ff}
 html[data-theme=gray] .photo .loc{background:#fff;color:#000;box-shadow:inset 0 0 0 1px #000}html[data-theme=gray] .photo .loc::before{color:#000}
 html[lang=en] .photo .loc{font-size:9px}
@@ -318,7 +320,7 @@ html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 .card .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .card .push{margin-top:auto;padding-top:8px}
 .short{color:var(--warn)}
-.card.lvc{padding:10px 14px}.bq{display:flex;align-items:center;gap:8px}.bq .bar{flex:1;height:8px}.bx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);white-space:nowrap}.bx .ov{display:flex;align-items:center;gap:8px;margin-left:auto}.btn.sm{min-height:30px;padding:3px 12px;font-size:12.5px;flex:none}.lvq{font-size:12.5px;color:var(--ink2);white-space:nowrap}.lseg{display:flex;gap:3px;margin:0}.lseg i{flex:1;height:8px;border-radius:2px;background:var(--track);overflow:hidden;position:relative}.lseg i.on{background:var(--act)}.lseg i.cur b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--gold-a),var(--gold-b))}html[data-theme=gray] .lseg i{box-shadow:inset 0 0 0 1px #000}
+.card.lvc{padding:10px 14px}.card.lvc>h3{flex-wrap:wrap}.bq{display:flex;align-items:center;gap:8px}.bq .bar{flex:1;height:8px}.bx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);white-space:nowrap}.bx .ov{display:flex;align-items:center;gap:8px;margin-left:auto}.btn.sm{min-height:30px;padding:3px 12px;font-size:12.5px;flex:none}.lvq{font-size:12.5px;color:var(--ink2);white-space:nowrap}.lseg{display:flex;gap:3px;margin:0}.lseg i{flex:1;height:8px;border-radius:2px;background:var(--track);overflow:hidden;position:relative}.lseg i.on{background:var(--act)}.lseg i.cur b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--gold-a),var(--gold-b))}html[data-theme=gray] .lseg i{box-shadow:inset 0 0 0 1px #000}
 .seg{display:flex;gap:4px;margin:8px 0 6px}.seg i{flex:1;height:5px;border-radius:2px;background:var(--track)}.seg i.on{background:var(--act)}
 .rk0{--rk:var(--good)}.rk1{--rk:var(--gold-a)}.rk2{--rk:var(--warn)}.card.rk0,.card.rk1,.card.rk2{box-shadow:inset 4px 0 0 var(--rk)}
 .tag.rk0,.tag.rk1,.tag.rk2{background:color-mix(in srgb,var(--rk) 14%,transparent);color:var(--rk)}
@@ -474,8 +476,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.98';
+const VERSION='0.06.99';
 const PATCH_NOTES=[
+  ['0.06.99','2026-12-23',['動作視窗加上外圍花紋：山水是青玉雲紋，賽博是鎏金回紋，灰階是黑白雲紋','修正小螢幕手機上，修煉卡的靈氣數字超出畫面']],
   ['0.06.98','2026-12-23',['角色頁的天尊立繪又會動了：會眨眼、呼吸，頭髮、袖子和衣襬輕輕飄，三種樣貌都有','修行時閉眼浮起；點一下立繪，風起、靈氣上升']],
   ['0.06.97','2026-12-23',['動作視窗左上補回遊戲標題與天道版本','左下狀態窗改成直排窄窗，天尊往中間站，減少被遮住','修正手機記憶體不足時，天尊偶爾變成一塊淡色方塊']],
   ['0.06.96','2026-12-23',['動作視窗加寬約四成，場景左右看得到更多','境界和血、氣、精、神搬進視窗，縮成左下角的小狀態窗；「升層／突破」提示框在視窗右上，用法不變','視窗四周留邊，不貼滿畫面；場景名標籤移到右下','遊戲標題與天道版本移到「設定」頁最上面']],
