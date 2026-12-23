@@ -26,7 +26,10 @@ for(const th of ['shan','cyber','gray'])for(const res of ['ok','trib','roll'])fo
   for(let t=0;t<d.tbTE(b)+3;t+=1/30){rec=[];assert(d.drawTrib(cv(),b,t,false)===true,'draws '+res+' '+t);}}
 d.setTheme('shan');
 const at=(b,t,still)=>{rec=[];d.TB.last=-1;d.drawTrib(cv(),b,t,!!still);return rec;};
-let r=at(mk('trib',0),d.tbTE(mk('trib',0))+1);assert(r.some(e=>e[0]==='rot'&&Math.abs(e[1]+Math.PI/2)<1e-9),'falls over');
+const lies=rs=>rs.some(e=>e[0]==='img'&&e[1]===d.rmImg('trib-fall')),rots=rs=>rs.some(e=>e[0]==='rot'&&Math.abs(e[1]+Math.PI/2)<1e-9);
+let r=at(mk('trib',0),d.tbTE(mk('trib',0))+1);assert(lies(r)&&!rots(r),'天尊 lies on her side');assert(!lies(at(mk('ok',1),9)),'no fall when it passes');
+S.hero='xm';r=at(mk('trib',0),d.tbTE(mk('trib',0))+1);assert(rots(r)&&!lies(r),'玄命 falls over');S.hero='tz';
+for(const n of ['trib-bg','trib-cloud','trib-fall'])assert(fs.existsSync(path.join(__dirname,'..','img',n+'.webp')),n);
 assert(!at(mk('ok',1),9).some(e=>e[0]==='rot'&&e[1]!==0),'stays up when it passes');
 const swirl=rs=>rs.some(e=>e[0]==='fill'&&e[1]==='#3a2a48');
 assert(swirl(at(mk('roll',1),d.tbTE(mk('roll',1))+1)),'swirl eyes when qi lasted');
@@ -42,5 +45,5 @@ assert(!swirl(at(mk('trib',1),d.tbTE(mk('trib',1))+1)),'no swirl eyes on 天劫�
  for(const res of ['trib','roll'])for(const sh of [0,1])for(let t=0;t<d.tbTE(mk(res,sh))+3;t+=.1)assert(d.drawTrib(cv(),{...mk(res,sh),sit:true},t,false)===true,'sit '+res);
  for(const [a,w] of [[{t:'skill',sk:'meditate',id:0},true],[{t:'skill',sk:'gather',id:100},true],[null,true]]){ready(3);S.hp=d.maxHp();S.act=a;d.mats();d.breakthrough();assert(d.bk.sit===w,'records the pose '+w);}S.act=null;}
 // 靜止：直接畫結局，不放閃電與火花
-d.TB.FX=[];r=at(mk('trib',0),0,true);assert(r.some(e=>e[0]==='rot'&&Math.abs(e[1]+Math.PI/2)<1e-9)&&!d.TB.FX.length,'still shows the fall');
+d.TB.FX=[];r=at(mk('trib',0),0,true);assert(lies(r)&&!d.TB.FX.length,'still shows the fall');
 console.log('trib scene ok');
