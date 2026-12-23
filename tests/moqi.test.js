@@ -37,7 +37,7 @@ S.zh=0;S.py=0;
 S.mq=0;S.inv.p5q2=1;go({a:'eat',i:'p5q2'});assert(S.mq>Date.now()+29.9*60000,'極品 adds 30 min');
 assert(ITEMS.p5q1.bMs===10*60000,'上品 10 min');
 S.cond={q:false,j:false,s:false};rnd=0.99;
-go({tab:'char'});assert($('active').innerHTML.includes('data-i="mq"')&&$('active').innerHTML.includes('魔氣 '),'status tag');
+go({tab:'char'});assert($('st').innerHTML.includes('data-i="mq"')&&$('st').innerHTML.includes('魔氣 '),'status tag');
 go({a:'cond',i:'mq'});assert($('modal').innerHTML.includes('5% 機率爆擊')&&$('modal').innerHTML.includes('相加'),'help: '+$('modal').innerHTML.slice(0,300));
 go({a:'cond',i:'xb'});assert($('modal').innerHTML.includes('1% 機率爆擊'),'魔血 help unchanged');
 Math.random=R;console.log('moqi ok');

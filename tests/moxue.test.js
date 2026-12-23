@@ -29,6 +29,6 @@ S.zh=0;S.py=0;
 S.xb=0;S.inv.p3q2=1;go({a:'eat',i:'p3q2'});assert(S.xb>Date.now()+29.9*60000,'極品 adds 30 min');
 assert(ITEMS.p3q1.bMs===10*60000,'上品 10 min');
 S.cond={q:false,j:false,s:false};rnd=0.99;
-go({tab:'char'});assert($('active').innerHTML.includes('data-i="xb"')&&$('active').innerHTML.includes('魔血 '),'status tag');
+go({tab:'char'});assert($('st').innerHTML.includes('data-i="xb"')&&$('st').innerHTML.includes('魔血 '),'status tag');
 go({a:'cond',i:'xb'});assert($('modal').innerHTML.includes('1% 機率爆擊')&&$('modal').innerHTML.includes('5 倍'),'help: '+$('modal').innerHTML.slice(0,300));
 Math.random=R;console.log('moxue ok');

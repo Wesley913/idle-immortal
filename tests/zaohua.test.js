@@ -20,6 +20,6 @@ for(const [r,s] of [[6,100],[8,100],[8,20]]){const v=run(r,s);assert.strictEqual
 assert.strictEqual(run(8,0,1),0,'none while 神識受損');
 S.inv.p6q2=1;go({a:'eat',i:'p6q2'});assert(S.zh>Date.now()+39.9*60000,'極品 adds 30 min');
 S.cond={q:false,j:false,s:false};
-go({tab:'char'});assert($('active').innerHTML.includes('data-i="zh"')&&$('active').innerHTML.includes('造化 '),'status tag');
+go({tab:'char'});assert($('st').innerHTML.includes('data-i="zh"')&&$('st').innerHTML.includes('造化 '),'status tag');
 go({a:'cond',i:'zh'});assert($('modal').innerHTML.includes('10萬')&&$('modal').innerHTML.includes('不隨境界變動'),'help says 10萬, fixed: '+$('modal').innerHTML.slice(0,300));
 Math.random=R;console.log('zaohua ok');
