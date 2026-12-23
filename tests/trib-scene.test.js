@@ -36,11 +36,11 @@ assert(swirl(at(mk('roll',1),d.tbTE(mk('roll',1))+1)),'swirl eyes when qi lasted
 assert(!swirl(at(mk('roll',0),d.tbTE(mk('roll',0))+1)),'no swirl eyes without 護體');
 assert(!swirl(at(mk('trib',1),d.tbTE(mk('trib',1))+1)),'no swirl eyes on 天劫未過');
 // 打坐中突破：全程（含金身）照打坐那一格畫；沒在打坐就照站姿
-{const at2=(b,t)=>at(b,t).filter(e=>e[0]==='img'),end=b=>d.tbTE(b)+1,pose=(b,t)=>at2(b,t).filter(e=>e[1].k!=null&&e[2]===-15).map(e=>e[1].k),K=n=>94+['g1','g2','g3','g4','g5','g6','g7','z1','z2','z3','z4','z5','z6','l0','l1','l2','l3','l4','l5','k1','k2','k3','k4','k5','k6','k7'].indexOf(n);
- assert.deepStrictEqual(pose({...mk('ok',1),sit:true},end(mk('ok',1))),[K('k5'),K('k5')],'opens her arms, body and glow');
- const si=(r,s,t)=>pose({...mk(r,s),sit:true},t)[0],TS=d.tbTE(mk('ok',1))-1.4;assert.strictEqual(si('ok',1,1.6),K('g6'),'holds the shield');assert.strictEqual(si('ok',0,1.25),K('z1'),'struck');assert.strictEqual(si('trib',0,TS+.2),K('z2'));assert([K('l4'),K('l5')].includes(si('trib',0,TS+3)),'ends lying down');assert.strictEqual(si('roll',1,TS+3),8,'sits up for the swirl eyes');
+{const at2=(b,t)=>at(b,t).filter(e=>e[0]==='img'),end=b=>d.tbTE(b)+1,pose=(b,t)=>at2(b,t).filter(e=>e[1].k!=null&&e[2]===-15).map(e=>e[1].k),HDS=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').match(/const HDS=(\[.*?\])\.map/)[1].match(/'[^']+'/g).map(s=>s.slice(1,-1).split(' ')),K=n=>{const i=HDS.findIndex(a=>a.includes(n));assert(i>=0,n);return i*16+HDS[i].indexOf(n);};
+ assert.deepStrictEqual(pose({...mk('ok',1),sit:true},end(mk('ok',1))),[K('k4'),K('k4')],'opens her arms, body and glow');
+ const si=(r,s,t)=>pose({...mk(r,s),sit:true},t)[0],TS=d.tbTE(mk('ok',1))-1.4;assert.strictEqual(si('ok',1,1.6),K('g4'),'holds the shield');assert.strictEqual(si('ok',0,1.25),K('z1'),'struck');assert.strictEqual(si('trib',0,TS+.2),K('z2'));assert([K('l4'),K('l5')].includes(si('trib',0,TS+3)),'ends lying down');assert.strictEqual(si('roll',1,TS+3),K('sit'),'sits up for the swirl eyes');
  assert.deepStrictEqual(pose(mk('ok',1),end(mk('ok',1))),[0,0],'standing body and glow');
- assert.deepStrictEqual(pose(mk('ok',1),1.6),[10],'casts behind the shield');assert.deepStrictEqual(pose(mk('ok',0),1.6),[11],'hurt when hit directly');
+ assert.deepStrictEqual(pose(mk('ok',1),1.6),[K('cast')],'casts behind the shield');assert.deepStrictEqual(pose(mk('ok',0),1.6),[K('hurt')],'hurt when hit directly');
  // 玄命沒有新圖，照舊用原本的站姿與打坐格
  const h0=S.hero;S.hero='xm';const body=b=>at2(b,end(b)).filter(e=>e[4]===69&&e[5]===69),sit=body({...mk('ok',1),sit:true}),st=body(mk('ok',1));
  assert(sit.length===2&&sit.every(e=>e[1]===d.rmImg('px-tz-act')&&e[2]===15),'玄命 sitting');assert(st.length===2&&st.every(e=>e[1]===d.rmImg('px-tz')),'玄命 standing');S.hero=h0;

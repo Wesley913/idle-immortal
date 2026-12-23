@@ -1,8 +1,12 @@
 // 天尊四倍細緻度小人：圖的格數要跟 HD 表一致，玄命照舊用原圖
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),im=i=>fs.readFileSync(path.join(__dirname,'..','img','tz-h'+i+'.webp'));
-const HD=eval('('+h.match(/const HD=(\{[^}]*\})/)[1]+')'),W12=+h.match(/const HD_W=(\d+)/)[1];for(let i=0;i<W12;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;for(let i=0;i<8;i++)HD['b'+i]=40+i;['h0','h1','h2','h4','h6','h7','f2','f4','f5','s1','s2','s3','s4','s5','p6','p7','m7','u1','u2','u4','u5','c1','c2','c3','c5','c6','d0','d1','d2','d3','d4','d5','d6','j2','j3','j4','j5','j6','t1','t2','t3','t4','t5','t6','t7','i4'].concat(h.match(/'t7','i4',\n([^\]]*)\]/)[1].split(',').map(s=>s.trim().slice(1,-1))).forEach((k,i)=>HD[k]=48+i);const v=Object.values(HD);
-assert.strictEqual(Math.ceil(v.length/16),8);for(let i=0;i<8;i++){const b=im(i);assert.strictEqual(b.toString('latin1',12,16),'VP8X');assert.deepStrictEqual([b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1],[1664,1280]);}assert.deepStrictEqual([...v].sort((a,b)=>a-b),v.map((_,i)=>i));
+const HDS=h.match(/const HDS=(\[.*?\])\.map/)[1].match(/'[^']+'/g).map(s=>s.slice(1,-1).split(' ')),HD={};HDS.forEach((a,i)=>a.forEach((k,j)=>{assert(!(k in HD),'twice '+k);HD[k]=i*16+j;}));for(let i=0;i<16;i++)HD['w'+i]=999+i;
+// 一個場景一張：每張圖的大小要跟表上的格數一致（一排 4 格、每格 416×320）
+HDS.forEach((a,i)=>{assert(a.length<=16);const b=im(i);assert.strictEqual(b.toString('latin1',12,16),'VP8X');assert.deepStrictEqual([b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1],[1664,320*Math.ceil(a.length/4)],'tz-h'+i);});assert(!fs.existsSync(path.join(__dirname,'..','img','tz-h'+HDS.length+'.webp')),'no leftover sheet');
+// 程式裡寫到的格名都要在表上
+{const PRE=eval('('+h.match(/const HD_PRE=(\{[^}]*\})/)[1]+')');for(const k of Object.values(PRE).flat())assert(k in HD,'preload '+k);const T=h.match(/function tbPose[\s\S]*?\n(?=\S)/)[0];for(const m of T.matchAll(/'([a-z]\w*)'/g))if(!/^(ok|trib|fail)$/.test(m[1]))assert(m[1] in HD,'trib '+m[1]);
+const sk=h.match(/sitK=\(\)=>[^\[]*\[([^\]]*)\]/)[1]+','+h.match(/const stirK=[^\n]*?\[([^\]]*)\]/)[1];for(const k of sk.split(','))assert(k.slice(1,-1) in HD,k);}
 for(const m of h.matchAll(/hdPut\(\w+,'(\w+)'/g))assert(m[1] in HD,m[1]);
 assert(/hdOn=\(\)=>HERO\(\)==='tz'/.test(h));assert(!/RM\.off\.width=(320|640)|RM\.off,c?x\*2|RM\.off,CX\*2|[^s]o\.setTransform\(2,/.test(h),'every scene uses the 4x canvas');
 // 動作視窗的畫布要跟場景輸出（SILW×SILH）一樣大，不然只看得到左上角
@@ -18,7 +22,7 @@ assert.strictEqual(swing(.81,1)[0],'m5');assert.strictEqual(swing(.6,0)[0],'m3')
 // 走路減格：一圈只用 8 格、間隔平均、一圈時間不變
 {const st=eval('(()=>{'+h.match(/const HD_W=16,WALK_N=8,hdStep=[^\n]*?(?=,stepUp)/)[0]+';return hdStep;})()'),ks=[];for(let i=0;i<920;i+=5){const k=st(i+.5);if(ks[ks.length-1]!==k)ks.push(k);}assert.deepStrictEqual(ks,['w0','w2','w4','w6','w8','w10','w12','w14']);assert.strictEqual(st(920.5),'w0');}
 // 掄鎚：每 0.6 秒的第 0.45 秒換成落下格，角度連續（快揮那 0.1 秒除外）；採藥、釣魚的前傾不跳動
-const cst=eval('(()=>{'+h.match(/const CAST_T=[^;]+;/)[0]+'return castStep;})()');assert.strictEqual(cst(.22),'b5');assert.strictEqual(cst(.6),'b0');for(let q=0;q<.7;q+=.01)assert(cst(q) in HD);
+const cst=eval('(()=>{'+h.match(/const CAST_T=[^;]+;/)[0]+'return castStep;})()');assert.strictEqual(cst(.22),'b5');assert.strictEqual(cst(.6),'b0');for(let q=0;q<.7;q+=.01)assert(cst(q) in HD,'cast '+q);
 const fsw=eval('('+h.match(/function forgeSwing[\s\S]*?\n(?=\/\/ 採藥)/)[0]+')');pr=0;for(let q=0;q<2.4;q+=1/60){const [k,a]=fsw(q);assert(k in HD&&Math.abs(a)<.37);assert(Math.abs(a-pr)<.2,'forge jump at '+q);pr=a;}
 for(let n=0;n<4;n++){assert.strictEqual(fsw(n*.6+.44)[0],'h4');assert.strictEqual(fsw(n*.6+.46)[0],'hammerDn');}
 const [fl,...KS]=eval('(()=>{'+h.match(/const pickK=[\s\S]*?;\n(?=\/\/ 戰鬥)/)[0]+h.match(/const HURT_T=.*;/)[0]+'const theme="gray",rmStill=()=>true;return [fishLean,ctlK,drinkK,joyK,hurtK,pickK];})()');
