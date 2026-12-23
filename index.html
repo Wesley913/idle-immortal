@@ -2126,7 +2126,7 @@ function drawTrib(cv,b,t,still){
     for(const [x,y,r] of AF){for(let i=0;i<10;i++){const g=i*2.4+x,q=r+(i%3?0:1);so.fillStyle=i%2?'#1e1a20':'#2c2630';so.fillRect(Math.round(x+Math.cos(g)*q),Math.round(y+Math.sin(g)*q),1,1);}
       so.fillStyle='#4e4458';so.fillRect(x-2,y-r+2,2,1);so.fillRect(x-r+2,y-1,1,2);so.fillRect(x+1,y+1,1,1);}});
     onFace(.5,18.5,2.5,()=>{so.fillStyle='#fff';so.fillRect(30+hf.f,20+hf.y,3,2);so.fillRect(39+hf.f,20+hf.y,3,2);so.fillStyle='#1e1a20';so.fillRect(31+hf.f,20+hf.y,1,2);so.fillRect(40+hf.f,20+hf.y,1,2);});}// 黑臉只剩一雙眼睛
-  if(swirl)onFace(.5,18.5,2.5,()=>{const sw=seq?[28,47]:hf.sw;so.fillStyle=hf.sk;for(const ex of sw)so.fillRect(ex,17+hf.y,7,7);so.fillStyle='#3a2a48';const rot=still?0:Math.floor(t/.18)%4;
+  if(swirl)onFace(.5,18.5,2.5,()=>{const sw=seq?[30,45]:hf.sw;so.fillStyle=hf.sk;for(const ex of sw)so.fillRect(ex-(seq?1:0),17+hf.y,seq?9:7,7);so.fillStyle='#3a2a48';const rot=still?0:Math.floor(t/.18)%4;
     for(const ex of sw)TB_SW.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='#')return;let X=x,Y=y;for(let q=0;q<rot;q++)[X,Y]=[6-Y,X];so.fillRect(ex+X,17+hf.y+Y,1,1);}));});
   so.restore();
   const tint=k>0&&!done&&!tbSh(b,k)&&tb<.15?'rgba(255,255,255,.8)':dizzy&&!swirl?'rgba(120,120,150,.25)':'';
