@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),b=fs.readFileSync(path.join(__dirname,'..','img','tz-hd.webp'));
 assert.strictEqual(b.toString('latin1',12,16),'VP8X');const W=b.readUIntLE(24,3)+1,H=b.readUIntLE(27,3)+1;
-const HD=eval('('+h.match(/const HD=(\{[^}]*\})/)[1]+')'),W12=+h.match(/const HD_W=(\d+)/)[1];for(let i=0;i<W12;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;for(let i=0;i<8;i++)HD['b'+i]=40+i;['h0','h1','h2','h4','h6','h7','f2','f4','f5','s1','s2','s3','s4','s5'].forEach((k,i)=>HD[k]=48+i);const v=Object.values(HD);
+const HD=eval('('+h.match(/const HD=(\{[^}]*\})/)[1]+')'),W12=+h.match(/const HD_W=(\d+)/)[1];for(let i=0;i<W12;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;for(let i=0;i<8;i++)HD['b'+i]=40+i;['h0','h1','h2','h4','h6','h7','f2','f4','f5','s1','s2','s3','s4','s5','p6','p7','m7','u1','u2','u4','u5','c1','c2','c3','c5','c6','d0','d1','d2','d3','d4','d5','d6','j2','j3','j4','j5','j6','i0','i2'].forEach((k,i)=>HD[k]=48+i);const v=Object.values(HD);
 assert.strictEqual(W,416*11);assert.strictEqual(H,320*Math.ceil(v.length/11));assert.deepStrictEqual([...v].sort((a,b)=>a-b),v.map((_,i)=>i));
 for(const m of h.matchAll(/hdPut\(\w+,'(\w+)'/g))assert(m[1] in HD,m[1]);
 assert(/hdOn=\(\)=>HERO\(\)==='tz'/.test(h));assert(!/RM\.off\.width=(320|640)|RM\.off,c?x\*2|RM\.off,CX\*2|[^s]o\.setTransform\(2,/.test(h),'every scene uses the 4x canvas');
@@ -20,6 +20,7 @@ assert.strictEqual(swing(.81,1)[0],'m5');assert.strictEqual(swing(.6,0)[0],'m3')
 const cst=eval('(()=>{'+h.match(/const CAST_T=[^;]+;/)[0]+'return castStep;})()');assert.strictEqual(cst(.22),'b5');assert.strictEqual(cst(.6),'b0');for(let q=0;q<.7;q+=.01)assert(cst(q) in HD);
 const fsw=eval('('+h.match(/function forgeSwing[\s\S]*?\n(?=\/\/ 採藥)/)[0]+')');pr=0;for(let q=0;q<2.4;q+=1/60){const [k,a]=fsw(q);assert(k in HD&&Math.abs(a)<.37);assert(Math.abs(a-pr)<.2,'forge jump at '+q);pr=a;}
 for(let n=0;n<4;n++){assert.strictEqual(fsw(n*.6+.44)[0],'h4');assert.strictEqual(fsw(n*.6+.46)[0],'hammerDn');}
-const [pl,fl]=eval('(()=>{'+h.match(/const pickLean=[\s\S]*?;\n(?=\/\/ 戰鬥)/)[0]+'return [pickLean,fishLean];})()');pr=0;for(let p=0;p<2;p+=1/60){assert(Math.abs(pl(p)-pr)<.03,'pick jump at '+p);pr=pl(p);}assert.strictEqual(pl(2.2),null);
+const [fl,...KS]=eval('(()=>{'+h.match(/const pickK=[\s\S]*?;\n(?=\/\/ 戰鬥)/)[0]+h.match(/const HURT_T=.*;/)[0]+'const theme="gray",rmStill=()=>true;return [fishLean,ctlK,drinkK,joyK,hurtK,pickK];})()');
+for(const f of KS)for(let q=0;q<2;q+=.01)assert(f(q,.3,1,1.6) in HD,f+q);assert.strictEqual(KS[4](2.2),null);
 pr=0;for(let p=0;p<.65;p+=1/60){const a=fl('cast',p,0,false);assert(Math.abs(a-pr)<.03,'cast jump at '+p);pr=a;}assert.strictEqual(fl('wait',1,0,false),0);
 console.log('tzhd ok');
