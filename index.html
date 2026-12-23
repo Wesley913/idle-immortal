@@ -480,8 +480,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.13';
+const VERSION='0.07.14';
 const PATCH_NOTES=[
+  ['0.07.14','2026-12-23',['洞府各階的擺件重畫：竹子盆栽、小靈泉、紫晶簇、仙鶴、渾天儀、混沌青蓮盆']],
   ['0.07.13','2026-12-23',['九隻血煞首領重畫：被天外古神侵蝕，長出觸手與更多眼睛','動作視窗左上的遊戲名稱放大']],
   ['0.07.12','2026-12-23',['丹藥效果、疲憊、分心等狀態改放在動作視窗右上、突破印章底下，靠右一行一個，點一下照樣看說明']],
   ['0.07.11','2026-12-23',['九隻血煞首領換上高清立繪：暗紅身軀、紫色光暈，也跟著放大']],
@@ -2437,15 +2438,15 @@ const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);ret
 // 洞府外觀跟著擴建換：雲霧山莊（第 4 階）起換成雅緻居所 img/room-dongfu2.webp（木造廳堂、雲海圓窗，0.05.29）；太虛洞天（第 7 階）起換成仙宮 img/room-dongfu3.webp（白玉金邊、星空圓窗、北斗星圖，0.05.30）。各底圖的圓窗、燈籠、香爐位置不同，特效照表對位；cc 是圓窗裡飄過的雲（仙宮是夜裡，雲偏暗藍）；win:null＝高清底圖，不畫像素雲
 const RMBG=[{n:'room-dongfu',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu2',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu3',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]}],
   rmBase=()=>{const d=(typeof S!=='undefined'&&S&&S.dt)||0;return RMBG[d>=6?2:d>=3?1:0];};
-// 擺件（0.05.29）：一張算圖的道具圖集 img/dongfu-props.webp，各階放不同擺件；位置是 [左緣, 落地那一列]。荒山：破碗接漏水＋生鏽空罐；青竹：竹子盆栽；靈泉：再加石砌小靈泉；雲霧山莊換底圖；紫府：紫晶簇；玄天：再加仙鶴。
+// 擺件（0.05.29）：各階放不同擺件；位置是 [左緣, 落地那一列]。荒山：破碗接漏水＋生鏽空罐；青竹：竹子盆栽；靈泉：再加石砌小靈泉；雲霧山莊換底圖；紫府：紫晶簇；玄天：再加仙鶴。
 // 太虛洞天換仙宮底圖；九霄仙宮：渾天儀；混元聖境：再加混沌青蓮盆。演武場：兵器架一直在，劍照演武場等級插上 1～3 把（有等級、四成、八成上限）
-const DFP={bowl:[0,0,19,21],bamboo:[20,0,16,26],spring:[37,0,34,22],crystal:[72,0,15,18],crane:[88,0,21,31],armil:[110,0,18,22],lotus:[129,0,18,24],rack:[148,0,23,27],sword:[172,0,10,21]},DFP_AT={bowl:[233,152],bamboo:[235,152],spring:[93,155],crystal:[235,151],crane:[100,154],armil:[233,151],lotus:[100,154],rack:[192,138]},
+const DFP_AT={bowl:[233,152],bamboo:[235,152],spring:[93,155],crystal:[235,151],crane:[100,154],armil:[233,151],lotus:[100,154],rack:[192,138]},
   DFP_TIER=[['bowl'],['bamboo'],['bamboo','spring'],[],['crystal'],['crystal','crane'],[],['armil'],['armil','lotus']];
-// 兵器架、劍、破碗有四倍細緻的新圖 img/dongfu-hd.webp：[x, y, 寬, 高]（圖上像素，四個等於場景一格）
-const DFH={rack:[0,0,100,108],sword:[104,0,16,88],bowl:[124,0,76,53]};
+// 擺件都在四倍細緻的 img/dongfu-hd.webp：[x, y, 寬, 高]（圖上像素，四個等於場景一格）
+const DFH={rack:[0,0,100,108],sword:[104,0,16,88],bowl:[124,0,76,53],bamboo:[0,112,76,124],spring:[84,112,144,92],crystal:[236,112,64,88],crane:[308,112,100,136],armil:[416,112,72,112],lotus:[496,112,84,108]};
 const dfProps=()=>DFP_TIER[Math.min(8,S.dt||0)],dfSwords=()=>{const d=S.up&&S.up.dojo||0,m=upMax();return d<=0?0:d>=m*.8?3:d>=m*.4?2:1;};
-function drawDfProps(o){const im=rmImg('dongfu-props'),hd=rmImg('dongfu-hd');if(!im.naturalWidth||!hd.naturalWidth)return;
-  const put=(n,x,b)=>{if(DFH[n]){const [sx,sy,w,h]=DFH[n];o.drawImage(hd,sx,sy,w,h,x,b-h/4,w/4,h/4);return;}const [sx,sy,w,h]=DFP[n];o.drawImage(im,sx,sy,w,h,x,b-h,w,h);};
+function drawDfProps(o){const hd=rmImg('dongfu-hd');if(!hd.naturalWidth)return;
+  const put=(n,x,b)=>{const [sx,sy,w,h]=DFH[n];o.drawImage(hd,sx,sy,w,h,x,b-h/4,w/4,h/4);};
   const [rx,rb]=DFP_AT.rack;put('rack',rx,rb);for(let i=0;i<dfSwords();i++)put('sword',rx+6.25+i*4.5,rb-5);
   for(const n of dfProps().slice().sort((a,b)=>DFP_AT[a][1]-DFP_AT[b][1]))put(n,DFP_AT[n][0],DFP_AT[n][1]);}
 // 柔和光暈：放射漸層壓成橢圓，放大後自然變成一圈圈像素色階
@@ -4890,7 +4891,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get qiFxX(){return qiFxX},lkAt,lkMax,lkNow,heroImg,resetToGate,breakthrough,crash,vetSave,render,actNeed,farmBase,fmtGrow,CRIT,qiCrit,PILL_USE,pillUse,biteP,WJ,WJZ,WJ_M,zoneAt,zLoss,rtSt,rtScore,rtEnd,hallList,hallAdd,mnList,rcGet,defense,setH,rmBase,dfProps,dfSwords,DFP,DFP_AT,bakPush,bakList,save,VERSION,HEROES,HERO,HOF,rmImg,normalize,gHeroSet,hlFloat,get hlFx(){return hlFx},set hlFx(v){hlFx=v},get hlFxC(){return hlFxC},set hlFxT(v){hlFxT=v},tbDim,actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,dmgFx,cbHtml,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,set dmgSeen(v){dmgSeen=v},get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
+if(window.__TEST){window.__dbg={get qiFxX(){return qiFxX},lkAt,lkMax,lkNow,heroImg,resetToGate,breakthrough,crash,vetSave,render,actNeed,farmBase,fmtGrow,CRIT,qiCrit,PILL_USE,pillUse,biteP,WJ,WJZ,WJ_M,zoneAt,zLoss,rtSt,rtScore,rtEnd,hallList,hallAdd,mnList,rcGet,defense,setH,rmBase,dfProps,dfSwords,DFH,DFP_AT,bakPush,bakList,save,VERSION,HEROES,HERO,HOF,rmImg,normalize,gHeroSet,hlFloat,get hlFx(){return hlFx},set hlFx(v){hlFx=v},get hlFxC(){return hlFxC},set hlFxT(v){hlFxT=v},tbDim,actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,dmgFx,cbHtml,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,set dmgSeen(v){dmgSeen=v},get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
 if(window.__TEST)Object.defineProperties(window.__dbg,Object.getOwnPropertyDescriptors({hunPick,hunGo,hunSkip,hunNext,hunWhy,hunOff,hunNorm,hunAuto,checkUnlocks,renderRun,renderMenu,set mnOpen(v){mnOpen=v},get stopWhy(){return stopWhy},HUN_N}));
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
