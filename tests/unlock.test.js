@@ -28,9 +28,9 @@ S.layer=6;d.advance(500);assert(S.ul.vit&&!S.ul.home,'vit at 六層');go({a:'clo
  clk({target:{closest:()=>({dataset:{tab:'meditate'},classList:{contains:()=>true}})}});assert(els.mnL.innerHTML.includes('煉體</span><i class="ndot"')&&!els.mnL.innerHTML.includes('修煉</span><i class="ndot"'),'dot on 煉體 only');
  go({a:'sub',sk:'meditate',g:'煉體'});go({tab:'meditate'});assert(!dot('meditate')&&dot('gather')&&!S.ng['meditate.煉體'],'seen');go({a:'sub',sk:'meditate',g:'修煉'});}
 S.layer=9;d.advance(500);assert(S.ul.home,'home at 九層');go({a:'closeModal'});
-// 金丹三層 → 靈田 (home shows farm only then)
+// 金丹三層 → 三魂輪轉、九層 → 靈田 (home shows farm only then)
 go({tab:'home'});assert(!els.panel.innerHTML.includes('靈田'));
-S.realm=2;S.layer=1;d.advance(500);assert(!S.ul.farm,'no farm at 金丹一層');S.layer=3;d.advance(500);assert(S.ul.farm,'farm at 金丹三層');go({a:'closeModal'});go({tab:'home'});assert(els.panel.innerHTML.includes('靈田'));
+S.realm=2;S.layer=1;d.advance(500);assert(!S.ul.farm,'no farm at 金丹一層');S.layer=3;d.advance(500);assert(S.ul.hun&&!S.ul.farm,'hun, not farm, at 金丹三層');go({a:'closeModal'});S.layer=9;d.advance(500);assert(S.ul.farm,'farm at 金丹九層');go({a:'closeModal'});go({tab:'home'});assert(els.panel.innerHTML.includes('靈田'));
 // old saves that had 歷練 keep 煉體
 {const o=d.normalize({ul:{combat:true},realm:1,layer:1});assert(o.ul.vit===true,'migrate vit');}
 // stays open even if the condition is lost

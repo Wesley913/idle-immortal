@@ -14,10 +14,10 @@ const MD='meditate.0',HB='gather.0',PL='craft.0',key=()=>S.act?(S.act.t==='comba
 const run=(ms,f)=>{const seen=new Set();for(let t=0;t<ms;t+=5000){d.advance(5000);now+=5000;seen.add(key());if(f)f();}return seen;};
 const logHas=s=>S.log.some(l=>l.m.includes(s));
 
-// 金丹期九層才開放：之前面板沒有勾選鈕，點行動也不會啟動
+// 金丹期三層才開放：之前面板沒有勾選鈕，點行動也不會啟動
 S.rc=[MD];d.mnOpen='rc';d.renderMenu();assert(!/hunPick/.test(els.mnL.innerHTML),'locked: no tick buttons');
 S.hun.ks=[MD];d.start('meditate',0);assert(S.hun.on===0,'locked: no auto start');d.stop();S.hun.ks=[];
-S.realm=2;S.layer=9;d.checkUnlocks(true);assert(S.ul.hun&&S.log.some(l=>l.m==='【新功能】開放：三魂輪轉'),'opens at 金丹期九層 with a diary line');
+S.realm=2;S.layer=3;d.checkUnlocks(true);assert(S.ul.hun&&S.log.some(l=>l.m==='【新功能】開放：三魂輪轉'),'opens at 金丹期三層 with a diary line');
 S.realm=0;S.layer=1;
 // 開局：靈氣 0，採集、煉製都進不去，從修煉開始
 S.rc=[PL,HB,MD];
