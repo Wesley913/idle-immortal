@@ -468,8 +468,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.06.92';
+const VERSION='0.06.93';
 const PATCH_NOTES=[
+  ['0.06.93','2026-12-23',['動作視窗繪圖加快，較慢的手機會更順']],
   ['0.06.92','2026-12-23',['採藥、釣魚、煉丹、打鐵也換上刺繡服裝，天尊各動作穿同一套了']],
   ['0.06.91','2026-12-23',['天尊站立、走路、挖礦換上完整的刺繡服裝，跟歷練時穿同一套','天尊表示：出門挖礦也要穿得體面']],
   ['0.06.90','2026-12-23',['修正天劫畫面破碎、有雜點','升層與突破成功的金光變淡，看得到天尊的臉和衣服','天劫未過改成全身燻黑冒煙，不再是對不準的黑臉和爆炸頭']],
@@ -2340,7 +2341,8 @@ const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mi
 const HEROES={tz:{n:'天尊',l:'仙氣飄飄，看起來什麼都懂。'},xm:{n:'玄命',l:'眉頭深鎖，看起來什麼都不服。'}},HKEYS=['tz','xm'],HERO=()=>S&&S.hero==='xm'?'xm':'tz',heroName=()=>HEROES[HERO()].n;
 // 臉上的特效（天劫黑臉、爆炸頭、圈圈眼、鼻涕泡、喝水的嘴、廚師帽）以天尊格子座標寫成；玄命的臉偏右 1 格、低 2 格，頭頂中心偏左 1 格
 // 場景畫布 1280×720：座標照舊寫 320×180，每格放大四倍，天尊才放得下四倍細緻度
-function rmOff2(){RM.off.width=1280;RM.off.height=720;const o=RM.off.getContext('2d');o.setTransform(4,0,0,4,0,0);o.imageSmoothingEnabled=false;}
+// 場景座標仍寫 320×180，但畫布只留看得到的 y 58～154（384 點高），搬到畫面上才省力
+function rmOff2(){RM.off.width=1280;RM.off.height=384;const o=RM.off.getContext('2d');o.setTransform(4,0,0,4,0,-232);o.imageSmoothingEnabled=false;}
 // 天尊四倍細緻度（img/tz-hd.webp，42 格排成 11 欄，每格 416×320＝場景 104×80；WebP 最寬 16383，不能排一列）。hdPut 以站姿 69×69 格子的左上角為原點；玄命還沒有新圖，照舊
 const HD={stand:0,shut:1,walk:2,mine:3,pick:4,fish:5,stir:6,hammer:7,sit:8,seal:9,cast:10,hurt:11,walk2:12,mineDn:13,hammerDn:14,pull:15,bath:16},hdOn=()=>HERO()==='tz'&&!!rmImg('tz-hd').naturalWidth;
 function hdPut(g,k){g.drawImage(rmImg('tz-hd'),...hdAt(k),-15,-11,104,80);}
@@ -2476,7 +2478,7 @@ function drawHerbField(c){
   HF.F=HF.F.filter(f=>{const q=t-f.t0;if(q>.6||q<0)return false;o.globalAlpha=1-q/.6;px(f.x+f.vx*q,f.y+f.vy*q+20*q*q,'#8fc86e');o.globalAlpha=1;return true;});
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
   const x=c.getContext('2d'),cx=Math.max(0,Math.min(192,Math.round(HF.tx+34-64)));RM.cx=cx;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 挖礦：礦洞（img/mine-cave.webp，320×180，AI 繪圖像素化：兩側岩壁、木樑掛兩盞燈籠，中間洞口看得到外面的山水，右邊木橇上兩個裝滿靈石的竹簍，地上鋪木板路、沒有鐵軌）。六條礦脈長在兩側岩壁上分靈石（藍）、金礦（金）、赤銅（紅）；天尊走到長滿的礦脈旁用指力點三下，每下礦石一閃、碎石噴出、礦脈抖一下，第三下礦晶蹦出飛進袖子，礦脈留下空洞、約 16 秒長回來。油燈會閃、偶爾落塵。灰階與減少動態時站定不動
@@ -2507,7 +2509,7 @@ function drawMineCave(c){
         if(MC.hits===3){e.g=.05;for(let i=0;i<4;i++)MC.M.push({x:e.x,y:e.y,t0:t+.15+i*.1,k:e.k});}}
       if(p>3.4||p<0){MC.ph='walk';MC.tgt=-1;e.sh=0;}}
     if(Math.random()<dt*.8){const r=Math.random();MC.D.push({x:r<.5?5+r*180:205+(r-.5)*220,y:62,v:6+Math.random()*6,t0:t});}}// 落塵只從兩側岩頂掉，中間是洞口
-  o.globalCompositeOperation='source-over';o.globalAlpha=1;o.setTransform(4,0,0,4,0,-MC_DY*4);o.drawImage(bg,0,0);
+  o.globalCompositeOperation='source-over';o.globalAlpha=1;o.setTransform(4,0,0,4,0,-MC_DY*4-232);o.drawImage(bg,0,0);
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 賽博：更暗的礦洞
   for(const [x,y] of [[84,62],[244,70]])rmGlow(o,x,y,30,30,'255,200,110',calm?.3:.26+.06*Math.sin(t*9+x)+(Math.random()<.05?.05:0));// 油燈光暈
   for(const e of O){mcOre(px,o,e,t,calm);if(e.g>=1&&(theme==='cyber'||e.k===0))rmGlow(o,e.x,e.y+2,theme==='cyber'?12:8,theme==='cyber'?12:8,MC_PAL[e.k][3],theme==='cyber'?.35:.18);}
@@ -2519,9 +2521,9 @@ function drawMineCave(c){
   MC.M=MC.M.filter(m=>{const q=(t-m.t0)/.8;if(q<0)return true;if(q>1)return false;const ex=MC.tx+(MC.face<0?37:32),x=m.x+(ex-m.x)*q,y=m.y+(122+MY-m.y)*q-Math.sin(q*Math.PI)*12;
     o.globalAlpha=q>.85?(1-q)/.15:1;const P=MC_PAL[m.k];px(x,y,P[1],3,3);px(x,y,P[0],2,2);px(x,y,P[2]);o.globalAlpha=1;return true;});// 礦晶飛進袖子
   MC.D=MC.D.filter(p=>{const q=t-p.t0;if(q>6||q<0)return false;o.globalAlpha=.35;px(p.x+Math.sin(q*2+p.x)*2,p.y+p.v*q,'#b9b2c6');o.globalAlpha=1;return true;});// 落塵
-  o.setTransform(4,0,0,4,0,0);if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
+  o.setTransform(4,0,0,4,0,-232);if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
   const x=c.getContext('2d'),cx=Math.max(0,Math.min(192,Math.round(MC.tx+34-64)));RM.cx=cx;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 釣魚：湖的剖面（img/lake-side.webp，320×180，AI 繪圖像素化：雲霧山水、湖面、睡蓮、右邊香蒲，水面在 y128，湖底在 y166）。上半看得到小船和天尊，下半看得到水裡。船和浮標都切在同一條水面線上，不上下晃；
@@ -2573,7 +2575,7 @@ function drawLakeBoat(c){
     bubble=(ch,k)=>{const x=tx+40,y=SY+10,w=ch==='…'?13:7;px(x,y,'#fffdf6',w,8);px(x+1,y-1,'#fffdf6',w-2,1);px(x+1,y+8,'#fffdf6',w-2,1);px(x+2,y+9,'#fffdf6',2,1);px(x+1,y+10,'#fffdf6',1,1);
       (ch==='…'?['.','.','.'].slice(0,k):[ch]).forEach((g,i)=>FB_GLY[g].forEach((row,j)=>{for(let q=0;q<3;q++)if(row[q]==='#')px(x+2+i*3+q,y+2+j-(ch==='…'?0:1),ch==='!'?'#d8404a':'#2a2630');}));},
     splash=(x,n,s)=>{FB.R.push({x,t0:t});for(let i=0;i<n;i++)FB.S.push({x,vx:(R()-.5)*s,vy:-10-R()*s*.6,t0:t});};
-  o.setTransform(4,0,0,4,0,FB_DY*4);o.globalCompositeOperation='source-over';o.globalAlpha=1;o.drawImage(bg,0,0);
+  o.setTransform(4,0,0,4,0,FB_DY*4-232);o.globalCompositeOperation='source-over';o.globalAlpha=1;o.drawImage(bg,0,0);
   if(theme==='cyber'){o.globalCompositeOperation='multiply';o.fillStyle='#6f78c4';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 賽博：夜裡的湖
   for(const b of FB.bed)pix(b.x,BED+2,...FB_OBJ[b.o]);// 湖底的垃圾
   for(const f of FB.amb)fish(f.x,f.y+Math.round(Math.sin(t*3+f.x)*.6),f.k,f.v,1,.45);// 水裡游來游去的小魚
@@ -2619,10 +2621,10 @@ function drawLakeBoat(c){
   if(ph==='sigh')bubble('…',Math.min(3,1+Math.floor(p/.35)));
   if(ph==='rest'&&big&&p<.6)bubble('!',1);
   FB.S=FB.S.filter(s=>{const q=t-s.t0;if(q>.6)return false;const y=WL+s.vy*q+70*q*q;if(y<=WL)px(s.x+s.vx*q,y,'#ffffff');return true;});// 水花
-  o.setTransform(4,0,0,4,0,0);
+  o.setTransform(4,0,0,4,0,-232);
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
   const x=c.getContext('2d'),cx=Math.max(0,Math.min(192,Math.round(FB.tx+34-64)));RM.cx=cx;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 戰鬥與探索：九區各自的像素背景（img/px-zone.webp，AI 繪圖再像素化，每區一列：左遠景、右近景是同一張圖的地面那幾排，各 320×180，左右邊緣交融成可以無縫接著捲）與妖獸黑影（下面的 FOEG 依固定種子現畫，每區四種小怪、一隻首領）。
@@ -2802,7 +2804,7 @@ function drawBattle(c){
     if(F.bite){const q=t-F.bite.t0;mOff=q<.25?3*q/.25:q<.4?3-16*(q-.25)/.15:q<.75?-13+13*(q-.4)/.35:0;
       if(q>=.4&&!F.bite.hit){F.bite.hit=1;F.hurt=t;F.N.push({s:ftNum(F.bite.v),x:TX+14,y:GY-58,t0:t,c:'#ff6a6a',sc:1});}if(q>.75||F.ph==='win')F.bite=null;}}
   // 背景：遠景慢、近景快，接兩張捲
-  o.setTransform(4,0,0,4,0,0);o.globalAlpha=1;o.globalCompositeOperation='source-over';
+  o.setTransform(4,0,0,4,0,-232);o.globalAlpha=1;o.globalCompositeOperation='source-over';
   const sk=!calm&&t-F.shake<.18?Math.round(Math.sin(t*90)):0;o.save();o.translate(sk,0);
   const fx=-Math.floor((F.scroll*.35)%320),nx=-Math.floor(F.scroll%320),zy=z*180;
   for(const d of [0,320]){o.drawImage(bg,0,zy,320,180,fx+d,0,320,180);}for(const d of [0,320])o.drawImage(bg,320,zy,320,180,nx+d,0,320,180);
@@ -2859,7 +2861,7 @@ function drawBattle(c){
   o.restore();
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
   const x=c.getContext('2d'),cx=Math.max(0,Math.min(192,Math.round(F.cx)));RM.cx=cx;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 煉器：煉器房（img/forge-room.webp，320×180，AI 繪圖像素化：磚牆木柱、左邊劍架盾牌和礦錠箱、中間木墩上的鐵砧、石砌爐和煙囪、右邊淬火槽和掛軸；0.06.57 換成中式：土石圓頂鍛爐加陶土煙道、木風箱，木墩上的平頂鐵砧（鐵砧面 y131），爐口中心 (200,124) 不變）。天尊站在鐵砧左邊不走動，鏡頭固定。一輪 9.6 秒：礦錠從袖子飛進爐口、爐火轉旺、燒紅的料飄上鐵砧，
@@ -2931,7 +2933,7 @@ function drawForge(c){
   if(ph==='pocket'&&p>8.15){const q=(p-8.15)/.25;o.globalAlpha=Math.max(0,1-q);for(let i=0;i<5;i++){const a=i*1.256+t*4;px(SX+Math.cos(a)*(3+q*4),SY+Math.sin(a)*(3+q*4),F.top?'#ffe08a':'#ffffff');}o.globalAlpha=1;}// 收進袖裡
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
   const x=c.getContext('2d');RM.cx=CX;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 烹飪：洞府的灶房（img/cook-room.webp，320×180，AI 繪圖像素化：木板牆、醬菜罐架、掛辣椒蒜頭、大水缸、小木桌、紅磚灶和煙囪、柴堆；桌面 y129、灶台 y114、灶口火底 y139 跟舊圖一樣）。天尊戴白色高筒廚師帽站在砧板桌旁，不走動，鏡頭固定。一輪 7.2 秒照配方（一條魚、兩株靈草）：
@@ -3022,7 +3024,7 @@ function drawCook(c){
   if(!still&&t-F.flash<.06){rmGlow(o,AX,AY-2,6,3,'255,255,255',.6);}
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
   const x=c.getContext('2d');RM.cx=CX;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 煉體的像素場景（背景是 AI 繪圖像素化：青磚牆、紅燈籠、屏風、藥櫃、盆栽與香爐）：浴房裡天尊像泡溫泉一樣泡在木桶藥浴裡（頭頂摺好的白毛巾、頭髮綁馬尾，水面上只露出肩膀）。一輪六秒：懸空的藥葫蘆一歪倒出三顆丹藥，撲通掉進桶裡濺水花；
@@ -3075,7 +3077,7 @@ function drawBody(c){
   F.U=F.U.filter(u=>{const a=t-u.t0;if(a>.9||a<0)return a<0;o.globalAlpha=a<.6?1:(.9-a)/.3;plus(TX+46,Math.round(76-a*12),'#ffb050');o.globalAlpha=1;return true;});// 體魄 +1
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
   const x=c.getContext('2d');RM.cx=CX;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 養殖：花園裡的蟲箱（背景是 AI 繪圖像素化：雲霧山水、竹籬笆、花叢與石燈籠）。照料、箱蓋浮起、收成（蜜滴／繭跳／毒液滴）劃弧落進天尊和蟲箱中間的容器、蓋上 +1、容器收進袖子；九種靈蟲各有顏色和產物
@@ -3141,7 +3143,7 @@ function drawBrood(c){
   if(ph==='pocket'&&p>5.05&&!still){const q=(p-5.05)/.15;o.globalAlpha=Math.max(0,1-q);for(let i=0;i<5;i++){const g=i*1.256+t*4;px(SX+Math.cos(g)*(3+q*4),SY+Math.sin(g)*(3+q*4),'#ffffff');}o.globalAlpha=1;}// 收進袖子一閃
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
   const x=c.getContext('2d');RM.cx=CX;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 孵化：洞府裡天尊閉眼打坐守著草窩裡的靈蛋。靈氣光點從右邊和上方的空中聚到蛋上（不經過天尊身上）；蛋會晃，進度過半出現裂縫，快孵出時透光、跳一下；三種蛋各有小動靜
@@ -3196,7 +3198,7 @@ function drawHatch(c){
     note(n.x+g*n.v*.9+Math.sin(g*4+n.w)*2,n.y-g*(n.egg?6:17)-g*g*2,n.k,n.c,al);return true;});
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
   const x=c.getContext('2d');RM.cx=CX;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 治療：洞府裡天尊坐著療傷，頭頂小血條跟著真的生命走，旁邊茶几一杯熱水，每輪最後端起來喝一口（多喝熱水）。
@@ -3249,7 +3251,7 @@ function drawHeal(c){
   {const x=TX+18,y=75;px(x-1,y-1,'#1d1a22',30,5);px(x,y,'#5a2028',28,3);px(x,y,'#d84a4a',Math.round(28*F.hv),3);px(x,y,'#ff9a8a',Math.round(28*F.hv),1);}
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
   const x=c.getContext('2d');RM.cx=CX;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 陣圖：洞府裡天尊對著一張懸空的陣紙。材料落進小几上的硯台碾成墨，懸空大毛筆沾墨，在陣紙上畫井字格、自己跟自己下一盤（X、O 輪流，每盤隨機），
@@ -3315,7 +3317,7 @@ function drawFormation(c){
   F.U=F.U.filter(u=>{const g=t-u.t0;if(g>.9||g<0)return g<0;o.globalAlpha=g<.6?1:(.9-g)/.3;plus(PX,Math.round(PY-26-g*12),'#ffb050');o.globalAlpha=1;return true;});
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
   const x=c.getContext('2d');RM.cx=CX;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 咖啡：天尊右手邊小几上一台手搖磨豆機、一座手沖架和白瓷杯，細嘴手沖壺懸在半空。一輪 3 秒＝煮一杯：兩顆豆子掉進磨豆機、把手轉兩圈、粉飛進濾杯，
@@ -3376,7 +3378,7 @@ function drawCoffee(c){
   F.U=F.U.filter(u=>{const g=t-u.t0;if(g>.9||g<0)return g<0;o.globalAlpha=g<.6?1:(.9-g)/.3;plus(DX-14,Math.round(TY-24-g*12),sp?'#ffe070':'#ffb050');o.globalAlpha=1;return true;});
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}
   const x=c.getContext('2d');RM.cx=CX;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,CX*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 主角動作（img/px-tz-act.webp、px-xm-act.webp，四格 104×69：0 打坐、1 揮劍、2 施法、3 受傷；頭中心 x=52，比站姿的格子往左多 15 格）
@@ -3441,7 +3443,7 @@ function drawRoom(c,k){
   if(m==='nap'&&!moving)drawNap(o,t,Math.round(tx),81,calm,nod);// 灰階、減少動態：泡泡停在一格
   if(!live){o.globalCompositeOperation='saturation';o.fillStyle='#808080';o.fillRect(0,0,320,180);o.globalCompositeOperation='source-over';}// 灰階轉黑白
   const x=c.getContext('2d'),cx=Math.max(0,Math.min(192,Math.round(tx+34-64)));RM.cx=cx;
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx*4,232,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,cx*4,0,512,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
 // 換修行方式時的轉場：每次隨機挑一種復古轉場（馬賽克溶解、百葉窗、圓圈收合、老電視關機），共 1 秒，前半收掉舊畫面、後半打開新畫面。都對齊洞府的像素格（128×96 的一格 = 畫布 3 點）。灰階與減少動態時不做
