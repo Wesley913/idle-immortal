@@ -18,6 +18,6 @@ assert(old({realm:0,lk:0,look:2}).look===null&&old({realm:0,lk:2,look:2}).look==
 // 轉世：回到幼年，樣貌仍可選
 S().realm=8;S().look=0;d.resetToGate();assert(S().realm===0&&d.lkNow()===0&&d.lkMax()===2,'rebirth keeps unlocks');
 go({a:'look',i:'2'});assert.strictEqual(d.heroImg(),'tz-adult','adult after rebirth');
-S().hero='xm';assert.strictEqual(d.heroImg(),'xm','xuanming unchanged');
-for(const f of ['tz-child','tz-teen','tz-adult','tz-looks','tz-child-eyes','tz-teen-eyes','tz-adult-eyes'])assert(fs.existsSync(require('path').join(__dirname,'..','img',f+'.webp')),f);
+S().hero='xm';assert.strictEqual(d.heroImg(),'xm-adult','xuanming follows the same looks');h=page();assert(h.includes('img/xm-adult.webp')&&h.includes('class="looks xm"')&&h.includes('玄命立繪'),'xm look card');
+for(const f of ['tz-child','tz-teen','tz-adult','tz-looks','tz-child-eyes','tz-teen-eyes','tz-adult-eyes','xm-child','xm-teen','xm-adult','xm-looks'])assert(fs.existsSync(require('path').join(__dirname,'..','img',f+'.webp')),f);
 console.log('portrait ok');

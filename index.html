@@ -303,7 +303,7 @@ html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
 .portrait{position:relative;height:360px;border-radius:12px;margin:0 0 12px;overflow:hidden}.portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
 .portrait.full{height:400px;background:linear-gradient(color-mix(in srgb,var(--act) 14%,var(--card)),color-mix(in srgb,var(--act) 34%,var(--card)))}.portrait.full img{object-fit:contain;object-position:50% 50%}
 .looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.looks button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px solid transparent;border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px}.looks button[aria-pressed=true]{border-color:var(--act)}
-.looks i{width:72px;height:96px;background:url(img/tz-looks.webp) 0 0/300% 100% no-repeat}.looks .lk{color:var(--ink2)}.looks .lk i{filter:brightness(0);opacity:.4}html[data-theme=gray] .looks button:not(.lk) i{filter:grayscale(1) contrast(1.1)}html[data-theme=cyber] .looks .lk i{filter:brightness(0) invert(1);opacity:.3}
+.looks i{width:72px;height:96px;background:url(img/tz-looks.webp) 0 0/300% 100% no-repeat}.looks.xm i{background-image:url(img/xm-looks.webp)}.looks .lk{color:var(--ink2)}.looks .lk i{filter:brightness(0);opacity:.4}html[data-theme=gray] .looks button:not(.lk) i{filter:grayscale(1) contrast(1.1)}html[data-theme=cyber] .looks .lk i{filter:brightness(0) invert(1);opacity:.3}
 .portrait.on{background:linear-gradient(color-mix(in srgb,var(--act) 14%,var(--card)),color-mix(in srgb,var(--act) 34%,var(--card)))}.portrait.on img{opacity:0}.tz{position:absolute;inset:0;cursor:pointer}.tz canvas{position:absolute;inset:0;width:100%;height:100%}
 .head h2 .ic{width:28px;height:28px;color:var(--accent)}
 
@@ -482,8 +482,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.40';
+const VERSION='0.07.41';
 const PATCH_NOTES=[
+  ['0.07.41','2026-12-24',['玄命換上全新立繪，分幼年、少年、成年三種樣貌，化神期、大乘期各解鎖一種，可在角色頁切換']],
   ['0.07.40','2026-12-24',['天尊到大乘期（或在角色頁選成年樣貌）後，場景裡的小人換成成年版，全部動作都有']],
   ['0.07.39','2026-12-24',['天尊到化神期（或在角色頁選少年樣貌）後，場景裡的小人也會換成少年版，走路、採集、煉製、打鬥、渡劫全部動作都有','成年版的動作還在準備，大乘期先用少年版']],
   ['0.07.38','2026-12-24',['打鐵舉鎚補上中間動作，不再一下跳到頭後']],
@@ -2415,7 +2416,7 @@ const ROOMK={meditate:'cult',alch:'alch',idle:'roam',wander:'nap',herb:'herb',mi
 // 主角（0.05.11 起可選，只換外觀）：各場景寫的都是 px-tz／px-tz-bath，載圖時照 S.hero 換成 px-xm／px-xm-bath
 // 天尊三階段立繪（0.06.95）：化神期起少年、大乘期起成年。S.look＝玩家選的樣貌（null＝照境界），S.lk＝前世解鎖到第幾種；重新開始時先寄在 LKKEY，轉世後仍可選
 const LOOKS=[['child','幼年',0],['teen','少年',4,'化神期解鎖'],['adult','成年',7,'大乘期解鎖']],LKKEY='ii_looks',lkAt=r=>r>=LOOKS[2][2]?2:r>=LOOKS[1][2]?1:0,lkMax=()=>Math.max(S.lk||0,lkAt(S.realm)),lkNow=()=>S.look!=null?S.look:lkAt(S.realm),
-  heroImg=()=>HERO()==='xm'?'xm':'tz-'+LOOKS[lkNow()][0],lkLoad=()=>{try{return Math.min(2,Math.max(0,Math.floor(+localStorage.getItem(LKKEY))||0));}catch(e){return 0;}};
+  heroImg=()=>HERO()+'-'+LOOKS[lkNow()][0],lkLoad=()=>{try{return Math.min(2,Math.max(0,Math.floor(+localStorage.getItem(LKKEY))||0));}catch(e){return 0;}};
 const HEROES={tz:{n:'天尊',l:'仙氣飄飄，看起來什麼都懂。'},xm:{n:'玄命',l:'眉頭深鎖，看起來什麼都不服。'}},HKEYS=['tz','xm'],HERO=()=>S&&S.hero==='xm'?'xm':'tz',heroName=()=>HEROES[HERO()].n;
 // 臉上的特效（天劫黑臉、爆炸頭、圈圈眼、鼻涕泡、喝水的嘴、廚師帽）以天尊格子座標寫成；玄命的臉偏右 1 格、低 2 格，頭頂中心偏左 1 格
 // 場景畫布 1280×720：座標照舊寫 320×180，每格放大四倍，天尊才放得下四倍細緻度
@@ -3599,10 +3600,13 @@ function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene
   const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';ptDraw(x,c,p,rm);
 }
 /* ---------- 角色頁的動態立繪：一張透明圖用 WebGL 網格變形讓它動；不支援時留著靜態圖。0.06.98 天尊三階段也接回來：各自的脖子、胸口、腳踝與閉眼圖位置在 TZL ---------- */
-// 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素。玄命（hero=1）用固定座標；天尊三張構圖不同，用 L＝[身體中線 x, 脖子 y, 胸口 y, 腳踝 y] 算：離中線越遠的頭髮、袖子、衣襬越會飄，臉、腿、腳不動
+// 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素。天尊三張構圖不同，用 L＝[身體中線 x, 脖子 y, 胸口 y, 腳踝 y] 算：離中線越遠的頭髮、袖子、衣襬越會飄，臉、腿、腳不動
 // TZL 後四個數是閉眼圖貼的位置 x、y、寬、高（tianzun-q/eyes/eyes.py 印出來的）
 const TZL={'tz-child':[470,285,400,1000,371,176,203,88],'tz-teen':[462,235,350,990,389,132,156,87],'tz-adult':[488,205,300,1000,422,90,130,83]};
-const TZ_VS=`attribute vec2 p;uniform vec2 view;uniform float cy,t,wind,lift,yaw,pitch,nod,hero;uniform vec4 L;varying vec2 uv;
+// 玄命三張（0.07.41）：XMB 是會飄的四塊 [x, y, 半徑]＝髮帶、左襬、右襬、腰間流蘇；劍、手臂、靴子不在範圍內，才不會跟著彎。還沒有閉眼圖，不眨眼
+Object.assign(TZL,{'xm-child':[455,318,400,1000,0,0,1,1],'xm-teen':[479,253,350,1000,0,0,1,1],'xm-adult':[463,247,350,1000,0,0,1,1]});
+const XMB={'xm-child':[225,290,75,130,850,100,630,920,85,435,680,45],'xm-teen':[175,500,95,135,850,95,630,900,85,435,625,45],'xm-adult':[250,260,75,90,775,70,607,965,75,440,600,45]};
+const TZ_VS=`attribute vec2 p;uniform vec2 view;uniform float cy,t,wind,lift,yaw,pitch,nod,hero;uniform vec4 L;uniform vec3 B[4];varying vec2 uv;
 float ss(float a,float b,float x){return smoothstep(a,b,x);}
 float blob(vec2 c,float r){vec2 d=(p-c)/r;return exp(-dot(d,d));}
 void main(){uv=p/vec2(864.,1152.);vec2 q=p,d=vec2(0.);
@@ -3615,24 +3619,11 @@ void main(){uv=p/vec2(864.,1152.);vec2 q=p,d=vec2(0.);
   d+=m*vec2(sin(w)*9.+s*wind*24.,sin(w*.9+.7)*5.-wind*28.);
   d.x+=ss(560.,940.,p.y)*ss(60.,220.,r)*an*(sin(t*1.3-p.x*.009)*5.+s*wind*10.);
  }else{
- d.y-=br*2.6*(1.-ss(430.,900.,p.y));
- d.x+=(p.x-450.)*.006*br*blob(vec2(450.,500.),130.);
- float hw=1.-ss(340.,520.,p.y);float a=(sin(t*.8)*.010+yaw*.022+nod*.02)*hw;vec2 r=p-vec2(430.,400.);
- d+=vec2(-r.y*a,r.x*a);
- float f=blob(vec2(435.,310.),105.);d+=vec2(yaw*6.,pitch*4.+nod*5.)*f;
- float hl=ss(320.,80.,p.x)*ss(330.,600.,p.y)*(1.-ss(715.,800.,p.y));
- float hr=ss(570.,750.,p.x)*ss(330.,600.,p.y)*(1.-ss(705.,790.,p.y));
- float w1=sin(t*1.5-p.y*.008),w2=sin(t*1.35-p.y*.008+1.1);
- d+=hl*vec2(w1*9.-wind*28.,w2*6.-wind*36.);
- d+=hr*vec2(w2*9.+wind*28.,w1*6.-wind*36.);
- float sl=ss(360.,190.,p.x)*ss(600.,800.,p.y)*(1.-ss(830.,930.,p.y));
- d+=sl*vec2(sin(t*1.4-.6)*5.-wind*10.,cos(t*1.4)*3.-wind*8.);
- float sk=ss(760.,1010.,p.y)*ss(60.,250.,abs(p.x-455.));
- if(hero>.5)sk*=1.-ss(930.,990.,p.y)*ss(200.,160.,abs(p.x-455.));
- d+=sk*vec2(sin(t*1.3-p.x*.009)*8.+sign(p.x-455.)*wind*16.,cos(t*1.3-p.x*.009)*4.-wind*14.);
- d.x+=sin(t*2.1)*5.*blob(vec2(440.,755.),48.)+sin(t*1.9+1.)*5.*blob(vec2(290.,895.),48.)
-     +sin(t*2.+2.)*5.*blob(vec2(640.,935.),52.)+sin(t*2.3+.5)*4.*blob(vec2(580.,350.),34.)
-     +sin(t*2.2+1.5)*4.*blob(vec2(252.,350.),34.)+sin(t*1.6)*8.*blob(vec2(175.,400.),55.);
+ d.y-=br*2.4*(1.-ss(L.z+60.,880.,p.y));
+ float a=(sin(t*.8)*.006+yaw*.014+nod*.02)*(1.-ss(L.y-20.,L.y+90.,p.y));vec2 n=p-L.xy;d+=vec2(-n.y*a,n.x*a);
+ d+=vec2(yaw*4.,pitch*3.+nod*3.)*blob(vec2(L.x,L.y-110.),70.);
+ float s=p.x<L.x-60.?-1.:1.;
+ for(int i=0;i<4;i++){float k=blob(B[i].xy,B[i].z),w=t*(1.3+float(i)*.2)-p.y*.008+float(i);d+=k*vec2(sin(w)*8.+s*wind*18.,cos(w)*3.-wind*14.);}
  }
  q+=d;q.y-=lift;
  gl_Position=vec4((q-vec2(432.,cy))*view*vec2(1.,-1.),0.,1.);}`,TZ_FS=`precision mediump float;varying vec2 uv;uniform sampler2D a,b;uniform vec4 E;uniform float lid,glow;
@@ -3644,18 +3635,18 @@ function tzMake(){
   const box=document.createElement('div'),cv=document.createElement('canvas'),fx=document.createElement('canvas');
   const gl=cv.getContext&&cv.getContext('webgl',{antialias:true});if(!gl)return {box:null};
   box.className='tz';box.append(cv,fx);
-  const o={hero:heroImg(),box,cv,fx,gl,c2:fx.getContext('2d'),U:{},on:false,T:0,cast:9,bl:2.2,tx:0,ty:0,look:9,last:0,m:[],cy:HERO()==='xm'?600:566,vh:HERO()==='xm'?1110:1180,s:{wind:0,lift:0,yaw:0,pitch:0,lid:0,glow:0,nod:0}};
-  const im=(o.hero==='xm'?['xm']:[o.hero,o.hero+'-eyes']).map(n=>{const i=new Image();i.src='img/'+n+'.webp';return i;});
+  const o={hero:heroImg(),box,cv,fx,gl,c2:fx.getContext('2d'),U:{},on:false,T:0,cast:9,bl:2.2,tx:0,ty:0,look:9,last:0,m:[],cy:HERO()==='xm'?588:566,vh:1180,s:{wind:0,lift:0,yaw:0,pitch:0,lid:0,glow:0,nod:0}};
+  const im=(XMB[o.hero]?[o.hero]:[o.hero,o.hero+'-eyes']).map(n=>{const i=new Image();i.src='img/'+n+'.webp';return i;});
   Promise.all(im.map(i=>i.decode())).then(()=>{
     const g=gl.createProgram();[[gl.VERTEX_SHADER,TZ_VS],[gl.FRAGMENT_SHADER,TZ_FS]].forEach(([t,c])=>{const s=gl.createShader(t);gl.shaderSource(s,c);gl.compileShader(s);gl.attachShader(g,s);});
     gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(g));gl.useProgram(g);
-    for(const n of ['view','cy','t','a','b','hero','L','E',...Object.keys(o.s)])o.U[n]=gl.getUniformLocation(g,n);
+    for(const n of ['view','cy','t','a','b','hero','L','E','B',...Object.keys(o.s)])o.U[n]=gl.getUniformLocation(g,n);
     const v=[];for(let j=0;j<96;j++)for(let i=0;i<72;i++){const x=i*12,y=j*12;v.push(x,y,x+12,y,x,y+12,x+12,y,x+12,y+12,x,y+12);}o.n=v.length/2;
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
     const l=gl.getAttribLocation(g,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     im.forEach((i,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);
       for(const w of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);for(const w of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,w,gl.LINEAR);});
-    gl.uniform1i(o.U.a,0);gl.uniform1i(o.U.b,1);gl.uniform1f(o.U.hero,o.hero==='xm'?1:0);{const l=TZL[o.hero]||[0,0,0,0,0,0,1,1];gl.uniform4f(o.U.L,...l.slice(0,4));gl.uniform4f(o.U.E,...l.slice(4));gl.uniform1f(o.U.cy,o.cy);}gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.on=true;tzMount();
+    gl.uniform1i(o.U.a,0);gl.uniform1i(o.U.b,1);gl.uniform1f(o.U.hero,XMB[o.hero]?1:0);if(XMB[o.hero])gl.uniform3fv(o.U.B,XMB[o.hero]);{const l=TZL[o.hero];gl.uniform4f(o.U.L,...l.slice(0,4));gl.uniform4f(o.U.E,...l.slice(4));gl.uniform1f(o.U.cy,o.cy);}gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.on=true;tzMount();
   }).catch(()=>{o.box=null;});
   cv.addEventListener('webglcontextlost',()=>{box.remove();delete TZC[o.hero];if(tz===o)tz=null;dirty=true;});
   box.addEventListener('pointerup',()=>{o.cast=0;});
@@ -3664,14 +3655,14 @@ function tzMake(){
 }
 function tzMount(){const p=$('tz');if(!p||!p.append)return;const k=heroImg();
   if(!tz||tz.hero!==k){if(tz&&tz.box)tz.box.remove();p.classList.remove('on');tz=TZC[k]||(TZC[k]=tzMake());}
-  const im=p.querySelector('img'),s='img/'+(k==='xm'?'portrait-xm':k)+'.webp';if(im&&im.getAttribute('src')!==s)im.src=s;// 重繪時不動 #tz 裡面，換樣貌要自己換備用圖
+  const im=p.querySelector('img'),s='img/'+k+'.webp';if(im&&im.getAttribute('src')!==s)im.src=s;// 重繪時不動 #tz 裡面，換樣貌要自己換備用圖
   if(tz.box&&tz.on){p.append(tz.box);p.classList.add('on');}}
 const tzStill=()=>theme==='gray'||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tzSim(o,dt){const s=o.s,rest=!!S.act&&(S.act.sk==='meditate'||S.act.sk==='wander'),cast=o.cast<3.2,r=rest&&!cast;o.T+=dt;o.cast+=dt;o.look+=dt;
   const go=(k,v,q)=>{s[k]+=(v-s[k])*(1-Math.exp(-dt*q));},look=o.look<4&&!r;
   go('wind',cast?1+.18*Math.sin(o.T*7):0,cast?3:1.8);go('lift',cast?34:r?12+5*Math.sin(o.T*1.1):0,2.2);go('glow',cast?1:r?.3:0,3);
   go('yaw',look?o.tx:0,5);go('pitch',look?o.ty:0,5);go('nod',r?1:0,2);
-  if(o.T>o.bl+.16)o.bl=o.T+2.4+Math.random()*3;go('lid',r||o.cast<.9||o.T>=o.bl?1:0,32);if(o.hero==='xm'){s.lid=0;s.glow=0;}
+  if(o.T>o.bl+.16)o.bl=o.T+2.4+Math.random()*3;go('lid',r||o.cast<.9||o.T>=o.bl?1:0,32);if(XMB[o.hero]){s.lid=0;s.glow=0;}
   if(Math.random()<dt*(cast?34:r?5:0))o.m.push({x:72+Math.random()*720,y:1120-Math.random()*300,v:90+Math.random()*(cast?260:40),r:2+Math.random()*4,l:0,e:1.6+Math.random()*1.6});
   o.m=o.m.filter(m=>{m.l+=dt;m.y-=m.v*dt;return m.l<m.e;});}
 function tzDraw(n){const o=tz;if(!o||!o.on||!o.box||!o.box.isConnected)return;const r=o.box.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!r.width)return;
@@ -4028,14 +4019,14 @@ function attrHex(){const pt=(k,q)=>{const a=(k*60-90)*Math.PI/180;return (160+q*
     +[72,48,24].map(q=>'<polygon points="'+poly(()=>q)+'" fill="none" stroke="var(--ink2)" stroke-opacity="'+(q===72?0.6:0.2)+'" stroke-width="'+(q===72?2.5:1)+'"/>').join('')
     +'<polygon points="'+poly(k=>5+67*Math.min(1.25,attr(ATTR[k][0])/atAt(k,TOP,10)))+'" fill="var(--act)" fill-opacity=".7" stroke="var(--act)" stroke-width="2.5" stroke-linejoin="round"/>'
     +ATTR.map(([k,n],i)=>{const [x,y]=pt(i,i%3?120:100).split(',');return '<text x="'+x+'" y="'+(+y+5)+'" text-anchor="middle" font-size="13" style="fill:var('+(foc.includes(k)?'--accent);font-weight:700':'--ink)')+'">'+n+'</text>';}).join('')+'</svg>';}
-// 天尊立繪與樣貌切換；沒有閉眼圖，網格變形的座標也只對得上舊圖，所以先用靜態
+// 立繪與樣貌切換，天尊、玄命共用
 function lookCard(){const now=lkNow(),mx=lkMax();
-  return '<div id="tz" class="portrait full"><img src="img/'+heroImg()+'.webp" alt="天尊立繪・'+LOOKS[now][1]+'"></div><div class="looks" role="group" aria-label="樣貌">'
+  return '<div id="tz" class="portrait full"><img src="img/'+heroImg()+'.webp" alt="'+heroName()+'立繪・'+LOOKS[now][1]+'"></div><div class="looks '+HERO()+'" role="group" aria-label="樣貌">'
     +LOOKS.map((l,i)=>'<button data-a="look" data-i="'+i+'" aria-pressed="'+(i===now)+'"'+(i>mx?' class="lk" disabled':'')+'><i style="background-position:'+i*50+'% 0"></i><span>'+(i>mx?l[3]:l[1])+'</span></button>').join('')+'</div>';}
 function charPanel(){
   const hp=Math.max(0,S.hp),mh=maxHp(),w=S.eq.w?ITEMS[S.eq.w]:null,ar=S.eq.a?ITEMS[S.eq.a]:null,tr=S.eq.t?ITEMS[S.eq.t]:null;
   const row=(k,v,sub)=>'<div class="row"><p>'+k+'</p><p class="num" style="color:var(--ink)">'+v+'</p></div>'+(sub?'<p style="font-size:12.5px">'+sub+'</p>':'');
-  let h='<div class="head"><h2>'+icf('char')+'角色</h2><span class="realm">'+realmName()+'</span></div>'+(HERO()==='xm'?'<div id="tz" class="portrait"><img src="img/portrait-xm.webp" alt="角色立繪" loading="lazy"></div>':lookCard())+'<div class="grid">';
+  let h='<div class="head"><h2>'+icf('char')+'角色</h2><span class="realm">'+realmName()+'</span></div>'+lookCard()+'<div class="grid">';
   const pct=v=>(v*100).toFixed(1)+'%';
   h+='<div class="card wide"><h3><span>基本屬性</span><span class="tag num">境界倍率 ×'+fmt1(realmM())+'</span></h3>'
     +attrHex()+'<p style="font-size:12.5px;text-align:center;margin-bottom:10px">外框是此界之巔，越練越滿。</p>'
