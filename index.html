@@ -478,8 +478,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.08';
+const VERSION='0.07.09';
 const PATCH_NOTES=[
+  ['0.07.09','2026-12-23',['歷練的首領放大，更有壓迫感']],
   ['0.07.08','2026-12-23',['歷練九區的背景全部換成高清，赤炎洞到天外戰場都重畫了','白額虎王、炎蜥王、冰蛟龍、魔帥、鬼王、雷鵬王、天魔尊都換上高清立繪']],
   ['0.07.07','2026-12-23',['歷練的幽暗山谷、妖獸森林換成高清背景，幽暗山谷的首領山魈王也重畫了']],
   ['0.07.06','2026-12-23',['洞府三階（太虛洞天起）換成高清白玉仙宮','灶房的鐵鍋、菜刀、廚師帽、碗盤，浴室的木桶、藥葫蘆、小黃鴨、毛巾都重畫了']],
@@ -2817,7 +2818,7 @@ function ftFoe(z,m){if(!m)return FT.sp&&FT.sp.z===z?FT.sp:FOEG(z,0);const e=m.e=
 function drawBattle(c){
   const bg=rmImg('px-zone'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth)return false;
   const live=theme!=='gray',calm=!live||rmStill(),now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000);RM.t=now;
-  const A=S.act,z=Math.max(0,Math.min(8,(A&&A.z)|0)),cm=S.cm,F=FT,TX=40,GY=149,MXT=TX+58,CXF=TX+2,R=Math.random;// 0.06.41 妖獸放大後站近一點、鏡頭右移 2，整隻放得進畫面
+  const A=S.act,z=Math.max(0,Math.min(8,(A&&A.z)|0)),cm=S.cm,F=FT,TX=40,GY=149,MXT=TX+58,CXF=TX+10,R=Math.random;// 0.06.41 妖獸放大後站近一點；0.07.09 首領再放大，鏡頭右移 10，整隻放得進畫面
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);};
   const hpf=()=>{const f=foe();return cm&&f?Math.max(0,Math.min(1,cm.hp/f.hp)):0;},go=ph=>{F.ph=ph;F.t0=t;},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
@@ -2871,7 +2872,7 @@ function drawBattle(c){
       else if(FT_BL[z])rmGlow(o,mx+fw/2,my+fh*.55,fw*.8,fh*.7,FT_BL[z],.22);// 暗的區域：妖獸身後一點微光，免得融進背景
       if(sp.hd){const b=calm?0:.6*Math.sin(t*2.2);o.drawImage(fl?sp.hd:fi,mx,my-b,fw,fh+b);}// 高清首領：腳不動、身體微微起伏
       else o.drawImage(fl?ftTint('f'+z+'_'+sp.k+'_'+sp.fr.indexOf(fi),fi,0,fw,fh,'#ffffff',.85):fi,mx,my);// 被砍中閃白
-      const w=24,hx=mx+Math.round(fw/2)-w/2,hy=my-6;px(hx-1,hy-1,F.e==='mob'?'#1d1a22':'#c89a2a',w+2,4);px(hx,hy,'#4a2a2a',w,2);px(hx,hy,F.hp>.3?'#d8404a':'#ff7a3a',Math.max(0,Math.round(w*F.hp)),2);}
+      const w=24,hy=my-6,hm=mx+Math.round(fw/2)-w/2,hx=hy<77?Math.min(hm,Math.round(F.cx)+58):hm;px(hx-1,hy-1,F.e==='mob'?'#1d1a22':'#c89a2a',w+2,4);px(hx,hy,'#4a2a2a',w,2);px(hx,hy,F.hp>.3?'#d8404a':'#ff7a3a',Math.max(0,Math.round(w*F.hp)),2);}// 高的首領血條會碰到右上的突破鈕，往左讓開
     if(fl){o.globalAlpha=.5;rmGlow(o,mx+fw/2,my+fh/2,14,14,'255,255,255',.9);o.globalAlpha=1;}}
   // 飛劍：平常懸在天尊前面，出手一次就飛去砍一下再飛回來
   const sword=(x,y,a,al)=>{const cs=Math.cos(a),sn=Math.sin(a);o.globalAlpha=al;for(let i=0;i<13;i++){const X=x+cs*(i-4),Y=y+sn*(i-4);px(X,Y,i<3?'#e3b64b':i===3?'#b88a2a':i>11?'#ffffff':'#dfe8ee');if(i>3&&i<12)px(X-sn,Y+cs,'#9fb0bc');}

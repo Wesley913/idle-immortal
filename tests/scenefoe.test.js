@@ -43,7 +43,7 @@ assert.deepStrictEqual([d.FT_SZ.mob,d.FT_SZ.boss,d.FT_SZ.rare],[64,72,72]);asser
   for(const k in d.FT_PC)delete d.FT_PC[k];log.length=0;wide=true;const m=d.ftPic(2,'mob',true);wide=false;assert.strictEqual(log.length,1,'mob 64 fits, no redraw');assert.strictEqual(m.w,64+4);
   for(const k in d.FT_PC)delete d.FT_PC[k];}
 // 站位與鏡頭：最寬的首領也整隻在畫面裡（畫面 128 寬），傷害數字不飄出畫面頂端（58）
-assert(/MXT=TX\+58,CXF=TX\+2/.test(h)&&40+58+72<=40+2+128,'widest foe fits in the view');
+assert(/MXT=TX\+58,CXF=TX\+10/.test(h)&&40+58+76<=40+10+128,'widest foe fits in the view');
 assert((h.match(/y:Math\.max\(70,GY-fh-/g)||[]).length===2,'hit numbers start inside the view');
 console.log('scenefoe ok');
 for(const n of [...Object.values(d.FT_HD),...[0,1,2,3,4,5,6,7,8].flatMap(z=>['zone'+z,'zone'+z+'-near']),'boat','dongfu-hd'])assert(fs.existsSync(path.join(__dirname,'..','img',n+'.webp')),n);
