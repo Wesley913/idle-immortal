@@ -480,8 +480,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.34';
+const VERSION='0.07.35';
 const PATCH_NOTES=[
+  ['0.07.35','2026-12-24',['修正突破大境界時天尊動作錯亂：圖載好才開演，天雷再多也演得完，成功的動作不再漏掉']],
   ['0.07.34','2026-12-24',['九區首領會動了：蓄力、撲咬、收招、受傷、倒下，外觀也換成同一套新圖']],
   ['0.07.33','2026-12-24',['打鐵、採藥、攪湯、施法、受擊、喝茶、天劫都改成挖礦那種節奏：蓄力停久、出力要快、打中停一下','省記憶體：天尊動作圖改成一個場景一小張，減掉重複的格子']],
   ['0.07.32','2026-12-24',['天尊走路改成 8 格試試看，快慢不變','挖礦更有力道：敲到停一下、舉高蓄力、快速揮下']],
@@ -2024,7 +2025,7 @@ function cuRoll(){const els=[...document.querySelectorAll('#modal [data-cu]')],t
 // replay: one strike every 600 ms, then the result; gray theme / reduced motion / tests jump to the end
 const tbDim=on=>{const p=$('photo');if(p&&p.classList)p.classList.toggle('tbdim',!!on);};// 天劫期間動作框變暗，關掉結果視窗才亮回來
 // 突破提示框按下：確認框列成功率、天劫預估與消耗，取消或突破
-function brkAsk(){const EN=LANG==='en',ch=Math.max(0,breakChance()),t=S.realm>=1?tribPreview():null;
+function brkAsk(){tbReady();const EN=LANG==='en',ch=Math.max(0,breakChance()),t=S.realm>=1?tribPreview():null;
   const li=[[EN?'Success':'成功率',ch+'%'+(pillOn()?(EN?' (pill +20%)':'（含'+ITEMS[bpItem(S.realm)].n+' +20%）'):'')]];
   if(t)li.push([EN?'Thunder Trial':'天劫',EN?t.n+' bolts, HP loss ~'+fmt(t.hp)+' / now '+fmt(Math.floor(S.hp))+', '+(S.hp>t.hp?'should survive':'may not survive'):t.n+' 道天雷，預計損失生命約 '+fmt(t.hp)+'，目前 '+fmt(Math.floor(S.hp))+'，'+(S.hp>t.hp?'預計扛得過':'<span class="short">可能扛不過</span>')]);
   li.push([EN?'Cost':'消耗',EN?'Qi '+fmt(breakCost())+' and ascension resources, win or lose':'靈氣 '+fmt(breakCost())+' 與突破資源，不論成敗']);
@@ -2060,10 +2061,11 @@ function showBreak(){
     if(k<b.strikes.length)bkTimer=setTimeout(()=>frame(k+1),k?1300:1200);else bkTimer=setTimeout(end,1400);};
   showBreak.end=end;
   if(still||!n&&!calm){end();return;}
-  if(calm){bkPlaying=true;drawToasts();$('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>衝擊瓶頸⋯⋯</h3>'+cvh+'<div class="push"><button class="btn" data-a="bkSkip">略過</button></div></div>';
-    TB.b=b;TB.t0=performance.now();TB.FX=[];TB.BL=[];TB.last=-1;if(!TB.raf)TB.raf=requestAnimationFrame(tbLoop);bkTimer=setTimeout(end,tbTE(b)*1000+1200);return;}
+  const calmGo=()=>{$('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>衝擊瓶頸⋯⋯</h3>'+cvh+'<div class="push"><button class="btn" data-a="bkSkip">略過</button></div></div>';
+    TB.b=b;TB.t0=performance.now();TB.FX=[];TB.BL=[];TB.last=-1;if(!TB.raf)TB.raf=requestAnimationFrame(tbLoop);bkTimer=setTimeout(end,tbTE(b)*1000+1200);};
   // hold page redraws until the result shows, so the header does not give the outcome away
-  bkPlaying=true;drawToasts();frame(0);
+  bkPlaying=true;drawToasts();$('modal').innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>'+(calm?'衝擊瓶頸⋯⋯':'天劫降臨')+'</h3>'+(calm?'':'<p>天雷將至⋯⋯</p>')+'</div>';
+  let w=0;const go=()=>tbReady()||++w>80?(calm?calmGo():frame(0)):bkTimer=setTimeout(go,100);go();// 動作圖載好才開演，最多等 8 秒
 }
 // 天劫演出：天劫視窗上方畫天尊在山頂打坐（img/trib-bg.webp、img/tz-h*.webp；玄命用 px-xm），鏡頭 160×120 格，畫布一格四點。雷雲（img/trib-cloud.webp，上排左半、下排右半）從兩側聚攏，一道道天雷劈下；
 // 有靈氣時一圈淡藍光罩先擋（雷打在光罩上），靈氣用完那一雷光罩碎掉、雷直接劈在身上。結局：成功＝雲散、天上一道金光、金身描邊；
@@ -2079,15 +2081,16 @@ function tbPose(b,t,k,tb){const n=b.strikes.length,TE=tbTE(b),q=t-TE,sh=tbSh(b,M
   if(q>=0)return b.res==='ok'?tbSeq(q,[['k1',.2],['k3',.45],['k4',.4],['k6',.55],['k7',9]]):n&&b.strikes.every(s=>s.sh)?'sit':'z4';
   if(!n)return tbSeq(t,[['sit',.6],['k1',.7],['k3',9]]);
   if(!sh)return k?tbSeq(tb,z):'t7';
-  if(k&&tb<.6)return tb<.35?'g7':'g4';
-  return t<.7?'t7':tbSeq(t-.7,[['g1',.2],['g3',.2],[Math.floor(t/.45)%2?'g4':'g7',99]]);}
+  if(k)return tb<.35?'g7':'g4';
+  return t<.7?'t7':tbSeq(t-.7,[['g1',.2],['g3',.2],['g4',99]]);}
 const tbTS=k=>1.2+(k-1)*1.3,tbTE=b=>b.strikes.length?tbTS(b.strikes.length)+1.4:1.8,tbSh=(b,k)=>(b.strikes[k-1]||{}).sh;
 function tbBolt(x0,y0,x1,y1){const pts=[[x0,y0]];let x=x0;for(let y=y0+4;y<y1;y+=4){x+=Math.round((Math.random()-.5)*7);x=Math.round(x+(x1-x)*(y-y0)/(y1-y0)*.5);pts.push([x,y]);}pts.push([x1,y1]);
   const br=[],i=1+Math.floor(Math.random()*(pts.length-3)),dir=Math.random()<.5?-1:1;let bx=pts[i][0],by=pts[i][1];for(let k=0;k<4;k++){bx+=dir*(2+Math.round(Math.random()*2));by+=3;br.push([bx,by]);}
   return {pts,br,from:pts[i]};}
+const tbReady=()=>!hdOn()||['sit','g1','k1'].map(k=>hdIm(k).naturalWidth).every(w=>w);
 function drawTrib(cv,b,t,still){
   if(!cv||!cv.getContext)return false;const [bg,cd,fm,im]=['trib-bg','trib-cloud','trib-fall','px-tz'].map(rmImg);if([bg,cd,fm,im].some(x=>!x.naturalWidth)||b.sit&&!tzAct())return false;
-  if(hdOn()&&t<1&&['sit','g1','k1','cast'].map(k=>hdIm(k).naturalWidth).some(w=>!w))return false;// 天劫的動作圖先載好再開演
+  if(!tbReady()&&t<1)return false;// 演出中每格都碰一下這幾張圖，天雷多、演超過 15 秒也不會被 hdSweep 放掉
   if(!TB.off){TB.off=document.createElement('canvas');TB.off.width=1280;TB.off.height=720;TB.spr=document.createElement('canvas');TB.spr.width=416;TB.spr.height=320;}
   const o=TB.off.getContext('2d'),so=TB.spr.getContext('2d'),G=TB_G,HX=TB_HX,SC=TB_SC,RX=TB_RX,RY=TB_RY,n=b.strikes.length,TE=tbTE(b),res=b.res,act=b.sit&&tzAct(),pim=act||im,sy=act?10:0,hd=hdOn();o.setTransform(4,0,0,4,0,0);so.setTransform(4,0,0,4,0,0);o.imageSmoothingEnabled=so.imageSmoothingEnabled=false;// 打坐的頭比站姿低 10 格
   const px=(X,Y,c,w=1,h=1)=>{o.fillStyle=c;o.fillRect(Math.round(X),Math.round(Y),w,h);},cl=q=>Math.max(0,Math.min(1,q));
@@ -2122,7 +2125,7 @@ function drawTrib(cv,b,t,still){
   // 天尊：先畫進 104×80 小畫布（左右各多留給袖子、上面多留 11 格給爆炸頭），才能整個染色、整個轉倒
   const burnt=res==='trib'&&(done||k===n&&tb>=.12),fall=burnt?cl((t-tbTS(n)-.9)/.45):0,dizzy=res==='roll'&&done,swirl=dizzy&&n>0&&b.strikes.every(s=>s.sh);
   // 新圖的姿勢：光罩撐著＝施法、雷直接劈在身上＝受傷；圈圈眼要對準臉，用站姿
-  const seq=hd&&act&&tbPose(b,t,k,tb),pose=seq||(act?'sit':swirl?'stand':burnt||dizzy||k>0&&!done&&!tbSh(b,k)?'hurt':!done&&shOn&&t>.8?'cast':'stand'),body=old=>{if(!(hd&&hdPut(so,pose)))so.drawImage(pim,old,0,69,69,0,0,69,69);};
+  const seq=hd&&act&&tbPose(b,t,k,tb),pose=seq||(act?'sit':swirl?'stand':burnt||dizzy||k>0&&!done&&!tbSh(b,k)?'hurt':!done&&shOn&&t>.8?'cast':'stand'),body=old=>{if(hd&&hdPut(so,pose))TB.ok=pose;else if(!(hd&&TB.ok&&hdPut(so,TB.ok)))so.drawImage(pim,old,0,69,69,0,0,69,69);};
   // 黑臉、爆炸頭、圈圈眼的座標照舊圖的大頭寫；新圖頭小，縮小後移到新的臉上（量自 tz-hd 的站姿與打坐格）
   const onFace=(q,x,y,f)=>{so.save();if(hd){if(act){so.translate(37,18.25);so.scale(1.12,1.12);so.translate(-37,-19);}so.translate(x+(act?.5:0),y+(act?1.5:q<.6?2:0));so.scale(q,q);}f();so.restore();};
   so.clearRect(0,0,104,80);so.globalCompositeOperation='source-over';so.save();so.translate(15,11);const hf=HOF(),AF=TB_AF.map(([x,y,r])=>[x+hf.h,y,r]);body(act?ACT_OX:fall>0||dizzy&&!swirl?69:0);so.translate(0,sy);
@@ -2419,7 +2422,7 @@ const HD_PRE={herb:['pick'],mine:['m0'],fish:['fish'],fight:['b0'],forge:['hamme
 const hdOn=()=>HERO()==='tz'&&(HR.on||(HR.on=!!rmImg('tz-h0').naturalWidth)),// 載到過一次就算有新圖；大圖之後會釋放
   hdW=k=>/^w\d/.test(k)?.75:1,hdN=k=>hdW(k)<1?'tz-w':'tz-h'+(HD[k]>>4),// 走路用 75% 的小圖 img/tz-w.webp（原尺寸在 demo-out/muse-20/full/）
   hdCv=k=>{const c=document.createElement('canvas');c.width=416*hdW(k);c.height=320*hdW(k);return c;},
-  hdIm=k=>{const n=hdN(k);HR.t[n]=Date.now();return rmImg(n);},hdK=k=>hdIm(k).naturalWidth?k:/^y/.test(k)?'bath':/^[gzlk]\d/.test(k)?'sit':'stand',// 那張圖還沒載到就先用相近的姿勢
+  hdIm=k=>{const n=hdN(k);HR.t[n]=Date.now();return rmImg(n);},hdK=k=>hdIm(k).naturalWidth?k:/^y/.test(k)?'bath':/^[tgzlk]\d/.test(k)?'sit':'stand',// 那張圖還沒載到就先用相近的姿勢
   hdSeen=g=>{try{const q=g.canvas&&g.canvas.width===312?.75:1;return g.getImageData(204*q,60*q,8*q,200*q).data.some((v,i)=>i%4===3&&v>0);}catch(e){return true;}};// 記憶體吃緊時瀏覽器會漏畫，畫布是空的
 // 存好的小畫布之後也可能被系統清空，每次拿出來都要再看一眼，空了就丟掉重抄
 const litGet=n=>{const c=LITC.c[n];delete LITC.c[n];return c&&hdSeen(c.getContext('2d'))?LITC.c[n]=c:null;},
