@@ -480,8 +480,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.24';
+const VERSION='0.07.25';
 const PATCH_NOTES=[
+  ['0.07.25','2026-12-23',['天尊走路重畫，跟站姿和其他動作同一套畫風']],
   ['0.07.24','2026-12-23',['天尊站姿、打坐、孵蛋唱歌重畫：會眨眼，打坐時頭髮與衣袖隨靈氣飄起']],
   ['0.07.23','2026-12-23',['修正孵蛋唱歌時音符偶爾變成一塊方塊']],
   ['0.07.22','2026-12-23',['天尊採藥、挖礦、被打的動作重畫，都是連續動作','煉器、陣圖、咖啡、養殖、下廚時會隔空御物、把成品收進袖子，煉器成功會開心；療傷時自己捧杯子喝']],
@@ -2395,7 +2396,7 @@ const HD={stand:0,shut:1,p1:2,p2:3,pick:4,fish:5,stir:6,hammer:7,sit:8,p3:9,cast
 function hdPut(g,k){g.drawImage(rmImg('tz-hd'),...hdAt(k),-15,-11,104,80);}
 const hdAt=k=>[HD[k]%11*416,Math.floor(HD[k]/11)*320,416,320];
 // 走路（0.06.78）：tz-hd 第 17–32 格是 16 格左右腳交替的循環，斜前方、逐格重畫（tianzun-q/walk34/）。v 是每秒走幾格，一輪走約 24 格路，步頻跟著速度走才不會打滑；太慢或太快就夾住
-const HD_W=16,hdStep=(now,v=30)=>'w'+Math.floor(now/(Math.max(560,Math.min(1140,24000/v))/HD_W))%HD_W,stepUp=now=>hdOn()?0:Math.floor(now/180)%2;
+const HD_W=16,hdStep=(now,v=30)=>'w'+Math.floor(now/(Math.max(560,Math.min(1140,27600/v))/HD_W))%HD_W,stepUp=now=>hdOn()?0:Math.floor(now/180)%2;
 for(let i=0;i<HD_W;i++)HD['w'+i]=17+i;for(let i=0;i<7;i++)HD['m'+i]=33+i;for(let i=0;i<8;i++)HD['b'+i]=40+i;['h0','h1','h2','h4','h6','h7','f2','f4','f5','s1','s2','s3','s4','s5',
   'p6','p7','m7','u1','u2','u4','u5','c1','c2','c3','c5','c6','d0','d1','d2','d3','d4','d5','d6','j2','j3','j4','j5','j6','t1','t2','t3','t4','t5','t6','t7','i4'].forEach((k,i)=>HD[k]=48+i);// p＝採藥、m＝挖礦、u＝被打、c＝隔空御物、d＝喝茶、j＝開心、t＝打坐時頭髮衣袖飄起（sit＝t0）、i4＝閉眼唱歌（demo-out/muse-15/；pick＝p0、cast＝c4、hurt＝u3）。 h＝打鐵、f＝釣魚、s＝攪湯的連續圖（demo-out/muse-14/；h3＝hammer、h5＝hammerDn、f0＝fish、f6＝pull、s0＝stir）。 b0–b7：打怪的 8 格連續圖（待機、推掌、收回；demo-out/muse-13/）
 function hdTint(k,col,a){const n='hd'+k;if(FT.tc[n])return FT.tc[n];const c=document.createElement('canvas');c.width=416;c.height=320;const g=c.getContext('2d');g.drawImage(rmImg('tz-hd'),...hdAt(k),0,0,416,320);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,416,320);return FT.tc[n]=c;}
