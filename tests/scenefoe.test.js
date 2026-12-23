@@ -12,16 +12,17 @@ const ctx=c=>new Proxy({c},{get:(t,k)=>{
   return k in t?t[k]:()=>{};},set:(t,k,v)=>{t[k]=v;return true}});
 const made=[],cv=()=>{const c={width:0,height:0,style:{}};c.getContext=()=>ctx(c);made.push(c);return c;};
 const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false})};global.matchMedia=window.matchMedia;
-global.Image=function(){Object.defineProperty(this,'naturalWidth',{get:()=>loaded||!String(this.src).includes('codex')?320:0});this.naturalHeight=180;};
+global.Image=function(){Object.defineProperty(this,'naturalWidth',{get:()=>loaded?320:0});this.naturalHeight=180;};
 global.document={documentElement:{dataset:{}},createElement:cv,getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};
 eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={drawBattle,FT,FT_PC,FOEG,ftFoe,ftPic,cxN,FOE_CX,FT_HD,FT_SZ,FT_MW,'));
 const d=window.__dbg,S=d.S;S.cl={i:{},m:{},p:{}};
 // 每區、每種都用圖鑑那一格，大小不超過場景能放的寬度
-for(let z=0;z<9;z++)for(const e of ['mob','boss','rare']){log.length=0;const p=d.ftFoe(z,{e});if(e!=='rare'){assert(p.hd&&!p.got&&!log.length,'首領與小怪用高清立繪，沒收集到仍是黑影');S.cl.m[z+e]=1;assert(d.ftFoe(z,{e}).got&&d.ftFoe(z,{e})!==p,'收集後換彩色');delete S.cl.m[z+e];continue;}const n=d.cxN(d.FOE_CX[e]+z);
+for(let z=0;z<9;z++)for(const e of ['mob','boss','rare']){log.length=0;let p=d.ftFoe(z,{e});assert(p.hd&&!p.got&&!log.length,'全部妖獸用高清立繪，沒收集到仍是黑影');S.cl.m[z+e]=1;assert(d.ftFoe(z,{e}).got&&d.ftFoe(z,{e})!==p,'收集後換彩色');delete S.cl.m[z+e];
+  p=d.ftPic(z,e,false);const n=d.cxN(d.FOE_CX[e]+z);
   assert.deepStrictEqual(log[0],[64*(n%9),64*Math.floor(n/9),64,64],z+e+' uses its codex cell');assert.strictEqual(p.pic,n);
   assert(p.fr.length===2&&p.w<=72&&p.h<=84,z+e+' size '+p.w+'x'+p.h);assert.strictEqual(p.got,false,'not collected yet = shadow');}
-assert.notStrictEqual(d.ftFoe(2,{e:'boss'}).pic,d.ftFoe(2,{e:'rare'}).pic,'rare is not the boss picture any more');
+assert.notStrictEqual(d.ftFoe(2,{e:'boss'}),d.ftFoe(2,{e:'rare'}),'rare is not the boss picture any more');
 assert.strictEqual(d.ftFoe(4,{e:'mob'}),d.ftFoe(4,{e:'mob'}),'cached');
 // 黑影：只剩墨黑與邊光兩種顏色，半透明邊切成全有或全無
 const put=f=>{for(const k in d.FT_PC)delete d.FT_PC[k];made.length=0;const p=f();return [p,made.find(c=>c.put).put];},[sh,shp]=put(()=>d.ftPic(6,'mob',false)),[col,cop]=put(()=>d.ftPic(6,'mob',true));assert(sh!==col&&col.got);
@@ -31,7 +32,7 @@ assert.deepStrictEqual([...cols(cop)],['200,120,40'],'collected keeps the pictur
 // 收進圖鑑後，同一隻怪換成彩色那張
 S.cl.m['3boss']=1;assert(d.ftFoe(3,{e:'boss'}).got&&!d.ftFoe(3,{e:'rare'}).got,'boss collected, rare still shadow');
 // 圖還沒載好：先用程式黑影
-loaded=false;const f=d.ftFoe(8,{e:'mob'});assert(!f.pic&&f.fr.length===2,'fallback to drawn shadow');loaded=true;
+loaded=false;const f=d.ftFoe(8,{e:'mob'});assert(!f.hd&&!f.pic&&f.fr.length===2,'fallback to drawn shadow');loaded=true;
 // 九區照常打得完（drawBattle 不出錯）
 let now=1e12;Date.now=()=>now;const c={width:384,height:288,style:{},getContext:()=>ctx({})};
 for(let z=0;z<9;z++){S.act={t:'combat',z,prog:0};d.encounter(['mob','boss','rare'][z%3]);for(let i=0;i<90;i++){now+=33;assert(d.drawBattle(c)!==false);}S.cm=null;}

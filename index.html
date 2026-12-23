@@ -478,8 +478,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.10';
+const VERSION='0.07.11';
 const PATCH_NOTES=[
+  ['0.07.11','2026-12-23',['九隻血煞首領換上高清立繪：暗紅身軀、紫色光暈，也跟著放大']],
   ['0.07.10','2026-12-23',['歷練九區的小怪都換上高清立繪，也放大了一點（還沒收進圖鑑的仍是黑影）']],
   ['0.07.09','2026-12-23',['歷練的首領放大，更有壓迫感']],
   ['0.07.08','2026-12-23',['歷練九區的背景全部換成高清，赤炎洞到天外戰場都重畫了','白額虎王、炎蜥王、冰蛟龍、魔帥、鬼王、雷鵬王、天魔尊都換上高清立繪']],
@@ -2807,11 +2808,11 @@ function ftPic(z,e,got){const im=rmImg('codex');if(!im.naturalWidth)return null;
     if(boss){x.fillStyle=got?FT_CR[e]:'#0d0b12';const cx=P+top-x0-3;FT_CROWN.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='#')x.fillRect(cx+i,P+CH-FT_CROWN.length+j+dy,1,1);}));}// 首領的冠
     return c;};
   return FT_PC[key]={fr:[mk(0),mk(-1)],w,h,fly:z===7,k:key,pic:n,got,fl};}
-// 首領與小怪的高清立繪（四倍細緻，朝左）；沒收集到的一樣是黑影；hd 是被砍中閃白的那張
+// 首領與小怪的高清立繪（四倍細緻，朝左）；沒收集到的一樣是黑影；hd 是被砍中閃白的那張；血煞（稀有首領）＝同區首領染成暗紅
 const FT_HD={'0boss':'boss-wolf','1boss':'boss-mandrill','2boss':'boss-tiger','3boss':'boss-lizard','4boss':'boss-dragon','5boss':'boss-marshal','6boss':'boss-ghost','7boss':'boss-roc','8boss':'boss-demon',
   '0mob':'mob-wolf','1mob':'mob-mandrill','2mob':'mob-tiger','3mob':'mob-lizard','4mob':'mob-serpent','5mob':'mob-soldier','6mob':'mob-ghost','7mob':'mob-roc','8mob':'mob-demon'};
-function ftHd(key,got){const n=FT_HD[key],im=n&&rmImg(n);if(!im||!im.naturalWidth)return null;const k=key+(got?'hc':'hs');if(FT_PC[k])return FT_PC[k];
-  const W=im.naturalWidth,H=im.naturalHeight,mk=(col,a)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);if(col){g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,W,H);}return c;},v=got?mk():mk('#0d0b12',1);
+function ftHd(key,got){const rare=key.slice(1)==='rare',n=FT_HD[rare?key[0]+'boss':key],im=n&&rmImg(n);if(!im||!im.naturalWidth)return null;const k=key+(got?'hc':'hs');if(FT_PC[k])return FT_PC[k];
+  const W=im.naturalWidth,H=im.naturalHeight,mk=(col,a)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);if(rare&&got)for(const [op,fc,fa] of [['color','#8a1822',.62],['multiply','#7a4450',.85]]){g.globalCompositeOperation=op;g.globalAlpha=fa;g.fillStyle=fc;g.fillRect(0,0,W,H);}if(rare){g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(im,0,0);}if(col){g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,W,H);}return c;},v=got?mk():mk('#0d0b12',1);
   return FT_PC[k]={fr:[v,v],w:Math.round(W/4),h:Math.round(H/4),fly:key[0]==='7',k,got,hd:mk('#ffffff',.85)};}
 function ftFoe(z,m){if(!m)return FT.sp&&FT.sp.z===z?FT.sp:FOEG(z,0);const e=m.e==='rare'?'rare':m.e==='mob'?'mob':'boss',got=!!((S.cl||{}).m||{})[z+e],p=ftHd(z+e,got)||ftPic(z,e,got);
   if(p){FT.sp=p;p.z=z;return p;}
@@ -2870,7 +2871,7 @@ function drawBattle(c){
   if(F.ph!=='walk'){const fl=!calm&&t-F.flash<.12&&F.ph==='fight',mx=Math.round(F.mx+mOff+(fl?3:0)),my=GY-fh+3+(fly?(calm?0:Math.round(Math.sin(t*2.4)*2))-6:0);
     if(F.ph==='win'){const q=t-F.t0;if(q<.35&&Math.floor(q*20)%2===0)o.drawImage(fi,mx,my,fw,fh);}
     else{o.globalAlpha=.25;px(mx+(fly?6:4),GY,'#1d1a22',fw-(fly?10:8),fly?2:1);o.globalAlpha=1;
-      if(F.e!=='mob')rmGlow(o,mx+fw/2,my+fh*.55,fw*.9,fh*.75,F.e==='rare'?'255,214,110':'255,90,70',calm?.35:.3+.12*Math.sin(t*3));// 首領、稀有首領的光暈
+      if(F.e!=='mob')rmGlow(o,mx+fw/2,my+fh*.55,fw*.9,fh*.75,F.e==='rare'?'130,30,220':'255,90,70',(calm?.35:.3+.12*Math.sin(t*3))*(F.e==='rare'?2:1));// 首領、稀有首領的光暈
       else if(FT_BL[z])rmGlow(o,mx+fw/2,my+fh*.55,fw*.8,fh*.7,FT_BL[z],.22);// 暗的區域：妖獸身後一點微光，免得融進背景
       if(sp.hd){const b=calm?0:.6*Math.sin(t*2.2);o.drawImage(fl?sp.hd:fi,mx,my-b,fw,fh+b);}// 高清妖獸：腳不動、身體微微起伏
       else o.drawImage(fl?ftTint('f'+z+'_'+sp.k+'_'+sp.fr.indexOf(fi),fi,0,fw,fh,'#ffffff',.85):fi,mx,my);// 被砍中閃白
