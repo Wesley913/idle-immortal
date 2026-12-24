@@ -26,3 +26,5 @@ S.hero='xm';r=run(5);for(const n of r.mouth)assert(n.x>=125+37+3+12-1&&n.x<=125+
 d.setTheme('gray');r=run(6);assert(!r.maxN&&r.sxs.size===1,'gray still');d.setTheme('shan');
 RMO=true;r=run(6);assert(!r.maxN&&r.sxs.size===1,'reduced motion still');RMO=false;
 console.log('hatch sing ok');
+// 0.07.77 蛋在主角身邊：草窩（寬 26）左緣貼著主角、右下的場景牌子（畫面 73% 起、86% 以下）蓋不到
+{const m=h.match(/TX=125,CX=104,EX=(\d+),EY=(\d+)/),nx=+m[1]+8-(125+37);assert(nx>=24&&nx<=32,'egg beside the hero '+nx);assert(+m[2]+25<=141,'nest above the scene label '+m[2]);}
