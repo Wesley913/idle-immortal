@@ -7,7 +7,7 @@ const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,go=x=>clk({target:{closest:()=>({dataset:x})}});
-const FIVE=['char','codex','bag','home','set'],top=()=>els.active.innerHTML,dot=t=>(top().split('data-tab="'+t+'"')[1]||'').split('</button>')[0].includes('ndot');
+const FIVE=['char','codex','bag','home','set'],top=()=>window.__dbg.moHtml(),dot=t=>(top().split('data-tab="'+t+'"')[1]||'').split('</button>')[0].includes('ndot');
 if(OLD){
   // old save loaded after the update: no dots on any of the five
   go({tab:'meditate'});assert(!FIVE.some(k=>d.S.nw&&d.S.nw[k]),'old save: no dots');

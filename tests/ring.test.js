@@ -31,8 +31,8 @@ S().stones=1e9;for(let i=0;i<20;i++)go({a:'ring'});assert(S().ring===15);go({tab
 // 8 char panel
 d.S.ul={};go({tab:'char'});{const h0=els.panel.innerHTML;['採集','煉製','鬥級','戰鬥屬性','裝備'].forEach(k=>assert(!h0.includes(k),'hidden '+k));}
 d.S.ul={gather:true,home:true,craft:true,combat:true,farm:true};go({tab:'char'});const h=els.panel.innerHTML;['修行','採集','煉製','鬥級','體魄','戰鬥屬性','裝備'].forEach(k=>assert(h.includes(k),k));
-assert(els.active.innerHTML.includes('#i-char')&&!els.tabs.innerHTML.includes('data-tab="char"')&&els.active.innerHTML.includes('data-tab="bag"'));
-{const s=S();const keep=s.inv,kr=s.ring;s.ring=0;s.inv={};go({tab:'meditate'});assert(!els.active.innerHTML.includes('儲物戒，已滿'));fill(15);go({tab:'meditate'});assert(els.active.innerHTML.includes('儲物戒，已滿'),'full badge');s.inv=keep;s.ring=kr;}
+assert(window.__dbg.moHtml().includes('#i-char')&&!els.tabs.innerHTML.includes('data-tab="char"')&&window.__dbg.moHtml().includes('data-tab="bag"'));
+{const s=S();const keep=s.inv,kr=s.ring;s.ring=0;s.inv={};go({tab:'meditate'});assert(!window.__dbg.moHtml().includes('儲物戒，已滿'));fill(15);go({tab:'meditate'});assert(window.__dbg.moHtml().includes('儲物戒，已滿'),'full badge');s.inv=keep;s.ring=kr;}
 console.log('ring/char ok');
 // tiles, tabs, badges, dialog actions, lock and 整批賣出 with protection
 {const s=S();s.realm=1;s.ring=6;s.inv={h1:30,o1:10,va0:5,vb0:1,l0:3,p0:4,p1:2};s.lock={};s.ul.market=true;

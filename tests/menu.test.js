@@ -11,7 +11,7 @@ go({tab:'meditate'});assert(!isOn('meditate'),'plain tab change does not open');
 for(const [n,w] of [['採集','煉氣期三層'],['煉製','煉氣期六層'],['歷練','築基期三層']])assert(T().includes('data-why="'+n+'：需要 '+w+'"'),n);
 assert(!T().includes('data-tab="gather"'));
 // 坊市、設定在上方快捷鈕，不在下方
-assert(!T().includes('坊市')&&!T().includes('data-tab="set"')&&els.active.innerHTML.includes('data-tab="set"')&&!els.active.innerHTML.includes('data-tab="market"'));
+assert(!T().includes('坊市')&&!T().includes('data-tab="set"')&&window.__dbg.moHtml().includes('data-tab="set"')&&!window.__dbg.moHtml().includes('data-tab="market"'));
 nb('meditate');assert(isOn('meditate'));
 const want={煉體:'築基期六層',液化淬體:'修行 Lv 15、築基期',神遊:'閒置累計 10 分鐘'};
 for(const n in want)assert(M().includes('data-why="'+n+'：需要 '+want[n]+'"'),n+' '+want[n]);
@@ -43,4 +43,11 @@ nb('combat');assert(isOn('combat')&&!M().includes('<details')&&M().includes('後
 nb('market');assert(!/aria-expanded="true"/.test(T()));
 // 舊存檔、壞資料
 assert.deepStrictEqual(d.normalize({rv:1,nv:2,ms:{}}).mo,{});assert.deepStrictEqual(d.normalize({rv:1,nv:2,ms:{},mo:[1]}).mo,{});
+// 0.07.64 七顆功能鈕收進底部「更多」：開關、選了就換頁並收起、停在裡面的頁時「更多」亮著、裡面有事時亮紅點
+{const mo=()=>(/<button class="(nb mo[^"]*)" data-a="moList" aria-expanded="(\w+)">([^]*?)<\/button>/.exec(T())),qb=t=>on.click({target:{closest:()=>({dataset:{tab:t},classList:{contains:c=>c==='qb'}})}});
+S.nw={};go({tab:'meditate'});assert(mo()&&mo()[2]==='false'&&mo()[1]==='nb mo');
+go({a:'moList'});assert.strictEqual(mo()[2],'true');for(const k of ['char','codex','bag','home','pet','market','set'])assert(M().includes('class="qb" data-tab="'+k+'"'),k);
+qb('bag');assert(mo()[2]==='false'&&mo()[1]==='nb mo on'&&els.panel.innerHTML.includes('儲物戒'),'opens the page and closes the panel');
+go({a:'moList'});nb('gather');assert(isOn('gather')&&mo()[2]==='false'&&mo()[1]==='nb mo','another menu replaces it');go({a:'moList'});assert(!isOn('gather')&&mo()[2]==='true');go({a:'moList'});assert.strictEqual(mo()[2],'false');
+const dot=()=>{go({tab:'meditate'});return mo()[3].includes('ndot');};S.nw={};const was=dot();S.nw={codex:1};assert(dot(),'dot when something inside is new');S.nw={};assert.strictEqual(dot(),was);}
 console.log('menu ok');

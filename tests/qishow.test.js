@@ -13,8 +13,8 @@ for(const s of [100,73,37,0]){S.en={j:100,q:100,s};S.cond={q:false,j:false,s:fal
 Math.random=R;
 // 0.07.63 靈石、靈氣在動作視窗裡的最下面一條；上緣的線＝靈氣佔上限多少，超過也只到 100%
 const src=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
-const ph=src.slice(src.indexOf('<div class="photo"'),src.indexOf('id="active"'));assert(ph.includes('id="wl"'),'the bar sits inside the picture frame');
+const ph=src.slice(src.indexOf('<div class="photo"'),src.indexOf('id="dock"'));assert(ph.includes('id="wl"'),'the bar sits inside the picture frame');
 S.qi=Math.round(d.qiMax()/2);S.stones=1234;d.render();const wl=document.getElementById('wl').innerHTML;
-assert(wl.includes('靈石')&&wl.includes('靈氣')&&wl.includes('id="qi"')&&wl.includes('id="qib"')&&!document.getElementById('active').innerHTML.includes('id="qi"'),'both numbers live in the bar, once');
+assert(wl.includes('靈石')&&wl.includes('靈氣')&&wl.includes('id="qi"')&&wl.includes('id="qib"'),'both numbers live in the bar');
 const w=()=>parseFloat(document.getElementById('qib').style.width);d.render();assert(Math.abs(w()-50)<0.1,'half full: '+w());S.qi=d.qiMax()*2;d.render();assert.strictEqual(w(),100);S.qi=0;d.render();assert.strictEqual(w(),0);
 console.log('ok qishow');

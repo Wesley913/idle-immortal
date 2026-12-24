@@ -29,7 +29,7 @@ S.inv.qx=1;S.en.j=10;go({a:'use',i:'qx'});assert(S.en.j===60&&!S.inv.qx,'qx');
  go({tab:'market'});assert(els.panel.innerHTML.includes('收購')&&els.panel.innerHTML.includes('已收滿')&&/收購<span[^>]*>(\d+ 小時 )?\d+ 分後換單/.test(els.panel.innerHTML),'bid countdown');
  const o2=b[1];go({tab:'bag'});S.inv[o2.i]=1;go({a:'sub',sk:'bag',g:'all'});assert(els.panel.innerHTML.includes('坊市收購中'),'ring hint');
  // nav dot while an order can be filled; selling from the ring fills the order first
- assert(els.active.innerHTML.includes('aria-label="有可交的收購"'),'market dot');S.inv[o2.i]=o2.n+2;const want=o2.n;go({a:'sell',i:o2.i,n:'all'});assert(o2.n===0&&!S.inv[o2.i]&&S.log[0].m.includes('坊市收購 '+want),'ring sale fills bid '+S.log[0].m);
+ assert(window.__dbg.moHtml().includes('aria-label="有可交的收購"'),'market dot');S.inv[o2.i]=o2.n+2;const want=o2.n;go({a:'sell',i:o2.i,n:'all'});assert(o2.n===0&&!S.inv[o2.i]&&S.log[0].m.includes('坊市收購 '+want),'ring sale fills bid '+S.log[0].m);
  // old save without orders gets them
  delete S.mk.b;d.mkCheck();assert(S.mk.b.length===3);}
 console.log('bids ok');
@@ -41,7 +41,7 @@ console.log('bids ok');
 console.log('bid tiers ok');
 // 靈獸蛋提醒：這次換貨有蛋、身上沒蛋、沒在孵化、沒養靈寵時，坊市分頁亮點（比照收購提醒）
 {const d=window.__dbg,S=d.S;S.realm=4;S.layer=11;S.ul.pet=true;S.pet={cur:null,h:null};S.inv={};S.mk=null;d.mkCheck();S.mk.b=[];
- const dot=()=>{go({tab:'bag'});return els.active.innerHTML.includes('aria-label="坊市有靈獸蛋"');};
+ const dot=()=>{go({tab:'bag'});return window.__dbg.moHtml().includes('aria-label="坊市有靈獸蛋"');};
  S.mk.eg=-1;assert(!dot(),'no egg on sale, no dot');
  S.mk.eg=1;assert(dot(),'egg on sale, dot');
  S.inv.eg0=1;assert(!dot(),'holding an egg, no dot');delete S.inv.eg0;

@@ -4,7 +4,7 @@ const src=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
-const go=x=>clk({target:{closest:()=>({dataset:x})}}),qb=x=>clk({target:{closest:()=>({dataset:x,classList:{contains:c=>c==='qb'}})}}),A=()=>els.active.innerHTML,P=()=>els.panel.innerHTML;
+const go=x=>clk({target:{closest:()=>({dataset:x})}}),qb=x=>clk({target:{closest:()=>({dataset:x,classList:{contains:c=>c==='qb'}})}}),A=()=>window.__dbg.moHtml(),P=()=>els.panel.innerHTML;
 go({tab:'meditate'});
 const q=(A().match(/class="qb[^"]*" data-tab="(\w+)"/)||[])[1];
 assert(q,'a quick button exists at the start');

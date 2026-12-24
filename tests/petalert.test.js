@@ -5,7 +5,7 @@ const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 const H=3600e3,store={wendao_dongfu_v1:JSON.stringify({xp:{meditate:0},t:Date.now()})};
 global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
-const S=window.__dbg.S,bar=()=>{clk({target:{closest:()=>({dataset:{tab:'char'}})}});return els.active.innerHTML;};
+const S=window.__dbg.S,bar=()=>{clk({target:{closest:()=>({dataset:{tab:'char'}})}});return window.__dbg.moHtml();};
 S.ul={gather:true,home:true,craft:true,combat:true,farm:true,pet:true};
 const hungry='靈寵餓了',full='靈寵的小布袋還有東西';
 assert(!bar().includes(hungry),'no pet, no alert');

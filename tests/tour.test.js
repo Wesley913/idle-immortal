@@ -8,7 +8,7 @@ eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','wind
 const d=window.__dbg,go=x=>clk({target:{closest:()=>({dataset:x,classList:cl})}}),n=()=>d.tourN(),tip=()=>els.trT.innerHTML;
 const enter=()=>{for(const x of [{a:'gStep',v:'name'},{a:'gSkip'},{a:'gEnter'}])go(x);};
 // 說到的地方畫面上真的有
-assert(h.includes('<div class="hud">')&&/class="qb'\+/.test(h)&&/id="top"/.test(h)&&/class="sig /.test(h));assert.deepStrictEqual(d.TOURS.base.map(t=>t[1]),['開始修行','狀態欄','物品欄','升層']);
+assert(h.includes('<div class="hud">')&&/class="nb mo'\+/.test(h)&&/id="top"/.test(h)&&/class="sig /.test(h));assert.deepStrictEqual(d.TOURS.base.map(t=>t[1]),['開始修行','狀態欄','物品欄','升層']);
 assert.strictEqual(d.gate.k,'first');assert.strictEqual(n(),-1);enter();assert.strictEqual(n(),0,'新玩家進洞府就開始');
 assert(/開始修行/.test(tip())&&!/trNext/.test(tip())&&/trSkip/.test(tip()),'第一步只能真的按下去或跳過');d.tourDraw();assert.strictEqual(n(),0);
 go({a:'start',sk:'meditate',id:'0'});assert(d.S.act);d.tourDraw();assert.strictEqual(n(),1,'按下開始就往下');assert(/狀態欄/.test(tip()));
@@ -16,7 +16,7 @@ go({a:'trNext'});assert(/物品欄/.test(tip()));go({a:'trNext'});assert(/升層
 go({a:'trNext'});assert.strictEqual(n(),-1);assert(els.tour.hidden&&store.ii_tour==='base');
 // 重看：已經在修行，第一步改用「下一步」；沒有的目標跳過；Esc 結束
 go({a:'tour'});assert.strictEqual(n(),0);assert(/trNext/.test(tip()));d.tourDraw();assert.strictEqual(n(),0,'重看時不會自己跳過第一步');
-miss='.qb[data-tab="bag"]';go({a:'trNext'});go({a:'trNext'});assert(/升層/.test(tip()),'找不到就跳過');miss='';key.forEach(f=>f({key:'Escape',target:{}}));assert.strictEqual(n(),-1);
+miss='#tabs .mo';go({a:'trNext'});go({a:'trNext'});assert(/升層/.test(tip()),'找不到就跳過');miss='';key.forEach(f=>f({key:'Escape',target:{}}));assert.strictEqual(n(),-1);
 // 看過之後重新開始、回來的玩家都不再出現
 const again=seen=>{store.ii_tour=seen;d.resetToGate();enter();};
 again('base');assert.strictEqual(n(),-1);delete store.ii_tour;d.gate={k:'back',li:[],ms:1,was:1,act:''};go({a:'gEnter'});assert.strictEqual(n(),-1,'回來的玩家不出現');
