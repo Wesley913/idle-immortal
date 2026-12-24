@@ -1,9 +1,6 @@
 // 0.05.32 靈寵頁橫幅小景：橫幅裡只有靈寵與對話泡泡（名字、特性在下面的數值卡，不擋靈寵）；三條不寫數字；餵食、幫工、日記、習性四個分頁
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}}),H=3600e3,P=()=>els.panel.innerHTML;
 S.ul={gather:true,home:true,craft:true,combat:true,market:true,pet:true};S.realm=3;S.xp.meditate=1e6;
 S.pet={cur:2,h:null,fz:Date.now()+6*H,sy:50,st:Date.now(),am:75,ad:Date.now(),fk:{t:Date.now()+H,k:['pill','herb','food']}};S.inv={p1:3};

@@ -1,9 +1,6 @@
 // 0.05.35 設定頁「其他遊玩管道」：回報問題下方，GitHub 版與 itch.io 版各開新分頁，註明存檔各自獨立
-const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {els,clk}=require('./load');
 const go=x=>clk({target:{closest:()=>({dataset:x})}});
 go({tab:'set'});const h=els.panel.innerHTML;
 const at=h.indexOf('其他遊玩管道');

@@ -1,9 +1,6 @@
 // 釣魚上鉤率隨該魚的精通 Rank 提高：Rank 1 為 10%，每升一級 +0.2%，最高 30%（v0.06.14，原本固定 3%）
-const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+require('./load');
 const d=window.__dbg,S=d.S,R=Math.random,a=d.SK.gather.acts.find(x=>x.out==='fi0'),b=d.SK.gather.acts.find(x=>x.out==='fi3'),FEV=d.FEV;
 const near=(x,y)=>Math.abs(x-y)<1e-9;
 const setRank=(act,r)=>{(S.mx.gather||(S.mx.gather={}))[act.id]=d.lvXp[r];assert.strictEqual(d.mLv('gather',act.id),r,'rank '+r);};

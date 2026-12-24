@@ -1,9 +1,6 @@
 // 0.05.94 修煉讀條每滿 10 Rank 變快，每小時所得只小幅增加
-const fs=require('fs'),path=require('path'),assert=require('assert');
-const js=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}}),P=()=>els.panel.innerHTML;
 const R=Math.random,xpFor=r=>{let lo=0,hi=1e9;while(lo<hi){const m=Math.floor((lo+hi)/2);S.mx.meditate={3:m};if(d.mLv('meditate',3)>=r)hi=m;else lo=m+1;}return lo;};
 S.realm=3;S.layer=5;S.xp.meditate=1e6;Math.random=()=>0.999;// 不出雙倍

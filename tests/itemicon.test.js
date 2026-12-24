@@ -1,9 +1,6 @@
 // 0.06.15 物品本身只用水墨小圖，分類與功能才用 SVG 圖示；同一個畫面不畫兩種
-const fs=require('fs'),path=require('path'),assert=require('assert');
-const js=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}}),P=()=>els.panel.innerHTML,M=()=>els.modal.innerHTML;
 const kSvg=h=>(h.match(/href="#k-/g)||[]).length,pics=h=>(h.match(/<i class="cx[ "]/g)||[]).length;
 S.ul={gather:true,craft:true,combat:true,market:true,codex:true};

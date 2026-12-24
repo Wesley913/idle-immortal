@@ -180,8 +180,6 @@ html[data-theme=gray] .hfx{color:#000;text-shadow:1px 0 #fff,-1px 0 #fff,0 1px #
 @media(prefers-reduced-motion:reduce){.hfx{animation:none;transform:translate(-50%,-12px)}}
 .wallet b .u{display:inline-block}.wallet b .u.seal{background:var(--seal-bg);color:var(--seal-ink);border-radius:2px;padding:0 3px;margin-left:1px;font-family:var(--font-d);font-weight:700;animation:wseal .9s ease-out forwards}
 @keyframes wseal{0%{transform:scale(2.2) rotate(-12deg);opacity:0}14%{transform:scale(.92) rotate(0);opacity:1}24%{transform:scale(1.06)}34%{transform:scale(1)}80%{background:var(--seal-bg);color:var(--seal-ink)}100%{background:transparent;color:inherit}}
-.wring{position:fixed;z-index:39;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--gold);pointer-events:none;animation:wring .7s ease-out forwards}
-@keyframes wring{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.8);opacity:0}}
 .dfx{position:fixed;z-index:40;pointer-events:none;white-space:nowrap;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;line-height:1.1;text-align:center;transform:translate(-50%,0);text-shadow:0 1px 0 var(--card),0 0 4px var(--card);animation:dfx .9s ease-out forwards}
 .dfx.h4{font-size:1.1em}.dfx.h6{font-size:1.25em}.dfx.h8{font-size:1.4em;font-weight:800}
 .dfx.crit{color:var(--warn);font-size:1.5em;font-weight:900;animation:dfxc 1.1s ease-out forwards}.dfx.crit.h6{font-size:1.75em}.dfx.crit.h8{font-size:2.05em}
@@ -202,7 +200,7 @@ html[data-theme=gray] .hfx{color:#000;text-shadow:1px 0 #fff,-1px 0 #fff,0 1px #
 .qhero b{display:block;font-size:32px;line-height:1.2;font-weight:700;color:var(--gold-a);font-variant-numeric:tabular-nums}html[data-theme=cyber] .qhero b{color:var(--gold)}
 .qin li{opacity:0;animation:qin .25s ease-out forwards}@keyframes qin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .qin.done li{animation:none;opacity:1}
-@media(prefers-reduced-motion:reduce){.wallet b .u.seal,.wring,.dfx,.dflash,.shk,.combo,.mile,.qin li{animation:none}.wring,.dflash{display:none}.qin li{opacity:1}.dfx{transform:translate(-50%,-14px)}}
+@media(prefers-reduced-motion:reduce){.wallet b .u.seal,.dfx,.dflash,.shk,.combo,.mile,.qin li{animation:none}.dflash{display:none}.qin li{opacity:1}.dfx{transform:translate(-50%,-14px)}}
 html[data-theme=gray] .wallet b .u.seal,html[data-theme=gray] .combo,html[data-theme=gray] .shk,html[data-theme=gray] .qin li{animation:none}html[data-theme=gray] .qin li{opacity:1}
 /* 0.05.05 系統介面終端機風：玩家是未來人，在終端機上讀取天尊的狀態；數字等寬、像讀資料一樣跳動，系統訊息以 > 開頭；古風場景不動 */
 :root{--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,'Roboto Mono',monospace}
@@ -300,7 +298,7 @@ button,[data-a]{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .nb .ic{margin:0;width:30px;height:30px}.nb.on{background:var(--act);color:var(--on-act)}
 .ic{width:18px;height:18px;fill:currentColor;vertical-align:-3px;margin-right:6px;flex:none}
 html[data-theme=gray] .portrait{filter:grayscale(1) contrast(1.1)}
-.pst{display:flex;align-items:center;gap:10px;margin:2px 0;font-size:12.5px}.pst .bar{flex:1;height:8px}.bar.pf>i{background:var(--accent)}
+.bar.pf>i{background:var(--accent)}
 .portrait{position:relative;height:360px;border-radius:12px;margin:0 0 12px;overflow:hidden}.portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
 .portrait.full{height:400px;background:linear-gradient(color-mix(in srgb,var(--act) 14%,var(--card)),color-mix(in srgb,var(--act) 34%,var(--card)))}.portrait.full img{object-fit:contain;object-position:50% 50%}
 .looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.looks button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px solid transparent;border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px}.looks button[aria-pressed=true]{border-color:var(--act)}
@@ -354,9 +352,7 @@ html[data-theme=gray] #st{--warn-tint:#fff;--warn:#000;--tag-bg:#fff;--tag-ink:#
 .card.cc .go{width:32px;height:32px;margin:0}.card.cc .go .ic{width:18px;height:18px}
 .card.cc .ci{font-size:12.5px;line-height:1.45}
 .card.cc .ch{display:flex;justify-content:space-between;gap:6px;font:11px/1.3 var(--mono);color:var(--ink2);margin-top:auto}.card.cc .ch span:last-child{color:var(--ink)}
-.dlg.zap{animation:zap .6s ease-out}
 .tbcv{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;border-radius:8px;margin:6px 0 8px;background:#000}
-@keyframes zap{0%{background:var(--gold-b);transform:translateX(-4px)}20%{transform:translateX(4px)}40%{transform:translateX(-2px)}100%{background:var(--card);transform:none}}
 .q1{color:var(--act);font-weight:600}.q2{color:var(--gold-a);font-weight:700}
 .stl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.stl small{color:var(--ink2);margin-right:2px}
 .grp{margin:8px 0 -2px;font-family:var(--font-d);font-size:14px;font-weight:600;color:var(--ink2)}
@@ -483,8 +479,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.53';
+const VERSION='0.07.54';
 const PATCH_NOTES=[
+  ['0.07.54','2026-12-24',['小人轉身更自然：閒逛、採藥、挖礦換方向時會轉過去，不再瞬間左右對調、往旁邊跳一下']],
   ['0.07.53','2026-12-24',['全部賣出改成按住 2 秒才會賣，免得誤觸：儲物戒的整批賣出、道具視窗的全售、坊市的全賣都一樣，中途放開或滑開就取消','小人動作更順：施法、煮咖啡、煉器、養殖不再閃一下，採藥、挖礦會先站穩再動手，打坐從坐好的姿勢開始','網路慢時切換行動，畫面會先留著原本的場景，不再變成空白']],
   ['0.07.52','2026-12-24',['遊戲變輕了：更新紀錄只留最近的版本，更早的搬到另一頁，設定頁底部可以點過去']],
   ['0.07.51','2026-12-24',['同時開兩個分頁不會再互相蓋掉進度：後開的接手，先開的會暫停，按「改在這裡玩」就能換回來','網路慢或連不上字型時，畫面先用手機內建字型顯示，不再一片空白','匯入存檔時會濾掉夾帶的程式碼','修正結算出錯、還原備份後修行日誌不再更新']],
@@ -1906,8 +1903,12 @@ const fishLean=(ph,p,dip,fi)=>ph==='cast'?(p<.2?-.14*p/.2:p<.38?-.14+.2*(p-.2)/.
 const CAST_T=.56,castStep=q=>'b'+(q<.1?2:q<.15?4:q<.42?5:q<CAST_T?7:0);
 const HURT_T=.5,hurtK=q=>'u'+(q<.24?1:q<.38?4:5);
 const hitLean=(k,u)=>{const b=Math.sin(Math.min(1,Math.max(0,u))**.6*Math.PI);return k==='hurt'?[0,-2*b]:[.06*b,2*b];};
+// 轉身：左右換邊時用 0.2 秒收窄、過中線、再展開；人在圖上的中線是 37，翻面後落在 32，也一起平順移過去。前半還是舊的方向，光影跟著
+const TN={f:1,m:'',t:0},FLIP_MS=200,flipQ=q=>[(q<.5?-1:1)*(1-.45*Math.sin(q*Math.PI)),32+5*q];// [左右縮放（負的是舊方向）, 身體中線]
+function heroTurn(o,now){const f=RM.spr.face;if(f!==TN.f||RM.m!==TN.m){TN.t=RM.m===TN.m&&!rmStill()?now:0;TN.f=f;TN.m=RM.m;}
+  const q=(now-TN.t)/FLIP_MS;if(q<0||q>=1)return;const [s,c]=flipQ(q);if(s<0)RM.spr.face=-f;o.translate(c,0);o.scale(s,1);o.translate(-37,0);}
 // 站定畫主角：k 是動作名、rot 是以腳底為軸往前傾；沒有新圖就畫原本的站姿（sx 69＝閉眼）
-function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){const now=Date.now();for(const p of HD_PRE[RM.m]||[])hdIm(p);RM.spr.hd=k;RM.spr.rot=rot;o.save();o.translate(x,y);hdShadow(o,k);
+function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){const now=Date.now();for(const p of HD_PRE[RM.m]||[])hdIm(p);RM.spr.hd=k;RM.spr.rot=rot;o.save();o.translate(x,y);heroTurn(o,now);hdShadow(o,k);
   const gp=/^w\d/.test(k)?'walk':/^m\d/.test(k)?'mine':/^[bu]\d/.test(k)?'cast':/^p\d/.test(k)?'pick':/^h\d/.test(k)?'hammer':/^f\d|^pull/.test(k)?'fish':/^s\d/.test(k)?'stir':k==='shut'||/^[cdij]\d/.test(k)?'stand':/^t\d/.test(k)?'sit':/^y\d/.test(k)?'bath':k.replace(/2$|Dn$/,'');if(gp!==HM.g){HM.t=/mine|hammer|cast/.test(gp+HM.g)?0:now;HM.g=gp;}const q=(now-HM.t)/180;if(q>=0&&q<1&&!rmStill()){const d=.07*(1-q)**2;o.translate(37,69);o.scale(1+d*.6,1-d);o.translate(-37,-69);}// 換動作：先微微一蹲再彈起，不硬切（挖礦、打鐵、御劍前後不壓，免得忽胖忽瘦）
   if(rot){o.translate(37,69);o.rotate(rot);o.translate(-37,-69);}LITC.bad=0;let c=hdLit(k);if(!c&&hdK(k)!==k)c=hdLit(hdK(k));if(c&&!LITC.bad&&theme!=='gray')c=hdMove(c,k,now);RM.spr.cv=c;if(c){if(c.width!==416)o.imageSmoothingEnabled=true;o.drawImage(c,-15,-11,104,80);}else{const s=RM.spr,w=s.w||69;s.hd=null;o.drawImage(rmImg(s.img||'px-tz'),s.sx,0,w,69,-(s.ox||0),0,w,69);}o.restore();}else o.drawImage(tz,sx,0,69,69,x,y,69,69);}
 const HOF=()=>hdOn()&&hdXm()?{f:3,y:7,h:9,sw:[28,40],sk:'#feebdc'}:HERO()==='xm'?{f:1,y:2,h:-1,sw:[29,39],sk:'#feebdc'}:{f:0,y:0,h:0,sw:[28,40],sk:'#feefd4'};

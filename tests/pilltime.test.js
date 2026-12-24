@@ -1,9 +1,6 @@
 // 0.06.25 有持續時間的丹藥統一：一般 5、上品 10、極品 30 分鐘（還靈丹沒有品質，每顆 5 分鐘）；可疊加不變
-const fs=require('fs'),path=require('path'),assert=require('assert');
-const js=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,I=d.ITEMS,go=x=>clk({target:{closest:()=>({dataset:x})}}),M=60000;
 const timed=Object.keys(I).filter(k=>I[k].buff&&!/q\d$/.test(k)&&['pill','elixir'].includes(I[k].k));
 assert.deepStrictEqual(timed.map(k=>I[k].n).sort(),['培元丹','凝神丹','引氣丹','造化丹','還靈丹','魔氣丹','魔血丹'].sort(),'seven timed pills');

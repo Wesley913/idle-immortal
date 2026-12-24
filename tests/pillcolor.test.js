@@ -1,9 +1,6 @@
 // 0.06.24 丹藥照用途分色：綠＝加靈氣、藍＝助突破或凝神、紫＝魔系、紅＝回生命；儲物戒格子底色跟著走，品質版同色
-const fs=require('fs'),path=require('path'),assert=require('assert');
-const js=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,I=d.ITEMS,go=x=>clk({target:{closest:()=>({dataset:x})}}),P=()=>els.panel.innerHTML;
 const want={g:['引氣丹','培元丹','造化丹','還靈丹'],b:['築基丹','凝神丹','破境丹','渡厄丹'],p:['魔血丹','魔氣丹'],r:['紫雷丹','混沌丹']};
 for(const [c,ns] of Object.entries(want))for(const n of ns){const id=Object.keys(I).find(k=>I[k].n===n&&!/q\d$/.test(k));assert(id,n+' exists');assert.strictEqual(d.pillUse(id),c,n+' is '+c);}

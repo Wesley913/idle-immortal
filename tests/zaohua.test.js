@@ -1,10 +1,7 @@
 // 0.06.21 造化丹 (Tier 7 pill p6, was 冥蓮丹): status 造化 5 min a pill (上品 10, 極品 30, stacks; 0.06.25, was 3/6/18); each 修行 completion
 // gives a flat +10萬 靈氣 on top, the same at every realm and 神識; none while 神識受損. Recipe and id unchanged.
-const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});const $=i=>document.getElementById(i);
 const R=Math.random;Math.random=()=>0.99;const {ITEMS,SK}=d;
 assert(ITEMS.p6.n==='造化丹'&&ITEMS.p6.buff==='zh'&&!ITEMS.p6.heal,'p6 is 造化丹, no healing');

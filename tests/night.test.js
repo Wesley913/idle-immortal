@@ -1,8 +1,5 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const js=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+require('./load');
 const d=window.__dbg;
 // 晚上七點到早上五點才換夜景；賽博、灰階不換
 assert.deepStrictEqual([0,4,5,12,18,19,23].map(h=>d.isNight(h)),[true,true,false,false,false,true,true]);

@@ -1,9 +1,6 @@
 // 神通・貪狼: toggle only; every 10 min +1% 靈石, stops once 靈石 reaches 靈氣上限; works offline
-const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});const $=i=>document.getElementById(i);
 S.so=['tl','lz','wq','sf','jm','lc','wk'];// 0.05.26 起新局沒有神通；這裡測的是七道神通本身
 go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});assert($('main').innerHTML.includes('貪狼')||Object.values(els).some(e=>e.innerHTML.includes('貪狼')),'tab shows 貪狼');

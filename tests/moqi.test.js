@@ -1,10 +1,7 @@
 // 0.06.23 魔氣丹 (Tier 6 pill p5, was 九轉丹): status 魔氣 5 min a pill (上品 10, 極品 30, stacks); each 修行 completion has a 5% crit
 // that makes that round's whole 靈氣 ×5, same rules as 魔血. With 魔血 too the chances add (6%), still ×5, one crit a round.
-const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});const $=i=>document.getElementById(i);
 const R=Math.random;let rnd=0.99;Math.random=()=>rnd;const {ITEMS,SK}=d;
 assert(ITEMS.p5.n==='魔氣丹'&&ITEMS.p5.buff==='mq'&&!ITEMS.p5.heal,'p5 is 魔氣丹, no healing');

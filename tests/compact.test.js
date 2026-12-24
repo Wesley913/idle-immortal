@@ -1,9 +1,6 @@
 // 兩欄精簡卡：採集、煉製收合時兩欄；右上 Tier、中間消耗與材料、最下面精通 R 與持有；點名稱展開成整列完整卡；修行不受影響
-const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 S.ul={gather:true,home:true,craft:true,combat:true,farm:true};S.layer=10;S.qi=100;S.inv={h0:23};
 go({tab:'gather'});let h=els.panel.innerHTML;

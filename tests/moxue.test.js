@@ -1,10 +1,7 @@
 // 0.06.22 魔血丹 (Tier 4 pill p3, was 雪蓮丹): status 魔血 5 min a pill (上品 10, 極品 30, stacks); each 修行 completion
 // has a 1% crit that makes that round's whole 靈氣 ×5 (other pill buffs and 造化's 10萬 included); none while 神識受損. Recipe and id unchanged.
-const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});const $=i=>document.getElementById(i);
 const R=Math.random;let rnd=0.99;Math.random=()=>rnd;const {ITEMS,SK}=d;
 assert(ITEMS.p3.n==='魔血丹'&&ITEMS.p3.buff==='xb'&&!ITEMS.p3.heal,'p3 is 魔血丹, no healing');

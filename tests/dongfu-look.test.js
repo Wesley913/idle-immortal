@@ -1,8 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+require('./load');
 const d=window.__dbg,S=d.S;
 // 底圖：荒山～靈泉是石窟，雲霧山莊起換成雅緻居所，太虛洞天起換成仙宮
 for(let t=0;t<9;t++){S.dt=t;assert.strictEqual(d.rmBase().n,t<3?'room-dongfu':t<6?'room-dongfu2':'room-dongfu3','base '+t);}

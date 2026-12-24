@@ -1,9 +1,6 @@
 // 0.05.59 圖鑑小圖：每張圖對到自己的格子、品質版共用、未收集不洩漏名稱
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const js=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}}),P=()=>els.panel.innerHTML;
 assert(fs.existsSync(path.join(__dirname,'..','img','codex.webp')),'sprite shipped');
 S.ul={gather:true,craft:true,combat:true,market:true,codex:true};S.cl={i:{o1:1,h4:1},m:{'2boss':1},p:{}};

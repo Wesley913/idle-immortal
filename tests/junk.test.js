@@ -1,9 +1,6 @@
 // 釣魚沒上鉤時偶爾撈到垃圾（破草鞋、生鏽空罐、水草）：是真的道具、坊市收 1 靈石；場景照真實結果演（FEV）
-const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+require('./load');
 const d=window.__dbg,S=d.S,R=Math.random,a=d.SK.gather.acts.find(x=>x.out==='fi0'),FEV=d.FEV;
 const seq=q=>{Math.random=()=>q.length?q.shift():0.99;};
 assert.strictEqual(d.JUNK.length,3);for(const [id] of d.JUNK){assert.strictEqual(d.ITEMS[id].k,'junk');assert.strictEqual(d.ITEMS[id].p,1);assert(d.ITEMS[id].d);}

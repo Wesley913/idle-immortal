@@ -37,6 +37,8 @@ for(const [s,g,e] of args)if(g)ok('ctlK '+[s,g,e],runs(p=>ctl(p,s,g,e),Math.max(
 ok('forge',runs(p=>p<2.8?ctl(p,0):ctl(p,5.2),0,2.8));ok('forge out',runs(p=>ctl(p,5.2),5.2,6.4));ok('cook',runs(p=>ctl(p,0),0,2));
 ok('pick',runs(p=>KS[4](p)||'stand',0,2.4));assert.strictEqual(KS[4](.05),null);assert.strictEqual(KS[4](.2),'pick');assert.strictEqual(swing(.05,0)[0],'stand');assert.strictEqual(swing(.18,0)[0],'m7');
 const cf=args.find(a=>a[1]===2.4);assert.strictEqual(ctl(2.99,...cf),'b1');assert.strictEqual(ctl(0,...cf),'b1');}
+// 轉身：開頭接舊方向（中線 32）、結尾接新方向（中線 37），中途不縮成一條線，寬度與中線都連續
+{const fq=eval(h.match(/flipQ=(q=>\[.*?\]);/)[1]);let p=[-1,32];for(let q=0;q<=1;q+=.02){const [s,c]=fq(q);assert(Math.abs(s)>=.5&&Math.abs(Math.abs(s)-Math.abs(p[0]))<.04&&Math.abs(c-p[1])<.2,'turn '+q);assert(s>0===q>=.5);p=[s,c];}assert(Math.abs(p[0]-1)<.04&&Math.abs(p[1]-37)<.2);}
 // 打坐、煉丹攪湯從坐下、拿起勺子那刻開始演；換場景等圖時留著舊畫面，不清成空白
 assert(/Math\.floor\(poseMs\('sit'\)\/320\)/.test(h)&&/stirK\(poseMs\('stir'\)\)/.test(h)&&/if\(ROOMK\[k\]&&!rm&&pk\)\{PT\.k=pk;PT\.t0=0;return;\}/.test(h));
 pr=0;for(let p=0;p<.65;p+=1/60){const a=fl('cast',p,0,false);assert(Math.abs(a-pr)<.03,'cast jump at '+p);pr=a;}assert.strictEqual(fl('wait',1,0,false),0);

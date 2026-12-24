@@ -1,9 +1,6 @@
 // 0.05.45 鎖定項目寫出條件：修行手段全列＋需要；神通分頁標覺醒境界（0.06.43 起元嬰期）；奇功閒置 10 分鐘；儲物戒空時說明
-const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});const P=()=>document.getElementById('panel').innerHTML;
 S.realm=0;S.layer=1;S.so=[];go({tab:'meditate'});
 const n=(P().match(/class="card lock"/g)||[]).length,w=(P().match(/class="lkw">需要 /g)||[]).length;

@@ -1,9 +1,6 @@
 // 0.05.86 儲物戒標示裝備換上後的增減
-const fs=require('fs'),path=require('path'),assert=require('assert');
-const js=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}}),P=()=>els.panel.innerHTML;
 S.ul={gather:true,craft:true,combat:true};S.realm=0;S.layer=1;
 const t=id=>{go({tab:'bag'});const m=new RegExp('data-i="'+id+'"(.*?)</div>').exec(P());return [...m[1].matchAll(/class="df num([^"]*)">([^<]*)</g)].map(x=>x[1].trim()+':'+x[2]);};

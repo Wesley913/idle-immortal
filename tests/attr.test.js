@@ -1,8 +1,5 @@
-const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S;S.ul={gather:true,home:true,craft:true,combat:true,farm:true};const go=x=>clk({target:{closest:()=>({dataset:x})}});
 // attribute values: start 10, +2/layer, +10/breakthrough
 go({tab:'char'});let h=els.panel.innerHTML;['根骨','靈力','身法','神識','悟性','福緣'].forEach(k=>assert(h.includes(k),k));assert(h.includes('境界倍率 ×1'));assert(!h.includes('NaN'),'no NaN before 奇功 is learned');

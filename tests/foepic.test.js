@@ -1,9 +1,6 @@
 // 0.05.95 歷練：戰鬥中與區域卡顯示妖獸圖，首領、血煞用自己的圖和框
-const fs=require('fs'),path=require('path'),assert=require('assert');
-const js=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}}),P=()=>els.panel.innerHTML;
 S.ul={gather:true,craft:true,combat:true,codex:true};S.realm=3;S.layer=5;S.xp.sword=1e9;S.qi=1e6;S.hp=1e6;
 const pos=s=>/background-position:[^"]*/.exec(s)[0],side=()=>/id="mside">(<i class="cx[^>]*>)/.exec(P())[1];

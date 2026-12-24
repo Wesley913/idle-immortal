@@ -1,9 +1,6 @@
 // 0.05.46 突破面板：每項材料寫取得方式，不夠的有「前往」跳到能取得的分頁
-const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const assert=require('assert');
+const {clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});const P=()=>document.getElementById('panel').innerHTML;
 S.realm=2;S.layer=10;S.inv={};S.ul={gather:true,craft:true,combat:true,market:true};go({tab:'meditate'});go({a:'brk'});
 const rows=P().match(/<div class="bmr">.*?<\/div>/g)||[];

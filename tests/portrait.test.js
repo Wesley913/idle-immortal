@@ -1,8 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
+const {els,clk}=require('./load');
 // 天尊三階段立繪（0.06.95）：化神期少年、大乘期成年；可切換已解鎖的，轉世後留著
 const go=x=>clk({target:{closest:()=>({dataset:x})}});
 const d=window.__dbg,S=()=>d.S,page=()=>{go({tab:'char'});return els.panel.innerHTML;};
