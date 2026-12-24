@@ -32,7 +32,7 @@ assert(!els.panel.innerHTML.includes('要遺棄請到「設定」'),'rules hidde
 go({tab:'meditate'});assert(!els.panel.innerHTML.includes('data-g="靈寵"'),'no 靈寵 sub-tab');
 go({a:'sub',sk:'meditate',g:'靈寵'});assert(!els.panel.innerHTML.includes('要遺棄請到「設定」')&&els.panel.innerHTML.includes('data-g="修煉"'),'an old 靈寵 sub falls back to 修煉');
 // holding an egg: the market only buys it back, no eggs on sale
-go({tab:'market'});let mk=els.panel.innerHTML;assert(mk.includes('收購・持有 1')&&mk.includes('data-i="eg2"')&&!mk.includes('data-a="buyegg"')&&!mk.includes('出售靈寵'),'egg buy-back only');
+go({tab:'market'});go({a:'sub',sk:'market',g:'出售'});let mk=els.panel.innerHTML;assert(mk.includes('收購・持有 1')&&mk.includes('data-i="eg2"')&&!mk.includes('data-a="buyegg"')&&!mk.includes('出售靈寵'),'egg buy-back only');
 S.stones=1e6;go({a:'buyegg',i:'1'});assert(!S.inv.eg1,'cannot buy with a pet');
 {const st=S.stones;go({a:'sell',i:'eg2',n:'1'});assert(!S.inv.eg2&&S.stones===st+15000,'egg sold 15000');}
 // abandon: two presses, the pet is gone and 靈氣 drops to 0
@@ -41,7 +41,7 @@ go({tab:'pet'});go({a:'abandon'});assert(S.pet.cur===0,'tab change disarms');go(
 go({tab:'pet'});assert(!els.panel.innerHTML.includes('同步率')&&!els.panel.innerHTML.includes('遺棄靈寵'),'no pet page after abandoning');
 go({tab:'set'});assert(!els.panel.innerHTML.includes('遺棄靈寵'),'no abandon in settings without a pet');
 // no pet, no egg: eggs on sale; buying one stops further eggs (market and 仙緣)
-go({tab:'market'});S.mk.eg=1;go({tab:'market'});assert((els.panel.innerHTML.match(/data-a="buyegg"/g)||[]).length===1&&els.panel.innerHTML.includes('data-a="buyegg" data-i="1"'),'one colour on sale');
+go({tab:'market'});S.mk.eg=1;go({a:'sub',sk:'market',g:'購買'});assert((els.panel.innerHTML.match(/data-a="buyegg"/g)||[]).length===1&&els.panel.innerHTML.includes('data-a="buyegg" data-i="1"'),'one colour on sale');
 S.stones=12e4;go({a:'buyegg',i:'0'});assert(!S.inv.eg0,'colour not on sale');go({a:'buyegg',i:'1'});assert(S.inv.eg1===1&&S.stones===6e4,'bought');
 go({a:'buyegg',i:'2'});assert(!S.inv.eg2&&S.stones===6e4,'one egg max');
 Math.random=()=>0;m=d.fateEvent();Math.random=R;assert(S.inv.eg1===1&&!S.inv.eg0&&!S.inv.eg2,'仙緣 no second egg '+m);

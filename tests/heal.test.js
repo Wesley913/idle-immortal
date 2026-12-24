@@ -19,7 +19,7 @@ S.en={q:50,j:50,s:50};S.hp=d.maxHp();d.stop();d.start('heal',0);d.advance(3000);
 go({tab:'char'});assert(els.panel.innerHTML.includes('治療'),'char skills');
 console.log('heal ok');
 // 歸元術: offered in 坊市 by chance after 治療 opens; bought → learned, offer gone
-S.ul.market=true;S.stones=5000;Math.random=()=>0;S.mk={t:0,g:[]};go({tab:'market'});Math.random=R;
+S.ul.market=true;S.stones=5000;Math.random=()=>0;S.mk={t:0,g:[]};go({tab:'market'});Math.random=R;go({a:'sub',sk:'market',g:'購買'});
 assert(S.mk.gl&&els.panel.innerHTML.includes('歸元術'),'offered');go({a:'buygl'});
 assert(S.hl[1]===1&&S.stones===2000&&!els.panel.innerHTML.includes('購買功法'),'bought');
 // each use: −靈氣 (5× one 修煉 of the realm), +5% 生命上限; 氣精神 untouched; keeps going at full 生命; stops when 靈氣 is short

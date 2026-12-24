@@ -38,7 +38,7 @@ console.log('craft ok');
  // 0.01: below the bite chance (10%+) would catch a fish, so use a miss roll then a coffee roll
  {const q=[0.5,0.5,0.005];Math.random=()=>q.length?q.shift():0.5;d.advance(3700);}Math.random=R;go({a:'stop'});assert(d.S.inv.cb===1,'bean '+JSON.stringify(d.S.inv));
  go({tab:'craft'});go({a:'sub',sk:'craft',g:'烹飪'});assert(!els.panel.innerHTML.includes('煮咖啡'),'hidden before recipe');
- d.S.stones=1000;go({tab:'market'});assert(els.panel.innerHTML.includes('食譜：咖啡'),'recipe on sale');go({a:'buyrcp'});assert(d.S.rcp.coffee&&d.S.stones===0,'bought');
+ d.S.stones=1000;go({tab:'market'});go({a:'sub',sk:'market',g:'購買'});assert(els.panel.innerHTML.includes('食譜：咖啡'),'recipe on sale');go({a:'buyrcp'});assert(d.S.rcp.coffee&&d.S.stones===0,'bought');
  go({tab:'craft'});go({a:'sub',sk:'craft',g:'烹飪'});assert(els.panel.innerHTML.includes('煮咖啡'),'brew shown');
  d.S.inv={cb:4};{const R2=Math.random;Math.random=()=>0.99;go({a:'start',sk:'craft',id:'650'});d.advance(6200);Math.random=R2;}go({a:'stop'});// 0.99: no double outputassert(d.S.inv.cf===2&&!d.S.inv.cb,'brewed '+JSON.stringify(d.S.inv));
  d.S.en.j=50;go({a:'use',i:'cf'});go({a:'use',i:'cf'});assert(d.S.en.j===56&&!d.S.inv.cf,'drank two');}

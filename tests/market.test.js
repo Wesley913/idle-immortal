@@ -12,7 +12,7 @@ d.mats();S.inv.h2=25;const R=Math.random;Math.random=()=>0;d.breakthrough();Math
 assert(S.realm===3&&S.inv.h2===5&&!S.inv.c2&&!S.inv.b1,'consumed '+JSON.stringify(S.inv));
 console.log('break mats ok');
 // 坊市: 天材地寶 always in stock; rotating goods
-S.inv={};S.stones=1e6;go({tab:'market'});assert(els.panel.innerHTML.includes('化神花')&&els.panel.innerHTML.includes('常備'));
+S.inv={};S.stones=1e6;go({tab:'market'});go({a:'sub',sk:'market',g:'購買'});assert(els.panel.innerHTML.includes('化神花')&&els.panel.innerHTML.includes('常備'));
 go({a:'buytc'});assert(S.inv.c3===1&&S.stones===1e6-d.tcBuy(3)&&d.tcBuy(3)>60000,'tc bought');
 d.mkCheck();assert(S.mk.g.length===4&&S.mk.t>Date.now());
 const g=S.mk.g[0],n0=g.n,st=S.stones;go({a:'buy',i:'0'});assert(g.n===n0-1&&S.inv[g.i]===1&&S.stones<st,'buy');
@@ -26,7 +26,7 @@ S.inv.qx=1;S.en.j=10;go({a:'use',i:'qx'});assert(S.en.j===60&&!S.inv.qx,'qx');
  assert(S.inv[o.i]===n0+4&&S.stones===st+Math.round(d.ITEMS[o.i].p*o.m),'sell one '+JSON.stringify([o,S.inv,S.stones-st,S.log[0]]));
  go({a:'bid',k:'0',n:'all'});assert(S.inv[o.i]===5&&o.n===0,'capped by order '+S.inv[o.i]);
  go({a:'bid',k:'0',n:'all'});assert(S.inv[o.i]===5,'order filled');
- go({tab:'market'});assert(els.panel.innerHTML.includes('收購')&&els.panel.innerHTML.includes('已收滿')&&/收購<span[^>]*>(\d+ 小時 )?\d+ 分後換單/.test(els.panel.innerHTML),'bid countdown');
+ go({tab:'market'});go({a:'sub',sk:'market',g:'出售'});assert(els.panel.innerHTML.includes('收購')&&els.panel.innerHTML.includes('已收滿')&&/收購<span[^>]*>(\d+ 小時 )?\d+ 分後換單/.test(els.panel.innerHTML),'bid countdown');
  const o2=b[1];go({tab:'bag'});S.inv[o2.i]=1;go({a:'sub',sk:'bag',g:'all'});assert(els.panel.innerHTML.includes('坊市收購中'),'ring hint');
  // nav dot while an order can be filled; selling from the ring fills the order first
  assert(window.__dbg.moHtml().includes('aria-label="有可交的收購"'),'market dot');S.inv[o2.i]=o2.n+2;const want=o2.n;go({a:'sell',i:o2.i,n:'all'});assert(o2.n===0&&!S.inv[o2.i]&&S.log[0].m.includes('坊市收購 '+want),'ring sale fills bid '+S.log[0].m);
@@ -51,3 +51,18 @@ console.log('bid tiers ok');
  S.stones=0;assert(dot(),'dot even when short of stones');
  S.stones=1e9;go({tab:'market'});go({a:'buyegg',i:'1'});assert(S.inv.eg1===1&&!dot(),'bought, dot gone');}
 console.log('egg dot ok');
+// 0.07.75 坊市分購買／出售／仙緣：突破缺的標還缺幾個、一次買多個（長按）、能交的單排最前面、跟著紅點開對頁
+{const d=window.__dbg,S=d.S,P=()=>els.panel.innerHTML,on=()=>(P().match(/data-g="([^"]+)" aria-pressed="true"/)||[])[1];
+ S.realm=3;S.layer=4;S.pet={cur:2,h:null};S.stones=1e9;S.inv={h3:14,l3:5};S.mk=null;d.mkCheck();S.mk.gl=0;
+ S.mk.g=[{i:'h3',n:8},{i:'qx',n:3},{i:'b1',n:1},{i:'o1',n:0}];S.mk.b=[{i:'p4',m:2,n:0},{i:'w4',m:1.5,n:9},{i:'l3',m:2,n:12}];
+ go({tab:'bag'});go({tab:'market'});assert.strictEqual(on(),'出售','a fillable order opens the selling page');
+ const ks=[...P().matchAll(/class="mkn" data-a="info" data-i="([^"]+)"/g)].map(m=>m[1]);assert.deepStrictEqual(ks,['l3','w4','p4'],'fillable, then missing, then filled');
+ assert(P().includes('data-k="2" data-n="all" data-hold')&&P().includes('全交能拿')&&/data-a="goTab"[^>]*>前往煉製/.test(P()),'sell all by holding, or go and make it');
+ go({tab:'bag'});go({tab:'market'});go({a:'sub',sk:'market',g:'購買'});assert(P().includes('突破還缺 6')&&/data-i="0" data-n="6" data-hold>長按買齊 6/.test(P()),'buy just what the ascension lacks');
+ assert(/data-i="1" data-n="3" data-hold>長按買 3/.test(P())&&!P().includes('data-i="3" data-n')&&P().includes('售罄'),'whole stock, nothing when sold out');
+ const c=d.ITEMS.h3.p*3,s0=S.stones;go({a:'buy',i:'0',n:'6',hold:''});assert.strictEqual(S.inv.h3,14,'a tap is not enough');
+ go({a:'buy',i:'0',n:'6'});assert(S.inv.h3===20&&S.stones===s0-6*c&&S.mk.g[0].n===2&&!P().includes('突破還缺 6'),'six at once');
+ S.stones=c*1.5;go({a:'buy',i:'0',n:'99'});assert(S.inv.h3===21&&S.mk.g[0].n===1&&S.stones===c*0.5,'no more than you can pay for');
+ for(const n of ['-3','0.5','x'])go({a:'buy',i:'0',n});assert(S.mk.g[0].n>=0&&S.inv.h3===21&&S.stones===c*0.5,'odd amounts do nothing');
+ S.stones=1e9;go({a:'goTab',v:'bag'});go({a:'sub',sk:'market',g:'出售'});go({a:'goTab',v:'market'});assert.strictEqual(on(),'購買','jumping here to get an item opens the buying page');}
+console.log('market pages ok');
