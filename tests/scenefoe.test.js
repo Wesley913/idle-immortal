@@ -46,9 +46,9 @@ assert.deepStrictEqual([d.FT_SZ.mob,d.FT_SZ.boss,d.FT_SZ.rare],[64,72,72]);asser
 // 站位與鏡頭：最寬的首領也整隻在畫面裡（畫面 128 寬），傷害數字不飄出畫面頂端（58）
 assert(/MXT=TX\+58,CXF=TX\+10/.test(h)&&40+58+76<=40+10+128,'widest foe fits in the view');
 assert((h.match(/y:Math\.max\(70,GY-fh-/g)||[]).length===2,'hit numbers start inside the view');
-// 0.07.34 首領動作圖：只有首領有，小怪與稀有首領照舊；黑影與彩色分開、同一隻不重做
+// 0.07.34 首領動作圖：首領與血煞首領有，小怪照舊；黑影與彩色分開、同一隻不重做
 {delete S.cl.m['1boss'];const b=d.ftFoe(1,{e:'boss'}),a=d.ftAct(b);assert(a&&a.w===64&&a.src.getContext,'shadow sheet');assert.strictEqual(d.ftAct(b).src,a.src);S.cl.m['1boss']=1;const g=d.ftAct(d.ftFoe(1,{e:'boss'}));assert(!g.src.getContext,'collected draws the picture itself');
-  assert(!d.ftAct(d.ftFoe(1,{e:'mob'}))&&!d.ftAct(d.ftFoe(1,{e:'rare'})));loaded=false;assert(!d.ftAct(d.ftFoe(1,{e:'boss'})),'not loaded: idle picture');loaded=true;}
-for(let z=0;z<9;z++)assert(fs.existsSync(path.join(__dirname,'..','img',d.FT_HD[z+'boss'].replace('boss-','bossa-')+'.webp')));
+  assert(!d.ftAct(d.ftFoe(1,{e:'mob'}))&&d.ftAct(d.ftFoe(1,{e:'rare'})));loaded=false;assert(!d.ftAct(d.ftFoe(1,{e:'boss'})),'not loaded: idle picture');loaded=true;}
+for(let z=0;z<9;z++)for(const e of ['boss','rare'])assert(fs.existsSync(path.join(__dirname,'..','img',d.FT_HD[z+e].replace('-','a-')+'.webp')));
 console.log('scenefoe ok');
 for(const n of [...Object.values(d.FT_HD),...[0,1,2,3,4,5,6,7,8].flatMap(z=>['zone'+z,'zone'+z+'-near']),'boat','dongfu-hd'])assert(fs.existsSync(path.join(__dirname,'..','img',n+'.webp')),n);
