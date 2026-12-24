@@ -482,8 +482,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.44';
+const VERSION='0.07.45';
 const PATCH_NOTES=[
+  ['0.07.45','2026-12-24',['山魈小怪也會動了，待機的樣子一併換新，九區小怪全數到齊','玄命少年、成年的新立繪會眨眼了']],
   ['0.07.44','2026-12-24',['歷練的小怪也會動了：蓄力、撲擊、收招、受傷、倒下（山魈的動作圖還在重畫，下次補上）','玄命的少年、成年立繪換新：少年手持長劍、神情冷酷，成年改穿素面黑衣、全黑髮，兩人都不再帶劍鞘']],
   ['0.07.43','2026-12-24',['九區的血煞首領會動了：蓄力、撲擊、收招、受傷、倒下，每一隻的動作都不一樣']],
   ['0.07.42','2026-12-24',['玄命的動作小人全部重畫成新造型：走路、打坐、採藥、挖礦、打鐵、釣魚、下廚、喝茶、藥浴、渡劫、受擊都換新，同一個動作固定用同一隻手','玄命的立繪會眨眼了','修正天尊開始挖礦時，握柄的兩隻手會突然對調']],
@@ -2894,9 +2895,9 @@ const FT_HD={'0boss':'boss-wolf','1boss':'boss-mandrill','2boss':'boss-tiger','3
 function ftHd(key,got){const n=FT_HD[key],im=n&&rmImg(n);if(!im||!im.naturalWidth)return null;const k=key+(got?'hc':'hs');if(FT_PC[k])return FT_PC[k];
   const W=im.naturalWidth,H=im.naturalHeight,mk=(col,a)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);if(col){g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,W,H);}return c;},v=got?mk():mk('#0d0b12',1);
   return FT_PC[k]={fr:[v,v],w:Math.round(W/4),h:Math.round(H/4),fly:key[0]==='7',k,got,hd:mk('#ffffff',.85)};}
-// 0.07.34 首領動作（0.07.43 血煞首領 rarea-*、0.07.44 小怪 moba-* 同格式；山魈小怪的動作圖重畫中，先不動）：bossa-*.webp 橫排五格（1 蓄力 2 撲咬 3 收招 4 受傷 5 倒下），每格裡待機格的位置是水平置中、貼齊底邊；只留眼前這隻，沒載到就照舊用待機圖
+// 0.07.34 首領動作（0.07.43 血煞首領 rarea-*、0.07.44 小怪 moba-* 同格式）：bossa-*.webp 橫排五格（1 蓄力 2 撲咬 3 收招 4 受傷 5 倒下），每格裡待機格的位置是水平置中、貼齊底邊；只留眼前這隻，沒載到就照舊用待機圖
 const FT_AC={};
-function ftAct(sp){const n=sp.hd&&FT_HD[sp.k.slice(0,-2)];if(!n||n==='mob-mandrill')return null;const im=rmImg(n.replace('-','a-'));if(!im.naturalWidth)return null;const k=sp.k;if(FT_AC.k===k&&FT_AC.im===im)return FT_AC;
+function ftAct(sp){const n=sp.hd&&FT_HD[sp.k.slice(0,-2)];if(!n)return null;const im=rmImg(n.replace('-','a-'));if(!im.naturalWidth)return null;const k=sp.k;if(FT_AC.k===k&&FT_AC.im===im)return FT_AC;
   const w=im.naturalWidth/5,h=im.naturalHeight,mk=(i,m,col,a)=>{const c=document.createElement('canvas');c.width=w*m;c.height=h;const g=c.getContext('2d');g.drawImage(im,-i*w,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,w*m,h);return c;};
   return Object.assign(FT_AC,{k,im,w,h,src:sp.got?im:mk(0,5,'#0d0b12',1),hd:mk(3,1,'#ffffff',.85)});}
 function ftFoe(z,m){if(!m)return FT.sp&&FT.sp.z===z?FT.sp:FOEG(z,0);const e=m.e==='rare'?'rare':m.e==='mob'?'mob':'boss',got=!!((S.cl||{}).m||{})[z+e],p=ftHd(z+e,got)||ftPic(z,e,got);
@@ -3608,7 +3609,7 @@ function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene
 // TZL 後四個數是閉眼圖貼的位置 x、y、寬、高（tianzun-q/eyes/eyes.py 印出來的）
 const TZL={'tz-child':[470,285,400,1000,371,176,203,88],'tz-teen':[462,235,350,990,389,132,156,87],'tz-adult':[488,205,300,1000,422,90,130,83]};
 // 玄命三張（0.07.41）：XMB 是會飄的四塊 [x, y, 半徑]＝髮帶、左襬、右襬、腰間流蘇；劍、手臂、靴子不在範圍內，才不會跟著彎。閉眼圖由 demo-out/muse-26/eyes.py 產生
-Object.assign(TZL,{'xm-child':[455,318,400,1000,380,188,189,99],'xm-teen':[479,253,350,1000,428,143,128,86],'xm-adult':[463,247,350,1000,430,143,113,74]});
+Object.assign(TZL,{'xm-child':[455,318,400,1000,380,188,189,99],'xm-teen':[479,253,350,1000,429,132,112,73],'xm-adult':[463,247,350,1000,434,148,106,68]});
 const XMB={'xm-child':[225,290,75,130,850,100,630,920,85,435,680,45],'xm-teen':[173,449,80,164,579,70,630,900,85,441,622,45],'xm-adult':[250,260,75,90,775,70,607,965,75,440,600,45]};
 const TZ_VS=`attribute vec2 p;uniform vec2 view;uniform float cy,t,wind,lift,yaw,pitch,nod,hero;uniform vec4 L;uniform vec3 B[4];varying vec2 uv;
 float ss(float a,float b,float x){return smoothstep(a,b,x);}
