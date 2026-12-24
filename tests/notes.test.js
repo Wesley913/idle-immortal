@@ -11,6 +11,6 @@ const js=h.split('<script>')[1].split('</script>')[0],els={};let clk;global.wind
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const go=x=>clk({target:{closest:()=>({dataset:x})}}),L='href="https://wesley913.github.io/idle-immortal/docs/changelog.html" target="_blank" rel="noopener"';
-go({tab:'set'});assert(els.panel.innerHTML.includes(L),'link while folded');
+go({tab:'set'});go({a:'sub',sk:'set',g:'關於'});assert(els.panel.innerHTML.includes(L),'link while folded');
 go({a:'notes'});const p=els.panel.innerHTML;assert(p.includes('v'+g[g.length-1][0])&&p.indexOf(L)>p.lastIndexOf('v'+g[g.length-1][0]),'opened: link comes after the last note');
 console.log('notes ok');

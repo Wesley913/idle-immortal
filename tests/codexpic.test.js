@@ -4,7 +4,7 @@ const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}}),P=()=>els.panel.innerHTML;
 assert(fs.existsSync(path.join(__dirname,'..','img','codex.webp')),'sprite shipped');
 S.ul={gather:true,craft:true,combat:true,market:true,codex:true};S.cl={i:{o1:1,h4:1},m:{'2boss':1},p:{}};
-go({tab:'codex'});const h=P();
+go({tab:'codex'});const h=['mat','pill','food','gear','val','etc','foe','pet'].map(g=>{go({a:'sub',sk:'codex',g});return P().split('class="grid"')[1];}).join('');
 assert.strictEqual((h.match(/class="cxt/g)||[]).length,9+9+7+2+9+3+9+3+3+9+27+8+9+9+28+27+27+18+3+27+3,'herbs, ores, 伴生, 靈丹, 戰利品, 靈獸蛋, 首領材料, 飲品, 消耗品, 魚獲, 法寶 (3 qualities), 天材地寶, 蟲產, 料理, 丹藥 (3 qualities + 還靈丹), 兵器, 護甲, 財物, 垃圾, 27 beasts and 3 pets');
 assert(/data-i="o1"><i class="cx " aria-hidden="true" style="background-position:-64px -64px"><\/i>青銅礦/.test(h),'bronze ore cell');
 assert(/<i class="cx boss"[^>]*background-position:-512px -1088px"><\/i>(?!？)/.test(h),'tiger boss cell');

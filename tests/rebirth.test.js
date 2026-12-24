@@ -35,8 +35,8 @@ function toYuanying(d){const S=d.S;S.realm=2;S.layer=10;S.qi=1e15;S.xp.meditate=
  go({a:'sh',i:'tl'});assert(S.sh.tl===1,'貪狼 works');go({a:'sh',i:'tl'});
  assert(p.includes('修到煉虛期再轉世'),'page says 煉虛期');
  // 3. 煉虛期重新開始（2887）＝轉世：神通帶著，其餘歸零；進洞府前關掉也不丟
- go({tab:'set'});assert(all(els).includes('帶走 0 道神通（這一世新醒的 1 道要修到煉虛期'),'settings warns before 煉虛');
- S.realm=5;S.layer=1;S.stones=999;S.xp.meditate=5;go({tab:'set'});assert(all(els).includes('帶走 1 道神通</li>'),'settings says rebirth');
+ go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});assert(all(els).includes('帶走 0 道神通（這一世新醒的 1 道要修到煉虛期'),'settings warns before 煉虛');
+ S.realm=5;S.layer=1;S.stones=999;S.xp.meditate=5;go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});assert(all(els).includes('帶走 1 道神通</li>'),'settings says rebirth');
  els.rstCode={value:'2887'};go({a:'reset'});
  assert(d.gate&&d.gate.k==='first','back to opening');assert.deepStrictEqual(d.S.so,['tl'],'arts kept');
  assert(d.S.realm===0&&d.S.stones===0&&!d.S.sa&&d.S.xp.meditate===0&&!d.S.ul.market,'rest reset');assert(!(KEY in st)&&JSON.parse(st[RB]).so[0]==='tl','pending kept aside');
@@ -54,11 +54,11 @@ function toYuanying(d){const S=d.S;S.realm=2;S.layer=10;S.qi=1e15;S.xp.meditate=
  st[KEY]=JSON.stringify(o);const r=load(st);r.go({a:'gEnter'});assert.deepStrictEqual(r.d.S.so,ORD,'old save owns all');
  r.go({tab:'meditate'});r.go({a:'sub',sk:'meditate',g:'神通'});const p=all(r.els);assert(p.includes('貪狼星主慾望')&&p.includes('破軍星主破耗')&&p.includes('七星俱醒'),'all shown');
  const n=r.d.normalize(Object.assign({},o,{so:['wk','tl','zz']}));assert.deepStrictEqual(n.so,['tl','wk'],'unknown keys dropped');
- r.go({tab:'set'});r.els.rstCode={value:'1234'};r.go({a:'reset'});assert(r.d.S.realm===1,'wrong code keeps the save');
+ r.go({tab:'set'});r.go({a:'sub',sk:'set',g:'存檔'});r.els.rstCode={value:'1234'};r.go({a:'reset'});assert(r.d.S.realm===1,'wrong code keeps the save');
  r.d.S.realm=5;r.els.rstCode={value:'2887'};r.go({a:'reset'});assert.deepStrictEqual(r.d.S.so,ORD,'rebirth at 煉虛 keeps all seven');
  assert(JSON.parse(st[KEY+'_bak']).some(b=>b.w==='rst'),'backup before reset');
  // 遺忘前程：神通一併散去，也不留到下一局（前世帶來的繼承規則見 rbchoice.test.js）
- r.go({a:'gEnter'});r.d.S.realm=4;r.d.S.layer=10;r.go({tab:'set'});r.els.rstCode={value:'2887'};r.go({a:'reset',v:'drop'});
+ r.go({a:'gEnter'});r.d.S.realm=4;r.d.S.layer=10;r.go({tab:'set'});r.go({a:'sub',sk:'set',g:'存檔'});r.els.rstCode={value:'2887'};r.go({a:'reset',v:'drop'});
  assert(!r.d.S.so.length&&!(RB in st),'遺忘前程 loses the arts');const q=load(st);assert(!q.d.S.so.length,'still none after reload');}
 // 7. 開場頁的刪除視窗寫明轉世；沒有神通時照舊
 {const st={},{d,els,go}=load(st);go({a:'gEnter'});d.S.so=['tl','lz'];d.S.realm=5;d.S.sa=1;d.S.t=Date.now()-3*3600e3;st[KEY]=JSON.stringify(d.S);

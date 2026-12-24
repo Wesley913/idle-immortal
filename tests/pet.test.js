@@ -36,10 +36,11 @@ go({tab:'market'});go({a:'sub',sk:'market',g:'出售'});let mk=els.panel.innerHT
 S.stones=1e6;go({a:'buyegg',i:'1'});assert(!S.inv.eg1,'cannot buy with a pet');
 {const st=S.stones;go({a:'sell',i:'eg2',n:'1'});assert(!S.inv.eg2&&S.stones===st+15000,'egg sold 15000');}
 // abandon: two presses, the pet is gone and 靈氣 drops to 0
-S.qi=5000;go({tab:'pet'});assert(!els.panel.innerHTML.includes('data-a="abandon"'),'not on the pet page');go({tab:'set'});go({a:'abandon'});assert(S.pet.cur===0&&S.qi===5000,'first press arms');assert(els.panel.innerHTML.includes('再按一次確認遺棄'),'armed label');
+S.qi=5000;go({tab:'pet'});assert(!els.panel.innerHTML.includes('data-a="abandon"'),'not on the pet page');go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});go({a:'abandon'});assert(S.pet.cur===0&&S.qi===5000,'first press arms');assert(els.panel.innerHTML.includes('再按一次確認遺棄'),'armed label');
+go({a:'sub',sk:'set',g:'一般'});go({a:'sub',sk:'set',g:'存檔'});assert(!els.panel.innerHTML.includes('再按一次確認遺棄'),'segment change disarms');go({a:'abandon'});
 go({tab:'pet'});go({a:'abandon'});assert(S.pet.cur===0,'tab change disarms');go({a:'abandon'});assert(S.pet.cur===0&&S.qi===5000&&els.modal.innerHTML.includes('確定遺棄'),'second press asks once more');go({a:'closeModal'});assert(S.pet.cur===0,'cancel keeps the pet');go({a:'abandon'});go({a:'abandon'});go({a:'abandonOk'});assert(S.pet.cur===null&&S.qi===0&&d.ringCap()===cap0,'abandoned');
 go({tab:'pet'});assert(!els.panel.innerHTML.includes('同步率')&&!els.panel.innerHTML.includes('遺棄靈寵'),'no pet page after abandoning');
-go({tab:'set'});assert(!els.panel.innerHTML.includes('遺棄靈寵'),'no abandon in settings without a pet');
+go({tab:'set'});assert(els.panel.innerHTML.includes('id="rstCode"')&&!els.panel.innerHTML.includes('遺棄靈寵'),'no abandon in settings without a pet');
 // no pet, no egg: eggs on sale; buying one stops further eggs (market and 仙緣)
 go({tab:'market'});S.mk.eg=1;go({a:'sub',sk:'market',g:'購買'});assert((els.panel.innerHTML.match(/data-a="buyegg"/g)||[]).length===1&&els.panel.innerHTML.includes('data-a="buyegg" data-i="1"'),'one colour on sale');
 S.stones=12e4;go({a:'buyegg',i:'0'});assert(!S.inv.eg0,'colour not on sale');go({a:'buyegg',i:'1'});assert(S.inv.eg1===1&&S.stones===6e4,'bought');

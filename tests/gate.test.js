@@ -55,7 +55,7 @@ const old=n=>{const st={},{d}=load(st);d.S.nick='墨塵';d.S.ttl=1;d.S.t=Date.no
  els.grst.value=' 2887 ';go({a:'gReset'});
  assert(!(KEY in st)&&d.gate.k==='first'&&!d.S.nick,'reset');}
 // 5b. settings 重新開始 needs 2887 typed in, then deletes the save and opens the first gate; nothing saved until 進入洞府
-{const st={[KEY]:old(30*60e3)},{d,els,go}=load(st);d.S.nick='墨塵';go({tab:'set'});
+{const st={[KEY]:old(30*60e3)},{d,els,go}=load(st);d.S.nick='墨塵';go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});
  assert(els.panel.innerHTML.includes('id="rstCode"')&&els.panel.innerHTML.includes('輸入 2887，再選下面其中一個。'),'code field in settings');
  go({a:'reset'});assert(KEY in st&&!d.gate&&els.panel.innerHTML.includes('確認碼不對'),'no code: only warns');
  els.rstCode.value='2888';go({a:'reset'});go({a:'reset'});assert(KEY in st&&!d.gate,'wrong code twice: still nothing deleted');

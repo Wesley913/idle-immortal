@@ -6,7 +6,7 @@ global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=
 global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};global.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,go=x=>clk({target:{closest:()=>({dataset:x})}}),$=i=>document.getElementById(i);
 const P=()=>$('panel').innerHTML,M=()=>$('modal').innerHTML;
-const setup=(realm,so,so0)=>{if(d.gate)go({a:'gEnter'});const S=d.S;S.realm=realm;S.layer=1;S.so=so;S.so0=so0;S.stones=777;$('modal').innerHTML='';go({tab:'set'});};
+const setup=(realm,so,so0)=>{if(d.gate)go({a:'gEnter'});const S=d.S;S.realm=realm;S.layer=1;S.so=so;S.so0=so0;S.stones=777;$('modal').innerHTML='';go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});};
 // 1. 化神期一層、只有這一世新醒的「貪狼」：寫帶走 0 道；按下先確認，還沒重置
 setup(4,['tl'],[]);assert(P().includes('帶走 0 道神通'),'button shows 0');
 $('rstCode').value='2887';go({a:'reset',v:'keep'});

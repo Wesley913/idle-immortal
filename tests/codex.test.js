@@ -9,7 +9,11 @@ const R=Math.random;Math.random=()=>0.99;d.start('gather',0);d.advance(3100);Mat
 // a kill records the monster kind
 S.realm=1;S.xp.sword=1e5;S.hp=d.maxHp();S.qi=1e9;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');for(let i=0;i<120&&S.cm;i++)d.advance(500);
 assert(S.cl.m['0mob'],'monster seen '+JSON.stringify(S.cl.m));
-go({tab:'codex'});assert(els.panel.innerHTML.includes('野狼')&&els.panel.innerHTML.includes('靈草'));
+go({tab:'codex'});assert(!els.panel.innerHTML.includes('野狼')&&els.panel.innerHTML.includes('收集加成'),'opens on 總覽');go({a:'sub',sk:'codex',g:'foe'});assert(els.panel.innerHTML.includes('野狼')&&!els.panel.innerHTML.includes('收集加成'));go({a:'sub',sk:'codex',g:'mat'});assert(els.panel.innerHTML.includes('靈草'));
+// 0.07.81 分段鈕：寫各段收集數，道具六類加起來等於全部
+{const N=Object.fromEntries([...els.panel.innerHTML.matchAll(/data-sk="codex" data-g="(\w+)"[^]*?<\/button>/g)].map(m=>[m[1],(m[0].match(/(\d+)\/(\d+)<\/span>/)||[]).slice(1).map(Number)])),n=d.clN(),t=d.clT(),K=['mat','pill','food','gear','val','etc'],sum=i=>K.reduce((a,k)=>a+N[k][i],0);
+ assert.strictEqual(Object.keys(N).length,10);assert(sum(0)===n.i&&sum(1)===t.i&&N.foe[0]===n.m&&N.foe[1]===t.m&&N.pet[1]===t.p,JSON.stringify(N));}
+go({a:'sub',sk:'codex',g:'sum'});
 // milestones: crossing 25% through a real pickup logs it and turns the bonus on
 const t=d.clT(),all=t.i+t.m+t.p,ids=Object.keys(d.ITEMS),need=Math.ceil(all*0.25);
 S.cl={i:{},m:{},p:{}};ids.slice(0,need-1).forEach(k=>S.cl.i[k]=1);S.inv={};d.addItem(ids[need-1],1);

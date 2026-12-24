@@ -21,10 +21,10 @@ const save=(st,f)=>{const a=load(st);a.go({a:'gEnter'});f(a.d.S);a.d.S.t=Date.no
 {const st={},r=save(st,S=>{S.realm=4;S.so=['tl'];S.so0=[];S.sa=1;});assert.deepStrictEqual(r.d.S.so,['tl'],'already awakened: no second');}
 {const st={},r=save(st,S=>{S.realm=2;S.layer=10;S.so=['tl'];S.so0=['tl'];S.sa=0;});assert.deepStrictEqual(r.d.S.so,['tl'],'金丹 not yet');}
 // 4. 化神期：這一世新醒的帶不走、還差 1 次；煉虛期一層：全部帶得走
-{const st={},{d,els,go}=load(st);go({a:'gEnter'});const S=d.S;S.so=['tl','lz'];S.so0=['tl'];S.realm=4;S.layer=10;go({tab:'set'});
+{const st={},{d,els,go}=load(st);go({a:'gEnter'});const S=d.S;S.so=['tl','lz'];S.so0=['tl'];S.realm=4;S.layer=10;go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});
  assert(els.panel.innerHTML.includes('帶走 1 道神通')&&els.panel.innerHTML.includes('要修到煉虛期'),'化神 keeps past only');
  els.rstCode={value:'2887'};go({a:'reset',v:'keep'});assert(els.modal.innerHTML.includes('離煉虛期還差 <span class="num">1</span>'),'one realm away');go({a:'closeModal'});
- S.realm=5;S.layer=1;go({tab:'set'});assert(els.panel.innerHTML.includes('帶走 2 道神通'),'煉虛 keeps all');}
+ S.realm=5;S.layer=1;go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});assert(els.panel.innerHTML.includes('帶走 2 道神通'),'煉虛 keeps all');}
 // 5. 神通頁說明與英文
 {const st={},{d,els,go}=load(st);go({a:'gEnter'});d.S.so=['tl'];d.S.sa=0;go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});
  const p=Object.values(els).map(e=>e.innerHTML).join('');assert(p.includes('踏入元嬰期時，北斗再醒一星。')&&p.includes('修到煉虛期再轉世'),'page text');

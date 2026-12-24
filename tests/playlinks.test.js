@@ -2,7 +2,7 @@
 const assert=require('assert');
 const {els,clk}=require('./load');
 const go=x=>clk({target:{closest:()=>({dataset:x})}});
-go({tab:'set'});const h=els.panel.innerHTML;
+go({tab:'set'});go({a:'sub',sk:'set',g:'關於'});const h=els.panel.innerHTML;
 const at=h.indexOf('其他遊玩管道');
 assert(at>h.indexOf('<span>回報問題</span>')&&at<h.indexOf('<span>更新紀錄</span>'),'card sits between 回報問題 and 更新紀錄');
 const card=h.slice(at,h.indexOf('</div></div>',at));

@@ -49,7 +49,7 @@ assert(S.rt.n===3&&!S.act&&Math.abs(S.rt.end.h-100)<0.01&&S.rt.end.sc===d.rtScor
 go({tab:'combat'});assert(els.modal.innerHTML.includes('羅天大醮圓滿')&&els.modal.innerHTML.includes('繼續遊戲')&&els.modal.innerHTML.includes('100.0 小時')&&els.modal.innerHTML.includes('# 1'));
 go({a:'rtOk'});assert(els.modal.innerHTML===''&&!S.rt.end.see);go({tab:'combat'});assert(els.modal.innerHTML===''&&html().includes('總分'),'shown once');
 d.fight(9);assert(!S.act,'closed after the rite');d.fight(8);assert(S.act&&S.act.z===8,'the game goes on');S.act=null;S.cm=null;
-go({tab:'set'});assert(html().includes('救世排行榜')&&html().includes('&#60;b&#62;墨塵')&&html().includes('100.0 小時'));
+go({tab:'set'});go({a:'sub',sk:'set',g:'紀錄'});assert(html().includes('救世排行榜')&&html().includes('&#60;b&#62;墨塵')&&html().includes('100.0 小時'));
 // 同一輪只留最高分；最多 10 名，高分在前；重新開始不清掉
 const s0=S.ms[0];d.hallAdd({n:'x',sc:1,h:9e5,t:Date.now(),s:s0});assert(d.hallList().length===1);
 for(let i=0;i<14;i++)d.hallAdd({n:'n'+i,sc:1000+i,h:500,t:Date.now(),s:i+1});
@@ -57,5 +57,5 @@ const a=d.hallList();assert(a.length===10&&a[0].s===s0&&a.every((x,i)=>!i||a[i-1
 els.rstCode={value:'2887'};go({a:'reset',v:'drop'});assert(d.S.rt.n===0&&d.hallList().length===10,'survives a restart');
 // 沒有起始時間的舊存檔從第一版那天算；排行榜壞掉不當機
 d.gate=null;S=d.S;S.ms={0:0};d.rtEnd();assert(S.rt.end.s===Date.UTC(2026,10,29,16)&&S.rt.end.h>=0);
-store.ii_hall='{oops';assert(d.hallList().length===0);go({tab:'set'});assert(html().includes('還沒有人完成羅天大醮'));
+store.ii_hall='{oops';assert(d.hallList().length===0);go({tab:'set'});go({a:'sub',sk:'set',g:'紀錄'});assert(html().includes('還沒有人完成羅天大醮'));
 console.log('rite ok');

@@ -38,18 +38,18 @@ const A=game('墨塵',111),B=game('韓立',222);
  go({a:'gBadNew'});assert(d.gate.k==='first'&&st[KEY]===raw,'new game goes to the first gate, nothing saved yet');
  go({a:'gStep',v:'name'});go({a:'gSkip'});go({a:'gEnter'});
  assert(d.gate===null&&JSON.parse(st[KEY]).xp&&st[BAD]===raw,'entering saves the new game; the old text stays');
- go({tab:'set'});assert(els.panel.innerHTML.includes('讀不出來的舊存檔')&&els.panel.innerHTML.includes('複製舊存檔原文'),'settings offers the old text');}
+ go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});assert(els.panel.innerHTML.includes('讀不出來的舊存檔')&&els.panel.innerHTML.includes('複製舊存檔原文'),'settings offers the old text');}
 
 // 3b. 存檔轉換程式出錯（normalize 丟例外）也算讀不出來
 {const raw=JSON.stringify({xp:{},bs:{0:null}});const st={[KEY]:raw},{d}=load(st);// 首領紀錄是 null：舊存檔轉換會丟例外
  assert(d.gate&&d.gate.k==='bad'&&st[KEY]===raw&&st[BAD]===raw,'conversion error counts as unreadable');}
 
 // 4. 設定匯入前留一份備份；設定頁還原要按兩次
-{const st={[KEY]:A},{d,els,go}=load(st);go({tab:'set'});
+{const st={[KEY]:A},{d,els,go}=load(st);go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});
  const o=JSON.parse(B);els.imp={value:Buffer.from(JSON.stringify(o),'utf8').toString('base64')};go({a:'import'});
  assert(d.S.nick==='韓立','imported');const ib=bak(st).find(x=>x.w==='imp');assert(ib&&JSON.parse(ib.r).nick==='墨塵','import backup holds the old game');
  const i=bak(st).findIndex(x=>x.w==='imp');
- go({tab:'set'});assert(els.panel.innerHTML.includes('自動備份')&&els.panel.innerHTML.includes('匯入前'),'backup card');
+ go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});assert(els.panel.innerHTML.includes('自動備份')&&els.panel.innerHTML.includes('匯入前'),'backup card');
  go({a:'bakUse',i:String(i)});assert(d.S.nick==='韓立'&&els.panel.innerHTML.includes('再按一次確認還原'),'first press only asks');
  go({a:'bakUse',i:String(i)});assert(d.S.nick==='墨塵'&&JSON.parse(st[KEY]).nick==='墨塵','restored');
  assert(bak(st).some(x=>x.w==='rcv'&&JSON.parse(x.r).nick==='韓立'),'restore keeps a before-restore backup');}
