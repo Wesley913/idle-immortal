@@ -482,8 +482,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.43';
+const VERSION='0.07.44';
 const PATCH_NOTES=[
+  ['0.07.44','2026-12-24',['歷練的小怪也會動了：蓄力、撲擊、收招、受傷、倒下（山魈的動作圖還在重畫，下次補上）','玄命的少年、成年立繪換新：少年手持長劍、神情冷酷，成年改穿素面黑衣、全黑髮，兩人都不再帶劍鞘']],
   ['0.07.43','2026-12-24',['九區的血煞首領會動了：蓄力、撲擊、收招、受傷、倒下，每一隻的動作都不一樣']],
   ['0.07.42','2026-12-24',['玄命的動作小人全部重畫成新造型：走路、打坐、採藥、挖礦、打鐵、釣魚、下廚、喝茶、藥浴、渡劫、受擊都換新，同一個動作固定用同一隻手','玄命的立繪會眨眼了','修正天尊開始挖礦時，握柄的兩隻手會突然對調']],
   ['0.07.41','2026-12-24',['玄命換上全新立繪，分幼年、少年、成年三種樣貌，化神期、大乘期各解鎖一種，可在角色頁切換']],
@@ -2506,7 +2507,7 @@ function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){const now=Date.now();for(const
   const gp=/^w\d/.test(k)?'walk':/^m\d/.test(k)?'mine':/^[bu]\d/.test(k)?'cast':/^p\d/.test(k)?'pick':/^h\d/.test(k)?'hammer':/^f\d|^pull/.test(k)?'fish':/^s\d/.test(k)?'stir':k==='shut'||/^[cdij]\d/.test(k)?'stand':/^t\d/.test(k)?'sit':/^y\d/.test(k)?'bath':k.replace(/2$|Dn$/,'');if(gp!==HM.g){HM.t=/mine|hammer|cast/.test(gp+HM.g)?0:now;HM.g=gp;}const q=(now-HM.t)/180;if(q>=0&&q<1&&!rmStill()){const d=.07*(1-q)**2;o.translate(37,69);o.scale(1+d*.6,1-d);o.translate(-37,-69);}// 換動作：先微微一蹲再彈起，不硬切（挖礦、打鐵、御劍前後不壓，免得忽胖忽瘦）
   if(rot){o.translate(37,69);o.rotate(rot);o.translate(-37,-69);}LITC.bad=0;let c=hdLit(k);if(!c&&hdK(k)!==k)c=hdLit(hdK(k));if(c&&!LITC.bad&&theme!=='gray')c=hdMove(c,k,now);RM.spr.cv=c;if(c){if(c.width!==416)o.imageSmoothingEnabled=true;o.drawImage(c,-15,-11,104,80);}else{const s=RM.spr,w=s.w||69;s.hd=null;o.drawImage(rmImg(s.img||'px-tz'),s.sx,0,w,69,-(s.ox||0),0,w,69);}o.restore();}else o.drawImage(tz,sx,0,69,69,x,y,69,69);}
 const HOF=()=>hdOn()&&hdXm()?{f:3,y:7,h:9,sw:[28,40],sk:'#feebdc'}:HERO()==='xm'?{f:1,y:2,h:-1,sw:[29,39],sk:'#feebdc'}:{f:0,y:0,h:0,sw:[28,40],sk:'#feefd4'};
-const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);if(rmIm[n])return rmIm[n];const im=new Image();im.onerror=()=>setTimeout(()=>{if(rmIm[n]===im)delete rmIm[n];},3000);im.src='img/'+n+'.webp'+(/^(tz[12]?-[hw]|(boss|rare)a?-|xm-slash)/.test(n)?'?v='+VERSION:'');return rmIm[n]=im;};// 沒載到（網路不穩）就 3 秒後重試，不然那張圖會一直缺到重新整理
+const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);if(rmIm[n])return rmIm[n];const im=new Image();im.onerror=()=>setTimeout(()=>{if(rmIm[n]===im)delete rmIm[n];},3000);im.src='img/'+n+'.webp'+(/^(tz[12]?-[hw]|(boss|rare|mob)a?-|xm-slash)/.test(n)?'?v='+VERSION:'');return rmIm[n]=im;};// 沒載到（網路不穩）就 3 秒後重試，不然那張圖會一直缺到重新整理
 // 洞府外觀跟著擴建換：雲霧山莊（第 4 階）起換成雅緻居所 img/room-dongfu2.webp（木造廳堂、雲海圓窗，0.05.29）；太虛洞天（第 7 階）起換成仙宮 img/room-dongfu3.webp（白玉金邊、星空圓窗、北斗星圖，0.05.30）。各底圖的圓窗、燈籠、香爐位置不同，特效照表對位；cc 是圓窗裡飄過的雲（仙宮是夜裡，雲偏暗藍）；win:null＝高清底圖，不畫像素雲
 const RMBG=[{n:'room-dongfu',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu2',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu3',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]}],
   rmBase=()=>{const d=(typeof S!=='undefined'&&S&&S.dt)||0;return RMBG[d>=6?2:d>=3?1:0];};
@@ -2893,9 +2894,9 @@ const FT_HD={'0boss':'boss-wolf','1boss':'boss-mandrill','2boss':'boss-tiger','3
 function ftHd(key,got){const n=FT_HD[key],im=n&&rmImg(n);if(!im||!im.naturalWidth)return null;const k=key+(got?'hc':'hs');if(FT_PC[k])return FT_PC[k];
   const W=im.naturalWidth,H=im.naturalHeight,mk=(col,a)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);if(col){g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,W,H);}return c;},v=got?mk():mk('#0d0b12',1);
   return FT_PC[k]={fr:[v,v],w:Math.round(W/4),h:Math.round(H/4),fly:key[0]==='7',k,got,hd:mk('#ffffff',.85)};}
-// 0.07.34 首領動作（0.07.43 血煞首領 rarea-*.webp 同格式）：bossa-*.webp 橫排五格（1 蓄力 2 撲咬 3 收招 4 受傷 5 倒下），每格裡待機格的位置是水平置中、貼齊底邊；只留眼前這隻，沒載到就照舊用待機圖
+// 0.07.34 首領動作（0.07.43 血煞首領 rarea-*、0.07.44 小怪 moba-* 同格式；山魈小怪的動作圖重畫中，先不動）：bossa-*.webp 橫排五格（1 蓄力 2 撲咬 3 收招 4 受傷 5 倒下），每格裡待機格的位置是水平置中、貼齊底邊；只留眼前這隻，沒載到就照舊用待機圖
 const FT_AC={};
-function ftAct(sp){const n=sp.hd&&FT_HD[sp.k.slice(0,-2)];if(!n||!/^(boss|rare)-/.test(n))return null;const im=rmImg(n.replace('-','a-'));if(!im.naturalWidth)return null;const k=sp.k;if(FT_AC.k===k&&FT_AC.im===im)return FT_AC;
+function ftAct(sp){const n=sp.hd&&FT_HD[sp.k.slice(0,-2)];if(!n||n==='mob-mandrill')return null;const im=rmImg(n.replace('-','a-'));if(!im.naturalWidth)return null;const k=sp.k;if(FT_AC.k===k&&FT_AC.im===im)return FT_AC;
   const w=im.naturalWidth/5,h=im.naturalHeight,mk=(i,m,col,a)=>{const c=document.createElement('canvas');c.width=w*m;c.height=h;const g=c.getContext('2d');g.drawImage(im,-i*w,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,w*m,h);return c;};
   return Object.assign(FT_AC,{k,im,w,h,src:sp.got?im:mk(0,5,'#0d0b12',1),hd:mk(3,1,'#ffffff',.85)});}
 function ftFoe(z,m){if(!m)return FT.sp&&FT.sp.z===z?FT.sp:FOEG(z,0);const e=m.e==='rare'?'rare':m.e==='mob'?'mob':'boss',got=!!((S.cl||{}).m||{})[z+e],p=ftHd(z+e,got)||ftPic(z,e,got);
@@ -3608,7 +3609,7 @@ function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene
 const TZL={'tz-child':[470,285,400,1000,371,176,203,88],'tz-teen':[462,235,350,990,389,132,156,87],'tz-adult':[488,205,300,1000,422,90,130,83]};
 // 玄命三張（0.07.41）：XMB 是會飄的四塊 [x, y, 半徑]＝髮帶、左襬、右襬、腰間流蘇；劍、手臂、靴子不在範圍內，才不會跟著彎。閉眼圖由 demo-out/muse-26/eyes.py 產生
 Object.assign(TZL,{'xm-child':[455,318,400,1000,380,188,189,99],'xm-teen':[479,253,350,1000,428,143,128,86],'xm-adult':[463,247,350,1000,430,143,113,74]});
-const XMB={'xm-child':[225,290,75,130,850,100,630,920,85,435,680,45],'xm-teen':[175,500,95,135,850,95,630,900,85,435,625,45],'xm-adult':[250,260,75,90,775,70,607,965,75,440,600,45]};
+const XMB={'xm-child':[225,290,75,130,850,100,630,920,85,435,680,45],'xm-teen':[173,449,80,164,579,70,630,900,85,441,622,45],'xm-adult':[250,260,75,90,775,70,607,965,75,440,600,45]};
 const TZ_VS=`attribute vec2 p;uniform vec2 view;uniform float cy,t,wind,lift,yaw,pitch,nod,hero;uniform vec4 L;uniform vec3 B[4];varying vec2 uv;
 float ss(float a,float b,float x){return smoothstep(a,b,x);}
 float blob(vec2 c,float r){vec2 d=(p-c)/r;return exp(-dot(d,d));}
