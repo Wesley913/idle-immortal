@@ -39,6 +39,8 @@ for(const i of [0,1,2])run('pet '+i,()=>{rich();S().pet.cur=null;S().pet.h=null;
 run('sell and lock',()=>{rich();for(const k of ['h0','p6q2','w3','va4'])for(const a of ['lock','lock','sell'])go({a,i:k,n:'1'});go({a:'sellTab'});go({tab:'bag'});});
 run('farm',()=>{rich();go({tab:'home'});go({a:'plantAll'});S().farm.p.forEach(p=>p.t-=999*60e3);go({tab:'home'});go({a:'harvestAll'});});
 for(let r=0;r<9;r++)run('ascend '+r,()=>{rich();S().realm=r;S().layer=10;d.mats();go({tab:'meditate'});go({a:'brk'});go({a:'break'});d.advance(10000);go({a:'closeModal'});});
+for(const h of ['tz','xm'])run('quiet room '+h,()=>{rich();Object.assign(S(),{hero:h,realm:5,so:['tl','lc'],mail:{sh:1,b1:1}});S().pet.cur=0;d.hrOpen();for(const t of ['bag','sh','mail','look','talk'])go({a:'hrTab',i:t});for(const k of ['now','aim','old','say','pet'])go({a:'hrChat',i:k});S().qi=0;go({a:'hrChat',i:'aim'});S().layer=10;go({a:'hrChat',i:'aim'});d.hrClose();});
+run('back from the quiet room',()=>{const t=d.newT();t.qi=5;d.showOffline(t,7200e3,1);});
 run('back from offline',()=>{const t=d.newT();t.qi=5;d.showOffline(t,7200e3);});
 assert(!bad.size,'Chinese or run-together words in English mode:\n'+[...bad].map(([k,v])=>k+'   ['+v.slice(0,100)+']').join('\n'));
 // the pieces this test found once
