@@ -13,7 +13,7 @@ S.mx.meditate={0:1e5,1:0,2:0,3:0};S.qi=0;const x0=S.xp.meditate;work('med',2);
 assert(S.pet.dp&&S.pet.dp.k==='med'&&!S.pet.bag,'collected, still working');assert(S.qi>0&&S.xp.meditate>x0,'qi and 修行 xp');
 assert(S.mx.meditate[0]===1e5&&S.mx.meditate[1]+S.mx.meditate[2]+S.mx.meditate[3]>0,'精通 goes to a lowest-Rank act');
 // speed × 同步率, no early cut, no 3 h cap
-const xp=h=>{S.mx.meditate={0:1e5};S.qi=0;const x=S.xp.meditate;work('med',h);return S.xp.meditate-x;},near=(a,b,m)=>assert(Math.abs(a/b-1)<0.01,m+' '+[a,b]);
+const xp=h=>{S.mx.meditate={0:1e5};S.qi=0;const x=S.xp.meditate=x0;/* 主技能等級會影響讀條，每次從同一級量 */work('med',h);return S.xp.meditate-x;},near=(a,b,m)=>assert(Math.abs(a/b-1)<0.01,m+' '+[a,b]);
 {const a=xp(1);near(xp(5),a*5,'5 h = 5 × 1 h');sync(100);near(xp(1),a*2,'同步率 100 is twice 50');sync(0);assert(xp(3)===0,'同步率 0 makes nothing');sync(50);}
 // one long absence = many short looks (fractions carry over)
 {S.pet.bag=null;S.pet.dp={t:Date.now()-H,k:'vit',p:0};S.ul.vit=true;S.xp.vit=1e6;home('dp');const one=S.pet.bag.xp.vit;S.pet.bag=null;S.pet.dp.p=0;for(let i=0;i<3600;i++){S.pet.dp.t=Date.now()-1000;home('dp');}near(S.pet.bag.xp.vit,one,'1 s steps');S.pet.bag=null;}
@@ -48,7 +48,7 @@ S.pet.dp=null;S.pet.fz=Date.now()-1;go({a:'dispatch',i:'med'});assert(!S.pet.dp,
 {S.mx.meditate={0:1e5};const old=h=>{S.pet.bag=null;S.pet.dp={t:Date.now()-h*H,k:'med'};home('dp');return S.pet.bag.xp.meditate;};near(old(20),old(3),'old save capped');near(old(3),old(1)*3,'no early cut');S.pet.bag=null;}
 // 歷練: 體魄 xp + one of 靈草/礦材/戰利品 of the highest open zone each round
 sync(100);S.ul.combat=true;S.xp.sword=1e6;S.realm=3;S.inv={};home('dp');assert(els.panel.innerHTML.includes('data-i="fight"'),'歷練 button');
-const b0=S.xp.vit,s0=S.xp.sword;work('fight',3);assert.strictEqual(S.xp.sword-s0,S.xp.vit-b0,'0.06.66 fight gives 鬥級 XP equal to 體魄 XP');
+const b0=S.xp.vit,s0=S.xp.sword;S.mx.vit={};work('fight',3);assert.strictEqual(S.xp.sword-s0,S.xp.vit-b0,'0.06.66 fight gives 鬥級 XP equal to 體魄 XP（沒有煉體 Rank 加成時，0.07.69）');
 const ks=Object.keys(S.inv);assert(S.xp.vit>b0&&ks.length===3&&ks.every(k=>/^[hol]\d$/.test(k))&&new Set(ks.map(k=>k[1])).size===1,'fight '+JSON.stringify(S.inv));
 // 0.06.13: after an Ascension the pet moves to the new act even though its Rank is still 0; a chosen gather target still wins; the pouch keeps what was done before
 {sync(100);S.realm=3;S.xp.meditate=1e6;S.mx.meditate={0:1e9,1:1e9,2:1e9,3:0};S.pet.bag=null;S.pet.dp={t:Date.now()-H,k:'med',p:0};home('dp');
