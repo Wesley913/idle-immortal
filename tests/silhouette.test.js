@@ -23,7 +23,7 @@ const ore=SK.gather.acts.find(a=>a.grp==='礦材');setAct({t:'skill',sk:'gather'
 const fi=SK.gather.acts.find(a=>a.grp==='釣魚');setAct({t:'skill',sk:'gather',id:fi.id});assert.strictEqual(ROOMK[petScene()],'fish');// 釣魚改用像素湖剖面
 for(const a of [{t:'combat',z:3}]){setAct(a);S.cm=null;assert.strictEqual(ROOMK[petScene()],'fight');S.cm={hp:1,e:'mob',g:[0,0]};assert.strictEqual(ROOMK[petScene()],'fight');S.cm=null;}// 探索、遇敵同一個像素戰場
 // 灰階：頂部場景、天劫、開場頁小人都要轉灰
-assert(h.includes('html[data-theme=gray] #pet,html[data-theme=gray] .tbcv,html[data-theme=gray] .gsil,html[data-theme=gray] #gsil2{filter:grayscale(1)}'),'gray filter css');
+assert(h.includes('html[data-theme=gray] #pet,html[data-theme=gray] .gsil,html[data-theme=gray] #gsil2{filter:grayscale(1)}'),'gray filter css');
 // 山水（:root）色票：成功色與強調色、印章與警示色的 Lab 色差 > 15
 const root=h.split(':root{')[1].split('}')[0],cv=n=>root.match(new RegExp('--'+n+':\\s*(#[0-9a-fA-F]{6})'))[1];
 const lab=hex=>{const c=[1,3,5].map(i=>parseInt(hex.substr(i,2),16)/255).map(u=>u<=.04045?u/12.92:((u+.055)/1.055)**2.4),

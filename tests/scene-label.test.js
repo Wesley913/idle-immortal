@@ -19,7 +19,8 @@ assert.strictEqual(d.shichen(at(12)),'午時');assert.strictEqual(d.shichen(at(2
 S.act=null;assert.strictEqual(d.locName(),'洞府');
 S.act={t:'combat',z:3,prog:0};S.cm=null;assert.strictEqual(d.locName(),d.ZONES[3].n);
 const want={herb:'靈草田',mine:'礦洞',fish:'湖畔',forge:'煉器房',cook:'灶房',body:'浴室',brood:'養殖園',cult:'洞府',alch:'洞府',roam:'洞府',nap:'洞府',hatch:'洞府',heal:'洞府',array:'洞府',coffee:'洞府'};
-for(const [k,r] of Object.entries(d.ROOMK)){if(r==='fight')continue;assert(want[r],'every room has a place name: '+r);}
+for(const [k,r] of Object.entries(d.ROOMK)){if(r==='fight'||r==='trib')continue;// 天劫看第幾次突破，在 trib-leak 測
+  assert(want[r],'every room has a place name: '+r);}
 // 每個地點與時辰都有英文
 const dict=h.split('const EN_DICT=')[1].split('};')[0];
 for(const w of [...new Set(Object.values(want)),...d.ZONES.map(z=>z.n),...'子丑寅卯辰巳午未申酉戌亥'.split('').map(c=>c+'時')])assert(dict.includes('"'+w+'":'),'EN for '+w);
