@@ -2,7 +2,12 @@ const assert=require('assert');
 const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 S.inv={h0:5,zj:1,l0:2,l1:2,w0:1};go({tab:'bag'});
-assert(els.panel.innerHTML.includes('data-a="info" data-i="h0"'),'bag card clickable');
+assert(els.panel.innerHTML.includes('data-a="bsel" data-i="h0"')&&!els.panel.innerHTML.includes('class="bdk"'),'bag tile clickable');
+// 0.07.79 小卡：點一格出現、再點收起；能用的直接用；用完或離開儲物戒就收掉
+{const P=()=>els.panel.innerHTML,card=()=>(P().split('class="bdk"')[1]||'');go({a:'bsel',i:'h0'});assert(card().includes('data-a="info" data-i="h0"')&&card().includes('data-n="all" data-hold')&&!card().includes('data-a="eat"'),'card '+card());
+ go({a:'bsel',i:'h0'});assert(!card(),'tap again to close');go({a:'bsel',i:'zj'});assert(card().includes('data-a="eat" data-i="zj"')&&!card().includes('data-n="all"'),'pill used from the card');go({a:'eat',i:'zj'});assert(!S.inv.zj&&!card(),'last one used: card gone');S.inv.zj=1;
+ go({a:'bsel',i:'w0'});go({a:'equip',i:'w0'});assert(!card()&&P().includes('data-i="eq:w"'),'worn gear shows first');go({a:'bsel',i:'eq:w'});assert(card().includes('data-a="unequip" data-s="w"')&&!card().includes('data-a="sell"'),'worn: take off only');go({a:'unequip',s:'w'});assert(!card()&&S.inv.w0===1);
+ go({a:'bsel',i:'h0'});go({a:'sub',sk:'bag',g:'gear'});assert(!card(),'filtered out');go({a:'sub',sk:'bag',g:'all'});go({a:'bsel',i:'h0'});go({tab:'meditate'});go({tab:'bag'});assert(!card(),'leaving closes it');}
 const info=id=>{go({a:'info',i:id});return els.modal.innerHTML;};
 let h=info('h0');assert(h.includes('分類</b>　靈草')&&h.includes('煉製「')&&h.includes('還靈丹」需 ×6')&&h.includes('後山野林')&&h.includes('靈田收成'),'herb '+h);
 h=info('p1');assert(h.includes('煉氣期 及更高境界突破')&&!h.includes('築基期')&&h.includes('煉製 Lv 8')&&h.includes('成功率 +20%')&&h.includes('靈氣 60'),'zj pill '+h);

@@ -13,6 +13,6 @@ for(const id of Object.keys(d.PILL_USE)){const it=I[id];
 assert.strictEqual(d.pillUse('p6q2'),'g','quality keeps the color');
 S.ul={gather:true,craft:true,combat:true,market:true,codex:true};
 S.inv={p0:1,p2q1:1,p3:1,p8q2:1,dj:1,h0:1};go({tab:'bag'});const g=P();
-for(const [id,c] of [['p0','g'],['p2q1','b'],['p3','p'],['p8q2','r'],['dj','b']])assert(new RegExp('class="tile k-(pill|elixir) pc-'+c+'[^"]*" data-a="info" data-i="'+id+'"').test(g),id+' tile tint');
-assert(/class="tile k-herb( t\d)?" data-a="info" data-i="h0"/.test(g),'herbs untouched');
+for(const [id,c] of [['p0','g'],['p2q1','b'],['p3','p'],['p8q2','r'],['dj','b']])assert(new RegExp('class="tile k-(pill|elixir) pc-'+c+'[^"]*" data-a="bsel" data-i="'+id+'"').test(g),id+' tile tint');
+assert(/class="tile k-herb( t\d)?" data-a="bsel" data-i="h0"/.test(g),'herbs untouched');
 console.log('pillcolor ok');

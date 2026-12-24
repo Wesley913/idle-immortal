@@ -10,7 +10,7 @@ S.ul={gather:true,home:true,craft:true,combat:true,market:true,pet:true};S.realm
 // 境界突破 (details open)
 go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'修煉'});go({a:'brk'});has('成功：進入','突破');
 // 法寶強化
-S.inv={t2:1};go({a:'equip',i:'t2'});go({tab:'bag'});has('每級：攻擊、防禦、天劫減免','強化');
+S.inv={t2:1};go({a:'equip',i:'t2'});go({tab:'bag'});go({a:'bsel',i:'eq:t'});has('每級：攻擊、防禦、天劫減免','強化');
 // 坊市: 歸元術 for sale, 咖啡 recipe once you hold beans
 S.hurt=1;S.inv.cb=2;go({tab:'market'});const m=d.S.mk;m.gl=1;go({tab:'market'});go({a:'sub',sk:'market',g:'購買'});has('學會後：咖啡豆','咖啡');
 if(all().includes('功法：歸元術'))has('學會後：耗靈氣回生命','歸元術');else console.log('(歸元術 not on sale this hour)');

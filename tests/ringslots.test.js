@@ -8,10 +8,10 @@ global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global
 const d=window.__dbg,go=x=>clk({target:{closest:()=>({dataset:x})}}),s=d.S;
 assert(s.inv.h0===7&&s.inv.l0===4&&s.wh===undefined&&s.rv===1,'wh merged '+JSON.stringify(s.inv));
 assert(s.ring===3&&d.S.ring*8+8>=30,'cap kept');
-// tiles: tinted by kind, dashed empties fill up to the cap on 全部 only
+// tiles: tinted by kind, 0.07.79 空格不再一路排到底，寫成一句還剩幾格
 s.ul.home=true;s.inv={h0:1,o0:1};s.ring=0;go({tab:'bag'});let h=els.panel.innerHTML;
-assert(h.includes('tile k-herb')&&h.includes('tile k-ore'),'kind class');assert(h.split('tile empty').length-1===6,'6 empty of 8');
-go({a:'sub',sk:'bag',g:'mat'});h=els.panel.innerHTML;assert(!h.includes('tile empty'),'no empties in a filter');
+assert(h.includes('tile k-herb')&&h.includes('tile k-ore'),'kind class');assert(!h.includes('tile empty')&&h.includes('還有 6 格空位'),'6 free of 8');
+go({a:'sub',sk:'bag',g:'mat'});h=els.panel.innerHTML;
 assert(!h.includes('倉庫')&&!h.includes('快速歸庫'),'warehouse gone');
 console.log('ringslots ok');
 {s.inv={fi0:1,fd0:1,h0:1};go({tab:'bag'});assert(els.panel.innerHTML.includes('食物 <span class="num">2</span>'),'食物 tab');go({a:'sub',sk:'bag',g:'food'});const h=els.panel.innerHTML;assert(h.includes('k-fish')&&h.includes('k-food')&&!h.includes('k-herb'),'食物 filter');}

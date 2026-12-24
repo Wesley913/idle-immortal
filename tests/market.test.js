@@ -27,7 +27,7 @@ S.inv.qx=1;S.en.j=10;go({a:'use',i:'qx'});assert(S.en.j===60&&!S.inv.qx,'qx');
  go({a:'bid',k:'0',n:'all'});assert(S.inv[o.i]===5&&o.n===0,'capped by order '+S.inv[o.i]);
  go({a:'bid',k:'0',n:'all'});assert(S.inv[o.i]===5,'order filled');
  go({tab:'market'});go({a:'sub',sk:'market',g:'出售'});assert(els.panel.innerHTML.includes('收購')&&els.panel.innerHTML.includes('已收滿')&&/收購<span[^>]*>(\d+ 小時 )?\d+ 分後換單/.test(els.panel.innerHTML),'bid countdown');
- const o2=b[1];go({tab:'bag'});S.inv[o2.i]=1;go({a:'sub',sk:'bag',g:'all'});assert(els.panel.innerHTML.includes('坊市收購中'),'ring hint');
+ const o2=b[1];go({tab:'bag'});S.inv[o2.i]=1;go({a:'sub',sk:'bag',g:'all'});assert(els.panel.innerHTML.includes('>收</b>'),'ring badge');go({a:'bsel',i:o2.i});assert(els.panel.innerHTML.includes('坊市收購中：每件 '),'ring hint');
  // nav dot while an order can be filled; selling from the ring fills the order first
  assert(window.__dbg.moHtml().includes('aria-label="有可交的收購"'),'market dot');S.inv[o2.i]=o2.n+2;const want=o2.n;go({a:'sell',i:o2.i,n:'all'});assert(o2.n===0&&!S.inv[o2.i]&&S.log[0].m.includes('坊市收購 '+want),'ring sale fills bid '+S.log[0].m);
  // old save without orders gets them

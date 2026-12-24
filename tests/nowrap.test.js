@@ -4,6 +4,6 @@ const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),css=h.spl
 assert(/(^|\n)\.nw\{white-space:nowrap\}/.test(css),'.nw keeps a number with its label');
 assert(h.includes("ci.push('<span class=\"nw\">伴生 '"),'gather card: 伴生 + chance stay together');
 assert(h.includes("'<span class=\"nw'+(have(k)>=a.inp[k]?'':' short')+'\">'+ITEMS[k].n+' ×'"),'craft card: material name + count stay together, short still marks missing');
-assert(h.includes("'<span class=\"nw\">擴充 +8 格　</span><span class=\"nw\">'+fmt(c)+' 靈石</span>'"),'ring expand: price and 靈石 stay together, EN key 擴充 +8 格　 still matches');
-assert(/\.tile \.tc\{[^}]*z-index:1[^}]*text-shadow:[^}]*var\(--card\)/.test(css),'ring tile count sits above the item picture with a halo');
+assert(h.includes("'>擴充 +8<small class=\"num nw\">'+fmt(c)+' 靈石</small></button>'"),'ring expand: price and 靈石 stay together');
+assert(/\.tile \.tc\{[^}]*z-index:1[^}]*background:[^}]*var\(--card\)/.test(css),'ring tile count sits above the item picture on its own backing');
 console.log('nowrap ok');

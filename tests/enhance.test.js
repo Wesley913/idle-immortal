@@ -4,7 +4,7 @@ const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 S.ul={gather:true,home:true,craft:true,combat:true,farm:true};S.realm=3;S.layer=10;const R=Math.random;
 // equip a 寒玉珠 (tier 2): base 全屬性 +10, 減免 12%
 S.inv={t2:1};go({a:'equip',i:'t2'});assert(S.eq.t==='t2'&&d.tSt('ta')===16&&d.tSt('td')===13&&Math.round(d.tribRes()*100)===12);
-go({tab:'bag'});assert(els.panel.innerHTML.includes('強化至 +1')&&els.panel.innerHTML.includes('成功率 100%'));
+go({tab:'bag'});assert(els.panel.innerHTML.includes('data-i="eq:t"')&&!els.panel.innerHTML.includes('強化至'),'worn treasure is a tile');go({a:'bsel',i:'eq:t'});assert(els.panel.innerHTML.includes('強化至 +1')&&/data-a="enh" aria-disabled/.test(els.panel.innerHTML)&&els.panel.innerHTML.includes('成功率 100%'));
 // not enough material: nothing happens
 S.stones=1e9;S.qi=1e9;go({a:'enh'});assert(!S.tl.t2,'needs boss material');
 // +1..+3 always succeed and cost b2, stones and 靈氣
@@ -15,7 +15,7 @@ let c=d.enhCost('t2');assert(Math.abs(c.ch-0.9)<1e-9&&c.bn===2,'cost at +3 '+JSO
 Math.random=()=>0.95;const b0=S.inv.b2;go({a:'enh'});assert(S.tl.t2===3&&S.inv.b2===b0-2&&S.log[0].m.includes('強化失敗'),'fail');
 Math.random=()=>0;for(let i=0;i<10;i++)go({a:'enh'});Math.random=R;assert(S.tl.t2===10,'max +10');
 assert(d.tSt('ta')===32&&d.tSt('td')===26&&Math.round(d.tribRes()*100)===24,'×2 at +10 '+d.tSt('ta')+' '+d.tribRes());
-go({tab:'bag'});assert(els.panel.innerHTML.includes('已強化到 +10'));
+assert(els.panel.innerHTML.includes('已強化到 +10')&&!els.panel.innerHTML.includes('data-a="enh"'));
 // level stays with the treasure across unequip / equip; cap 75%
 go({a:'unequip',s:'t'});assert(d.tSt('ta')===0);go({a:'equip',i:'t2'});assert(d.tSt('ta')===32,'kept');
 S.inv.t8q2=1;S.tl.t8q2=10;go({a:'equip',i:'t8q2'});assert(Math.round(d.tribRes()*100)===75,'cap '+d.tribRes());
