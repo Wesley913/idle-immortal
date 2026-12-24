@@ -36,8 +36,10 @@ go({a:'tour'});assert(/1 \/ 6/.test(tip()),'四步加採集兩步');go({a:'trSki
 again('base gather craft combat');Object.assign(d.S.ul,{gather:1,craft:1,combat:1,vit:1,home:1,codex:1,market:1,hun:undefined});d.S.rc=['meditate.0','gather.0','craft.0'];d.S.xp.gather=d.S.xp.craft=1e5;d.S.act={t:'skill',sk:'meditate',id:0,prog:0};d.S.qi=1e4;
 open(2,3);assert(/三魂輪轉/.test(els.modal.innerHTML)&&/再點勾好的行動就開始/.test(els.modal.innerHTML),'視窗本身就寫怎麼用');go({a:'closeModal'});d.tourDraw();assert(/就在這裡設定/.test(tip())&&!/trNext/.test(tip())&&/1 \/ 4/.test(tip()));
 go({a:'rcList'});d.tourDraw();assert(/勾兩件事/.test(tip()),'打開後往下');assert(els.mnL.innerHTML.includes('data-a="hunPick"'),'選單留著');
-go({a:'hunPick',i:'meditate.0'});d.tourDraw();assert(/勾兩件事/.test(tip()),'一件還不夠');go({a:'hunPick',i:'gather.0'});d.tourDraw();assert(/開始輪轉/.test(tip())&&els.mnL.innerHTML.includes('<div class="hr on">'));assert(!d.S.hun.on);
-go({a:'mnGo',i:'meditate.0'});assert(d.S.hun.on===1&&d.S.act.sk==='meditate','點正在做的那件也開始輪轉');d.tourDraw();assert(/自動換手/.test(tip())&&/知道了/.test(tip()));go({a:'trNext'});assert.strictEqual(store.ii_tour,'base gather craft combat hun');
+go({a:'hunPick',i:'meditate.0'});d.tourDraw();assert(/勾兩件事/.test(tip()),'一件還不夠');go({a:'hunPick',i:'gather.0'});assert(d.S.hun.on===1&&d.S.act.sk==='meditate','正在做的也勾了，滿兩件就開始');d.tourDraw();assert(/自動換手/.test(tip())&&/知道了/.test(tip()));go({a:'trNext'});assert.strictEqual(store.ii_tour,'base gather craft combat hun');
 d.S.ul.hun=undefined;open(2,3);go({a:'closeModal'});d.tourDraw();assert.strictEqual(n(),-1,'下一世不重複');
+// 沒在做勾的那兩件：多一步，點名稱才開始
+again('base gather craft combat');d.S.hun={ks:[],on:0,i:0,t:0};d.S.act=null;d.S.rc=['meditate.0','gather.0'];d.S.ul.hun=undefined;open(2,3);go({a:'closeModal'});d.tourDraw();go({a:'rcList'});d.tourDraw();go({a:'hunPick',i:'meditate.0'});go({a:'hunPick',i:'gather.0'});d.tourDraw();assert(/開始輪轉/.test(tip())&&els.mnL.innerHTML.includes('<div class="hr on">')&&!d.S.hun.on);
+go({a:'mnGo',i:'meditate.0'});assert.strictEqual(d.S.hun.on,1);d.tourDraw();assert(/自動換手/.test(tip()));go({a:'trNext'});
 again('all');d.S.ul.hun=undefined;open(2,3);go({a:'closeModal'});d.tourDraw();assert.strictEqual(n(),-1,'按過跳過就不出現');
 console.log('tour ok');

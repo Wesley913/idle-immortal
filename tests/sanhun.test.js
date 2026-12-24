@@ -85,4 +85,13 @@ d.mnOpen='rc';d.renderMenu();assert(!/data-a="hunGo"/.test(els.mnL.innerHTML),'0
 // 兩格修煉加一格別的：靈氣滿跳過另一格修煉，換到第三格
 {const xp0=S.xp.meditate,r0=S.realm;S.realm=2;S.xp.meditate=1e6;S.rc=['meditate.1',MD,HB];S.hun.ks=[MD,'meditate.1',HB];S.qi=0;d.hunGo();assert(S.hun.on&&key()===MD&&S.hun.ks.length===3);
  S.qi=d.qiMax()-1;d.advance(5000);now+=5000;assert(S.hun.on&&key()===HB,'full Qi skips the other 修煉 slot: '+key());S.xp.meditate=xp0;S.realm=r0;d.stop();}
-Date.now=realNow;console.log('sanhun ok');
+Date.now=realNow;// 0.07.67（使用者回報：材料不足就停下來、變成神遊）：正在做的也勾了，滿兩件就直接開始；材料用完換採集，靈氣用完回修煉
+{const AR=d.SK.craft.acts.find(a=>a.n==='青銅甲').id,OR=d.SK.gather.acts.find(a=>a.n==='青銅礦').id,W='craft.'+AR,O='gather.'+OR,M='meditate.2';
+ S.realm=2;S.layer=3;Object.assign(S.xp,{meditate:1e6,gather:1e5,craft:1e5});S.qg={w:1};S.idle=0;S.inv={o1:25};S.qi=9e4;S.en={j:100,q:100,s:100};S.hun={ks:[],on:0,i:0,t:0};S.act=null;S.log.length=0;d.start('craft',AR);
+ d.hunPick(M);assert(!S.hun.on,'one tick is not a cycle');d.hunPick(W);assert(S.hun.on===1&&S.hun.i===1&&key()===W,'second tick starts it on the running action');d.hunPick(O);
+ S.hun.on=0;d.mnOpen='rc';d.renderMenu();assert(els.mnL.innerHTML.includes('三魂還沒開始輪轉'),'menu says it is off');S.hun.on=1;d.renderMenu();assert(els.mnL.innerHTML.includes('三魂輪轉中'),'menu says it is on');
+ d.advance(120e3);assert(key()===O&&logHas('三魂換手：青銅甲（材料不足） → 青銅礦'),'out of materials: next slot, not a stop '+key());S.inv={};S.qi=1;d.advance(20e3);
+ assert(key()===M&&!S.log.some(l=>/已停止/.test(l.m)),'out of Qi: back to 修煉 '+key());
+ // 做的是沒勾的：勾兩件不會自己搶走
+ S.hun={ks:[],on:0,i:0,t:0};d.start('meditate',0);d.hunPick(M);d.hunPick(O);assert(!S.hun.on&&key()==='meditate.0','ticking others leaves the current action alone');}
+console.log('sanhun ok');
