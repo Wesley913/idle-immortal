@@ -39,7 +39,7 @@ function toYuanying(d){const S=d.S;S.realm=2;S.layer=10;S.qi=1e15;S.xp.meditate=
  S.realm=5;S.layer=1;S.stones=999;S.xp.meditate=5;go({tab:'set'});assert(all(els).includes('「繼承神通」帶走 1 道；'),'settings says rebirth');
  els.rstCode={value:'2887'};go({a:'reset'});
  assert(d.gate&&d.gate.k==='first','back to opening');assert.deepStrictEqual(d.S.so,['tl'],'arts kept');
- assert(d.S.realm===0&&d.S.stones===0&&!d.S.sa&&d.S.xp.meditate===0&&!d.S.ul.market,'rest reset');assert(!(KEY in st)&&JSON.parse(st[RB])[0]==='tl','pending kept aside');
+ assert(d.S.realm===0&&d.S.stones===0&&!d.S.sa&&d.S.xp.meditate===0&&!d.S.ul.market,'rest reset');assert(!(KEY in st)&&JSON.parse(st[RB]).so[0]==='tl','pending kept aside');
  // reload while still on the opening page (closing the app, switching language)
  const r=load(st);assert(r.d.gate&&r.d.gate.k==='first'&&r.d.S.so.join()==='tl','reload keeps arts');
  r.go({a:'gEnter'});assert(JSON.parse(st[KEY]).so.join()==='tl'&&!(RB in st),'saved, pending cleared');
@@ -65,8 +65,8 @@ function toYuanying(d){const S=d.S;S.realm=2;S.layer=10;S.qi=1e15;S.xp.meditate=
  const r=load(st);assert(r.d.gate&&r.d.gate.k==='back','back gate');r.go({a:'gSheet',v:'rst'});assert(r.els.gate.innerHTML.includes('已醒的神通（2 / 7）帶著轉世'),'gate sheet says rebirth');
  r.els.grst={value:'2887'};r.go({a:'gReset'});assert.deepStrictEqual(r.d.S.so,['tl','lz'],'gate reset keeps arts');
  {const st3={},a=load(st3);a.go({a:'gEnter'});a.d.S.so=['tl'];a.d.S.realm=4;a.d.S.sa=1;a.d.S.t=Date.now()-3*3600e3;st3[KEY]=JSON.stringify(a.d.S);const b=load(st3);b.go({a:'gSheet',v:'rst'});
-  assert(b.els.gate.innerHTML.includes('尚未修到煉虛期：已醒的神通（1 / 7）會一併散去')&&!b.els.gate.innerHTML.includes('帶著轉世'),'gate sheet warns before 煉虛');
+  assert(b.els.gate.innerHTML.includes('尚未修到煉虛期：已醒的神通（1 / 7）會一併散去')&&!b.els.gate.innerHTML.includes('）帶著轉世'),'gate sheet warns before 煉虛');
   b.els.grst={value:'2887'};b.go({a:'gReset'});assert(!b.d.S.so.length,'gate reset below 煉虛 loses arts');}
  const st2={},a=load(st2);a.go({a:'gEnter'});a.d.S.t=Date.now()-3*3600e3;st2[KEY]=JSON.stringify(a.d.S);const b=load(st2);b.go({a:'gSheet',v:'rst'});
- assert(!b.els.gate.innerHTML.includes('帶著轉世'),'no arts: plain reset');b.els.grst={value:'2887'};b.go({a:'gReset'});assert(!(RB in st2)&&!b.d.S.so.length,'nothing carried');}
+ assert(!b.els.gate.innerHTML.includes('神通（')&&b.els.gate.innerHTML.includes('帶著轉世：神遊 Rank'),'no arts: only 神遊 Rank (0.07.60)');b.els.grst={value:'2887'};b.go({a:'gReset'});assert(!JSON.parse(st2[RB]).so.length&&!b.d.S.so.length,'no arts carried');}
 console.log('rebirth ok');
