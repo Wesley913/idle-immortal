@@ -40,4 +40,16 @@ for(const [n,f] of Object.entries(cases)){const st={[KEY]:mut(f)},r=load(st);
  const txt=btoa(unescape(encodeURIComponent(st[KEY])));r2.go({tab:'set'});r2.els.imp={value:txt};r2.go({a:'import'});
  assert.strictEqual(r2.d.S.qi,want,'export then import: not scaled again');
  r2.d.save();const r3=load(st);assert.strictEqual(r3.d.S.qi,want,'import then reload: still once');}
+// 4. 離線結算到一半出錯、還原備份後：日記照常寫，時鐘照常走（限時丹藥會到期）
+{const st={[KEY]:mut(o=>{o.sh=null;o.t=Date.now()-3600e3;}),[BK]:JSON.stringify([{t:Date.now()-5e3,w:'auto',r:JSON.stringify(base)}])},r=load(st);
+ assert(r.d.gate&&r.d.gate.k==='bad','settling broke');const i=JSON.parse(st[BK]).findIndex(b=>b.w==='auto');r.go({a:'gBak',i:String(i)});
+ assert(r.d.gate===null&&r.d.S.log.some(l=>/已還原備份/.test(l.m)),'diary works again after the restore');
+ r.d.S.wy=Date.now()-1000;r.d.advance(500);assert(r.d.S.wy===0,'timed effects run out on the real clock');}
+
+// 5. 匯入別人的存檔：文字裡的 HTML 一律失效，其他內容照舊
+{const st={[KEY]:JSON.stringify(base)},r=load(st),bad='<img src=x onerror="alert(1)">';
+ const txt=btoa(unescape(encodeURIComponent(mut(o=>{o.log=[{m:bad+'得到靈草',c:'"'+bad,t:1}];o.nick='墨塵';o.qi=4321;}))));
+ r.go({tab:'set'});r.els.imp={value:txt};r.go({a:'import'});
+ assert(r.d.S.nick==='墨塵'&&r.d.S.qi===4321&&r.d.S.log.some(l=>/得到靈草/.test(l.m)),'imported');
+ assert(!/[<>"]/.test(r.d.S.log.map(l=>l.m+l.c).join('')),'no markup left');}
 console.log('savefix ok');

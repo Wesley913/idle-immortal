@@ -16,4 +16,6 @@ assert(/textarea\{[^}]*font-size:17px/.test(css),'textarea stays at 16px or more
 const rd=new Set();for(const t of [css,rest])for(const m of t.matchAll(/border-radius:([^;}"']+)/g))for(const v of m[1].trim().split(/\s+/)){if(v.endsWith('%'))continue;rd.add(parseFloat(v));}
 assert([...rd].every(v=>RD.includes(v)),'radii: '+[...rd].sort((a,b)=>a-b));
 assert(!/\bInter\b/.test(css),'Inter (never loaded) is gone from the font stack');
+// 0.07.51 外部字型不能擋住畫面：連不上 Google 時先用內建字型
+for(const l of h.match(/<link[^>]*rel="stylesheet"[^>]*>/g)||[])assert(/media="print" onload=/.test(l),'web font must not block the first paint: '+l);
 console.log('typescale ok');

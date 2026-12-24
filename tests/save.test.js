@@ -72,4 +72,13 @@ const A=game('墨塵',111),B=game('韓立',222);
  assert(d.S.log.filter(x=>x.m.startsWith('存檔寫不進這台裝置')).length===1,'warned once');}
 {let n=0;const st={[KEY]:A},{d}=load(st,{full:(k,s)=>k===KEY&&BK in s});d.S.qi=999;d.save();
  assert(JSON.parse(st[KEY]).qi===999&&!d.S.log.some(x=>x.m.startsWith('存檔寫不進')),'backups dropped so the save fits');}
+// 8. 開兩個分頁：後開的接手，先開的不再存檔並暫停；在舊的那頁按「改在這裡玩」會重新載入接手
+{const st={[KEY]:A},a=load(st);a.d.save();assert(!a.d.gate,'one tab: nothing to say');
+ const b=load(st);b.d.S.qi=777;b.d.save();assert(!b.d.gate&&JSON.parse(st[KEY]).qi===777,'the newer tab saves');
+ a.d.S.qi=5;a.d.save();assert(JSON.parse(st[KEY]).qi===777,'the older tab must not overwrite');
+ assert(a.d.gate&&a.d.gate.k==='other','older tab paused');
+ b.d.S.qi=778;b.d.save();assert(JSON.parse(st[KEY]).qi===778&&!b.d.gate,'the newer tab keeps saving');}
+// 空間滿到連分頁記號都寫不進去：不能誤判成別的分頁
+{const st={[KEY]:A,[KEY+'_tab']:'old'},{d}=load(st,{full:k=>k===KEY+'_tab'});d.S.qi=9;d.save();
+ assert(!d.gate&&JSON.parse(st[KEY]).qi===9,'no false alarm when the tab mark cannot be written');}
 console.log('save ok');
