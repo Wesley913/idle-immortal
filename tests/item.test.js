@@ -16,8 +16,8 @@ h=info('l0');assert(!h.includes('陣圖'),'陣圖 is off the recipes '+h);
 h=info('w0');assert(h.includes('攻擊 +')&&h.includes('煉製 Lv 1'),'weapon '+h);
 go({a:'closeModal'});assert(els.modal.innerHTML==='');
 // settings: patch notes collapsed until asked
-go({tab:'set'});assert(els.panel.innerHTML.includes('展開更新紀錄')&&!els.panel.innerHTML.includes('渡厄丹'),'notes collapsed');
-go({a:'notes'});assert(els.panel.innerHTML.includes('渡厄丹')&&els.panel.innerHTML.includes('收起'),'notes open');go({a:'notes'});
+go({tab:'set'});assert(els.panel.innerHTML.includes('展開更新紀錄')&&!els.panel.innerHTML.includes('<li data-raw>'),'notes collapsed');
+go({a:'notes'});assert(els.panel.innerHTML.includes('<li data-raw>')&&els.panel.innerHTML.includes('收起'),'notes open');go({a:'notes'});
 // breakthrough card names only this realm's pill
 S.layer=10;go({a:'brk'});go({tab:'meditate'});assert(els.panel.innerHTML.includes('服用築基丹再 +20%')&&!els.panel.innerHTML.includes('渡厄丹')&&!els.panel.innerHTML.includes('破境丹'),'card pills');
 console.log('item ok');
