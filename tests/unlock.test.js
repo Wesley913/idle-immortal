@@ -6,10 +6,10 @@ const tabs=()=>els.tabs.innerHTML+window.__dbg.moHtml();// char/codex/bag/home l
 go({tab:'meditate'});assert(tabs().includes('data-tab="meditate"')&&!tabs().includes('data-tab="gather"')&&!tabs().includes('data-tab="craft"')&&!tabs().includes('data-tab="combat"')&&!tabs().includes('data-tab="home"')&&tabs().includes('data-tab="char"'));
 // a locked tab falls back to 修行
 go({tab:'craft'});assert(tabs().includes('nb on" data-tab="meditate"'),'fallback');
-// 練氣三層 → 採集 with popup (修行 Lv alone does not open it)
+// 練氣三層 → 採集 with a letter, no popup (修行 Lv alone does not open it)
 for(let x=0;d.lv('meditate')<12;x+=10)S.xp.meditate=x;S.layer=2;d.advance(500);assert(!S.ul.gather,'not by Lv');
-S.layer=3;d.advance(500);
-assert(S.ul.gather&&!S.ul.craft&&els.modal.innerHTML.includes('新功能開放')&&els.modal.innerHTML.includes('採集'),'gather open');
+S.layer=3;d.advance(500);go({tab:'meditate'});
+assert(S.ul.gather&&!S.ul.craft&&!(els.modal||{}).innerHTML&&S.mail.gather===1,'gather open');
 go({a:'closeModal'});go({tab:'meditate'});assert(tabs().includes('data-tab="gather"'));
 // 練氣 六層 煉製, 九層 坊市
 S.layer=6;d.advance(500);assert(S.ul.craft&&!S.ul.market,'craft at 6');go({a:'closeModal'});
@@ -41,8 +41,8 @@ go({tab:'craft'});h=els.panel.innerHTML;assert(h.includes('引氣丹')&&h.includ
 go({tab:'combat'});h=els.panel.innerHTML;assert(h.includes('後山野林')&&h.includes('幽暗山谷')&&!h.includes('天外戰場')&&!h.includes('天魔')&&h.includes('還有 7 個歷練區域未解鎖'),'zones');
 console.log('unlock ok');
 assert(els.tabs.innerHTML.includes('aria-current="page"'),'bottom bar marks current page');
-// 大境界 breakthrough that opens a feature: the result dialog stays, the unlock waits until it is closed
+// 大境界 breakthrough that opens a feature: the result dialog stays, a letter arrives, no second popup
 {const s=d.S;s.ul={gather:true,craft:true,market:true};s.realm=0;s.layer=10;s.qi=1e9;s.xp.meditate=1e9;s.inv={h0:99,o0:99,c0:9};els.modal.innerHTML='';
  const R=Math.random;Math.random=()=>0;go({a:'break'});Math.random=R;assert(s.realm===1&&els.modal.innerHTML.includes('突破成功'),'result shown');
- d.advance(500);assert(s.ul.codex&&els.modal.innerHTML.includes('突破成功')&&!els.modal.innerHTML.includes('新功能開放'),'unlock waits');
- go({a:'closeModal'});assert(els.modal.innerHTML.includes('新功能開放')&&els.modal.innerHTML.includes('圖鑑'),'unlock after close');go({a:'closeModal'});}
+ d.advance(500);assert(s.ul.codex&&els.modal.innerHTML.includes('突破成功'),'result stays');
+ go({a:'closeModal'});assert(!els.modal.innerHTML&&s.mail.codex===1,'letter, no second popup');}

@@ -12,7 +12,7 @@ r.pet(1,95,92.5);assert(/95% → 47\.5%/.test(r.P()));
 r.reset('keep');assert.strictEqual(r.d.gate.k,'first');r=boot(r.store);r.enter();// 進洞府前關掉重開
 let S=r.d.S;assert.deepStrictEqual([S.pet.cur,S.pet.am,S.pet.sy,S.pet.h],[1,92.5,47.5,null]);assert(!S.pet.bag&&!S.pet.dp,'小布袋與幫工不帶');assert(r.d.petFull()>99,'吃飽了來');
 assert(r.d.isOpen('pet')&&r.d.petV(1)===10&&r.d.ringCap()===cap+5&&S.realm===0&&S.layer===1,'一開場就跟著、加成照舊');assert(S.cl.p[1]&&S.log.some(e=>e.m==='碧水靈狐跟著你來到這一世'));assert(!(RB in r.store));
-r.d.checkUnlocks();assert(!/新功能開放/.test(r.$('modal').innerHTML),'不跳「新功能開放」');
+r.d.checkUnlocks();assert.strictEqual(r.d.S.mail.pet,0,'跟著轉世的靈寵不寄新功能的信');
 r.go({tab:'pet'});assert(/碧水靈狐/.test(r.P()));r.d.dispatch('med');assert.strictEqual(S.pet.dp.k,'med','煉氣期一層就能幫忙修煉');S.pet.dp.t-=3600e3;S.pet.st=Date.now();r.d.petWork();assert(S.pet.bag.qi>0);
 r=boot(r.store);assert.strictEqual(r.d.S.pet.cur,1,'存檔重開還在');r.go({a:'gEnter'});
 // 遺忘前程、還沒孵化的蛋：不帶
