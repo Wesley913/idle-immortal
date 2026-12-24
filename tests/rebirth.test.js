@@ -35,8 +35,8 @@ function toYuanying(d){const S=d.S;S.realm=2;S.layer=10;S.qi=1e15;S.xp.meditate=
  go({a:'sh',i:'tl'});assert(S.sh.tl===1,'貪狼 works');go({a:'sh',i:'tl'});
  assert(p.includes('修到煉虛期再轉世'),'page says 煉虛期');
  // 3. 煉虛期重新開始（2887）＝轉世：神通帶著，其餘歸零；進洞府前關掉也不丟
- go({tab:'set'});assert(all(els).includes('「繼承神通」帶走 0 道（這一世新醒的 1 道要修到煉虛期'),'settings warns before 煉虛');
- S.realm=5;S.layer=1;S.stones=999;S.xp.meditate=5;go({tab:'set'});assert(all(els).includes('「繼承神通」帶走 1 道；'),'settings says rebirth');
+ go({tab:'set'});assert(all(els).includes('帶走 0 道神通（這一世新醒的 1 道要修到煉虛期'),'settings warns before 煉虛');
+ S.realm=5;S.layer=1;S.stones=999;S.xp.meditate=5;go({tab:'set'});assert(all(els).includes('帶走 1 道神通</li>'),'settings says rebirth');
  els.rstCode={value:'2887'};go({a:'reset'});
  assert(d.gate&&d.gate.k==='first','back to opening');assert.deepStrictEqual(d.S.so,['tl'],'arts kept');
  assert(d.S.realm===0&&d.S.stones===0&&!d.S.sa&&d.S.xp.meditate===0&&!d.S.ul.market,'rest reset');assert(!(KEY in st)&&JSON.parse(st[RB]).so[0]==='tl','pending kept aside');
