@@ -22,7 +22,7 @@ const craft=(id,inv,r)=>{S.inv=inv;S.en={j:100,q:100,s:100};S.act=null;go({a:'st
 let n0=d.CEV.n,g0=d.CEV.g;craft(200,{o0:6},0);assert(d.CEV.n>n0&&d.CEV.q===2&&d.CEV.g>g0,'極品 '+JSON.stringify(d.CEV));
 n0=d.CEV.n;g0=d.CEV.g;craft(200,{o0:6},.99);assert(d.CEV.n>n0&&d.CEV.q===0&&d.CEV.g===g0,'normal');
 // 跑場景：每種器物 30 秒，每輪 4 下 +1；遊戲裡煉出極品後，下一輪發金光
-let now=1e12;Date.now=()=>now;const c={width:384,height:288,style:{},getContext:ctx};
+let now=2e12;Date.now=()=>now;const c={width:384,height:288,style:{},getContext:ctx};
 function run(p,secs,top){S.act={t:'skill',sk:'craft',id:idOf(p),prog:0};let plus=0,gold=0,tops=0,last=0,maxS=0;
   for(let i=0;i<secs*30;i++){now+=1000/30;if(top&&i===30)d.CEV.g++;
     assert(d.drawForge(c)!==false);if(F.U.length>last)plus+=F.U.length-last;for(const u of F.U)if(u.g&&u.t0===now/1000)gold++;last=F.U.length;if(F.top)tops=1;maxS=Math.max(maxS,F.S.length);}
