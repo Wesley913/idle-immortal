@@ -10,8 +10,9 @@ eval(h.split('<script>')[1].split('</script>')[0]);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 for(const f of ['off','lv','bk1','bk2'])assert(fs.existsSync(path.join(__dirname,'..','img','sg-'+f+'.png')),'image '+f);
 const top=()=>{go({tab:'meditate'});return els.top.innerHTML;};
-// 平常：灰框、不能按
-S.realm=0;S.layer=3;S.qi=0;let t=top();assert(t.includes('class="sig off"')&&!/class="sig off"[^>]*data-a/.test(t),'off');
+// 一到九層靈氣不夠：寫「升層／還差多少」，點了用提示說明，什麼都不改（0.07.65）
+S.realm=0;S.layer=3;S.qi=0;let t=top();assert(/class="sig nx" data-a="lvNeed">.*?<b>升層<\/b><small class="num">還差 \d/.test(t),'next layer');
+go({a:'lvNeed'});assert(S.layer===3&&/升到四層還差 .*靈氣，修行就會增加/.test(els.toasts.innerHTML),'says how much is missing '+els.toasts.innerHTML);
 // 可升層：金色、點一下升層
 S.qi=1e9;t=top();assert(t.includes('class="sig lv" data-a="layer"'),'lv');go({a:'layer'});assert(S.layer===4,'layer up from the box');
 // 可升層要閃：金光脈動＋放大＋亮光掃過；灰階與減少動態時改成不動的加強提示
@@ -34,6 +35,8 @@ go({a:'sgo'});go({a:'sgoOk'});assert(S.realm===r+1||S.realm===r&&S.qi<q0,'breaks
 go({a:'closeModal'});S.realm=r;S.layer=l;S.qi=q0;d.mats();
 // 十層以後只看能否突破：修行不夠、壓境靈氣夠時維持灰色，不亮金色升層（壓境從突破卡按）
 S.xp.meditate=0;t=top();assert(t.includes('class="sig off"')&&!t.includes('class="sig lv"'),'over-layer does not light the box');
+// 灰色「突破／否決」點了帶到修煉頁的突破卡並展開條件（0.07.65）
+assert(t.includes('class="sig off" data-a="brkSee"'),'off box is a button');go({tab:'bag'});go({a:'brkSee',v:'meditate'});assert(els.panel.innerHTML.includes('id="brkcard"')&&els.panel.innerHTML.includes('突破資源'),'opens the break card');go({a:'brk'});
 // 十一層、條件都夠：照樣紅黑閃；缺資源：灰色
 S.xp.meditate=1e9;S.layer=11;t=top();assert(t.includes('class="sig bk"'),'bk at layer 11');
 S.inv={};t=top();assert(t.includes('class="sig off"'),'off when mats missing');d.mats();S.layer=10;
