@@ -16,7 +16,7 @@ S.hp=10;Math.random=()=>0;d.advance(3000);Math.random=R;assert(Math.abs(S.hp-(10
 // nothing left to pay: no heal
 S.en={q:0.5,j:0.5,s:0.5};S.hp=10;d.advance(3000);assert(S.hp===10,'no 氣精神, no heal');
 S.en={q:50,j:50,s:50};S.hp=d.maxHp();d.stop();d.start('heal',0);d.advance(3000);assert(S.act===null&&S.en.j>=50&&S.log.slice(0,3).some(e=>e.m.startsWith('生命已滿')),'stops when full '+JSON.stringify(S.log.slice(0,6)));
-go({tab:'char'});assert(els.panel.innerHTML.includes('治療'),'char skills');
+go({tab:'char'});go({a:'sub',sk:'char',g:'技能'});assert(els.panel.innerHTML.includes('治療'),'char skills');
 console.log('heal ok');
 // 歸元術: offered in 坊市 by chance after 治療 opens; bought → learned, offer gone
 S.ul.market=true;S.stones=5000;Math.random=()=>0;S.mk={t:0,g:[]};go({tab:'market'});Math.random=R;go({a:'sub',sk:'market',g:'購買'});

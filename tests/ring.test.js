@@ -28,8 +28,13 @@ S().stones=1e9;for(let i=0;i<20;i++)go({a:'ring'});assert(S().ring===15);go({tab
 {const keep=S().ring,st=S().stones,R=()=>/<button class="([^"]*)" data-a="ring" ([^>]*)>/.exec(els.panel.innerHTML);S().ring=2;S().inv={};S().stones=0;go({tab:'bag'});assert(R()[2].includes('aria-disabled'),'too poor');S().stones=1e9;go({tab:'meditate'});go({tab:'bag'});assert(R()[1]==='btn'&&!R()[2].trim(),'plain while there is room');
  S().ring=1;fill(15);go({tab:'bag'});assert(R()[1].includes('pri'),'nearly full: stands out');S().ring=15;go({tab:'meditate'});go({tab:'bag'});assert(!R(),'maxed: no button');S().ring=keep;S().stones=st;S().inv={};}
 // 8 char panel
-d.S.ul={};go({tab:'char'});{const h0=els.panel.innerHTML;['採集','煉製','鬥級','戰鬥屬性','裝備'].forEach(k=>assert(!h0.includes(k),'hidden '+k));}
-d.S.ul={gather:true,home:true,craft:true,combat:true,farm:true};go({tab:'char'});const h=els.panel.innerHTML;['修行','採集','煉製','鬥級','體魄','戰鬥屬性','裝備'].forEach(k=>assert(h.includes(k),k));
+// 0.07.83 角色頁分四頁：總覽有立繪、裝備三格、重點數字；點裝備直接打開乾坤袋那一格，空格去裝備清單；還沒開放的（煉製、歷練）四頁都不提
+const chr=()=>{go({tab:'char'});return ['屬性','技能','狀態','總覽'].map(g=>{go({a:'sub',sk:'char',g});return els.panel.innerHTML;}).join('');};
+d.S.ul={};{const h0=chr();['採集','煉製','鬥級','戰鬥屬性','兵器'].forEach(k=>assert(!h0.includes(k),'hidden '+k));}
+d.S.ul={gather:true,home:true,craft:true,combat:true,farm:true};const h=chr();['修行','採集','煉製','鬥級','體魄','戰鬥屬性','兵器'].forEach(k=>assert(h.includes(k),k));
+// 裝備格：空格去乾坤袋的裝備清單；有裝備的寫名稱與數字，點了直接選到那一格
+{const s=S(),ke=s.eq,ki=s.inv;s.eq={w:'w0',a:null,t:null};s.inv={a0:1};go({tab:'char'});const p=els.panel.innerHTML;assert(/data-v="bag"[^>]*data-g="all" data-i="eq:w"[^]*攻擊 \+/.test(p)&&/data-g="gear" data-i=""[^]*護甲<\/small><b>空/.test(p)&&/class="dn"[^]*傷害[^]*防禦[^]*身法/.test(p)&&/id="tz"/.test(p),'裝備三格與數字');
+ go({a:'goTab',v:'bag',sk:'bag',g:'all',i:'eq:w'});assert(/class="bdk/.test(els.panel.innerHTML)&&els.panel.innerHTML.includes('data-i="eq:w"'),'直接選到');go({tab:'char'});go({a:'goTab',v:'bag',sk:'bag',g:'gear',i:''});assert(!/class="bdk/.test(els.panel.innerHTML));s.inv={};go({tab:'char'});assert(!els.panel.innerHTML.includes('data-g="gear"'),'袋裡沒裝備就看全部');go({a:'sub',sk:'bag',g:'all'});s.eq=ke;s.inv=ki;}
 assert(window.__dbg.moHtml().includes('#i-char')&&!els.tabs.innerHTML.includes('data-tab="char"')&&window.__dbg.moHtml().includes('data-tab="bag"'));
 {const s=S();const keep=s.inv,kr=s.ring;s.ring=0;s.inv={};go({tab:'meditate'});assert(!window.__dbg.moHtml().includes('乾坤袋，已滿'));fill(15);go({tab:'meditate'});assert(window.__dbg.moHtml().includes('乾坤袋，已滿'),'full badge');s.inv=keep;s.ring=kr;}
 console.log('ring/char ok');

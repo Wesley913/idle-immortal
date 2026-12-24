@@ -10,10 +10,10 @@ S.ul.codex=true;go({tab:'codex'});go({a:'sub',sk:'codex',g:'gear'});assert(els.p
 // 法寶: craft from loot + ore, equip raises every attribute
 S.inv={lj0:3,o0:4};S.en={j:100,q:100,s:100};go({a:'start',sk:'craft',id:'300'});{const R=Math.random;Math.random=()=>0.99;d.advance(5000);Math.random=R;}assert(S.inv.t0>=1&&!(S.inv.lj0>0),'crafted '+JSON.stringify(S.inv));
 // 法寶 adds 攻擊／防禦 (20% of same-tier weapon / armor), not attributes
-go({tab:'char'});const base=+els.panel.innerHTML.match(/根骨・[^<]*<\/small><b class="num">(\d+)/)[1];const hp0=d.maxHp(),mh0=d.maxHit();
+go({tab:'char'});go({a:'sub',sk:'char',g:'屬性'});const base=+els.panel.innerHTML.match(/根骨・[^<]*<\/small><b class="num">(\d+)/)[1];const hp0=d.maxHp(),mh0=d.maxHit();
 go({a:'equip',i:'t0'});assert(S.eq.t==='t0','equipped');const I=d.ITEMS.t0;assert(I.ta===14&&I.td===10,'t0 '+I.ta+'/'+I.td);
 go({tab:'char'});const after=+els.panel.innerHTML.match(/根骨・[^<]*<\/small><b class="num">(\d+)/)[1];
-assert(after===base&&d.maxHp()===hp0,'attr unchanged '+base+'→'+after);assert(d.maxHit()>mh0,'atk up');assert(els.panel.innerHTML.includes('攻擊 +14')&&els.panel.innerHTML.includes('防禦 +10'),'char shows');
+assert(after===base&&d.maxHp()===hp0,'attr unchanged '+base+'→'+after);assert(d.maxHit()>mh0,'atk up');assert(els.panel.innerHTML.includes(' + 法寶 14')&&els.panel.innerHTML.includes(' + 法寶 10'),'formula shows');go({a:'sub',sk:'char',g:'總覽'});assert(/data-i="eq:t"[^]*減劫 \d+%/.test(els.panel.innerHTML),'char shows');
 go({a:'unequip',s:'t'});assert(!S.eq.t&&S.inv.t0>=1);
 // 陣圖: 殺伐 +30% damage, ticks only in combat, one at a time
 S.inv.f0=1;S.inv.f1=1;S.stones=0;S.bs[0]={k:0,cd:1e12};
