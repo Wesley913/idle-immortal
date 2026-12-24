@@ -20,4 +20,7 @@ S().realm=8;S().look=0;d.resetToGate();assert(S().realm===0&&d.lkNow()===0&&d.lk
 go({a:'look',i:'2'});assert.strictEqual(d.heroImg(),'tz-adult','adult after rebirth');
 S().hero='xm';assert.strictEqual(d.heroImg(),'xm-adult','xuanming follows the same looks');h=page();assert(h.includes('img/xm-adult.webp')&&h.includes('class="looks xm"')&&h.includes('玄命立繪'),'xm look card');
 for(const f of ['tz-child','tz-teen','tz-adult','tz-looks','tz-child-eyes','tz-teen-eyes','tz-adult-eyes','xm-child','xm-teen','xm-adult','xm-looks','xm-child-eyes','xm-teen-eyes','xm-adult-eyes'])assert(fs.existsSync(require('path').join(__dirname,'..','img',f+'.webp')),f);
+// 表情：每個有登記的角色都有圖檔，貼的位置在立繪範圍內
+assert(Object.keys(d.TZF).length===6);for(const k in d.TZF){const [x,y,w,h]=d.TZF[k];assert(fs.existsSync(require('path').join(__dirname,'..','img',k+'-face.webp'))&&x>=0&&y>=0&&x+w<=864&&y+h<=1152,'face '+k);}
+assert(!/(^|})\.tz[ {]/m.test(fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8')),'.tz 樣式只能給 #tz 裡面，不然會套到 .looks.tz');
 console.log('portrait ok');
