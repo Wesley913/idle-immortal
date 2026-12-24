@@ -19,7 +19,7 @@ function toYuanying(d){const S=d.S;S.realm=2;S.layer=10;S.qi=1e15;S.xp.meditate=
  assert.deepStrictEqual(S.so,[],'new game owns none');
  go({tab:'meditate'});const h=all(els);
  assert(h.includes('data-a="mnT" data-g="修煉"'),'starts on 修煉');
- go({a:'sub',sk:'meditate',g:'神通'});assert(!all(els).includes('貪狼星主慾望'),'cannot open the tab');
+ go({a:'sub',sk:'meditate',g:'神通'});assert(!all(els).includes('data-i="shtl"'),'cannot open the tab');
  S.ul.market=1;S.ul.combat=1;for(const k of ['tl','jm','sf'])go({a:'sh',i:k});assert(!S.sh.tl&&!S.sh.jm&&!S.sh.sf,'switches stay off');
  S.sh.tl=1;S.sh.sf=1;S.stones=1000;d.advance(3*3600000);assert(S.stones===1000&&!S.sh.lc&&!S.sh.wk,'nothing ticks before awakening');
  assert(!d.sfOn||!d.sfOn(),'破軍 not on');S.sh.tl=0;S.sh.sf=0;
@@ -30,7 +30,7 @@ function toYuanying(d){const S=d.S;S.realm=2;S.layer=10;S.qi=1e15;S.xp.meditate=
  assert(S.log.some(e=>e.m==='元嬰初成，北斗應感，神通覺醒：貪狼'),'logged');
  S.realm=2;S.layer=10;toYuanying(d);assert.deepStrictEqual(S.so,['tl'],'only one per life');
  go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});const p=all(els);
- assert(p.includes('貪狼星主慾望')&&!p.includes('巨門星主')&&!p.includes('文曲星主')&&!p.includes('破軍星主'),'only 貪狼 shown');
+ assert(p.includes('data-i="shtl"')&&!/data-i="sh(jm|lc|sf)"/.test(p),'only 貪狼 shown');
  assert(p.includes('北斗七星')&&/1 \/ 7/.test(p)&&p.includes('此世已醒一星'),'count and next');
  go({a:'sh',i:'tl'});assert(S.sh.tl===1,'貪狼 works');go({a:'sh',i:'tl'});
  assert(p.includes('修到煉虛期再轉世'),'page says 煉虛期');
@@ -52,7 +52,7 @@ function toYuanying(d){const S=d.S;S.realm=2;S.layer=10;S.qi=1e15;S.xp.meditate=
 // 6. 舊存檔（沒有 so）七道全有、照常運作；重新開始也帶著七道
 {const st={},{d,els,go}=load(st);go({a:'gEnter'});const o=JSON.parse(JSON.stringify(d.S));delete o.so;delete o.sa;o.realm=1;o.t=Date.now();
  st[KEY]=JSON.stringify(o);const r=load(st);r.go({a:'gEnter'});assert.deepStrictEqual(r.d.S.so,ORD,'old save owns all');
- r.go({tab:'meditate'});r.go({a:'sub',sk:'meditate',g:'神通'});const p=all(r.els);assert(p.includes('貪狼星主慾望')&&p.includes('破軍星主破耗')&&p.includes('七星俱醒'),'all shown');
+ r.go({tab:'meditate'});r.go({a:'sub',sk:'meditate',g:'神通'});const p=all(r.els);assert(p.includes('data-i="shtl"')&&p.includes('data-i="shsf"')&&p.includes('七星俱醒'),'all shown');
  const n=r.d.normalize(Object.assign({},o,{so:['wk','tl','zz']}));assert.deepStrictEqual(n.so,['tl','wk'],'unknown keys dropped');
  r.go({tab:'set'});r.go({a:'sub',sk:'set',g:'存檔'});r.els.rstCode={value:'1234'};r.go({a:'reset'});assert(r.d.S.realm===1,'wrong code keeps the save');
  r.d.S.realm=5;r.els.rstCode={value:'2887'};r.go({a:'reset'});assert.deepStrictEqual(r.d.S.so,ORD,'rebirth at 煉虛 keeps all seven');

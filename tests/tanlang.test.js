@@ -21,33 +21,31 @@ go({a:'sh',i:'tl'});assert(S.sh.tl===0,'off');
 console.log('tanlang ok');
 // 文曲 (Tier 4, key lc): one charge per hour (max 7, offline too); tapping uses one for 25% of the 靈氣 cap
 {const S=d.S;S.sh.lc=0;S.sh.lcs=0;d.advance(3600000);assert(S.sh.lc===1,'1 charge');
- S.qi=0;go({a:'pip',i:'lc'});assert(S.sh.lc===1&&S.qi===0,'first tap only arms');go({a:'stop'});go({a:'pip',i:'lc'});assert(S.sh.lc===1,'other click cancels');go({a:'pip',i:'lc'});assert(S.sh.lc===0&&S.qi===Math.floor(d.qiMax()*0.25),'use gives 25% '+S.qi);
- S.sh.lc=1;S.qi=d.qiMax()-5;go({a:'pip',i:'lc'});go({a:'pip',i:'lc'});assert(S.sh.lc===0&&S.qi===d.qiMax(),'never past cap');
- go({a:'pip',i:'lc'});go({a:'pip',i:'lc'});assert(S.sh.lc===0,'no charge, no use');
+ S.qi=0;go({a:'pip',i:'lc'});assert(S.sh.lc===0&&S.qi===Math.floor(d.qiMax()*0.25),'use gives 25% '+S.qi);
+ S.sh.lc=1;S.qi=d.qiMax()-5;go({a:'pip',i:'lc'});assert(S.sh.lc===0&&S.qi===d.qiMax(),'never past cap');
+ go({a:'pip',i:'lc'});assert(S.sh.lc===0,'no charge, no use');
  d.advance(9*3600000);assert(S.sh.lc===7,'max 7 '+S.sh.lc);
- go({a:'pip',i:'lc'});go({a:'pip',i:'lc'});assert(S.sh.lc===7,'qi full: kept');
- S.qi=0;go({a:'pip',i:'lc'});go({a:'pip',i:'lc'});assert(S.sh.lc===6&&S.sh.lcs===0,'timer restarts from full');
+ go({a:'pip',i:'lc'});assert(S.sh.lc===7,'qi full: kept');
+ S.qi=0;go({a:'pip',i:'lc'});assert(S.sh.lc===6&&S.sh.lcs===0,'timer restarts from full');
  const s=JSON.parse(JSON.stringify(S));Object.assign(s,{t:Date.now()-3*3600000,sh:Object.assign(s.sh,{lc:2,lcs:0}),act:null});d.boot(s);assert(d.S.sh.lc===5,'offline '+d.S.sh.lc);
  console.log('wenqu (lc) ok');}
-// 廉貞 (Tier 5, key wq): same meter, refills 生命 and 氣精神; double tap
+// 廉貞 (Tier 5, key wq): same meter, refills 生命 and 氣精神
 {const S=d.S;S.act=null;S.sh.wq=0;S.sh.wqs=0;d.advance(3600000);assert(S.sh.wq===1,'wq 1');
- S.hp=1;S.en={j:0,q:5,s:0};go({a:'pip',i:'wq'});assert(S.sh.wq===1,'first tap arms');
- go({a:'pip',i:'lc'});go({a:'pip',i:'wq'});assert(S.sh.wq===1,'arming lc does not count for wq');
- go({a:'pip',i:'wq'});assert(S.sh.wq===0&&S.hp===d.maxHp()&&S.en.j===100&&S.en.q===100&&S.en.s===100,'wq fills');
- d.advance(3600000);go({a:'pip',i:'wq'});go({a:'pip',i:'wq'});assert(S.sh.wq===1,'all full: kept');
+ S.hp=1;S.en={j:0,q:5,s:0}; go({a:'pip',i:'wq'});assert(S.sh.wq===0&&S.hp===d.maxHp()&&S.en.j===100&&S.en.q===100&&S.en.s===100,'wq fills');
+ d.advance(3600000);go({a:'pip',i:'wq'});assert(S.sh.wq===1,'all full: kept');
  console.log('lianzhen (wq) ok');}
 // 祿存 (Tier 3, key lz): gives 靈石 = 20% of the 乾坤袋's total price (items stay), at most 靈氣上限 per use
-{const S=d.S;S.act=null;S.sh.lz=1;S.inv={};go({a:'pip',i:'lz'});go({a:'pip',i:'lz'});assert(S.sh.lz===1,'empty ring: kept');
+{const S=d.S;S.act=null;S.sh.lz=1;S.inv={};go({a:'pip',i:'lz'});assert(S.sh.lz===1,'empty ring: kept');
  S.inv={p0:3,h0:5};const v=Math.floor((d.ITEMS.p0.p*3+d.ITEMS.h0.p*5)*0.2),s0=S.stones;assert(v>0,'v '+v);
- go({a:'pip',i:'lz'});assert(S.stones===s0,'first tap arms');go({a:'pip',i:'lz'});
+ go({a:'pip',i:'lz'});
  assert(S.sh.lz===0&&S.stones===s0+v&&S.inv.p0===3&&S.inv.h0===5,'lz gives '+(S.stones-s0)+' vs '+v);
- S.sh.lz=1;S.inv={p0:1e9};const s1=S.stones;go({a:'pip',i:'lz'});go({a:'pip',i:'lz'});assert(S.stones===s1+d.qiMax(),'capped at qi cap');S.inv={};
+ S.sh.lz=1;S.inv={p0:1e9};const s1=S.stones;go({a:'pip',i:'lz'});assert(S.stones===s1+d.qiMax(),'capped at qi cap');S.inv={};
  console.log('lucun (lz) ok');}
 // 武曲 (Tier 6): gives the 狀態「武運昌隆」5 min on real time (fighting or not, offline too); every 探索 meets the zone 首領 (稀有首領 at full 熱度)
 {const S=d.S,R=Math.random;S.act=null;S.sh.wk=0;S.sh.wks=0;S.wy=0;S.ul.combat=0;d.advance(3600000);assert(S.sh.wk===1,'wk 1');
- go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===1&&!d.bLeft('wy'),'combat closed: kept');
- S.ul.combat=1;go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===0&&Math.abs(d.bLeft('wy')-300000)<50,'used anywhere once 歷練 is open: 5 min');
- S.sh.wk=1;go({a:'pip',i:'wk'});go({a:'pip',i:'wk'});assert(S.sh.wk===0&&Math.abs(d.bLeft('wy')-600000)<50,'second charge adds 5 min');
+ go({a:'pip',i:'wk'});assert(S.sh.wk===1&&!d.bLeft('wy'),'combat closed: kept');
+ S.ul.combat=1;go({a:'pip',i:'wk'});assert(S.sh.wk===0&&Math.abs(d.bLeft('wy')-300000)<50,'used anywhere once 歷練 is open: 5 min');
+ S.sh.wk=1;go({a:'pip',i:'wk'});assert(S.sh.wk===0&&Math.abs(d.bLeft('wy')-600000)<50,'second charge adds 5 min');
  go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});assert(Object.values(els).some(e=>/data-i="wy"[^>]*>(<span class="bk">)?武運昌隆 10 分/.test(e.innerHTML)),'shown in the 狀態 row');
  S.qi=1e9;S.hp=d.maxHp();S.cm=null;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};
  Math.random=()=>0.999;d.explore();assert(S.cm&&S.cm.e==='boss','boss at low heat '+(S.cm&&S.cm.e));
@@ -65,12 +63,15 @@ console.log('tanlang ok');
  go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});assert(Object.values(els).some(e=>/破軍 <span class="tag num">Tier 7/.test(e.innerHTML)&&e.innerHTML.includes('武曲')),'card shown');
  go({a:'sh',i:'sf'});assert(S.sh.sf===0&&d.maxHit()===h0&&d.cQi()===q0,'sf off');S.act=null;
  console.log('pojun ok');}
-// cards follow Tier order, and each star carries its 0.04.48 effect
+// 0.07.82 一星一列：想用再取用的一組在前（常按）、打開就有效的一組在後，組內照 Tier；取用按一次就用一顆並跳出結果；說明點星名才展開
 {go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});const h=Object.values(els).map(e=>e.innerHTML).find(x=>x.includes('破軍 <span'));
- const at=n=>h.indexOf(n+' <span class="tag num">Tier ');const o=['貪狼','巨門','祿存','文曲','廉貞','武曲','破軍'].map(at);
+ const at=n=>h.indexOf(n+' <span class="tag num">Tier ');const o=['祿存','文曲','廉貞','武曲','貪狼','巨門','破軍'].map(at);
  assert(o.every((x,i)=>x>=0&&(!i||x>o[i-1])),'tier order '+o);
  assert(d.PIP.lz.n==='祿存'&&d.PIP.lc.n==='文曲'&&d.PIP.wq.n==='廉貞','stars re-matched');
- // every card leads with a short 效果 line before its flavour text
- assert((h.match(/<p class="eff"><span class="tag">效果<\/span>/g)||[]).length===7,'7 effect lines');
- assert(h.includes('因果 +20')&&h.includes('靈氣 +25% 上限')&&h.includes('歷練傷害 +40%・暴擊率 +15%'),'effect numbers shown');
+ const S=d.S;assert((h.match(/role="switch"/g)||[]).length===3&&(h.match(/data-a="pip"/g)||[]).length===4,'3 switches, 4 use buttons');
+ assert(h.indexOf('想用再取用')<at('祿存')&&at('武曲')<h.indexOf('打開就有效')&&h.indexOf('打開就有效')<at('貪狼'),'two groups');
+ assert(h.includes('因果 +20')&&h.includes('靈氣 +25% 上限')&&h.includes('歷練傷害 +40%・暴擊率 +15%')&&h.includes('耗靈氣 ×2'),'effect numbers shown');
+ assert(!h.includes('文曲星主文采'),'說明先收著');go({a:'md',i:'shlc'});assert($('panel').innerHTML.includes('文曲星主文采'),'點星名展開');go({a:'md',i:'shlc'});
+ S.sh.lc=2;S.qi=0;go({a:'pip',i:'lc'});assert(S.sh.lc===1&&/取用文曲，靈氣 \+/.test($('toasts').innerHTML),'結果跳出來');
+ S.qi=d.qiMax();d.render();assert(/data-i="lc" aria-label="取用文曲" aria-disabled="true" data-why="靈氣已滿"/.test($('panel').innerHTML)&&$('panel').innerHTML.includes('・靈氣已滿'),'滿了按不動並寫原因');
  console.log('order ok');}

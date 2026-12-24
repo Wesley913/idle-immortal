@@ -16,11 +16,15 @@ G('hrt').getBoundingClientRect=()=>({left:0,top:0,width:880,height:1180});S.look
 at(470,100);assert(d.HRL.tz.tap[0].includes(say()));at(470,230);assert(d.HRL.tz.tap[1].includes(say()));at(300,600);assert(d.HRL.tz.tap[2].includes(say()));{const l=say();at(820,600);assert.strictEqual(say(),l);}S.look=null;
 // 道具：只列能用的，用了會少、她會說話；用完就從清單消失
 Object.assign(S.inv,{h0:5,w0:1,p1:1});S.hp=10;go({a:'hrTab',i:'bag'});assert(body().includes('data-a="eat" data-i="p1"')&&!/data-i="(h0|w0)"/.test(body()));go({a:'eat',i:'p1'});assert(S.hp>10&&!S.inv.p1&&say()===d.HRL.tz.use[0]&&!body().includes('data-i="p1"'));
-// 神通：開關與取用（點兩下）都在這裡
-go({a:'hrTab',i:'sh'});assert(/貪狼[^]*文曲/.test(body())&&!body().includes('破軍'));go({a:'sh',i:'tl'});assert(S.sh.tl===1&&say()===d.HRL.tz.star[0]);go({a:'sh',i:'tl'});assert.strictEqual(say(),d.HRL.tz.star[1]);
-S.qi=0;go({a:'pip',i:'lc'});assert.strictEqual(S.sh.lc,2,'第一下只是準備');go({a:'pip',i:'lc'});assert(S.sh.lc===1&&S.qi>0&&say()===d.HRL.tz.star[2]);
+// 神通：開關與取用（按一次用一顆）都在這裡
+go({a:'hrTab',i:'sh'});assert(/文曲[^]*貪狼/.test(body())&&!body().includes('破軍'));go({a:'sh',i:'tl'});assert(S.sh.tl===1&&say()===d.HRL.tz.star[0]);go({a:'sh',i:'tl'});assert.strictEqual(say(),d.HRL.tz.star[1]);
+S.qi=0;go({a:'pip',i:'lc'});assert(S.sh.lc===1&&S.qi>0&&say()===d.HRL.tz.star[2]);
 // 信：打開就讀過；同一顆鈕再按一次回到閒聊；樣貌只有一列縮圖
 S.realm=4;d.render();assert(S.mail.b4===1&&/<em/.test(els.hrsr.innerHTML));go({a:'hrTab',i:'mail'});assert(body().includes('化神之日')&&S.mail.b4===0&&!body().includes('data-i="hr"'));go({a:'hrTab',i:'mail'});assert.strictEqual(d.hr.m,'talk');go({a:'hrTab',i:'look'});assert(/class="looks/.test(body())&&!/id="tz"/.test(body()));go({a:'look',i:'0'});assert(S.look===0&&say()===d.HRL.tz.look);S.look=null;S.realm=3;
+// 0.07.82 開著頁面時，點頁面外（立繪、✕）先收起那一頁，不摸頭也不離開；頁面裡、圓鈕、視窗照常。說明視窗點外面＝按它的關閉鈕
+{const out=x=>clk({target:{closest:q=>/#hrp/.test(q)?null:{dataset:x}},clientX:478,clientY:114});go({a:'hrTab',i:'sh'});const l=say();out({a:'hrPoke'});assert(d.hr.m==='talk'&&say()===l,'先收頁面、不說話');
+ go({a:'hrTab',i:'bag'});assert(els.hrh.innerHTML.includes('收起這一頁'));out({a:'hrX'});assert(d.hr&&d.hr.m==='talk'&&els.hrh.innerHTML.includes('離開靜室'),'✕ 先收頁面');
+ let n=0;const m={id:'modal',querySelector:()=>({click(){n++;}})};clk({target:m});assert.strictEqual(n,1,'點視窗外');clk({target:{id:'modal',querySelector:()=>null}});}
 // 閉關：收穫記進這次的帳，離開時一次列出；不到一分鐘不列
 S.qi=0;S.log.length=0;d.setT(d.hr.t);d.advance(120000);d.setT(null);assert(d.hr.t.qi>0);now+=125000;go({a:'hrX'});assert(!d.hr&&els.hr.hidden&&!els.app.inert);assert(/閉關歸來[^]*靜室閉關 2 分鐘/.test(els.modal.innerHTML)&&!els.modal.innerHTML.includes('最多結算'),els.modal.innerHTML.slice(0,300));go({a:'closeModal'});
 go({a:'hrTap'});now+=1000;go({a:'hrTap'});if(!d.hr)go({a:'hrTap'});assert(d.hr);now+=5000;go({a:'hrX'});assert(!els.modal.innerHTML,'不到一分鐘不列');
