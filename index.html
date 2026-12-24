@@ -482,8 +482,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.45';
+const VERSION='0.07.46';
 const PATCH_NOTES=[
+  ['0.07.46','2026-12-24',['玄命換成少年、成年樣貌時，動作小人也跟著換了：走路、揮劍、打坐、採藥、挖礦、打鐵、釣魚、下廚、喝茶、藥浴、渡劫、受擊全套都有']],
   ['0.07.45','2026-12-24',['山魈小怪也會動了，待機的樣子一併換新，九區小怪全數到齊','玄命少年、成年的新立繪會眨眼了']],
   ['0.07.44','2026-12-24',['歷練的小怪也會動了：蓄力、撲擊、收招、受傷、倒下（山魈的動作圖還在重畫，下次補上）','玄命的少年、成年立繪換新：少年手持長劍、神情冷酷，成年改穿素面黑衣、全黑髮，兩人都不再帶劍鞘']],
   ['0.07.43','2026-12-24',['九區的血煞首領會動了：蓄力、撲擊、收招、受傷、倒下，每一隻的動作都不一樣']],
@@ -2426,16 +2427,16 @@ const HEROES={tz:{n:'天尊',l:'仙氣飄飄，看起來什麼都懂。'},xm:{n:
 // 場景畫布 1280×720：座標照舊寫 320×180，每格放大四倍，天尊才放得下四倍細緻度
 // 場景座標仍寫 320×180，但畫布只留看得到的 y 58～154（384 點高），搬到畫面上才省力
 function rmOff2(){RM.off.width=1280;RM.off.height=384;const o=RM.off.getContext('2d');o.setTransform(4,0,0,4,0,-232);o.imageSmoothingEnabled=false;}
-// 天尊四倍細緻度（img/tz-h0～10.webp，分張見下面 HDS，用到才載，每格 416×320＝場景 104×80；併成一張大圖手機會解不開、人物消失）。hdPut 以站姿 69×69 格子的左上角為原點；玄命（0.07.42）是像素風 xm-h0～、xm-w（只有 8 格走路），一像素格＝3 點，腳本 demo-out/muse-27
+// 天尊四倍細緻度（img/tz-h0～10.webp，分張見下面 HDS，用到才載，每格 416×320＝場景 104×80；併成一張大圖手機會解不開、人物消失）。hdPut 以站姿 69×69 格子的左上角為原點；玄命（0.07.42）是像素風 xm-h0～、xm-w（只有 8 格走路），一像素格＝3 點，腳本 demo-out/muse-27；少年 xm1-*、成年 xm2-*（0.07.46）在 muse-32
 // 0.07.33 一個場景一張：每列是一張圖（tz-h0、tz-h1…，每排 4 格），只載畫面上那個場景要的；改這張表要重跑 ~/projects/demo-out/muse-20/pack.py（減掉的格子在 muse-20/full/）
 const HDS=['stand shut i4 sit t1 t2 t3 t5','b1 cast c3 c5 j3 j4 j6 hurt','m0 m1 m2 m3 m4 m5 m6 m7','b0 b2 b4 b5 b7 u1 u4 u5','hammer h1 h2 h4 hammerDn','pick p2 p5 p7','stir s3 s4 s5','fish f2 f4 f5 pull d1 d4 d6','t7 g1 g3 g4 g7 z1 z2 z4','z6 l1 l2 l3 l4 l5 k1 k3 k4 k6 k7','bath y2 y3 y4 y5 y6'].map(s=>s.split(' ')),HD={};
 HDS.forEach((a,i)=>a.forEach((k,j)=>HD[k]=i*16+j));for(let i=0;i<16;i++)HD['w'+i]=999+i;// 走路另外放在 tz-w
 // 場景用得到的那幾張先載好、演到一半不釋放，換動作才不會等圖
 const HD_PRE={herb:['pick'],mine:['m0'],fish:['fish'],fight:['b0'],forge:['hammer','b1'],cook:['stir','b1'],alch:['stir'],heal:['fish','b1'],coffee:['b1'],array:['b1'],brood:['b1']};
 // 造型（0.07.39）：幼年 tz-*、少年 tz1-*、成年 tz2-*，格名與分張相同（~/projects/demo-out/muse-24、25）。新造型第一張載好才換，換的時候清掉舊造型抄好的小畫布；突破演出中不換，看完結果才變樣
-const hdP=()=>{const p=HERO()==='xm'?'xm':['tz','tz1','tz2'][S?lkNow():0];if(p!==HR.p&&!(HR.p&&(bkPlaying||$('tbcv')))&&rmImg(p+'-h0').naturalWidth){HR.p=p;HR.c={};LITC.c={};LITC.ok=null;for(const k in FT.tc)if(k.startsWith('hd'))delete FT.tc[k];}return HR.p;},
+const hdP=()=>{const p=(HERO()==='xm'?['xm','xm1','xm2']:['tz','tz1','tz2'])[S?lkNow():0];if(p!==HR.p&&!(HR.p&&(bkPlaying||$('tbcv')))&&rmImg(p+'-h0').naturalWidth){HR.p=p;HR.c={};LITC.c={};LITC.ok=null;for(const k in FT.tc)if(k.startsWith('hd'))delete FT.tc[k];}return HR.p;},
   hdOn=()=>!!hdP(),// 載到過一次就算有新圖；大圖之後會釋放
-  hdXm=()=>HR.p==='xm',hdW=k=>/^w\d/.test(k)&&!hdXm()?.75:1,hdN=k=>/^w\d/.test(k)?HR.p+'-w':HR.p+'-h'+(HD[k]>>4),// 走路用 75% 的小圖 img/tz-w.webp（原尺寸在 demo-out/muse-20/full/）
+  hdXm=()=>/^xm/.test(HR.p),hdW=k=>/^w\d/.test(k)&&!hdXm()?.75:1,hdN=k=>/^w\d/.test(k)?HR.p+'-w':HR.p+'-h'+(HD[k]>>4),// 走路用 75% 的小圖 img/tz-w.webp（原尺寸在 demo-out/muse-20/full/）
   hdCv=k=>{const c=document.createElement('canvas');c.width=416*hdW(k);c.height=320*hdW(k);return c;},
   hdIm=k=>{const n=hdN(k);HR.t[n]=Date.now();return rmImg(n);},hdK=k=>hdIm(k).naturalWidth?k:/^y/.test(k)?'bath':/^[tgzlk]\d/.test(k)?'sit':'stand',// 那張圖還沒載到就先用相近的姿勢
   hdSeen=g=>{try{const q=g.canvas&&g.canvas.width===312?.75:1;return g.getImageData(204*q,60*q,8*q,200*q).data.some((v,i)=>i%4===3&&v>0);}catch(e){return true;}};// 記憶體吃緊時瀏覽器會漏畫，畫布是空的
@@ -2643,7 +2644,7 @@ function drawMineCave(c){
 // 每一竿完成時照遊戲的真實結果演（FEV）：空軍時有時魚游過來聞一聞又走掉，收空鉤冒「…」；垃圾、快樂水、咖啡豆、靈草礦材是魚鉤沉到湖底勾上來的，垃圾看一眼「？」甩回去沉到湖底；
 // 上鉤的魚游過來咬鉤、在水裡掙扎，拉出水面飛進袖子（第 7 階起是大魚）。每四竿船划到另一個位置。灰階與減少動態時靜止。整個場景往上移 6 格，好讓畫框看到水裡
 // 竿尖：每一格離身體底部中心 (37,69) 多遠
-const FB_TIP={fish:[28.8,-59],pull:[38.8,-62.5],f2:[16,-68],f4:[36.2,-40.5],f5:[43.2,-44.8]},FB_TIPX={fish:[29.8,-59.2],pull:[33.5,-65.2],f2:[16.5,-67.5],f4:[35,-44.2],f5:[39.5,-51]};
+const FB_TIP={fish:[28.8,-59],pull:[38.8,-62.5],f2:[16,-68],f4:[36.2,-40.5],f5:[43.2,-44.8]},FB_TIPX={xm:{fish:[29.8,-59.2],pull:[33.5,-65.2],f2:[16.5,-67.5],f4:[35,-44.2],f5:[39.5,-51]},xm1:{fish:[29,-59.2],pull:[33.5,-65.2],f2:[15.8,-67.5],f4:[34.2,-44.2],f5:[39.5,-50.2]},xm2:{fish:[30.5,-56.2],pull:[34.2,-62.2],f2:[16.5,-65.2],f4:[35.8,-42],f5:[41,-48]}};
 const FB={tx:64,goal:64,ph:'cast',t0:0,bx:150,hd:144,hd0:144,seen:0,ev:null,vis:null,n:0,si:0,S:[],R:[],W:[],bxSet:0,spl:0,tossed:0,tossX:0,ts:0,
   bed:[{o:'junk0',x:40},{o:'junk2',x:230}],amb:[{x:40,y:142,v:6,k:2},{x:200,y:152,v:-5,k:2},{x:260,y:138,v:4,k:0}]},FB_SPOT=[64,108],FB_WL=128,FB_BED=164,FB_SY=59,FB_DY=-6,
   FB_FCK=[2,2,2,0,0,0,1,1,1],
@@ -2698,7 +2699,7 @@ function drawLakeBoat(c){
   if(theme==='cyber')rmGlow(o,tx+60,SY+53,9,9,'255,214,120',.35);
   const bend=ph==='bite'&&dip?(big?10:6):(ph==='wait'||ph==='come'||ph==='sniff'||ph==='drop')?2:ph==='catch'&&r==='fish'&&p<.8?(big?12:8):1,a=FB.rod*Math.PI/180,P=[];
   for(let i=0;i<=40;i++){const u=i/40,b=bend*u*u;P.push([tx+54+Math.cos(a)*i+Math.sin(a)*b,SY+45-Math.sin(a)*i+Math.cos(a)*b]);}
-  if(hd){const [X,Y]=(hdXm()?FB_TIPX:FB_TIP)[rk],C=Math.cos(fl),N=Math.sin(fl);P[40]=[tx+37+X*C-Y*N,SY+69+(dip?1:0)+X*N+Y*C];}else P.forEach(([x,y],i)=>{px(x,y,i<8?'#5e4026':i>34?'#dccb92':(i-8)%7===0?'#7a6230':'#b8994e');if(i<34&&i>=8&&i%2)px(x,y+1,'#8d7438');});const tip=P[40];// 竹釣竿
+  if(hd){const [X,Y]=(FB_TIPX[HR.p]||FB_TIP)[rk],C=Math.cos(fl),N=Math.sin(fl);P[40]=[tx+37+X*C-Y*N,SY+69+(dip?1:0)+X*N+Y*C];}else P.forEach(([x,y],i)=>{px(x,y,i<8?'#5e4026':i>34?'#dccb92':(i-8)%7===0?'#7a6230':'#b8994e');if(i<34&&i>=8&&i%2)px(x,y+1,'#8d7438');});const tip=P[40];// 竹釣竿
   const fY=WL+dip;
   if(line>0&&(calm||ph==='cast'||ph==='wait'||ph==='come'||ph==='sniff'||ph==='drop'||ph==='bite')){const e=lineTo(tip,FB.bx,fY-3,line,7);
     if(line>=1){const hy=WL+(FB.hd-WL)*sink;o.globalAlpha=.35;for(let y=WL+1;y<hy;y++)if(y%2)px(FB.bx,y,'#ece6d6');o.globalAlpha=1;px(FB.bx,hy,'#c8c8c8');px(FB.bx+1,hy-1,'#c8c8c8');// 浮標下的魚線和魚鉤
@@ -2948,14 +2949,14 @@ function drawBattle(c){
   // 天尊
   const by=81-(walking&&stepUp(now)?1:0),hurt=!calm&&t-F.hurt<.25;
   // 被打＝往後仰、閃紅（天尊用 u1–u5），出手＝御劍（玄命的暴擊仍是揮劍），面對妖獸時合掌待機（b0），其餘站姿
-  const xs=!calm&&HERO()==='xm'&&rmImg('xm-slash').naturalWidth>0,act=!calm&&tzAct(),hit=F.SW[0],pose=!act?-1:t-F.hurt<(hdOn()?HURT_T:.35)?3:hit&&t-hit.t0<(hdOn()?CAST_T:hit.c?.55:.4)?(hit.c?1:2):-1;
+  const XS=['xm','xm1','xm2'][lkNow()]+'-slash',xs=!calm&&HERO()==='xm'&&rmImg(XS).naturalWidth>0,act=!calm&&tzAct(),hit=F.SW[0],pose=!act?-1:t-F.hurt<(hdOn()?HURT_T:.35)?3:hit&&t-hit.t0<(hdOn()?CAST_T:hit.c?.55:.4)?(hit.c?1:2):-1;
   RM.spr={x:TX-(hurt?2:0),y:by,face:1};let xmDraw=null;// 等妖獸畫完再畫，劍才會在妖獸前面
-  // 玄命新像素圖 img/xm-slash.webp（五格 150×104，腳底在第 101 列，一格畫 3 點）：0 架式、1 高舉、2 劈出、3 砍中、4 壓低；近身砍，不放飛劍。還沒載到就用舊小人
+  // 玄命新像素圖 img/xm-slash.webp（少年 xm1-slash、成年 xm2-slash；五格 150×104，腳底在第 101 列，一格畫 3 點）：0 架式、1 高舉、2 劈出、3 砍中、4 壓低；近身砍，不放飛劍。還沒載到就用舊小人
   const sl=xs&&!walking&&F.ref&&pose!==3,HX=hdOn()&&hdXm()?TX-11:TX;// 玄命出手和備戰用 xm-slash；走路、被打往左 11 格，跟它站同一個位置
   if(hdOn()&&!sl){const k=pose===3?hurtK(t-F.hurt):pose>0?castStep(t-hit.t0):walking?hdStep(now):F.ref?'b0':'stand',[rot,dx]=pose<0?[0,0]:hitLean(pose===3?'hurt':k,pose===3?(t-F.hurt)/HURT_T:(t-hit.t0)/CAST_T);RM.spr.x=HX+dx;heroAt(o,tz,k,HX+dx,by,0,rot);
     if(hurt){o.save();o.translate(HX+dx+37,by+69);o.rotate(rot);o.drawImage(hdTint(k,'#ff3a3a',.45),0,0,416,320,-52,-80,104,80);o.restore();}}
-  else if(sl){const q=hit?t-hit.t0:9,k=xmSlash(q),X=TX-22-(hurt?3:0),im=rmImg('xm-slash');RM.spr={img:'xm-slash',sx:k*150,w:150,h:104,q:.75,ox:22+(hurt?3:0),oy:7.5,x:TX,y:by,face:1};
-    xmDraw=()=>{o.drawImage(im,k*150,0,150,104,X,by-7.5,112.5,78);if(hurt)o.drawImage(ftTint('xs'+k,im,k*150,150,104,'#ff3a3a',.45),X,by-7.5,112.5,78);};}
+  else if(sl){const q=hit?t-hit.t0:9,k=xmSlash(q),X=TX-22-(hurt?3:0),im=rmImg(XS);RM.spr={img:XS,sx:k*150,w:150,h:104,q:.75,ox:22+(hurt?3:0),oy:7.5,x:TX,y:by,face:1};
+    xmDraw=()=>{o.drawImage(im,k*150,0,150,104,X,by-7.5,112.5,78);if(hurt)o.drawImage(ftTint(XS+k,im,k*150,150,104,'#ff3a3a',.45),X,by-7.5,112.5,78);};}
   else if(pose>=0){const X=TX-ACT_OX-(hurt?2:0);o.drawImage(act,pose*ACT_W,0,ACT_W,69,X,by,ACT_W,69);if(hurt)o.drawImage(ftTint('act'+HERO(),act,3*ACT_W,ACT_W,69,'#ff3a3a',.45),X,by);}
   else{o.drawImage(tz,0,0,69,69,TX-(hurt?2:0),by,69,69);if(hurt)o.drawImage(ftTint(HERO(),tz,0,69,69,'#ff3a3a',.45),TX-2,by);}// 被咬到閃紅
   if(!RM.spr.hd&&!RM.spr.q)RM.spr=pose<0?{sx:0,x:TX,y:by,face:1}:{img:'px-tz-act',sx:pose*ACT_W,w:ACT_W,ox:ACT_OX,x:TX-(hurt?2:0),y:by,face:1};// 升層金身照著當下的動作描
