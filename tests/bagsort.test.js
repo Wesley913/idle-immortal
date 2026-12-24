@@ -1,4 +1,4 @@
-// 儲物戒 sort: 種類 (default) / 價值 (p × n) / 數量 / 最新 (last acquired)
+// 乾坤袋 sort: 種類 (default) / 價值 (p × n) / 數量 / 最新 (last acquired)
 const assert=require('assert');
 const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}}),I=d.ITEMS;

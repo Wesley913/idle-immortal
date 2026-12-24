@@ -1,4 +1,4 @@
-// 洞府鈕的靈寵提醒：飽食度低於 25「餓」、布袋放不進儲物戒「滿」
+// 洞府鈕的靈寵提醒：飽食度低於 25「餓」、布袋放不進乾坤袋「滿」
 const fs=require('fs'),assert=require('assert');
 const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;

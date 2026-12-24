@@ -21,7 +21,7 @@ for(const [id,c] of Object.entries(want)){go({a:'info',i:id+'q2'});assert(els.mo
   go({a:'info',i:id+'q1'});assert(els.modal.innerHTML.includes('<i class="cx pq1"'),id+'q1 cloud');
   go({a:'info',i:id});assert(!/pq\d|pr-/.test(els.modal.innerHTML.match(/<i class="cx[^"]*"/)[0]),id+' plain');}
 for(const i of ['w3q2','a5q2','t1q2']){go({a:'info',i});const m=els.modal.innerHTML.match(/<i class="cx[^"]*"/);assert(!m||!/pq|pr-/.test(m[0]),i+' no ring');}
-// 儲物戒格子也一樣
+// 乾坤袋格子也一樣
 S.ul={gather:true,craft:true,combat:true,market:true,codex:true};S.inv={p6q2:1,p8q1:1,p2:1};go({tab:'bag'});const g=P();
 assert(/data-i="p6q2"[^>]*>(?:(?!<\/div>).)*<i class="cx pq2 pr-g"/.test(g),'bag ring');
 assert(/data-i="p8q1"[^>]*>(?:(?!<\/div>).)*<i class="cx pq1"/.test(g),'bag cloud');

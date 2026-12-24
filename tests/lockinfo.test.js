@@ -1,4 +1,4 @@
-// 0.05.45 鎖定項目寫出條件：修行手段全列＋需要；神通分頁標覺醒境界（0.06.43 起元嬰期）；奇功閒置 10 分鐘；儲物戒空時說明
+// 0.05.45 鎖定項目寫出條件：修行手段全列＋需要；神通分頁標覺醒境界（0.06.43 起元嬰期）；奇功閒置 10 分鐘；乾坤袋空時說明
 const assert=require('assert');
 const {clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});const P=()=>document.getElementById('panel').innerHTML;

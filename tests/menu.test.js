@@ -47,7 +47,7 @@ assert.deepStrictEqual(d.normalize({rv:1,nv:2,ms:{}}).mo,{});assert.deepStrictEq
 {const mo=()=>(/<button class="(nb mo[^"]*)" data-a="moList" aria-expanded="(\w+)">([^]*?)<\/button>/.exec(T())),qb=t=>on.click({target:{closest:()=>({dataset:{tab:t},classList:{contains:c=>c==='qb'}})}});
 S.nw={};go({tab:'meditate'});assert(mo()&&mo()[2]==='false'&&mo()[1]==='nb mo');
 go({a:'moList'});assert.strictEqual(mo()[2],'true');for(const k of ['char','codex','bag','home','pet','market','set'])assert(M().includes('class="qb" data-tab="'+k+'"'),k);
-qb('bag');assert(mo()[2]==='false'&&mo()[1]==='nb mo on'&&els.panel.innerHTML.includes('儲物戒'),'opens the page and closes the panel');
+qb('bag');assert(mo()[2]==='false'&&mo()[1]==='nb mo on'&&els.panel.innerHTML.includes('乾坤袋'),'opens the page and closes the panel');
 go({a:'moList'});nb('gather');assert(isOn('gather')&&mo()[2]==='false'&&mo()[1]==='nb mo','another menu replaces it');go({a:'moList'});assert(!isOn('gather')&&mo()[2]==='true');go({a:'moList'});assert.strictEqual(mo()[2],'false');
 const dot=()=>{go({tab:'meditate'});return mo()[3].includes('ndot');};S.nw={};const was=dot();S.nw={codex:1};assert(dot(),'dot when something inside is new');S.nw={};assert.strictEqual(dot(),was);}
 console.log('menu ok');

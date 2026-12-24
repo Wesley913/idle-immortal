@@ -1,4 +1,4 @@
-// 0.06.20 手機版面：數字和名稱、單位不拆行；儲物戒數量畫在圖示上面
+// 0.06.20 手機版面：數字和名稱、單位不拆行；乾坤袋數量畫在圖示上面
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),css=h.split('<style>')[1].split('</style>')[0];
 assert(/(^|\n)\.nw\{white-space:nowrap\}/.test(css),'.nw keeps a number with its label');

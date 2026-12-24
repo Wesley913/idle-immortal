@@ -36,7 +36,7 @@ console.log('tanlang ok');
  go({a:'pip',i:'wq'});assert(S.sh.wq===0&&S.hp===d.maxHp()&&S.en.j===100&&S.en.q===100&&S.en.s===100,'wq fills');
  d.advance(3600000);go({a:'pip',i:'wq'});go({a:'pip',i:'wq'});assert(S.sh.wq===1,'all full: kept');
  console.log('lianzhen (wq) ok');}
-// 祿存 (Tier 3, key lz): gives 靈石 = 20% of the 儲物戒's total price (items stay), at most 靈氣上限 per use
+// 祿存 (Tier 3, key lz): gives 靈石 = 20% of the 乾坤袋's total price (items stay), at most 靈氣上限 per use
 {const S=d.S;S.act=null;S.sh.lz=1;S.inv={};go({a:'pip',i:'lz'});go({a:'pip',i:'lz'});assert(S.sh.lz===1,'empty ring: kept');
  S.inv={p0:3,h0:5};const v=Math.floor((d.ITEMS.p0.p*3+d.ITEMS.h0.p*5)*0.2),s0=S.stones;assert(v>0,'v '+v);
  go({a:'pip',i:'lz'});assert(S.stones===s0,'first tap arms');go({a:'pip',i:'lz'});

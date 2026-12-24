@@ -2,7 +2,7 @@ const assert=require('assert');
 const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 const tabs=()=>els.tabs.innerHTML+window.__dbg.moHtml();// char/codex/bag/home live under the sprite
-// new game: only 修行 (plus 角色/儲物戒/設定)
+// new game: only 修行 (plus 角色/乾坤袋/設定)
 go({tab:'meditate'});assert(tabs().includes('data-tab="meditate"')&&!tabs().includes('data-tab="gather"')&&!tabs().includes('data-tab="craft"')&&!tabs().includes('data-tab="combat"')&&!tabs().includes('data-tab="home"')&&tabs().includes('data-tab="char"'));
 // a locked tab falls back to 修行
 go({tab:'craft'});assert(tabs().includes('nb on" data-tab="meditate"'),'fallback');

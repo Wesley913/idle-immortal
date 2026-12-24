@@ -1,4 +1,4 @@
-// 子分頁圖示：修行、採集、煉製、儲物戒的每個子分頁都有圖示，且圖示都畫在圖庫裡
+// 子分頁圖示：修行、採集、煉製、乾坤袋的每個子分頁都有圖示，且圖示都畫在圖庫裡
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const ctx=()=>new Proxy({},{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{},set:(t,k,v)=>{t[k]=v;return true}});

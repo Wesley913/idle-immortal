@@ -20,7 +20,7 @@ const xp0=S.xp.gather;go({a:'harvest',k:'0'});assert(S.farm.p.length===0&&S.inv.
 // ring full blocks harvest of a new type
 S.inv={h0:3};go({a:'plant',i:'0'});S.farm.p[0].t-=11*60e3;
 S.inv={};['o0','o1','o2','o3','o4','o5','l0','l1','l2','l3','l4','l5','a1','a2','a3','a4'].forEach(k=>S.inv[k]=1);
-go({a:'harvest',k:'0'});assert(S.farm.p.length===1&&S.log[0].m.includes('儲物戒已滿'),'ring full');
+go({a:'harvest',k:'0'});assert(S.farm.p.length===1&&S.log[0].m.includes('乾坤袋已滿'),'ring full');
 // harvest all
 S.inv={h0:9};S.xp.gather=0;S.farm.p=[];go({a:'plant',i:'0'});go({a:'plant',i:'0'});assert(S.farm.p.length===2);
 go({a:'plant',i:'0'});assert(S.farm.p.length===2,'no free plot');

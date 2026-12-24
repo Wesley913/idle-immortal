@@ -11,4 +11,4 @@ for(let r=0;r<9;r++){S.realm=r;
   const z=X.ZONES[r];S.eq.t='t'+r;let enh='-';if(X.ITEMS['t'+r]){S.tl={};enh=f(X.enhCost('t'+r).st);}S.eq.t=null;
   console.log([R[r],f(g(r)),f(g(100+r)),z?z.st.join('~'):'-',r<8?f(X.dtCost(r)):'(滿)',f(up),r<8?f(X.tcBuy(r)):'-',enh,f(X.mkRef()),f(X.ITEMS['p'+r]?X.mkPrice('p'+r):0)].join(' | '));}
 let ring=0;for(S.ring=0;S.ring<X.RING_MAX;S.ring++)ring+=X.ringCost();
-console.log('儲物戒全擴總價',f(ring),'；靈田全開',f(X.PLOT_COST.reduce((a,b)=>a+b,0)*X.HOME_M));
+console.log('乾坤袋全擴總價',f(ring),'；靈田全開',f(X.PLOT_COST.reduce((a,b)=>a+b,0)*X.HOME_M));

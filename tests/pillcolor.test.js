@@ -1,4 +1,4 @@
-// 0.06.24 丹藥照用途分色：綠＝加靈氣、藍＝助突破或凝神、紫＝魔系、紅＝回生命；儲物戒格子底色跟著走，品質版同色
+// 0.06.24 丹藥照用途分色：綠＝加靈氣、藍＝助突破或凝神、紫＝魔系、紅＝回生命；乾坤袋格子底色跟著走，品質版同色
 const assert=require('assert');
 const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,I=d.ITEMS,go=x=>clk({target:{closest:()=>({dataset:x})}}),P=()=>els.panel.innerHTML;

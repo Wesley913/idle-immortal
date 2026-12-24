@@ -9,13 +9,13 @@ d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
 const fill=n=>{S().inv={};['o0','o1','o2','o3','o4','o5','l0','l1','l2','l3','l4','l5','a1','a2','a3','a4','a5'].slice(0,n).forEach(k=>S().inv[k]=1);};
 go({tab:'bag'});assert(els.panel.innerHTML.includes('0 / 16 格'),'old save keeps >= old 15 slots');
 // 1 full ring blocks a new output type at start
-fill(16);go({a:'start',sk:'gather',id:'0'});assert(!S().act,'start blocked');assert(S().log[0].m.includes('儲物戒已滿'));
+fill(16);go({a:'start',sk:'gather',id:'0'});assert(!S().act,'start blocked');assert(S().log[0].m.includes('乾坤袋已滿'));
 // 2 existing type still ok
 S().inv.o0=1;S().xp.gather=0;go({a:'start',sk:'gather',id:'100'});assert(S().act,'existing type ok');d.advance(3000);assert(S().inv.o0>=2);go({a:'stop'});
 // 3 crafting that uses up the last input frees the slot
 fill(15);S().inv.h0=2;go({a:'start',sk:'craft',id:'0'});assert(S().act,'craft allowed');{const R=Math.random;Math.random=()=>0.99;d.advance(3000);Math.random=R;}assert(S().inv.p0===1&&!(S().inv.h0>0),'pill made');
 // 4 mid-action fill stops with message
-fill(16);S().act={t:'skill',sk:'gather',id:0,prog:0};d.advance(3000);assert(!S().act&&S().log[0].m.startsWith('儲物戒已滿，已停止'));
+fill(16);S().act={t:'skill',sk:'gather',id:0,prog:0};d.advance(3000);assert(!S().act&&S().log[0].m.startsWith('乾坤袋已滿，已停止'));
 // 5 combat drops lost when full
 fill(16);const R=Math.random;Math.random=()=>0.25;S().xp.sword=1e7;S().realm=1;S().qi=1e9;S().hp=999;go({a:'fight',z:'0'});d.encounter('mob');d.advance(20000);Math.random=R;
 assert(!(S().inv.h0>0),'drop not stored');assert(S().log.some(e=>e.m.includes('歷練掉落無法收取')),S().log[0].m);go({a:'stop'});
@@ -31,7 +31,7 @@ S().stones=1e9;for(let i=0;i<20;i++)go({a:'ring'});assert(S().ring===15);go({tab
 d.S.ul={};go({tab:'char'});{const h0=els.panel.innerHTML;['採集','煉製','鬥級','戰鬥屬性','裝備'].forEach(k=>assert(!h0.includes(k),'hidden '+k));}
 d.S.ul={gather:true,home:true,craft:true,combat:true,farm:true};go({tab:'char'});const h=els.panel.innerHTML;['修行','採集','煉製','鬥級','體魄','戰鬥屬性','裝備'].forEach(k=>assert(h.includes(k),k));
 assert(window.__dbg.moHtml().includes('#i-char')&&!els.tabs.innerHTML.includes('data-tab="char"')&&window.__dbg.moHtml().includes('data-tab="bag"'));
-{const s=S();const keep=s.inv,kr=s.ring;s.ring=0;s.inv={};go({tab:'meditate'});assert(!window.__dbg.moHtml().includes('儲物戒，已滿'));fill(15);go({tab:'meditate'});assert(window.__dbg.moHtml().includes('儲物戒，已滿'),'full badge');s.inv=keep;s.ring=kr;}
+{const s=S();const keep=s.inv,kr=s.ring;s.ring=0;s.inv={};go({tab:'meditate'});assert(!window.__dbg.moHtml().includes('乾坤袋，已滿'));fill(15);go({tab:'meditate'});assert(window.__dbg.moHtml().includes('乾坤袋，已滿'),'full badge');s.inv=keep;s.ring=kr;}
 console.log('ring/char ok');
 // tiles, tabs, badges, dialog actions, lock and 整批賣出 with protection
 {const s=S();s.realm=1;s.ring=6;s.inv={h1:30,o1:10,va0:5,vb0:1,l0:3,p0:4,p1:2};s.lock={};s.ul.market=true;
@@ -58,4 +58,7 @@ console.log('ring/char ok');
  s.inv.l2=1;fire('pointerup',{target:b});clk({target:b});assert(s.inv.l2===1,'lifting the finger does nothing');
  fire('pointerdown',{target:btn({a:'lock'})});go({a:'lock',i:'va0'});assert(!s.lock.va0,'next tap works');
  global.setTimeout=keepST;global.clearTimeout=keepCT;}
+// 0.07.80 儲物戒改名乾坤袋：畫面文字不留舊名（更新紀錄除外），舊日誌一起改
+{assert(!js.split('const XP_SCALE=')[1].replace(/^.*r\.log\.forEach.*$/m,'').includes('儲物戒'),'old name gone');
+ const q=JSON.parse(JSON.stringify(S()));q.log=[{m:'儲物戒已滿',t:1}];assert(d.normalize(q).log.some(e=>e.m==='乾坤袋已滿'),'old log renamed');}
 console.log('ring tiles ok');

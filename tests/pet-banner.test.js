@@ -12,7 +12,7 @@ assert(h.includes('<b>青羽靈鶴</b><span class="tag">歷練傷害 +10%</span>
 assert(h.includes('今天的雲很適合起飛。'),'its own line');
 {const st=h.slice(h.indexOf('<div class="pt-b3">'),h.indexOf('role="tablist"')).replace(/aria-label="[^"]*"|style="[^"]*"/g,'');assert(!/\d+\s*%/.test(st),'bars show no numbers');}
 assert((h.match(/data-a="ptab"/g)||[]).length===4&&h.includes('>日記<')&&h.includes('>習性<'),'four tabs');
-assert(h.includes('data-a="feed" data-i="pill"')&&h.includes('×3')&&!h.includes('data-a="feed" data-i="herb"')&&h.includes('儲物戒裡沒有'),'feed cards: stocked kinds, empty ones dimmed');
+assert(h.includes('data-a="feed" data-i="pill"')&&h.includes('×3')&&!h.includes('data-a="feed" data-i="herb"')&&h.includes('乾坤袋裡沒有'),'feed cards: stocked kinds, empty ones dimmed');
 go({a:'feed',i:'pill'});assert(S.inv.p1===2&&P().includes('收到，親密度記上一筆。'),'the pet answers when fed');
 go({a:'ptab',i:'log'});assert(P().includes('pt-log')&&P().includes('餵青羽靈鶴吃了'),'diary: the pet lines from the log');
 go({a:'ptab',i:'dp'});assert(P().includes('data-a="dispatch" data-i="med"')&&P().includes('選一件事給牠做'),'job cards');

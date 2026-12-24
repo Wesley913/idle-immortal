@@ -9,7 +9,7 @@ assert(els.toasts.innerHTML.includes('class="toast"'),'drawn');
 // at most 3, oldest dropped
 ['a','b','c','d'].forEach(m=>d.toast('事件'+m));assert(d.toasts.length===3&&d.toasts[0].m==='事件b','max 3');
 // 'good' lines do not toast, 'up' lines do
-const n=d.toasts.map(x=>x.n).join();S.stones=1e6;go({a:'ring'});assert(d.toasts.some(x=>x.m.includes('儲物戒擴充')),'up toasts');
+const n=d.toasts.map(x=>x.n).join();S.stones=1e6;go({a:'ring'});assert(d.toasts.some(x=>x.m.includes('乾坤袋擴充')),'up toasts');
 // combat: each swing records the damage, crits flagged
 S.realm=1;S.xp.sword=1e4;S.hp=d.maxHp();S.qi=1e9;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1e9;
 const R=Math.random;Math.random=()=>0;d.advance(3000);Math.random=R;assert(d.lastHit&&d.lastHit.c&&d.lastHit.v>0,'crit hit '+JSON.stringify(d.lastHit));

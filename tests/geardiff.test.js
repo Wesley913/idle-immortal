@@ -1,4 +1,4 @@
-// 0.05.86 儲物戒標示裝備換上後的增減
+// 0.05.86 乾坤袋標示裝備換上後的增減
 const assert=require('assert');
 const {els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}}),P=()=>els.panel.innerHTML;

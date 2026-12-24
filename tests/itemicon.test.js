@@ -10,7 +10,7 @@ for(const id of ids){S.inv={[id]:2};go({a:'info',i:id});const h=M();
   assert.strictEqual(pics(h),1,id+': one picture in the info dialog');
   assert.strictEqual(kSvg(h),0,id+': no category icon next to the picture');
   assert(!/<h3 class="hd"><svg/.test(h),id+': title starts with the name, not an icon');}
-// 儲物戒：格子裡是小圖；分頁按鈕照舊是 SVG 分類圖示
+// 乾坤袋：格子裡是小圖；分頁按鈕照舊是 SVG 分類圖示
 S.inv={o1:3,h0:2,l0:1,p2:4,w0:1,eg0:1,junk1:1};go({tab:'bag'});go({a:'sub',sk:'bag',g:'all'});let g=P();
 const tiles=(g.match(/<button class="tile [^>]*data-a="bsel"[\s\S]*?<\/button>/g)||[]);
 assert.strictEqual(tiles.length,7,'seven item tiles');

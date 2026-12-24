@@ -1,4 +1,4 @@
-// 0.06.45: after a fresh start or a restart, the five top buttons (角色、圖鑑、儲物戒、洞府、設定) show a dot until tapped once; old saves get none
+// 0.06.45: after a fresh start or a restart, the five top buttons (角色、圖鑑、乾坤袋、洞府、設定) show a dot until tapped once; old saves get none
 const fs=require('fs'),assert=require('assert'),path=require('path');
 const js=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
 const OLD=process.env.RB_OLD==='1';

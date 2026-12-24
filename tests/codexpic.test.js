@@ -14,7 +14,7 @@ assert(!h.includes('凡鐵礦')&&!h.includes('野狼'),'unseen names stay hidden
 go({a:'info',i:'w0q1'});assert(/background-position:-256px -192px/.test(els.modal.innerHTML),'quality shares the picture');
 for(const i of ['w8','a0','a8q2','va1','vb8','f2','zj','bg8','fd8','c7']){go({a:'info',i});assert(/class="cx "[^>]*background-position/.test(els.modal.innerHTML),i+' has its picture');}
 assert(!h.includes('class="chips"')&&!h.includes('class="cx no'),'everything listed is drawn');
-// 0.05.60 儲物戒、採集卡：只有整類畫齊的用小圖
+// 0.05.60 乾坤袋、採集卡：只有整類畫齊的用小圖
 S.inv={o1:3,h0:2,l0:1};go({tab:'bag'});const g=P();
 assert(/data-i="o1"[^>]*>(?:(?!<\/div>).)*<i class="cx " aria-hidden="true" style="background-position:-64px -64px">/.test(g),'ore tile');
 assert.strictEqual((g.match(/class="cx/g)||[]).length,3,'狼牙 has its picture now that every loot is drawn');
