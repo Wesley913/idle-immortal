@@ -41,9 +41,9 @@ assert(!swirl(at(mk('trib',1),d.tbTE(mk('trib',1))+1)),'no swirl eyes on 天劫�
  const si=(r,s,t)=>pose({...mk(r,s),sit:true},t)[0],TS=d.tbTE(mk('ok',1))-1.4;assert.strictEqual(si('ok',1,1.6),K('g4'),'holds the shield');assert.strictEqual(si('ok',0,1.25),K('z1'),'struck');assert.strictEqual(si('trib',0,TS+.2),K('z2'));assert([K('l4'),K('l5')].includes(si('trib',0,TS+3)),'ends lying down');assert.strictEqual(si('roll',1,TS+3),K('sit'),'sits up for the swirl eyes');
  assert.deepStrictEqual(pose(mk('ok',1),end(mk('ok',1))),[0,0],'standing body and glow');
  assert.deepStrictEqual(pose(mk('ok',1),1.6),[K('cast')],'casts behind the shield');assert.deepStrictEqual(pose(mk('ok',0),1.6),[K('hurt')],'hurt when hit directly');
- // 玄命沒有新圖，照舊用原本的站姿與打坐格
- const h0=S.hero;S.hero='xm';const body=b=>at2(b,end(b)).filter(e=>e[4]===69&&e[5]===69),sit=body({...mk('ok',1),sit:true}),st=body(mk('ok',1));
- assert(sit.length===2&&sit.every(e=>e[1]===d.rmImg('px-tz-act')&&e[2]===15),'玄命 sitting');assert(st.length===2&&st.every(e=>e[1]===d.rmImg('px-tz')),'玄命 standing');S.hero=h0;
+ // 玄命（0.07.42 起有自己的新圖）：打坐與站姿的格名和天尊相同
+ const h0=S.hero;S.hero='xm';
+ assert.deepStrictEqual(pose({...mk('ok',1),sit:true},end(mk('ok',1))),[K('k4'),K('k4')],'玄命 sitting');assert.deepStrictEqual(pose(mk('ok',1),end(mk('ok',1))),[0,0],'玄命 standing');S.hero=h0;
  for(const res of ['trib','roll'])for(const sh of [0,1])for(let t=0;t<d.tbTE(mk(res,sh))+3;t+=.1)assert(d.drawTrib(cv(),{...mk(res,sh),sit:true},t,false)===true,'sit '+res);
  for(const [a,w] of [[{t:'skill',sk:'meditate',id:0},true],[{t:'skill',sk:'gather',id:100},true],[null,true]]){ready(3);S.hp=d.maxHp();S.act=a;d.mats();d.breakthrough();assert(d.bk.sit===w,'records the pose '+w);}S.act=null;}
 // 靜止：直接畫結局，不放閃電與火花

@@ -1,14 +1,17 @@
-// 天尊四倍細緻度小人：圖的格數要跟 HD 表一致，玄命照舊用原圖
+// 天尊四倍細緻度小人：圖的格數要跟 HD 表一致，玄命（xm-h*、xm-w）格名與分張相同
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),im=i=>fs.readFileSync(path.join(__dirname,'..','img','tz-h'+i+'.webp'));
 const HDS=h.match(/const HDS=(\[.*?\])\.map/)[1].match(/'[^']+'/g).map(s=>s.slice(1,-1).split(' ')),HD={};HDS.forEach((a,i)=>a.forEach((k,j)=>{assert(!(k in HD),'twice '+k);HD[k]=i*16+j;}));for(let i=0;i<16;i++)HD['w'+i]=999+i;
 // 一個場景一張：每張圖的大小要跟表上的格數一致（一排 4 格、每格 416×320）
 HDS.forEach((a,i)=>{assert(a.length<=16);const b=im(i);assert.strictEqual(b.toString('latin1',12,16),'VP8X');assert.deepStrictEqual([b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1],[1664,320*Math.ceil(a.length/4)],'tz-h'+i);});assert(!fs.existsSync(path.join(__dirname,'..','img','tz-h'+HDS.length+'.webp')),'no leftover sheet');
+// 玄命：每張都要有、大小同分張；走路 8 格
+const xmSz=n=>{const b=fs.readFileSync(path.join(__dirname,'..','img',n+'.webp')),t=b.toString('latin1',12,16);return t==='VP8X'?[b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1]:t==='VP8L'?[(b.readUInt32LE(21)&0x3fff)+1,(b.readUInt32LE(21)>>>14&0x3fff)+1]:null;};
+HDS.forEach((a,i)=>assert.deepStrictEqual(xmSz('xm-h'+i),[1664,320*Math.ceil(a.length/4)],'xm-h'+i));assert.deepStrictEqual(xmSz('xm-w'),[1664,640]);
 // 程式裡寫到的格名都要在表上
 {const PRE=eval('('+h.match(/const HD_PRE=(\{[^}]*\})/)[1]+')');for(const k of Object.values(PRE).flat())assert(k in HD,'preload '+k);const T=h.match(/function tbPose[\s\S]*?\n(?=\S)/)[0];for(const m of T.matchAll(/'([a-z]\w*)'/g))if(!/^(ok|trib|fail)$/.test(m[1]))assert(m[1] in HD,'trib '+m[1]);
 const sk=h.match(/sitK=\(\)=>[^\[]*\[([^\]]*)\]/)[1]+','+h.match(/const stirK=[^\n]*?\[([^\]]*)\]/)[1];for(const k of sk.split(','))assert(k.slice(1,-1) in HD,k);}
 for(const m of h.matchAll(/hdPut\(\w+,'(\w+)'/g))assert(m[1] in HD,m[1]);
-assert(/hdOn=\(\)=>HERO\(\)==='tz'/.test(h));assert(!/RM\.off\.width=(320|640)|RM\.off,c?x\*2|RM\.off,CX\*2|[^s]o\.setTransform\(2,/.test(h),'every scene uses the 4x canvas');
+assert(/const p=HERO\(\)==='xm'\?'xm':/.test(h));assert(!/'m0'\]/.test(h.match(/function mineSwing[\s\S]*?\n(?=\/\/ 掄鎚)/)[0]),'m0 grips with the other hand');assert(!/RM\.off\.width=(320|640)|RM\.off,c?x\*2|RM\.off,CX\*2|[^s]o\.setTransform\(2,/.test(h),'every scene uses the 4x canvas');
 // 動作視窗的畫布要跟場景輸出（SILW×SILH）一樣大，不然只看得到左上角
 const sw=h.match(/const SILW=(\d+),SILH=(\d+)/);assert(h.includes('<canvas id="pet" width="'+sw[1]+'" height="'+sw[2]+'"'),'#pet canvas matches SILW×SILH');
 // 光影：歷練九區、三種洞府底圖都有光色；有天尊的場景都要有一筆，格式正確
