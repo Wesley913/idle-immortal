@@ -1,4 +1,4 @@
-// 天劫像素演出：天劫視窗裡有像素畫面（煉氣突破沒有天劫就沒有）；每一雷記下有沒有靈氣護體；靈氣不夠擋一雷時不再寫成「靈氣護體」；
+// 天劫像素演出：天劫視窗裡有像素畫面（煉氣突破沒有天劫，演衝擊瓶頸，成敗都有）；每一雷記下有沒有靈氣護體；靈氣不夠擋一雷時不再寫成「靈氣護體」；
 // 天劫未過的結局天尊倒地；突破失敗且全程有靈氣護體時畫圈圈眼；灰階、減少動態只畫一格結局
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
@@ -11,8 +11,8 @@ let clk;global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()
 eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={setTheme:v=>{theme=v},get bk(){return bk},'));
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}}),R=Math.random;
 const ready=r=>{S.realm=r;S.layer=10;S.qi=1e12;S.xp.meditate=1e9;S.bp=false;S.eq.t=null;};
-// 煉氣→築基沒有天劫，視窗裡沒有天劫畫面
-ready(0);S.hp=1;Math.random=()=>0;d.mats();go({a:'break'});Math.random=R;assert(!els.modal.innerHTML.includes('tbcv'),'no scene without 天劫');go({a:'closeModal'});
+// 煉氣→築基沒有天劫，成功也有衝擊瓶頸的畫面（0.07.72，以前只有失敗才有）
+ready(0);S.hp=1;Math.random=()=>0;d.mats();go({a:'break'});Math.random=R;assert(els.modal.innerHTML.includes('tbcv')&&!d.bk.strikes.length,'scene without 天劫');go({a:'closeModal'});
 // 天劫：視窗裡有畫面，每一雷記下有沒有護體
 ready(3);S.xp.vit=1e9;S.hp=d.maxHp();Math.random=()=>0;d.mats();go({a:'break'});Math.random=R;
 assert(els.modal.innerHTML.includes('id="tbcv"')&&els.modal.innerHTML.includes('突破成功'),'scene in dialog');
@@ -24,6 +24,7 @@ assert(d.bk.strikes.length===7&&d.bk.strikes.every(s=>s.sh===true),'all shielded
 const mk=(res,sh)=>({res,n:5,strikes:Array.from({length:5},(_,i)=>({hp:900-100*i,qi:sh?500-100*i:0,sh:!!sh}))});
 for(const th of ['shan','cyber','gray'])for(const res of ['ok','trib','roll'])for(const sh of [0,1]){d.setTheme(th);const b=mk(res,sh);d.TB.FX=[];d.TB.BL=[];d.TB.last=-1;
   for(let t=0;t<d.tbTE(b)+3;t+=1/30){rec=[];assert(d.drawTrib(cv(),b,t,false)===true,'draws '+res+' '+t);}}
+for(const res of ['ok','roll'])for(let t=0;t<5;t+=1/30){const b={res,n:0,strikes:[]};assert(d.drawTrib(cv(),b,t,false)===true,'no 天劫 '+res+' '+t);}
 d.setTheme('shan');
 const at=(b,t,still)=>{rec=[];d.TB.last=-1;d.drawTrib(cv(),b,t,!!still);return rec;};
 const lies=rs=>rs.some(e=>e[0]==='img'&&e[1]===d.rmImg('trib-fall')),rots=rs=>rs.some(e=>e[0]==='rot'&&Math.abs(e[1]+Math.PI/2)<1e-9);

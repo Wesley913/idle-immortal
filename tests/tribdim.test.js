@@ -15,7 +15,7 @@ go({a:'closeModal'});assert(!dim(),'lit again after closing');
 ready(2);S.xp.vit=0;S.hp=5;Math.random=()=>0;d.mats();d.breakthrough();Math.random=R;d.showBreak();
 assert(els.modal.innerHTML.includes('天劫未過')&&dim(),'dim on failed 天劫');go({a:'closeModal'});assert(!dim());
 // 煉氣 → 築基：沒有天劫，不變暗
-ready(0);Math.random=()=>0;d.mats();d.breakthrough();Math.random=R;d.showBreak();assert(!els.modal.innerHTML.includes('tbcv')&&!dim(),'no dim without 天劫');
+ready(0);Math.random=()=>0;d.mats();d.breakthrough();Math.random=R;d.showBreak();assert(els.modal.innerHTML.includes('tbcv')&&!dim(),'no dim without 天劫');
 go({a:'closeModal'});
 // 樣式：暗幕蓋在動作框上、不擋點擊；灰階與減少動態不做淡入
 const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
