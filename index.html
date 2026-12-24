@@ -482,8 +482,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.47';
+const VERSION='0.07.48';
 const PATCH_NOTES=[
+  ['0.07.48','2026-12-24',['晚上七點到早上五點，洞府、靈草田、湖畔、煉器房、灶房、浴室、養殖園會換成夜景（照手機時間；賽博與灰階配色不換）。']],
   ['0.07.47','2026-12-24',['修正少年玄命渡劫成功後，袍角花紋的顏色突然改變']],
   ['0.07.46','2026-12-24',['玄命換成少年、成年樣貌時，動作小人也跟著換了：走路、揮劍、打坐、採藥、挖礦、打鐵、釣魚、下廚、喝茶、藥浴、渡劫、受擊全套都有']],
   ['0.07.45','2026-12-24',['山魈小怪也會動了，待機的樣子一併換新，九區小怪全數到齊','玄命少年、成年的新立繪會眨眼了']],
@@ -2463,10 +2464,12 @@ function hdTint(k,col,a){if(FT.tc['hd'+k])return FT.tc['hd'+k];k=hdK(k);const n=
 const LIT={herb:['#eef2e2','#fff4c8',-1,.16],mine:['#ece4dc','#ffd08a',1,.35],fish:['#e4f0f2','#f6ffff',-1,.14],forge:['#e6d6ce','#ff9a4a',1,.48],cook:['#f0e0d0','#ffa860',1,.42],body:['#dcdde8','#ffb070',1,.35],brood:['#eef2e6','#fff4c8',-1,.14]},
   LIT_RM=[['#d8d4c8','#ffd89a',1,.26],['#f0e2d6','#ffdca0',1,.24],['#dfe4f6','#ffe6b0',1,.2]],
   LIT_Z=[['#d6e6e6','#fff8d0',1,.12],['#d6c6da','#f0a8b8',1,.35],['#cfe0c4','#d8ffc0',1,.2],['#e8c4b8','#ff7a30',1,.48],['#c4e2f2','#e8fcff',1,.24],['#ccc0d8','#d08aff',1,.42],['#c0dcda','#6affe0',1,.4],['#c4ccd4','#dce8ff',1,.3],['#c4c8e6','#fff0c8',1,.22]];
-function hdLit(k){const fight=RM.m==='fight',b=fight?FT.z:rmBase(),L=theme==='gray'?null:fight?LIT_Z[b]:LIT[RM.m]||LIT_RM[b];// 沒有光色的場景也要抄成小畫布：每格都從大圖裁，手機解不開時人物會整個消失
-  const s=!L?0:RM.spr.face<0?-L[2]:L[2],key=[RM.m,b,theme].join();if(LITC.key!==key){LITC.key=key;LITC.c={};}// 換場景才重算，同一格圖只染一次；左右翻面時光的方向跟著反
+// 夜裡人物再乘一層顏色：戶外偏藍，屋裡有燈火只略暗；沒列的（礦洞、仙宮）不變
+const LIT_N={herb:'#a4aede',fish:'#a4aede',brood:'#a4aede',forge:'#dcd8e4',cook:'#d0c8d0',body:'#c8c4d8'},litN=(m,b)=>!isNight()||m==='fight'?null:LIT[m]?LIT_N[m]:b<2?'#d0c8cc':null;
+function hdLit(k){const fight=RM.m==='fight',b=fight?FT.z:RMBG.indexOf(rmBase()),L=theme==='gray'?null:fight?LIT_Z[b]:LIT[RM.m]||LIT_RM[b];// 沒有光色的場景也要抄成小畫布：每格都從大圖裁，手機解不開時人物會整個消失
+  const s=!L?0:RM.spr.face<0?-L[2]:L[2],nt=litN(RM.m,b),key=[RM.m,b,theme,nt].join();if(LITC.key!==key){LITC.key=key;LITC.c={};}// 換場景才重算，同一格圖只染一次；左右翻面時光的方向跟著反
   const n=k+s,old=litGet(n);if(old)return old;const im=hdIm(k);if(!im.naturalWidth)return litFail(k);const c=hdCv(k),g=c.getContext('2d',{willReadFrequently:true}),put=()=>g.drawImage(im,...hdAt(k),0,0,208,160);
-  g.setTransform(2*hdW(k),0,0,2*hdW(k),0,0);put();if(!hdSeen(g))return litFail(k);if(!L)return LITC.ok=litPut(n,c);g.globalCompositeOperation='multiply';for(const col of theme==='cyber'?[L[0],'#b8bcec']:[L[0]]){g.fillStyle=col;g.fillRect(0,0,208,160);}
+  g.setTransform(2*hdW(k),0,0,2*hdW(k),0,0);put();if(!hdSeen(g))return litFail(k);if(!L)return LITC.ok=litPut(n,c);g.globalCompositeOperation='multiply';for(const col of theme==='cyber'?[L[0],'#b8bcec']:nt?[L[0],nt]:[L[0]]){g.fillStyle=col;g.fillRect(0,0,208,160);}
   g.globalCompositeOperation='overlay';g.fillStyle=L[1];for(let i=0;i<48;i++){g.globalAlpha=L[3]*Math.min(1,(i+1)/36);g.fillRect(s>0?100+i*2:106-i*2,0,2,160);}// 從身體中線往光源那側漸亮；用 overlay 保留衣服的明暗
   g.globalAlpha=1;g.globalCompositeOperation='destination-in';put();
   try{if(g.getImageData(0,0,1,1).data[3]||!hdSeen(g))return litFail(k);}catch(e){}// 記憶體吃緊時瀏覽器會漏畫原圖，只剩一塊染色方塊：不存，這格先沿用上一張好的，下次再染（左上角一定是透明的）
@@ -2511,6 +2514,10 @@ function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){const now=Date.now();for(const
   if(rot){o.translate(37,69);o.rotate(rot);o.translate(-37,-69);}LITC.bad=0;let c=hdLit(k);if(!c&&hdK(k)!==k)c=hdLit(hdK(k));if(c&&!LITC.bad&&theme!=='gray')c=hdMove(c,k,now);RM.spr.cv=c;if(c){if(c.width!==416)o.imageSmoothingEnabled=true;o.drawImage(c,-15,-11,104,80);}else{const s=RM.spr,w=s.w||69;s.hd=null;o.drawImage(rmImg(s.img||'px-tz'),s.sx,0,w,69,-(s.ox||0),0,w,69);}o.restore();}else o.drawImage(tz,sx,0,69,69,x,y,69,69);}
 const HOF=()=>hdOn()&&hdXm()?{f:3,y:7,h:9,sw:[28,40],sk:'#feebdc'}:HERO()==='xm'?{f:1,y:2,h:-1,sw:[29,39],sk:'#feebdc'}:{f:0,y:0,h:0,sw:[28,40],sk:'#feefd4'};
 const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);if(rmIm[n])return rmIm[n];const im=new Image();im.onerror=()=>setTimeout(()=>{if(rmIm[n]===im)delete rmIm[n];},3000);im.src='img/'+n+'.webp'+(/^(tz[12]?-[hw]|(boss|rare|mob)a?-|xm-slash)/.test(n)?'?v='+VERSION:'');return rmIm[n]=im;};// 沒載到（網路不穩）就 3 秒後重試，不然那張圖會一直缺到重新整理
+// 夜景：手機時間晚上七點到早上五點換 img/<底圖>-n.webp（跟白天圖逐點對齊，座標共用），還沒載到先用白天圖；賽博、灰階配色不換。礦洞不見天日、仙宮本來就是夜裡、歷練各區沒有夜景圖
+const NIGHT_BG=['room-dongfu','room-dongfu2','herb-field','lake-side','forge-room','cook-room','bath-room','brood-garden'],
+  isNight=(h=new Date().getHours())=>theme!=='cyber'&&theme!=='gray'&&(h>=19||h<5),
+  bgIm=n=>{if(isNight()&&NIGHT_BG.includes(n)){const im=rmImg(n+'-n');if(im.naturalWidth)return im;}return rmImg(n);};
 // 洞府外觀跟著擴建換：雲霧山莊（第 4 階）起換成雅緻居所 img/room-dongfu2.webp（木造廳堂、雲海圓窗，0.05.29）；太虛洞天（第 7 階）起換成仙宮 img/room-dongfu3.webp（白玉金邊、星空圓窗、北斗星圖，0.05.30）。各底圖的圓窗、燈籠、香爐位置不同，特效照表對位；cc 是圓窗裡飄過的雲（仙宮是夜裡，雲偏暗藍）；win:null＝高清底圖，不畫像素雲
 const RMBG=[{n:'room-dongfu',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu2',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu3',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]}],
   rmBase=()=>{const d=(typeof S!=='undefined'&&S&&S.dt)||0;return RMBG[d>=6?2:d>=3?1:0];};
@@ -2573,7 +2580,7 @@ function hfHerb(o,px,h,t,calm){const g=Math.max(.08,h.g),x=h.x+.5,H=3+g*17,k=g<.
   if(h.sp&&g>=1)rmGlow(o,x,top+2,5,5,'190,250,235',calm?.35:.3+.25*Math.sin(t*2.2+x));// 上品：花苞微微發光
   if(h.gl>0){o.globalAlpha=h.gl*.8;for(let i=0;i<6;i++){const a=i/6*6.283+t*3;px(x+Math.cos(a)*9,top+3+Math.sin(a)*5,'#e8ffd8');}o.globalAlpha=1;}}
 function drawHerbField(c){
-  const bg=rmImg('herb-field'),tz=rmImg('px-tz');if(!bg.naturalWidth||!rmImg('gather-hd').naturalWidth||!tz.naturalWidth)return false;
+  const bg=bgIm('herb-field'),tz=rmImg('px-tz');if(!bg.naturalWidth||!rmImg('gather-hd').naturalWidth||!tz.naturalWidth)return false;
   const live=theme!=='gray',calm=!live||rmStill(),now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000);RM.t=now;RM.m='herb';
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},H=HF.H;
@@ -2651,7 +2658,7 @@ const FB={tx:64,goal:64,ph:'cast',t0:0,bx:150,hd:144,hd0:144,seen:0,ev:null,vis:
   FB_FCK=[2,2,2,0,0,0,1,1,1],
   FB_GLY={'?':['###','..#','.##','...','.#.'],'!':['.#.','.#.','.#.','...','.#.'],'.':['...','...','...','...','#..']};
 function drawLakeBoat(c){
-  const bg=rmImg('lake-side'),boat=rmImg('boat'),tz=rmImg('px-tz');if(!bg.naturalWidth||!rmImg('gather-hd').naturalWidth||!boat.naturalWidth||!tz.naturalWidth)return false;
+  const bg=bgIm('lake-side'),boat=rmImg('boat'),tz=rmImg('px-tz');if(!bg.naturalWidth||!rmImg('gather-hd').naturalWidth||!boat.naturalWidth||!tz.naturalWidth)return false;
   const live=theme!=='gray',calm=!live||rmStill(),now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000);RM.t=now;
   const WL=FB_WL,BED=FB_BED,SY=FB_SY,R=Math.random;
   if(RM.m!=='fish'){RM.m='fish';FB.seen=FEV.n;FB.ph='cast';FB.t0=t;FB.bxSet=0;FB.ev=null;FB.vis=null;}// 換進來時不重播以前的結果
@@ -3013,7 +3020,7 @@ function fgKind(){const a=S.act&&getAct(S.act.sk,S.act.id),o=(a&&a.out)||'';retu
 const fgRgb=c=>c[0]==='#'?c.match(/\w\w/g).map(v=>parseInt(v,16)):c.match(/\d+/g).map(Number);// 接受 #rrggbb 或 rgb(r,g,b)
 function fgLerp(a,b,q){const A=fgRgb(a),B=fgRgb(b);q=Math.max(0,Math.min(1,q));return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*q)).join(',')+')';}
 function drawForge(c){
-  const bg=rmImg('forge-room'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('gather-hd').naturalWidth)return false;
+  const bg=bgIm('forge-room'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('gather-hd').naturalWidth)return false;
   const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=FG,TX=82,CX=90,AX=158,AY=128,MX=200,MY=127,SX=TX+50,SY=124,R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},
@@ -3082,7 +3089,7 @@ const PHD={tub:[0,0,62,32],hat:[64,0,24,22],gourd:[89,0,11,17],pot:[0,34,34,11],
 const CK={t0:0,k:'soup',bite:0,S:[],E:[],B:[],W:[],chops:[],flash:-9};
 function ckKind(){const a=S.act&&getAct(S.act.sk,S.act.id),i=a?a.id-600:1;return i===0||i===5?'grill':'soup';}// 烤青鱗、鯤背炙用烤架，其他是一口鍋
 function drawCook(c){
-  const bg=rmImg('cook-room'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('props-hd').naturalWidth)return false;
+  const bg=bgIm('cook-room'),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('props-hd').naturalWidth)return false;
   const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=CK,TX=82,CX=90,AX=152,AY=123,MX=190,MY=114,SX=TX+50,SY=124,R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q)),lerpC=fgLerp,
@@ -3160,7 +3167,7 @@ function drawCook(c){
 // 藥力發作三次，每次藥湯一亮、金色光點從水面直直往上飄，天尊抖一下、頭上甩出汗珠，頭頂飄「+1」。小黃鴨頭朝左從桶右邊游到左邊。熱氣和光點都從藥湯冒上來，不從天尊身上拉線。灰階與減少動態時靜止
 const BD={t0:0,hit:[],P:[],D:[],M:[],U:[],W:[],R:[]},BD_PULSE=[2.1,3.3,4.5];
 function drawBody(c){
-  const bg=rmImg('bath-room'),tz=rmImg('px-tz-bath');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('props-hd').naturalWidth)return false;
+  const bg=bgIm('bath-room'),tz=rmImg('px-tz-bath');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('props-hd').naturalWidth)return false;
   const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=BD,TX=82,CX=90,BX=117,BY=117,BW=27,GX=170,GY0=92,R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q)),lerpC=fgLerp;
@@ -3211,7 +3218,7 @@ const BRK=[// [飛 0爬 1蜂 2蝶, 身色, 點色, 產物 honey|basket|vial, 產
   [2,'#6a4a9a','#d8c8ff','vial','#b090e0'],[1,'#a070e0','#2a1a40','honey','#c090ff'],[0,'#3a3a4a','#a070e0','basket','#7a5aa0','beetle']],
   BR={t0:0,k:-1,bugs:[],D:[],U:[],hit:[],lvl:0};
 function drawBrood(c){
-  const bg=rmImg('brood-garden'),tz=rmImg('px-tz');if(!bg.naturalWidth||!rmImg('gather-hd').naturalWidth||!tz.naturalWidth)return false;
+  const bg=bgIm('brood-garden'),tz=rmImg('px-tz');if(!bg.naturalWidth||!rmImg('gather-hd').naturalWidth||!tz.naturalWidth)return false;
   const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=BR,TX=82,CX=90,BXL=175,BW=30,BY=128,JX=152,JY=139,SX=TX+50,SY=124,R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
@@ -3269,7 +3276,7 @@ function drawBrood(c){
 const HTE=[{c:'#a0703c'},{c:'#2f8f9a'},{c:'#c8d4ec'}],
   HT={t0:0,M:[],X:[],W:[],N:[],e:-1,lb:-1},HT_BEAT=.62;
 function drawHatch(c){
-  const B=rmBase(),bg=rmImg(B.n),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('gather-hd').naturalWidth)return false;
+  const B=rmBase(),bg=bgIm(B.n),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('gather-hd').naturalWidth)return false;
   const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=HT,TX=125,CX=104,EX=200,EY=125,R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
@@ -3320,7 +3327,7 @@ function drawHatch(c){
 // 青帝印＝天降甘霖：頭頂淡綠雲落下細雨，落點閃一下；遊戲裡真的爆擊，下一輪雨帶金色。歸元術：四周空中的靈氣光點繞圈往身上收攏，腳下一圈光，身旁冒綠色「＋」
 const HL={t0:0,m:'',L:[],M:[],W:[],X:[],hit:[],hv:-1,g:0,cr:0};
 function drawHeal(c){
-  const B=rmBase(),bg=rmImg(B.n),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('gather-hd').naturalWidth)return false;
+  const B=rmBase(),bg=bgIm(B.n),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('gather-hd').naturalWidth)return false;
   const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=HL,TX=125,CX=104,CH=[TX+32,126],TB=190,TY=139,hd=hdOn(),MO=hd?[TX+43,hdXm()?109:103]:[TX+34+HOF().f,HERO()==='xm'?107:103],R=Math.random;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
@@ -3387,7 +3394,7 @@ function tttPath(G){// 筆畫順序：井字格、每一手的 X 或 O、最後�
   const a=cc(G.w[0]),b=cc(G.w[2]),dx=Math.sign(b[0]-a[0]),dy=Math.sign(b[1]-a[1]);seg([a[0]-dx*3,a[1]-dy*3],[b[0]+dx*3,b[1]+dy*3],1);
   return raw;}
 function drawFormation(c){
-  const B=rmBase(),bg=rmImg(B.n),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('gather-hd').naturalWidth)return false;
+  const B=rmBase(),bg=bgIm(B.n),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('gather-hd').naturalWidth)return false;
   const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=FMW,R=Math.random,TX=82,CX=90,PX=176,PY=103,IX=207,IY=135,SX=TX+50,SY=124;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
@@ -3437,7 +3444,7 @@ function drawFormation(c){
 // 壺嘴一道細水注進濾杯，咖啡滴進杯子、冒熱氣，杯子變成外帶杯飛進袖子、飄 +1。遊戲裡真的煮出特濃咖啡，下一輪那杯更深、杯口金色泡沫、蓋子金邊
 const CFW={t0:0,P:[],U:[],D:[],W:[],hit:[],sp:false,g:0};
 function drawCoffee(c){
-  const B=rmBase(),bg=rmImg(B.n),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('gather-hd').naturalWidth)return false;
+  const B=rmBase(),bg=bgIm(B.n),tz=rmImg('px-tz');if(!bg.naturalWidth||!tz.naturalWidth||!rmImg('gather-hd').naturalWidth)return false;
   const live=theme!=='gray',still=!live||rmStill(),now=Date.now(),t=now/1000,F=CFW,R=Math.random,TX=82,CX=100,TB=160,TY=139,GX=172,DX=198,SX=TX+50,SY=124,KX=205,KY=108;RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},ease=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q));
@@ -3502,7 +3509,7 @@ function drawRoom(c,k){
   if(ROOMK[k]==='heal')return drawHeal(c);
   if(ROOMK[k]==='array')return drawFormation(c);
   if(ROOMK[k]==='coffee')return drawCoffee(c);
-  const B=rmBase(),room=rmImg(B.n),tz=rmImg('px-tz');if(!room.naturalWidth||!tz.naturalWidth)return false;
+  const B=rmBase(),room=bgIm(B.n),tz=rmImg('px-tz');if(!room.naturalWidth||!tz.naturalWidth)return false;
   const m=ROOMK[k],live=theme!=='gray',now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000),R=(a,b)=>a+Math.random()*(b-a);RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},[wx,wy,wr,wh]=B.win||[],[lx,ly]=B.lamp,[sx,sy]=B.smk,[kx,ky]=B.coal,inWin=(X,Y)=>((X-wx)/wr)**2+((Y-wy)/wh)**2<=1;
@@ -4244,7 +4251,7 @@ function petHeart(o,x,y){o.fillRect(x,y,2,1);o.fillRect(x+3,y,2,1);o.fillRect(x-
 // 橫幅：從洞府底圖切一條地板（高 54 格，寬度照橫幅比例，最寬整張 320），靈寵在 90～236 之間走
 // 底圖裁一塊（座標 320×180）畫到低解析的畫布；高清底圖縮小時要平滑
 function rmCut(g,im,x,y,w,h){const s=im.naturalWidth/320;g.imageSmoothingEnabled=s>1;g.drawImage(im,x*s,y*s,w*s,h*s,0,0,w,h);g.imageSmoothingEnabled=false;}
-function drawPetBan(){const c=$('pcv');if(!c||!c.getContext||S.pet.cur==null)return;const b=c.parentNode,B=rmBase(),room=rmImg(B.n),now=Date.now();
+function drawPetBan(){const c=$('pcv');if(!c||!c.getContext||S.pet.cur==null)return;const b=c.parentNode,B=rmBase(),room=bgIm(B.n),now=Date.now();
   const H=54,W=Math.max(120,Math.min(320,Math.round(H*((b&&b.clientWidth)||168)/((b&&b.clientHeight)||54))));if(c.width!==W*4)c.width=W*4;PB.w=W;
   const o=c.getContext('2d'),sx=Math.max(0,Math.min(320-W,156-Math.round(W/2))),sy=104,live=!petStill(),dt=PB.t?Math.min(.1,(now-PB.t)/1000):0;PB.t=now;
   o.setTransform(4,0,0,4,0,0);o.globalAlpha=1;o.globalCompositeOperation='source-over';o.clearRect(0,0,W,H);if(room.naturalWidth)rmCut(o,room,sx,sy,W,H);
@@ -4952,7 +4959,7 @@ function boot(data){
   window.addEventListener('pagehide',save);
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={get qiFxX(){return qiFxX},lkAt,lkMax,lkNow,heroImg,resetToGate,breakthrough,crash,vetSave,render,actNeed,farmBase,fmtGrow,CRIT,qiCrit,PILL_USE,pillUse,biteP,WJ,WJZ,WJ_M,zoneAt,zLoss,rtSt,rtScore,rtEnd,hallList,hallAdd,mnList,rcGet,defense,setH,rmBase,dfProps,dfSwords,DFH,DFP_AT,bakPush,bakList,save,VERSION,HEROES,HERO,HOF,rmImg,normalize,gHeroSet,hlFloat,get hlFx(){return hlFx},set hlFx(v){hlFx=v},get hlFxC(){return hlFxC},set hlFxT(v){hlFxT=v},tbDim,actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,dmgFx,cbHtml,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,set dmgSeen(v){dmgSeen=v},get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
+if(window.__TEST){window.__dbg={isNight,NIGHT_BG,litN,setTheme:v=>{theme=v},get qiFxX(){return qiFxX},lkAt,lkMax,lkNow,heroImg,resetToGate,breakthrough,crash,vetSave,render,actNeed,farmBase,fmtGrow,CRIT,qiCrit,PILL_USE,pillUse,biteP,WJ,WJZ,WJ_M,zoneAt,zLoss,rtSt,rtScore,rtEnd,hallList,hallAdd,mnList,rcGet,defense,setH,rmBase,dfProps,dfSwords,DFH,DFP_AT,bakPush,bakList,save,VERSION,HEROES,HERO,HOF,rmImg,normalize,gHeroSet,hlFloat,get hlFx(){return hlFx},set hlFx(v){hlFx=v},get hlFxC(){return hlFxC},set hlFxT(v){hlFxT=v},tbDim,actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,dmgFx,cbHtml,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,set dmgSeen(v){dmgSeen=v},get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
 if(window.__TEST)Object.defineProperties(window.__dbg,Object.getOwnPropertyDescriptors({hunPick,hunGo,hunSkip,hunNext,hunWhy,hunOff,hunNorm,hunAuto,checkUnlocks,renderRun,renderMenu,set mnOpen(v){mnOpen=v},get stopWhy(){return stopWhy},HUN_N}));
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
