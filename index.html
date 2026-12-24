@@ -150,7 +150,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .rgr{display:flex;align-items:center;gap:10px}.rgr .btn{min-height:44px;padding:4px 12px;font-size:14px;line-height:1.2}.rgr .num{white-space:nowrap}.rgr .btn small{display:block;font-size:11px;color:inherit;opacity:.85}.bar.rgb{height:6px;margin:6px 0 10px}
 .btl{display:flex;gap:8px;margin-top:8px}.btl .btn{flex:1;min-width:0;min-height:44px;padding:4px 8px;font-size:14px;line-height:1.25}.btl small{display:inline-block;margin-left:6px;font-size:12.5px;color:inherit;opacity:.85}
 .bdk{position:fixed;z-index:9;left:12px;right:12px;bottom:calc(138px + env(safe-area-inset-bottom));max-width:448px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:8px;border-radius:12px;background:var(--card);border:1px solid color-mix(in srgb,var(--act) 55%,transparent);box-shadow:0 6px 24px rgba(0,0,0,.28)}html[data-theme=gray] .bdk{box-shadow:none;border-color:#000}
-.bdk .mkn{padding-right:40px}.bdk .mkn b .num{font-weight:400}.bdk .more{color:var(--act);white-space:nowrap}.bdk p{margin:0;font-size:12.5px;line-height:1.45;color:var(--ink2)}.bdk .tag{margin-left:6px}.bdk .tgs{display:flex;flex-wrap:wrap;gap:6px}.bdk .tgs .tag{margin:0}.tiles~.lore{margin-top:10px}.bdk .btn.lk{flex:0 1 60px}.bx{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:var(--ink2);cursor:pointer}.bx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.bdk .mkn{padding-right:40px}.bdk .mkn b .num{font-weight:400}.bdk .more{color:var(--act);white-space:nowrap}.bdk p{margin:0;font-size:12.5px;line-height:1.45;color:var(--ink2)}.bdk .tag{margin-left:6px}.bdk .tgs{display:flex;flex-wrap:wrap;gap:6px}.bdk .tgs .tag{margin:0}.tiles~.lore{margin-top:10px}.bdk .btn.lk{flex:0 1 60px}.bdk .bx{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:var(--ink2);cursor:pointer}.bx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 html:has(#mn.on) .bdk{display:none}html:has(.bdk) #panel{padding-bottom:240px}html:has(.bdk) #toasts{bottom:calc(310px + env(safe-area-inset-bottom))}@media(max-height:700px){.bdk:has(.eff){bottom:calc(10px + env(safe-area-inset-bottom))}}@media(max-height:600px){.bdk{bottom:calc(10px + env(safe-area-inset-bottom))}}/* 矮螢幕放不下，小卡先疊在膠囊上 */
 .chip.on{background:var(--act);color:#fff}button.chip{border:0;font:inherit;font-size:12.5px;color:inherit}button.chip.on{color:#fff}
 .mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--track)}h3+.mrow{border-top:0;margin-top:4px}.mi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.mi small{color:var(--ink2);font-size:12.5px}.ma{display:flex;gap:6px;flex:none}
@@ -539,8 +539,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.84';
+const VERSION='0.07.85';
 const PATCH_NOTES=[
+  ['0.07.85','2026-12-25',['修好十層後的突破卡：天劫風險、資源不足和「壓境」按鈕跑到畫面右上角外面，現在回到卡片裡；手機上底部導引列也因此跑位、會跟著滑動，一起修好了','修行頁上方「每小時」那兩行拿掉，底部讀條已經寫了每次多少、多久後滿']],
   ['0.07.84','2026-12-25',['洞府的圖示換成圓頂雙峰、山腳一扇拱門']],
   ['0.07.83','2026-12-25',['角色頁分成總覽、屬性、技能、狀態四頁，不用再一路往下捲','總覽一眼看完：裝備在立繪左邊，生命、傷害、防禦等重點數字在右邊；點裝備直接打開乾坤袋的那一格，空格則去裝備清單']],
   ['0.07.82','2026-12-25',['靜室開著道具、神通、來信或樣貌時，點頁面外面會先收起那一頁；說明視窗也一樣，點外面就關','神通改成一星一列：打開就有效的放一起，想用再取用的放一起，點星名看說明','取用神通改成按一次「取用」就用一顆，得到多少馬上跳出來']],
@@ -3302,20 +3303,14 @@ function runInfo(){
   const own=a.out?'持有 '+fmt(have(a.out)):'';if(!qiUse(A.sk,a))return own;
   const [why,c]=actLim(A.sk,a,iv),n=fmt(Math.floor(c));return (c<1?why+'不足':LANG==='en'?n+' more':'還能做 '+n+' 次')+(own?'・'+own:'');}
 const setT=(e,t)=>{if(e&&e._t!==t){e._t=t;e.innerHTML=t;}};
-// 進行中行動的每小時收支（一行）：用目前狀態的平均值估算；歷練、釣魚、治療、奇功看運氣或不耗靈氣，不顯示
+// 進行中行動的每小時收支（一行）：用目前狀態的平均值估算；歷練、釣魚、治療、奇功看運氣或不耗靈氣，不顯示；修行不顯示，膠囊已寫每次多少、多久後滿
 function rateLine(sk){
-  const A=S.act;if(!A||A.t!=='skill'||!(A.sk===sk||sk==='meditate'&&A.sk==='vit')||!['meditate','gather','craft','vit'].includes(A.sk))return '';
+  const A=S.act;if(!A||A.t!=='skill'||A.sk!==sk||!CG[sk])return '';
   const a=getAct(A.sk,A.id);if(isFish(a))return '';
-  const iv=interval(A.sk,a),n=3600e3/iv,dbl=actDbl(A.sk,a),out=[];let end='';
-  if(a.qi){
-    out.push('靈氣 +'+fmt(qiHr(a,n,dbl)));end=qiFull(a,n,dbl);
-  }else{
-    const use=qiUse(A.sk,a),[why,c]=actLim(A.sk,a,iv);
-    out.push('靈氣 −'+fmt(use*n));
-    if(a.out)out.push(ITEMS[a.out].n+' +'+fmt(n*(1+dbl*(1-distractP()))*(isBrood(a)?1+Math.floor(colN(a)/10):1)));
-    const ms=Math.floor(c)*iv;end=why+'約可撐 '+(ms>=864e5?'24 小時以上':fmtLeft(ms));
-  }
-  return '<p class="wide nxu rate num">每小時　'+out.join('　')+'<br>'+end+'</p>';
+  const iv=interval(A.sk,a),n=3600e3/iv,dbl=actDbl(A.sk,a),use=qiUse(A.sk,a),[why,c]=actLim(A.sk,a,iv),out=['靈氣 −'+fmt(use*n)];
+  if(a.out)out.push(ITEMS[a.out].n+' +'+fmt(n*(1+dbl*(1-distractP()))*(isBrood(a)?1+Math.floor(colN(a)/10):1)));
+  const ms=Math.floor(c)*iv;
+  return '<p class="wide nxu rate num">每小時　'+out.join('　')+'<br>'+why+'約可撐 '+(ms>=864e5?'24 小時以上':fmtLeft(ms))+'</p>';
 }
 // 頁面上只標目前的系統，點了打開選單換（0.05.71 取代原本一整排分頁鈕）
 // 圖鑑、設定的分段鈕（0.07.81）：[值, 名稱, 後面的數字]；記在 sub[sk]

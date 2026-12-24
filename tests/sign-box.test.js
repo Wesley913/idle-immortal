@@ -50,4 +50,6 @@ S.realm=3;S.layer=10;S.qi=1e12;S.xp.meditate=1e9;S.inv={};go({tab:'meditate'});p
 assert(/<div class="bx">.*?class="nm short lack on" data-a="brk"[^>]*>資源不足 ▸<\/button>/.test(p),'missing mats shown when collapsed');
 d.mats();go({tab:'meditate'});assert(!els.panel.innerHTML.includes('>資源不足</button>'),'no hint when mats are there');
 S.xp.meditate=0;S.inv={};go({tab:'meditate'});p=els.panel.innerHTML;assert(p.includes('修行 Lv')&&!p.includes('>資源不足</button>'),'Lv shortfall first');
+// 突破卡的 .bx 那排不能被別處同名的樣式拉走（v0.07.79～84 被乾坤袋小卡的 ✕ 蓋成 position:absolute，跑出畫面）
+assert(!/(^|[},])\s*\.bx\{[^}]*position:absolute/m.test(require('fs').readFileSync(__dirname+'/../index.html','utf8')),'.bx row stays in the card');
 console.log('sign box ok');
