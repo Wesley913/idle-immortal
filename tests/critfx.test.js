@@ -40,7 +40,7 @@ let r=scene();assert(!lit(r),'no bright glow without a crit');
 d.qiCrit(5);r=scene();d.CRIT.t0=Date.now()-200;r=scene();
 assert(lit(r),'the blue-green 靈氣 brightens');assert(!purple(r),'no purple ring any more (0.06.29)');
 assert(d.RM.P.filter(p=>p.k===5).length===10&&d.RM.P.filter(p=>p.k===2).length>=14,'burst of motes '+d.RM.P.length);
-assert(d.RM.P.every(p=>p.vy<0&&p.vx===0),'every mote rises straight up');assert.strictEqual(d.CRIT.burst,0,'burst once');
+assert(d.RM.P.filter(p=>p.k!==0).every(p=>p.vy<0&&p.vx===0),'every mote rises straight up');/* k 0 是香爐的煙，本來就會飄 */assert.strictEqual(d.CRIT.burst,0,'burst once');
 assert(/p\.k===5\)\{[^}]*'#f2fffc':'#c8fbff'/.test(js),'burst motes are bright white-teal, not purple');
 r=scene();assert(d.RM.P.filter(p=>p.k===5).length<=10,'no second burst');
 // 不到 1 秒就散

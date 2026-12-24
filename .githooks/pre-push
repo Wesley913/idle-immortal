@@ -1,0 +1,15 @@
+#!/bin/bash
+# 推到 main 就會上線：先測「要推的那一版」（不是工作目錄），沒過就擋下。
+# 每個 clone 要啟用一次：git config core.hooksPath .githooks
+set -o pipefail
+while read -r _ sha ref _; do
+  [ "$ref" = refs/heads/main ] && [[ ! $sha =~ ^0+$ ]] || continue
+  d=$(mktemp -d) || exit 1
+  trap 'rm -rf "$d"' EXIT
+  echo "推送前測試 ${sha:0:7}⋯"
+  if ! git archive "$sha" index.html img tests | tar -x -C "$d" || ! out=$(bash "$d/tests/run.sh" 2>&1 </dev/null); then
+    echo "$out" | grep -v '^pass '
+    echo '測試沒過，沒有推送。'
+    exit 1
+  fi
+done
