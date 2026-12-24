@@ -391,7 +391,7 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 /* 新手引導：變暗的那層在目標處挖洞，只有洞裡按得到 */
 /* 靜室（0.07.74）：連點動作視窗兩下進來。滿版洞府背景、大立繪，上面兩張小牌、兩側圓鈕、下面對話框；手機一手點得到 */
 #hr{--edge:color-mix(in srgb,var(--ink2) 34%,transparent);--hb:color-mix(in srgb,var(--surface) 93%,transparent);position:fixed;inset:0;z-index:18;overflow:hidden;background:var(--page);animation:hrIn .3s ease-out}@keyframes hrIn{from{opacity:0}}
-.hrbg{position:absolute;inset:-8px;background:50% 50%/cover no-repeat;filter:blur(2px)}html[data-theme=cyber] .hrbg{background-color:#6f78c4;background-blend-mode:multiply}
+.hrbg{position:absolute;inset:-8px -8px -11%;background:50% 50%/cover no-repeat;filter:blur(2px)}html[data-theme=cyber] .hrbg{background-color:#6f78c4;background-blend-mode:multiply}
 .hrw{position:absolute;inset:0;max-width:480px;margin:0 auto}
 #hrt{position:absolute;left:50%;top:calc(78px + env(safe-area-inset-top));height:88dvh;aspect-ratio:880/1180;transform:translateX(-50%);touch-action:manipulation}#hrt img{width:100%;height:100%;object-fit:contain}#hrt.on img{opacity:0}
 html[data-theme=gray] :is(.hrbg,#hrt){filter:grayscale(1) contrast(1.1)}
@@ -502,6 +502,15 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 .pt-log{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:2px}.pt-log li{display:flex;gap:10px;font-size:12.5px;line-height:1.45;padding:6px 10px;border-radius:8px;background:var(--surface)}.pt-log li .lt{flex:none;font:500 11px/1.9 var(--mono);color:var(--ink2)}.pt-log li .lt.same{visibility:hidden}
 .pt-rule p{font-size:12.5px;line-height:1.55}
 @media(prefers-reduced-motion:reduce){.pt-say{transition:none}}
+/* 寬螢幕（0.07.78，平板、電腦、橫拿手機）：左邊場景＋日誌＋膠囊，右邊內容；手機直拿完全不進來。--ph 是場景區的高度，日誌接在它下面 */
+@media(min-width:740px){
+:root{--cw:min(448px,50vw - 10px - max(16px,env(safe-area-inset-left)));--ph:calc(min(400px,var(--cw) - 12px)*.6 + 57px + env(safe-area-inset-top))}
+#app{max-width:1040px;display:grid;grid-template-columns:var(--cw) minmax(0,1fr);column-gap:20px;align-items:start;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.pin{grid-area:1/1/span 3}html[data-embed] .pin{position:sticky}#panel,.log,footer{grid-column:2}#panel{padding-top:calc(8px + env(safe-area-inset-top))}
+#dock{left:max(16px,env(safe-area-inset-left),50% - 504px);right:auto;width:var(--cw)}#dock::before{display:none}
+#toasts{right:max(16px,50% - 504px);bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media(min-width:740px) and (min-height:640px){.log{grid-area:1/1/span 3;position:sticky;top:var(--ph);margin-top:var(--ph)}.log ul{max-height:calc(100dvh - var(--ph) - 180px - env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -520,8 +529,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.77';
+const VERSION='0.07.78';
 const PATCH_NOTES=[
+  ['0.07.78','2026-12-24',['平板、電腦和橫拿手機改成左右兩欄：左邊場景、日誌和按鈕，右邊內容，不再擠成中間一條','靜室背景最下面不再有拉長的線條']],
   ['0.07.77','2026-12-24',['孵蛋時靈蛋移到主角身邊，不再擠在畫面最右邊、被場景名稱蓋住']],
   ['0.07.76','2026-12-24',['坊市的圖示改成掛燈籠的樣子']],
   ['0.07.75','2026-12-24',['坊市重新排過：分成購買、出售、仙緣三頁，每樣東西都有圖和用途，按鈕也放大了；掌櫃會提醒你這裡有沒有突破缺的東西','突破需要的貨會標出還缺幾個，長按 2 秒一次買齊，不用一個一個按；靈石不夠時直接寫還差多少','收購單把能交的排最前面，寫明每件比平時多賣多少；手上沒有的，按一下就去取得的地方','坊市和洞府換了新圖示']],
