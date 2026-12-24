@@ -479,8 +479,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.54';
+const VERSION='0.07.55';
 const PATCH_NOTES=[
+  ['0.07.55','2026-12-24',['歷練和礦洞也有夜景了：晚上七點到早上五點，露天的七個區域換成月夜，人物和妖獸一起染上夜色；礦洞外變成夜空（赤炎洞、九幽冥河在地底，維持原樣）','itch 版同步更新：全部賣出改按住 2 秒、小人動作與轉身更順、開兩個分頁不會互蓋進度']],
   ['0.07.54','2026-12-24',['小人轉身更自然：閒逛、採藥、挖礦換方向時會轉過去，不再瞬間左右對調、往旁邊跳一下']],
   ['0.07.53','2026-12-24',['全部賣出改成按住 2 秒才會賣，免得誤觸：儲物戒的整批賣出、道具視窗的全售、坊市的全賣都一樣，中途放開或滑開就取消','小人動作更順：施法、煮咖啡、煉器、養殖不再閃一下，採藥、挖礦會先站穩再動手，打坐從坐好的姿勢開始','網路慢時切換行動，畫面會先留著原本的場景，不再變成空白']],
   ['0.07.52','2026-12-24',['遊戲變輕了：更新紀錄只留最近的版本，更早的搬到另一頁，設定頁底部可以點過去']],
@@ -1858,8 +1859,8 @@ function hdTint(k,col,a){if(FT.tc['hd'+k])return FT.tc['hd'+k];k=hdK(k);const n=
 const LIT={herb:['#eef2e2','#fff4c8',-1,.16],mine:['#ece4dc','#ffd08a',1,.35],fish:['#e4f0f2','#f6ffff',-1,.14],forge:['#e6d6ce','#ff9a4a',1,.48],cook:['#f0e0d0','#ffa860',1,.42],body:['#dcdde8','#ffb070',1,.35],brood:['#eef2e6','#fff4c8',-1,.14]},
   LIT_RM=[['#d8d4c8','#ffd89a',1,.26],['#f0e2d6','#ffdca0',1,.24],['#dfe4f6','#ffe6b0',1,.2]],
   LIT_Z=[['#d6e6e6','#fff8d0',1,.12],['#d6c6da','#f0a8b8',1,.35],['#cfe0c4','#d8ffc0',1,.2],['#e8c4b8','#ff7a30',1,.48],['#c4e2f2','#e8fcff',1,.24],['#ccc0d8','#d08aff',1,.42],['#c0dcda','#6affe0',1,.4],['#c4ccd4','#dce8ff',1,.3],['#c4c8e6','#fff0c8',1,.22]];
-// 夜裡人物再乘一層顏色：戶外偏藍，屋裡有燈火只略暗；沒列的（礦洞、仙宮）不變
-const LIT_N={herb:'#a4aede',fish:'#a4aede',brood:'#a4aede',forge:'#dcd8e4',cook:'#d0c8d0',body:'#c8c4d8'},litN=(m,b)=>!isNight()||m==='fight'?null:LIT[m]?LIT_N[m]:b<2?'#d0c8cc':null;
+// 夜裡人物再乘一層顏色：戶外偏藍，屋裡、礦洞有燈火只略暗；沒列的（仙宮）不變；歷練是整個畫面一起染（NZ_C）
+const LIT_N={mine:'#dcd8e4',herb:'#a4aede',fish:'#a4aede',brood:'#a4aede',forge:'#dcd8e4',cook:'#d0c8d0',body:'#c8c4d8'},litN=(m,b)=>!isNight()||m==='fight'?null:LIT[m]?LIT_N[m]:b<2?'#d0c8cc':null;
 function hdLit(k){const fight=RM.m==='fight',b=fight?FT.z:RMBG.indexOf(rmBase()),L=theme==='gray'?null:fight?LIT_Z[b]:LIT[RM.m]||LIT_RM[b];// 沒有光色的場景也要抄成小畫布：每格都從大圖裁，手機解不開時人物會整個消失
   const s=!L?0:RM.spr.face<0?-L[2]:L[2],nt=litN(RM.m,b),key=[RM.m,b,theme,nt].join();if(LITC.key!==key){LITC.key=key;LITC.c={};}// 換場景才重算，同一格圖只染一次；左右翻面時光的方向跟著反
   const n=k+s,old=litGet(n);if(old)return old;const im=hdIm(k);if(!im.naturalWidth)return litFail(k);const c=hdCv(k),g=c.getContext('2d',{willReadFrequently:true}),put=()=>g.drawImage(im,...hdAt(k),0,0,208,160);
@@ -1913,8 +1914,8 @@ function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){const now=Date.now();for(const
   if(rot){o.translate(37,69);o.rotate(rot);o.translate(-37,-69);}LITC.bad=0;let c=hdLit(k);if(!c&&hdK(k)!==k)c=hdLit(hdK(k));if(c&&!LITC.bad&&theme!=='gray')c=hdMove(c,k,now);RM.spr.cv=c;if(c){if(c.width!==416)o.imageSmoothingEnabled=true;o.drawImage(c,-15,-11,104,80);}else{const s=RM.spr,w=s.w||69;s.hd=null;o.drawImage(rmImg(s.img||'px-tz'),s.sx,0,w,69,-(s.ox||0),0,w,69);}o.restore();}else o.drawImage(tz,sx,0,69,69,x,y,69,69);}
 const HOF=()=>hdOn()&&hdXm()?{f:3,y:7,h:9,sw:[28,40],sk:'#feebdc'}:HERO()==='xm'?{f:1,y:2,h:-1,sw:[29,39],sk:'#feebdc'}:{f:0,y:0,h:0,sw:[28,40],sk:'#feefd4'};
 const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);if(rmIm[n])return rmIm[n];const im=new Image();im.onerror=()=>setTimeout(()=>{if(rmIm[n]===im)delete rmIm[n];},3000);im.src='img/'+n+'.webp'+(/^(tz[12]?-[hw]|(boss|rare|mob)a?-|xm-slash)/.test(n)?'?v='+VERSION:'');return rmIm[n]=im;};// 沒載到（網路不穩）就 3 秒後重試，不然那張圖會一直缺到重新整理
-// 夜景：手機時間晚上七點到早上五點換 img/<底圖>-n.webp（跟白天圖逐點對齊，座標共用），還沒載到先用白天圖；賽博、灰階配色不換。礦洞不見天日、仙宮本來就是夜裡、歷練各區沒有夜景圖
-const NIGHT_BG=['room-dongfu','room-dongfu2','herb-field','lake-side','forge-room','cook-room','bath-room','brood-garden'],
+// 夜景：手機時間晚上七點到早上五點換 img/<底圖>-n.webp（跟白天圖逐點對齊，座標共用），還沒載到先用白天圖；賽博、灰階配色不換。仙宮本來就是夜裡、赤炎洞（3）與九幽冥河（6）在地底，沒有夜景圖。歷練與礦洞的夜景是程式調的：demo-out/night-zones/night.py，裡面的 NZ_C 要跟這裡一樣
+const NZ=[0,1,2,4,5,7,8],NZ_C='#a8b2e2',NIGHT_BG=['room-dongfu','room-dongfu2','herb-field','lake-side','forge-room','cook-room','bath-room','brood-garden','mine-cave',...NZ.flatMap(z=>['zone'+z,'zone'+z+'-near'])],
   isNight=(h=new Date().getHours())=>theme!=='cyber'&&theme!=='gray'&&(h>=19||h<5),
   bgIm=n=>{if(isNight()&&NIGHT_BG.includes(n)){const im=rmImg(n+'-n');if(im.naturalWidth)return im;}return rmImg(n);};
 // 洞府外觀跟著擴建換：雲霧山莊（第 4 階）起換成雅緻居所 img/room-dongfu2.webp（木造廳堂、雲海圓窗，0.05.29）；太虛洞天（第 7 階）起換成仙宮 img/room-dongfu3.webp（白玉金邊、星空圓窗、北斗星圖，0.05.30）。各底圖的圓窗、燈籠、香爐位置不同，特效照表對位；cc 是圓窗裡飄過的雲（仙宮是夜裡，雲偏暗藍）；win:null＝高清底圖，不畫像素雲
@@ -2017,7 +2018,7 @@ function mcOre(o,e,t,calm){const x=e.x+.5+(e.sh?(Math.round(t*40)%2?1:-1):0),b=e
 // 天尊腳踩在底圖 y159：整個場景往上移 MC_DY 格、腳站在路中間；礦脈長在路邊地上，天尊只在路上走，不會踩到岩壁和竹簍（0.06.77）
 const MC_DY=10;
 function drawMineCave(c){
-  const bg=rmImg('mine-cave'),tz=rmImg('px-tz');if(!bg.naturalWidth||!rmImg('gather-hd').naturalWidth||!tz.naturalWidth)return false;
+  const bg=bgIm('mine-cave'),tz=rmImg('px-tz');if(!bg.naturalWidth||!rmImg('gather-hd').naturalWidth||!tz.naturalWidth)return false;
   const live=theme!=='gray',calm=!live||rmStill(),now=Date.now(),t=now/1000,dt=Math.min(.1,(now-(RM.t||now))/1000);RM.t=now;RM.m='mine';
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   const o=RM.off.getContext('2d'),px=(X,Y,col,w=1,h=1)=>{o.fillStyle=col;o.fillRect(Math.round(X),Math.round(Y),w,h);},O=MC.O;
@@ -2342,7 +2343,7 @@ function drawBattle(c){
   o.setTransform(4,0,0,4,0,-232);o.globalAlpha=1;o.globalCompositeOperation='source-over';
   const sk=!calm&&t-F.shake<.18?Math.round(Math.sin(t*90)):0;o.save();o.translate(sk,0);
   const fx=-Math.floor((F.scroll*.35)%320),nx=-Math.floor(F.scroll%320),zy=z*180;
-  const far=rmImg('zone'+z),near=rmImg('zone'+z+'-near'),hz=far.naturalWidth&&near.naturalWidth;// 高清底圖還沒載好先用舊的
+  const far=bgIm('zone'+z),near=bgIm('zone'+z+'-near'),hz=far.naturalWidth&&near.naturalWidth;// 高清底圖還沒載好先用舊的
   for(const d of [0,320])hz?o.drawImage(far,fx+d,0,320,180):o.drawImage(bg,0,zy,320,180,fx+d,0,320,180);for(const d of [0,320])hz?o.drawImage(near,nx+d,0,320,180):o.drawImage(bg,320,zy,320,180,nx+d,0,320,180);
   const kind=FT_FX[z];if(!calm){// 各區小特效
     if(kind==='ember'||kind==='void'||kind==='wisp')for(let i=0;i<(kind==='wisp'?6:4);i++){const x=(i*83+t*(kind==='wisp'?4:7))%320,y=GY-10-((t*(kind==='wisp'?6:9)+i*17)%60);o.globalAlpha=kind==='wisp'?.7:1;px(x,y,kind==='ember'?'#ffb060':kind==='void'?'#e0a0ff':'#9af8e0');}
@@ -2382,6 +2383,7 @@ function drawBattle(c){
       const w=24,hy=my-6,hm=mx+Math.round(fw/2)-w/2,hx=hy<77?Math.min(hm,Math.round(F.cx)+58):hm;px(hx-1,hy-1,F.e==='mob'?'#1d1a22':'#c89a2a',w+2,4);px(hx,hy,'#4a2a2a',w,2);px(hx,hy,F.hp>.3?'#d8404a':'#ff7a3a',Math.max(0,Math.round(w*F.hp)),2);}// 高的首領血條會碰到右上的突破鈕，往左讓開
     if(fl){o.globalAlpha=.5;rmGlow(o,mx+fw/2,my+fh/2,14,14,'255,255,255',.9);o.globalAlpha=1;}}
   if(xmDraw)xmDraw();
+  if(isNight()&&NZ.includes(z)){o.globalCompositeOperation='multiply';o.fillStyle=NZ_C;o.fillRect(camX(Math.round(F.cx),32)-2,56,165,100);o.globalCompositeOperation='source-over';}// 夜裡（只染鏡頭看得到的範圍）：人物、妖獸一起染上夜色；飛劍、傷害數字在這之後才畫，照樣亮
   // 飛劍：平常不出現，出手時在指尖凝聚出來，飛去砍一下，飛回時淡掉
   const sword=(x,y,a,al)=>{const cs=Math.cos(a),sn=Math.sin(a);o.globalAlpha=al;for(let i=0;i<13;i++){const X=x+cs*(i-4),Y=y+sn*(i-4);px(X,Y,i<3?'#e3b64b':i===3?'#b88a2a':i>11?'#ffffff':'#dfe8ee');if(i>3&&i<12)px(X-sn,Y+cs,'#9fb0bc');}
     px(x-cs-sn*2,y-sn+cs*2,'#b88a2a');px(x-cs+sn*2,y-sn-cs*2,'#b88a2a');o.globalAlpha=1;};
