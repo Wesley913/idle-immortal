@@ -7,7 +7,8 @@ const old={xp:{meditate:0,herb:5000,mine:20000},mx:{herb:{0:100,2:50},mine:{0:30
 const store={wendao_dongfu_v1:JSON.stringify(old)};global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 d.QI_USE.fill(0); // 靈氣 cost is covered by qiuse.test.js
-assert(S.xp.gather===20000&&!('herb' in S.xp)&&!('mine' in S.xp),'xp max');
+{let l=1,x=0;while(x+Math.floor(l+300*Math.pow(2,l/7))/4<=20000){x+=Math.floor(l+300*Math.pow(2,l/7))/4;l++;}assert(l>30&&d.lv('gather')===l,'0.07.70 換算後等級不變');}
+assert(S.xp.gather>=20000&&S.xp.gather<40000&&!('herb' in S.xp)&&!('mine' in S.xp),'xp max');
 assert(S.mx.gather[0]===100&&S.mx.gather[2]===50&&S.mx.gather[100]===300&&S.mx.gather[103]===70&&!S.mx.herb&&!S.mx.mine,'mastery '+JSON.stringify(S.mx));
 assert(S.up.gather===4&&!('herb' in S.up),'upgrade max');
 assert(S.stones===10+120+204,'refund '+S.stones);// 120*1.7^0 + 120*1.7^1
