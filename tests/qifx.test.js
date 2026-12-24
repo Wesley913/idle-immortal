@@ -2,14 +2,14 @@
 const fs=require('fs'),assert=require('assert');
 const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
 const els={},made=[];global.window={__TEST:1,addEventListener(){},innerHeight:900};
-const mk=i=>({innerHTML:'',style:{},dataset:{},classList:{toggle(){}},querySelectorAll:()=>[],getBoundingClientRect:()=>i==='qi'?{left:200,top:120,right:260,bottom:140,width:60}:{width:0}});
-global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=mk(i)),addEventListener(){},
+const mk=i=>({innerHTML:'',style:{},dataset:{},classList:{toggle(){}},querySelectorAll:()=>[],getBoundingClientRect:()=>i==='qi'?{left:200,top:120,right:260,bottom:140,width:60}:i==='loc'?{right:363}:{width:0}});
+global.document={documentElement:{dataset:{},clientWidth:393},getElementById:i=>els[i]||(els[i]=mk(i)),addEventListener(){},
   body:{appendChild:e=>made.push(e)},createElement:()=>{const e={style:{},className:'',textContent:'',attrs:{},setAttribute(k,v){this.attrs[k]=v},remove(){e.gone=1}};return e;}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};const to=[];global.setTimeout=(f,ms)=>to.push([f,ms]);eval(js);
 const d=window.__dbg,S=d.S;
 S.realm=4;S.layer=5;S.qi=0;d.qiFx=0;assert(d.qiMax()>2e4);d.addQi(1234);d.addQi(8766);assert(d.qiFx>=10000&&d.qiFx===S.qi,'gains pile up: the real gain '+d.qiFx);const g1=d.qiFx;
 d.qiFxT=0;d.qiFloat();assert(made.length===1&&made[0].textContent==='+'+d.fmt(g1)&&/萬$/.test(made[0].textContent)&&made[0].className==='qfx big','one float (big: gain is most of 靈氣), 萬 format '+JSON.stringify(made[0]));
-assert(made[0].style.left==='200px'&&made[0].style.top==='114px'&&made[0].attrs['aria-hidden']==='true','placed above the 靈氣 number');
+assert(made[0].style.right==='30px'&&made[0].style.top==='68px'&&made[0].attrs['aria-hidden']==='true','right-aligned, just above the place name');
 assert(d.qiFx===0&&to.some(([,ms])=>ms===1100),'cleared, removed after ~1s');
 // at most one every 0.5 s
 d.addQi(5);const g2=d.qiFx;d.qiFloat();assert(made.length===1&&g2>0&&d.qiFx===g2,'waits');d.qiFxT=0;d.qiFloat();assert(made.length===2&&made[1].textContent==='+'+g2);
