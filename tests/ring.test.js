@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('assert');
 const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const els={};global.window={__TEST:1,addEventListener(){}};let clk;
-global.document={getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
+const els={};global.window={__TEST:1,addEventListener(){}};let clk;const on={};
+global.document={getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f;(on[t]=on[t]||[]).push(f)}};
 const store={wendao_dongfu_v1:JSON.stringify({xp:{herb:0},t:Date.now()})};// old save without ring
 global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,go=x=>clk({target:{closest:()=>({dataset:x})}}),S=()=>d.S;
@@ -42,10 +42,21 @@ console.log('ring/char ok');
  // dialog: lock, then sell actions refresh it
  go({a:'info',i:'va0'});assert(els.modal.innerHTML.includes('全售')&&els.modal.innerHTML.includes('鎖定'));
  go({a:'lock',i:'va0'});assert(s.lock.va0&&els.modal.innerHTML.includes('解鎖'),'locked');go({a:'closeModal'});
- // 整批賣出 needs two presses and skips locked / breakthrough
- const st=s.stones;go({a:'sub',sk:'bag',g:'all'});go({a:'sellTab'});assert(s.stones===st,'first press only arms');
- assert(els.panel.innerHTML.includes('再按一次'));go({a:'sellTab'});
+ // 三個全部賣出都要按住 2 秒：點一下只提示；按滿才賣，賣掉之後放開那一下不算；鎖定與突破材料略過
+ let tm=null,mv=null;const keepST=global.setTimeout,keepCT=global.clearTimeout;global.setTimeout=(f,ms)=>{if(ms===2000)tm=f;return 1;};global.clearTimeout=()=>{tm=null;};document.elementFromPoint=()=>mv;
+ const cls=new Set(),btn=ds=>{const b={dataset:ds,isConnected:true,classList:{add:x=>cls.add(x),remove:x=>cls.delete(x)},closest:q=>q==='[data-hold]'&&!('hold' in ds)?null:b,contains:x=>x===b,click:()=>clk({target:b})};return b;},fire=(t,e)=>(on[t]||[]).forEach(f=>f(Object.assign({type:t,preventDefault(){}},e)));
+ go({a:'sub',sk:'bag',g:'all'});assert(/data-a="sellTab" data-hold /.test(els.panel.innerHTML));go({a:'info',i:'l0'});assert(/data-n="all" data-hold>長按全售/.test(els.modal.innerHTML));go({a:'closeModal'});
+ for(const m of js.matchAll(/data-n="all"[^>]*>|data-a="sellTab"[^>]*>/g))assert(m[0].includes('data-hold'),'needs a hold: '+m[0]);
+ const st=s.stones,b=btn({a:'sellTab',hold:''}),same=()=>assert(s.stones===st&&s.inv.vb0===1);
+ clk({target:b});same();
+ fire('pointerdown',{target:b});assert(tm&&cls.has('hold'));fire('pointerup',{target:b});assert(!tm&&!cls.has('hold'),'let go early');clk({target:b});same();
+ fire('pointerdown',{target:b});mv=b;fire('pointermove',{});assert(tm);mv=null;fire('pointermove',{});assert(!tm,'slid off');
+ fire('pointerdown',{target:b});fire('pointercancel',{});assert(!tm,'scrolled');
+ fire('pointerdown',{target:btn({a:'sellTab',hold:'',why:'x'})});assert(!tm,'disabled');fire('pointerdown',{target:btn({a:'lock'})});assert(!tm,'other buttons');
+ fire('keydown',{target:b,key:'Enter'});assert(tm);fire('keydown',{target:b,key:'Enter',repeat:true});assert(tm,'key repeat keeps going');fire('keyup',{});assert(!tm);same();
+ fire('pointerdown',{target:b});{const f=tm;f();}
  assert(s.inv.va0===5&&s.inv.h1===30&&s.inv.o1===10&&s.inv.p1===2&&!s.inv.vb0&&!s.inv.l0&&s.stones>st,'protected '+JSON.stringify(s.inv));
- // any other click disarms
- s.inv.l2=1;go({a:'sellTab'});go({a:'sub',sk:'bag',g:'mat'});go({a:'sellTab'});assert(s.inv.l2===1,'disarmed by another click');}
+ s.inv.l2=1;fire('pointerup',{target:b});clk({target:b});assert(s.inv.l2===1,'lifting the finger does nothing');
+ fire('pointerdown',{target:btn({a:'lock'})});go({a:'lock',i:'va0'});assert(!s.lock.va0,'next tap works');
+ global.setTimeout=keepST;global.clearTimeout=keepCT;}
 console.log('ring tiles ok');

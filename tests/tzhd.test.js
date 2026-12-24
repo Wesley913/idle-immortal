@@ -29,7 +29,16 @@ const cst=eval('(()=>{'+h.match(/const CAST_T=[^;]+;/)[0]+'return castStep;})()'
 const fsw=eval('('+h.match(/function forgeSwing[\s\S]*?\n(?=\/\/ 採藥)/)[0]+')');pr=0;for(let q=0;q<2.4;q+=1/60){const [k,a]=fsw(q);assert(k in HD&&Math.abs(a)<.37);assert(Math.abs(a-pr)<.2,'forge jump at '+q);pr=a;}
 for(let n=0;n<4;n++){assert.strictEqual(fsw(n*.6+.44)[0],'h4');assert.strictEqual(fsw(n*.6+.46)[0],'hammerDn');}
 const [fl,...KS]=eval('(()=>{'+h.match(/const pickK=[\s\S]*?;\n(?=\/\/ 戰鬥)/)[0]+h.match(/const HURT_T=.*;/)[0]+'const theme="gray",rmStill=()=>true;return [fishLean,ctlK,drinkK,joyK,hurtK,pickK];})()');
-for(const f of KS)for(let q=0;q<2;q+=.01)assert(f(q,.3,1,1.6) in HD,f+q);assert.strictEqual(KS[4](2.2),null);
+for(const f of KS)for(let q=0;q<2;q+=.01)assert((f(q,.3,1,1.6)||'stand') in HD,f+q);assert.strictEqual(KS[4](2.2),null);
+// 動作接得順（0.07.53）：施法、採藥、挖礦裡每個姿勢至少停 0.1 秒，不會閃一格；停步先站穩再跪下、舉鎬；咖啡頭尾相接不站直
+{const runs=(f,a,b)=>{const o=[];for(let q=a;q<b;q+=1/200){const k=f(q);if(o.length&&o[o.length-1][0]===k)o[o.length-1][1]+=1/200;else o.push([k,1/200]);}return o;},ctl=KS[0],ok=(n,r)=>r.forEach(([k,s])=>assert(s>=.095,n+': '+k+' only '+s.toFixed(3)+'s'));
+const args=[...h.matchAll(/ctlK\(p,([-\d.]+)(?:,([\d.]+),([\d.]+))?\)/g)].map(m=>m.slice(1).map(x=>x===undefined?undefined:+x));assert(args.length>=6);
+for(const [s,g,e] of args)if(g)ok('ctlK '+[s,g,e],runs(p=>ctl(p,s,g,e),Math.max(0,s),e));
+ok('forge',runs(p=>p<2.8?ctl(p,0):ctl(p,5.2),0,2.8));ok('forge out',runs(p=>ctl(p,5.2),5.2,6.4));ok('cook',runs(p=>ctl(p,0),0,2));
+ok('pick',runs(p=>KS[4](p)||'stand',0,2.4));assert.strictEqual(KS[4](.05),null);assert.strictEqual(KS[4](.2),'pick');assert.strictEqual(swing(.05,0)[0],'stand');assert.strictEqual(swing(.18,0)[0],'m7');
+const cf=args.find(a=>a[1]===2.4);assert.strictEqual(ctl(2.99,...cf),'b1');assert.strictEqual(ctl(0,...cf),'b1');}
+// 打坐、煉丹攪湯從坐下、拿起勺子那刻開始演；換場景等圖時留著舊畫面，不清成空白
+assert(/Math\.floor\(poseMs\('sit'\)\/320\)/.test(h)&&/stirK\(poseMs\('stir'\)\)/.test(h)&&/if\(ROOMK\[k\]&&!rm&&pk\)\{PT\.k=pk;PT\.t0=0;return;\}/.test(h));
 pr=0;for(let p=0;p<.65;p+=1/60){const a=fl('cast',p,0,false);assert(Math.abs(a-pr)<.03,'cast jump at '+p);pr=a;}assert.strictEqual(fl('wait',1,0,false),0);
 // 人物不可消失：存好的小畫布拿出來要再檢查，抄不出來要重載，最後還有舊小圖頂著
 assert(!/if\(LITC\.c\[n\]\)return LITC\.c\[n\]/.test(h),'cached frames are re-checked');assert(/litFail=k=>/.test(h)&&/s\.hd=null;o\.drawImage\(rmImg\(s\.img/.test(h),'falls back to the small sprite');
