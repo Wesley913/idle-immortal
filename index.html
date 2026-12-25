@@ -72,6 +72,9 @@ html[data-embed] .card.cc .ck .tw{display:none}html[data-embed] .card.cc .cn{min
 .photo{position:relative;--pw:400px;width:min(var(--pw),100% + 12px);margin:-6px 0 12px max(-6px,(100% - var(--pw))/2)}
 @media(max-height:500px){.photo{--pw:336px}}
 .photo{padding-bottom:27px}.photo canvas{border-radius:2px 2px 0 0}
+/* 放大時不要糊（0.08.01）；螢幕像素比畫布（640）少的電腦是縮小，維持平滑，不然會掉像素 */
+@media(min-resolution:1.6dppx){#pet{image-rendering:pixelated}}
+#zm{position:fixed;inset:0;z-index:42;background:#05090c;overflow:hidden;touch-action:none}#zm[hidden]{display:none}#zm canvas{position:absolute;image-rendering:pixelated}html[data-theme=gray] #zm canvas{filter:grayscale(1)}
 .photo::before{content:'';position:absolute;inset:-6px;border:42px solid;border-image:url(img/fr-jade.webp) 151 stretch;pointer-events:none}
 html[data-theme=cyber] .photo::before{inset:-4px;border-width:40px;border-image-source:url(img/fr-gilt.webp)}html[data-theme=gray] .photo::before{filter:grayscale(1)}
 .hud{position:absolute;left:9px;bottom:36px;z-index:1;width:50px;padding:3px 5px;border:1.5px solid #f1ede0;border-radius:2px;background:rgba(9,16,22,.62);color:#f6f3e8;box-shadow:0 0 0 1px #10181e,inset 0 0 0 1px #10181e;text-align:left;--track:rgba(255,255,255,.22);--ink2:#f6f3e8;--en-j:#f08a6c;--en-q:#5ab4e6;--en-s:#e6c370;--hp:#ff5a45;--warn-a:#ff8a76}
@@ -540,13 +543,14 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
   <section class="log" id="log"></section>
   <footer style="text-align:center;font-size:12.5px;color:var(--ink2);padding:16px 0 24px">作者 Wesley</footer>
 </div>
-<div id="hr" role="dialog" aria-modal="true" hidden></div><div id="tour" hidden><div class="tsh"></div><div class="trg"></div><div class="ttp" role="dialog" aria-label="新手引導" id="trT"></div></div><div id="modal"></div><div id="gate"></div><div id="toasts" aria-live="polite"></div>
+<div id="hr" role="dialog" aria-modal="true" hidden></div><div id="tour" hidden><div class="tsh"></div><div class="trg"></div><div class="ttp" role="dialog" aria-label="新手引導" id="trT"></div></div><div id="zm" data-a="hrTap" hidden><canvas id="zmc" width="640" height="384" aria-hidden="true"></canvas></div><div id="modal"></div><div id="gate"></div><div id="toasts" aria-live="polite"></div>
 
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.00';
+const VERSION='0.08.01';
 const PATCH_NOTES=[
+  ['0.08.01','2026-12-25',['點一下動作視窗，畫面放大到全螢幕；再點一下或按返回就縮回。手機直拿時畫面轉橫。連點兩下照樣進靜室','動作視窗的畫面更銳利，不再糊糊的']],
   ['0.08.00','2026-12-25',['新的一世剛進靜室時，下面多一行提醒：按上面的 ✕ 就能開始打坐練氣','跟著你轉世的靈寵，也會寄一封信給你，三隻各有各的脾氣','帶著神通轉世時，「修行」和神通入口會亮紅點，提醒你重新打開']],
   ['0.07.99','2026-12-25',['重新開始新的一世，踏進洞府時，天尊和玄命會先跟你說幾句話；前世走得越遠，記得的越多','重新開始輸入確認碼之後，會先聽角色說一句，再按一次「重新來過」才會真的重來']],
   ['0.07.98','2026-12-25',['受傷、疲憊、恍神、神識受損時，天尊和玄命在靜室會說不一樣的話，好了就恢復平常']],
@@ -3131,6 +3135,14 @@ function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene
   const p=(now-PT.t0)/PT_MS;if(!PT.t0||p>=1){PT.t0=0;return;}
   const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';ptDraw(x,c,p,rm);
 }
+// 動作視窗全螢幕（0.08.01）：照抄 #pet 的畫面。一格（全畫面 160×96 格）放大成實體像素的整數倍，取放得下的最大倍數；手機直拿轉橫，不然只比平常大一點點
+let zm=false;
+function zmFit(){const D=devicePixelRatio||1,W=innerWidth,H=innerHeight,rot=matchMedia('(orientation:portrait) and (max-width:739px) and (pointer:coarse)').matches,[a,b]=rot?[H,W]:[W,H],
+  k=Math.max(1,Math.floor(Math.min(a*D/160,b*D/96))),w=160*k/D,h=96*k/D,q=(o,n)=>Math.round((o-n)/2*D)/D,d=rot?(w-h)/2:0;// q：靠齊實體像素；d：轉 90 度後左上角的位移
+  Object.assign($('zmc').style,{width:w+'px',height:h+'px',left:q(W,rot?h:w)-d+'px',top:q(H,rot?w:h)+d+'px',transform:rot?'rotate(90deg)':''});}
+function zmDraw(){$('zmc').getContext('2d').drawImage($('pet'),0,0);}
+function zmSet(v){if(v&&(hr||gate||bkHold||trN>=0))return;zm=v;$('zm').hidden=!v;if(v){zmFit();zmDraw();}}
+if(window.addEventListener)window.addEventListener('resize',()=>{if(zm)zmFit();});
 /* ---------- 角色頁的動態立繪：一張透明圖用 WebGL 網格變形讓它動；不支援時留著靜態圖。0.06.98 天尊三階段也接回來：各自的脖子、胸口、腳踝與閉眼圖位置在 TZL ---------- */
 // 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素。天尊三張構圖不同，用 L＝[身體中線 x, 脖子 y, 胸口 y, 腳踝 y] 算：離中線越遠的頭髮、袖子、衣襬越會飄，臉、腿、腳不動
 // TZL 後四個數是閉眼圖貼的位置 x、y、寬、高（tianzun-q/eyes/eyes.py 印出來的）
@@ -3210,7 +3222,7 @@ function tzDraw(n){const o=tz;if(!o||!o.on||!o.box||!o.box.isConnected)return;co
   const z=Math.min(w/880,h/o.vh);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(U.view,2*z/w,2*z/h);gl.uniform1f(U.t,o.T);gl.uniform1f(U.face,Math.max(0,o.face));for(const k in o.s)gl.uniform1f(U[k],o.s[k]);gl.drawArrays(gl.TRIANGLES,0,o.n);
   c2.clearRect(0,0,w,h);c2.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--act-b');
   for(const m of o.m){c2.globalAlpha=Math.sin(Math.PI*m.l/m.e)*.85;c2.beginPath();c2.ellipse((m.x-432+Math.sin(m.l*3+m.r)*5)*z+w/2,(m.y-o.cy)*z+h/2,m.r*z*1.1,m.r*z*2.6,0,0,7);c2.fill();}c2.globalAlpha=1;}
-function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';const n=vNow();for(const k of ['qi','stones'])if(wRolling(k)||n-WSEAL[k]<1000){const e=$(k);if(e)e.innerHTML=wHtml(k);}if(qh&&n-qh.t0<1500){const e=$('qhv');if(e)e.innerHTML=qhNum();}if(n-petLast>=30){petLast=n;if(hr)hrType();else{drawPet();tourDraw();}if(tab==='pet'){drawPetBan();const e=$('dpb');if(e&&S.pet.dp)e.style.width=dpPct()+'%';}if(gate)for(const id of ['gsil','gsil2']){const c=$(id);if(c&&c.getContext)drawGateHero(c);}}tzDraw(n);requestAnimationFrame(frame);}
+function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';const n=vNow();for(const k of ['qi','stones'])if(wRolling(k)||n-WSEAL[k]<1000){const e=$(k);if(e)e.innerHTML=wHtml(k);}if(qh&&n-qh.t0<1500){const e=$('qhv');if(e)e.innerHTML=qhNum();}if(n-petLast>=30){petLast=n;if(zm&&(hr||gate||bkHold||$('modal').firstChild))zmSet(false);if(hr)hrType();else{drawPet();if(zm)zmDraw();tourDraw();}if(tab==='pet'){drawPetBan();const e=$('dpb');if(e&&S.pet.dp)e.style.width=dpPct()+'%';}if(gate)for(const id of ['gsil','gsil2']){const c=$(id);if(c&&c.getContext)drawGateHero(c);}}tzDraw(n);requestAnimationFrame(frame);}
 function xpBar(sk){
   const T=lvT(sk),l=lv(sk),cur=S.xp[sk]-T[l],top=l>=lvMax(sk),need=top?1:T[l+1]-T[l];
   const pct=top?100:Math.min(100,cur/need*100);
@@ -4632,6 +4644,7 @@ document.addEventListener('contextmenu',e=>{if(holdB)e.preventDefault();});
 // 返回手勢（0.07.88）：關掉最上面那一層並回 true；沒有東西可關回 false。Esc 共用
 function backStep(){
   if(gate&&!hr)return false;
+  if(zm){zmSet(false);return true;}
   const m=$('modal');if(m.innerHTML){const c=m.querySelector('[data-a="closeModal"],[data-a="rtOk"]:not([data-v])');if(c)c.click();return true;}
   if(bkHold)return true;// 突破演出中不關也不離開
   if(trN>=0)return false;// 引導跳過就不會再出現，不能因為滑一下就沒了
@@ -4767,7 +4780,7 @@ document.addEventListener('click',function(e){
     case 'notes':notesOpen=!notesOpen;break;
     case 'tour':tourRun(['base',...['gather','craft','combat','hun'].filter(isOpen)]);break;
     case 'mailGo':{const [t,g,q]=MAIL[d.i][2]||[];if(t==='room'){hrOpen();return;}hrClose(1);if(TOURS[d.i]){tourRun([d.i]);break;}if(!isOpen(t))break;tab=t;if(!INFO_TABS.includes(t))mainTab=t;ptab=null;if(g)setSub(t,g);if(window.scrollTo)scrollTo(0,0);if(q)setTimeout(()=>{const e=document.querySelector&&document.querySelector(q);if(e)e.closest('.card').scrollIntoView({block:'center'});},60);break;}
-    case 'hrTap':{const n=vNow();if(n-hrTp<400){hrTp=0;hrOpen();}else{hrTp=n;setTimeout(()=>{if(!hr&&hrTp===n&&S.mail.hr!==0)toast('再點快一點，連點兩下進靜室找'+heroName());},450);}return;}
+    case 'hrTap':{const n=vNow();if(n-hrTp<400){hrTp=0;hrOpen();}else{hrTp=n;setTimeout(()=>{if(hr||hrTp!==n)return;if(zm&&S.mail.hr!==0)toast('再點快一點，連點兩下進靜室找'+heroName());zmSet(!zm);},300);}return;}// 等一下，確定不是連點才放大或縮回
     case 'hrPoke':hrPoke(e);return;
     case 'hrFast':if(hr)hr.ts=-1e9;return;
     case 'hrTab':if(hr)hrTab(hr.m===d.i?'talk':d.i);return;
@@ -4878,7 +4891,7 @@ function boot(data){
   offInit();backArm();
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={backStep,HRL,RBL,RCL,rbTalk,tzSim,hrOpen,hrClose,hrSay,hrPoke,get hr(){return hr},moHtml,TZF,isNight,NIGHT_BG,litN,setTheme:v=>{theme=v},get qiFxX(){return qiFxX},lkAt,lkMax,lkNow,heroImg,resetToGate,breakthrough,crash,vetSave,render,actNeed,farmBase,fmtGrow,CRIT,qiCrit,PILL_USE,pillUse,biteP,WJ,WJZ,WJ_M,zoneAt,zLoss,rtSt,rtScore,rtEnd,hallList,hallAdd,mnList,rcGet,defense,setH,rmBase,dfProps,dfSwords,DFH,DFP_AT,bakPush,bakList,save,VERSION,HEROES,HERO,HOF,rmImg,normalize,gHeroSet,hlFloat,get hlFx(){return hlFx},set hlFx(v){hlFx=v},get hlFxC(){return hlFxC},set hlFxT(v){hlFxT=v},actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,dmgFx,cbHtml,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,set dmgSeen(v){dmgSeen=v},get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
+if(window.__TEST){window.__dbg={backStep,zmSet,zmFit,get zm(){return zm},HRL,RBL,RCL,rbTalk,tzSim,hrOpen,hrClose,hrSay,hrPoke,get hr(){return hr},moHtml,TZF,isNight,NIGHT_BG,litN,setTheme:v=>{theme=v},get qiFxX(){return qiFxX},lkAt,lkMax,lkNow,heroImg,resetToGate,breakthrough,crash,vetSave,render,actNeed,farmBase,fmtGrow,CRIT,qiCrit,PILL_USE,pillUse,biteP,WJ,WJZ,WJ_M,zoneAt,zLoss,rtSt,rtScore,rtEnd,hallList,hallAdd,mnList,rcGet,defense,setH,rmBase,dfProps,dfSwords,DFH,DFP_AT,bakPush,bakList,save,VERSION,HEROES,HERO,HOF,rmImg,normalize,gHeroSet,hlFloat,get hlFx(){return hlFx},set hlFx(v){hlFx=v},get hlFxC(){return hlFxC},set hlFxT(v){hlFxT=v},actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,dmgFx,cbHtml,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,set dmgSeen(v){dmgSeen=v},get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,hitSz,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
 if(window.__TEST)Object.defineProperties(window.__dbg,Object.getOwnPropertyDescriptors({hunPick,hunGo,hunSkip,hunNext,hunWhy,hunOff,hunNorm,hunAuto,checkUnlocks,renderRun,renderMenu,set mnOpen(v){mnOpen=v},get stopWhy(){return stopWhy},HUN_N}));
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
