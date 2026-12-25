@@ -5,22 +5,22 @@ let now=1e12;Date.now=()=>now;G('hr').hidden=true;
 if(d.gate)go({a:'gEnter'});Object.assign(S,{realm:3,layer:4,so:['tl','lc'],sa:1});S.sh.lc=2;for(const k of ['gather','craft','combat','market'])S.ul[k]=true;S.mail={};S.hp=d.maxHp();d.render();go({a:'closeModal'});
 // 進場：點一下不會進去，連點兩下才進去；那封介紹信算讀過
 assert.strictEqual(S.mail.hr,1,'有介紹信');go({a:'hrTap'});assert(!d.hr);go({a:'hrTap'});assert(d.hr&&!els.hr.hidden&&els.app.inert,'連點兩下進去');assert.strictEqual(S.mail.hr,0);
-assert(d.HRL.tz.hi.includes(say())&&els.hr.innerHTML.includes('天尊')&&els.hrh.innerHTML.includes('元嬰期')&&/近況[^]*修行[^]*往事[^]*閒聊/.test(body()));
+assert(d.HRL.tz[0].hi.includes(say())&&els.hr.innerHTML.includes('天尊')&&els.hrh.innerHTML.includes('元嬰期')&&/近況[^]*修行[^]*往事[^]*閒聊/.test(body()));
 // 閒聊：近況看正在做的事與傷勢，往事看境界，修行說還缺什麼；閒聊不連續說同一句
-go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz.do.idle);S.hp=1;go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz.do.hurt);S.hp=d.maxHp();
-S.act={t:'combat',z:0,prog:0};go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz.do.combat);d.start('meditate',0);go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz.do.meditate);
-go({a:'hrChat',i:'old'});assert.strictEqual(say(),d.HRL.tz.old[3]);S.qi=0;go({a:'hrChat',i:'aim'});assert(/^還差一點。不急。（靈氣差 /.test(say()),say());S.qi=1e15;go({a:'hrChat',i:'aim'});assert.strictEqual(say(),d.HRL.tz.aim[2]);S.qi=0;
-for(let i=0,l='';i<40;i++){go({a:'hrChat',i:'say'});assert(say()!==l&&d.HRL.tz.say.includes(say()));l=say();}
+go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz[0].do.idle);S.hp=1;go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz[0].do.hurt);S.hp=d.maxHp();
+S.act={t:'combat',z:0,prog:0};go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz[0].do.combat);d.start('meditate',0);go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz[0].do.meditate);
+go({a:'hrChat',i:'old'});assert.strictEqual(say(),d.HRL.tz[0].old[3]);S.qi=0;go({a:'hrChat',i:'aim'});assert(/^還差一點。我會弄好的，你別嘆氣。（靈氣差 /.test(say()),say());S.qi=1e15;go({a:'hrChat',i:'aim'});assert.strictEqual(say(),d.HRL.tz[0].aim[2]);S.qi=0;
+for(let i=0,l='';i<40;i++){go({a:'hrChat',i:'say'});assert(say()!==l&&d.HRL.tz[0].say.includes(say()));l=say();}
 // 點立繪：頭、臉、衣袖反應不同；點在人外面沒反應（幼年天尊：中線 470、眼睛 176、脖子 285）
 G('hrt').getBoundingClientRect=()=>({left:0,top:0,width:880,height:1180});S.look=0;const at=(x,y)=>go({a:'hrPoke'},{clientX:x+8,clientY:y+14});
-at(470,100);assert(d.HRL.tz.tap[0].includes(say()));at(470,230);assert(d.HRL.tz.tap[1].includes(say()));at(300,600);assert(d.HRL.tz.tap[2].includes(say()));{const l=say();at(820,600);assert.strictEqual(say(),l);}S.look=null;
+at(470,100);assert(d.HRL.tz[0].tap[0].includes(say()));at(470,230);assert(d.HRL.tz[0].tap[1].includes(say()));at(300,600);assert(d.HRL.tz[0].tap[2].includes(say()));{const l=say();at(820,600);assert.strictEqual(say(),l);}S.look=null;
 // 道具：只列能用的，用了會少、她會說話；用完就從清單消失
-Object.assign(S.inv,{h0:5,w0:1,p1:1});S.hp=10;go({a:'hrTab',i:'bag'});assert(body().includes('data-a="eat" data-i="p1"')&&!/data-i="(h0|w0)"/.test(body()));go({a:'eat',i:'p1'});assert(S.hp>10&&!S.inv.p1&&say()===d.HRL.tz.use[0]&&!body().includes('data-i="p1"'));
+Object.assign(S.inv,{h0:5,w0:1,p1:1});S.hp=10;go({a:'hrTab',i:'bag'});assert(body().includes('data-a="eat" data-i="p1"')&&!/data-i="(h0|w0)"/.test(body()));go({a:'eat',i:'p1'});assert(S.hp>10&&!S.inv.p1&&say()===d.HRL.tz[0].use[0]&&!body().includes('data-i="p1"'));
 // 神通：開關與取用（按一次用一顆）都在這裡
-go({a:'hrTab',i:'sh'});assert(/文曲[^]*貪狼/.test(body())&&!body().includes('破軍'));go({a:'sh',i:'tl'});assert(S.sh.tl===1&&say()===d.HRL.tz.star[0]);go({a:'sh',i:'tl'});assert.strictEqual(say(),d.HRL.tz.star[1]);
-S.qi=0;go({a:'pip',i:'lc'});assert(S.sh.lc===1&&S.qi>0&&say()===d.HRL.tz.star[2]);
+go({a:'hrTab',i:'sh'});assert(/文曲[^]*貪狼/.test(body())&&!body().includes('破軍'));go({a:'sh',i:'tl'});assert(S.sh.tl===1&&say()===d.HRL.tz[0].star[0]);go({a:'sh',i:'tl'});assert.strictEqual(say(),d.HRL.tz[0].star[1]);
+S.qi=0;go({a:'pip',i:'lc'});assert(S.sh.lc===1&&S.qi>0&&say()===d.HRL.tz[0].star[2]);
 // 信：打開就讀過；同一顆鈕再按一次回到閒聊；樣貌只有一列縮圖
-S.realm=4;d.render();assert(S.mail.b4===1&&/<em/.test(els.hrsr.innerHTML));go({a:'hrTab',i:'mail'});assert(body().includes('化神之日')&&S.mail.b4===0&&!body().includes('data-i="hr"'));go({a:'hrTab',i:'mail'});assert.strictEqual(d.hr.m,'talk');go({a:'hrTab',i:'look'});assert(/class="looks/.test(body())&&!/id="tz"/.test(body()));go({a:'look',i:'0'});assert(S.look===0&&say()===d.HRL.tz.look);S.look=null;S.realm=3;
+S.realm=4;d.render();assert(S.mail.b4===1&&/<em/.test(els.hrsr.innerHTML));go({a:'hrTab',i:'mail'});assert(body().includes('化神之日')&&S.mail.b4===0&&!body().includes('data-i="hr"'));go({a:'hrTab',i:'mail'});assert.strictEqual(d.hr.m,'talk');go({a:'hrTab',i:'look'});assert(/class="looks/.test(body())&&!/id="tz"/.test(body()));go({a:'look',i:'0'});assert(S.look===0&&say()===d.HRL.tz[0].look);S.look=null;S.realm=3;
 // 0.07.82 開著頁面時，點頁面外（立繪、✕）先收起那一頁，不摸頭也不離開；頁面裡、圓鈕、視窗照常。說明視窗點外面＝按它的關閉鈕
 {const out=x=>clk({target:{closest:q=>/#hrp/.test(q)?null:{dataset:x}},clientX:478,clientY:114});go({a:'hrTab',i:'sh'});const l=say();out({a:'hrPoke'});assert(d.hr.m==='talk'&&say()===l,'先收頁面、不說話');
  go({a:'hrTab',i:'bag'});assert(els.hrh.innerHTML.includes('收起這一頁'));out({a:'hrX'});assert(d.hr&&d.hr.m==='talk'&&els.hrh.innerHTML.includes('離開靜室'),'✕ 先收頁面');
@@ -35,9 +35,14 @@ const sim=(o,t)=>{for(let i=0;i<t*30;i++)d.tzSim(o,1/30);return o.s;},mk=soft=>(
 assert(/const H=hr&&hr\.t;/.test(js)&&js.includes('T=H||newT()')&&js.includes('if(!H)awayDone(')&&js.includes('else{T=H;advance(dt);T=null;}'));
 // 從信裡過去；在信裡按別的「去看看」會先離開靜室
 go({tab:'mail'});go({a:'mailGo',i:'hr'});assert(d.hr);go({a:'mailGo',i:'sh'});assert(!d.hr&&els.panel.innerHTML.includes('北斗七星'));
-// 兩位主角的台詞一樣齊，每一句都有英文、沒有漏掉的中文字
-const fl=o=>typeof o==='string'?[o]:Object.values(o).flatMap(fl),sh=o=>typeof o==='string'?1:Array.isArray(o)?o.length:Object.keys(o).join();
-for(const k in d.HRL.tz)if(k!=='say')assert.deepStrictEqual(sh(d.HRL.tz[k]),sh(d.HRL.xm[k]),k);
-for(const h of ['tz','xm']){assert.strictEqual(d.HRL[h].old.length,9);assert.strictEqual(d.HRL[h].hi.length,4);for(const x of fl(d.HRL[h]))assert(!/[一-鿿]/.test(d.trEN(x)),x+' → '+d.trEN(x));}
-S.hero='xm';d.hrOpen();assert(d.HRL.xm.hi.includes(say())&&els.hr.innerHTML.includes('玄命'));d.hrClose(1);
+// 六套台詞（兩位主角 × 幼年、少年、成年）一樣齊，不重複，每一句都有英文、沒有漏掉的中文字
+const fl=o=>typeof o==='string'?[o]:Object.values(o).flatMap(fl),sh=o=>typeof o==='string'?1:Array.isArray(o)?o.length:Object.keys(o).join(),all=[...d.HRL.tz,...d.HRL.xm];
+assert.strictEqual(all.length,6);all.forEach((L,i)=>{assert.strictEqual(L.old.length,[4,3,2][i%3]);assert.strictEqual(L.hi.length,4);assert.strictEqual(L.tap.map(sh).join(),'3,3,3');
+ for(const k in all[0])if(k!=='say'&&k!=='old')assert.deepStrictEqual(sh(L[k]),sh(all[0][k]),i+k);for(const x of fl(L))assert(!/[一-鿿]/.test(d.trEN(x)),x+' → '+d.trEN(x));});
+assert.strictEqual(new Set(fl(all)).size,fl(all).length,'沒有重複');
+// 台詞跟著目前的樣貌：升到化神、大乘自動換；手動換回幼年就說幼年的話，往事取那個階段最接近的一句
+{const at=(h,r,l)=>{Object.assign(S,{hero:h,realm:r,look:l});d.hrOpen();const a=say();go({a:'hrChat',i:'old'});const b=say();d.hrClose(1);return [a,b];};S.lk=2;
+for(const h of ['tz','xm'])for(const [r,l,st,o] of [[0,null,0,0],[3,null,0,3],[4,null,1,0],[6,null,1,2],[7,null,2,0],[8,null,2,1],[8,0,0,3],[0,2,2,0],[8,1,1,2]]){const [a,b]=at(h,r,l);assert(d.HRL[h][st].hi.includes(a),h+r+l+a);assert.strictEqual(b,d.HRL[h][st].old[o]);}
+S.look=null;S.realm=4;}
+S.hero='xm';d.hrOpen();assert(d.HRL.xm[1].hi.includes(say())&&els.hr.innerHTML.includes('玄命'));d.hrClose(1);
 console.log('room ok');
