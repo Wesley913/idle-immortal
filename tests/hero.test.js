@@ -14,6 +14,7 @@ const KEY='wendao_dongfu_v1';
  assert.strictEqual(d.S.hero,'tz','default hero');
  const h=els.gate.innerHTML;
  assert(h.includes('data-a="gHero" data-v="-1"')&&h.includes('data-a="gHero" data-v="1"'),'arrows');
+ assert(!h.split('class="gscene"')[1].split('</div>')[0].includes('gHero')&&/class="gnav"><button class="garr"[^>]*>\[ &lt; \]<\/button><p class="gterm"/.test(h),'arrows sit on the terminal line, not over the scene');
  assert(h.includes('觀測對象 01/02')&&h.includes('<b>天尊</b>')&&h.includes(d.HEROES.tz.l),'terminal line');
  go({a:'gHero',v:'1'});assert.strictEqual(d.S.hero,'xm','next hero');
  assert(els.gterm.innerHTML.includes('觀測對象 02/02')&&els.gterm.innerHTML.includes('玄命')&&els.ghl.innerHTML===d.HEROES.xm.l,'updated in place');
