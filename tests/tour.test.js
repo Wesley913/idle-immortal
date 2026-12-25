@@ -16,7 +16,7 @@ go({a:'trNext'});assert(/物品欄/.test(tip()));go({a:'trNext'});assert(/升層
 go({a:'trNext'});assert.strictEqual(n(),-1);assert(els.tour.hidden&&store.ii_tour==='base');
 // 重看：已經在修行，第一步改用「下一步」；沒有的目標跳過；Esc 結束
 go({a:'tour'});assert.strictEqual(n(),0);assert(/trNext/.test(tip()));d.tourDraw();assert.strictEqual(n(),0,'重看時不會自己跳過第一步');
-miss='#tabs .mo';go({a:'trNext'});go({a:'trNext'});assert(/升層/.test(tip()),'找不到就跳過');miss='';key.forEach(f=>f({key:'Escape',target:{}}));assert.strictEqual(n(),-1);
+miss='#tabs .mo';go({a:'trNext'});go({a:'trNext'});assert(/升層/.test(tip()),'找不到就跳過');miss='';key.forEach(f=>f({key:'Escape',target:{},preventDefault(){}}));assert.strictEqual(n(),-1);
 // 看過之後重新開始、回來的玩家都不再出現
 const again=seen=>{store.ii_tour=seen;d.resetToGate();enter();};
 again('base');assert.strictEqual(n(),-1);delete store.ii_tour;d.gate={k:'back',li:[],ms:1,was:1,act:''};go({a:'gEnter'});assert.strictEqual(n(),-1,'回來的玩家不出現');
