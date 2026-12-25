@@ -7,7 +7,14 @@ if(d.gate)go({a:'gEnter'});Object.assign(S,{realm:3,layer:4,so:['tl','lc'],sa:1}
 assert.strictEqual(S.mail.hr,1,'有介紹信');go({a:'hrTap'});assert(!d.hr);go({a:'hrTap'});assert(d.hr&&!els.hr.hidden&&els.app.inert,'連點兩下進去');assert.strictEqual(S.mail.hr,0);
 assert(d.HRL.tz[0].hi.includes(say())&&els.hr.innerHTML.includes('天尊')&&els.hrh.innerHTML.includes('元嬰期')&&/近況[^]*修行[^]*往事[^]*閒聊/.test(body()));
 // 閒聊：近況看正在做的事與傷勢，往事看境界，修行說還缺什麼；閒聊不連續說同一句
-go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz[0].do.idle);S.hp=1;go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz[0].do.hurt);S.hp=d.maxHp();
+go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz[0].do.idle);
+// 有負面狀態時（v0.07.98）：招呼、近況、閒聊、點立繪改說那個狀態的話，同時有幾種混著說，帶傷又三樣見底說 x；往事、修行照舊；好了就恢復
+{const B=d.HRL.tz[0].bad,M=d.maxHp(),OK={q:false,j:false,s:false},r=G('hrt').getBoundingClientRect;G('hrt').getBoundingClientRect=()=>({left:0,top:0,width:880,height:1180});
+const hear=(hp,c)=>{S.hp=hp;S.cond={...OK,...c};const o=new Set();for(let i=0;i<60;i++){const l=say();go(i%3===2?{a:'hrPoke'}:{a:'hrChat',i:i%3?'say':'now'},{clientX:470,clientY:100});assert(say()!==l,'不連續說同一句');o.add(say());}return [...o].sort().join();},want=(...a)=>a.flat().sort().join();
+assert.strictEqual(hear(M*.4,{}),want(B.h));assert.strictEqual(hear(M*.2,{}),want(B.H));assert.strictEqual(hear(1,{}),want(B.H));for(const k of ['q','j','s'])assert.strictEqual(hear(M,{[k]:true}),want(B[k]));
+assert.strictEqual(hear(M,{q:true,s:true}),want(B.q,B.s));assert.strictEqual(hear(M*.4,{j:true}),want(B.h,B.j));assert.strictEqual(hear(M*.3,{q:true,j:true,s:true}),want(B.x));assert.strictEqual(hear(M,{q:true,j:true,s:true}),want(B.q,B.j,B.s));
+go({a:'hrChat',i:'old'});assert(d.HRL.tz[0].old.includes(say()));const en=S.en;S.en={q:1,j:1,s:1};d.hrClose(1);d.hrOpen();assert([...B.q,...B.j,...B.s].includes(say()),'一進門就說');
+S.cond=OK;S.en=en;S.hp=M;go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz[0].do.idle,'好了就恢復');go({a:'hrPoke'},{clientX:470,clientY:100});assert(d.HRL.tz[0].tap[0].includes(say()));G('hrt').getBoundingClientRect=r;}
 S.act={t:'combat',z:0,prog:0};go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz[0].do.combat);d.start('meditate',0);go({a:'hrChat',i:'now'});assert.strictEqual(say(),d.HRL.tz[0].do.meditate);
 go({a:'hrChat',i:'old'});assert.strictEqual(say(),d.HRL.tz[0].old[3]);S.qi=0;go({a:'hrChat',i:'aim'});assert(/^還差一點。我會弄好的，你別嘆氣。（靈氣差 /.test(say()),say());S.qi=1e15;go({a:'hrChat',i:'aim'});assert.strictEqual(say(),d.HRL.tz[0].aim[2]);S.qi=0;
 for(let i=0,l='';i<40;i++){go({a:'hrChat',i:'say'});assert(say()!==l&&d.HRL.tz[0].say.includes(say()));l=say();}
@@ -37,11 +44,11 @@ assert(/const H=hr&&hr\.t;/.test(js)&&js.includes('T=H||newT()')&&js.includes('i
 go({tab:'mail'});go({a:'mailGo',i:'hr'});assert(d.hr);go({a:'mailGo',i:'sh'});assert(!d.hr&&els.panel.innerHTML.includes('北斗七星'));
 // 六套台詞（兩位主角 × 幼年、少年、成年）一樣齊，不重複，每一句都有英文、沒有漏掉的中文字
 const fl=o=>typeof o==='string'?[o]:Object.values(o).flatMap(fl),sh=o=>typeof o==='string'?1:Array.isArray(o)?o.length:Object.keys(o).join(),all=[...d.HRL.tz,...d.HRL.xm];
-assert.strictEqual(all.length,6);all.forEach((L,i)=>{assert.strictEqual(L.old.length,[4,3,2][i%3]);assert.strictEqual(L.hi.length,4);assert.strictEqual(L.tap.map(sh).join(),'3,3,3');
+assert.strictEqual(all.length,6);all.forEach((L,i)=>{assert.strictEqual(L.old.length,[4,3,2][i%3]);assert.strictEqual(L.hi.length,4);assert.strictEqual(L.tap.map(sh).join(),'3,3,3');assert.strictEqual(Object.entries(L.bad).map(([k,v])=>k+v.length).join(),'h3,H3,q3,j3,s3,x3');
  for(const k in all[0])if(k!=='say'&&k!=='old')assert.deepStrictEqual(sh(L[k]),sh(all[0][k]),i+k);for(const x of fl(L))assert(!/[一-鿿]/.test(d.trEN(x)),x+' → '+d.trEN(x));});
 assert.strictEqual(new Set(fl(all)).size,fl(all).length,'沒有重複');
 // 台詞跟著目前的樣貌：升到化神、大乘自動換；手動換回幼年就說幼年的話，往事取那個階段最接近的一句
-{const at=(h,r,l)=>{Object.assign(S,{hero:h,realm:r,look:l});d.hrOpen();const a=say();go({a:'hrChat',i:'old'});const b=say();d.hrClose(1);return [a,b];};S.lk=2;
+{const at=(h,r,l)=>{Object.assign(S,{hero:h,realm:r,look:l});S.hp=d.maxHp();d.hrOpen();const a=say();go({a:'hrChat',i:'old'});const b=say();d.hrClose(1);return [a,b];};S.lk=2;
 for(const h of ['tz','xm'])for(const [r,l,st,o] of [[0,null,0,0],[3,null,0,3],[4,null,1,0],[6,null,1,2],[7,null,2,0],[8,null,2,1],[8,0,0,3],[0,2,2,0],[8,1,1,2]]){const [a,b]=at(h,r,l);assert(d.HRL[h][st].hi.includes(a),h+r+l+a);assert.strictEqual(b,d.HRL[h][st].old[o]);}
 S.look=null;S.realm=4;}
 S.hero='xm';d.hrOpen();assert(d.HRL.xm[1].hi.includes(say())&&els.hr.innerHTML.includes('玄命'));d.hrClose(1);
