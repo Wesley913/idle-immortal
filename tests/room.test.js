@@ -27,7 +27,7 @@ Object.assign(S.inv,{h0:5,w0:1,p1:1});S.hp=10;go({a:'hrTab',i:'bag'});assert(bod
 go({a:'hrTab',i:'sh'});assert(/文曲[^]*貪狼/.test(body())&&!body().includes('破軍'));go({a:'sh',i:'tl'});assert(S.sh.tl===1&&say()===d.HRL.tz[0].star[0]);go({a:'sh',i:'tl'});assert.strictEqual(say(),d.HRL.tz[0].star[1]);
 S.qi=0;go({a:'pip',i:'lc'});assert(S.sh.lc===1&&S.qi>0&&say()===d.HRL.tz[0].star[2]);
 // 信：打開就讀過；同一顆鈕再按一次回到閒聊；樣貌只有一列縮圖
-S.realm=4;d.render();assert(S.mail.b4===1&&/<em/.test(els.hrsr.innerHTML));go({a:'hrTab',i:'mail'});assert(body().includes('化神之日')&&S.mail.b4===0&&!body().includes('data-i="hr"'));go({a:'hrTab',i:'mail'});assert.strictEqual(d.hr.m,'talk');go({a:'hrTab',i:'look'});assert(/class="looks/.test(body())&&!/id="tz"/.test(body()));go({a:'look',i:'0'});assert(S.look===0&&say()===d.HRL.tz[0].look);S.look=null;S.realm=3;
+S.realm=4;d.render();assert(S.mail.b4===1&&/<em/.test(els.hrsr.innerHTML));go({a:'hrTab',i:'mail'});assert(body().includes('化神公告')&&S.mail.b4===0&&!body().includes('data-i="hr"'));go({a:'hrTab',i:'mail'});assert.strictEqual(d.hr.m,'talk');go({a:'hrTab',i:'look'});assert(/class="looks/.test(body())&&!/id="tz"/.test(body()));go({a:'look',i:'0'});assert(S.look===0&&say()===d.HRL.tz[0].look);S.look=null;S.realm=3;
 // 0.07.82 開著頁面時，點頁面外（立繪、✕）先收起那一頁，不摸頭也不離開；頁面裡、圓鈕、視窗照常。說明視窗點外面＝按它的關閉鈕
 {const out=x=>clk({target:{closest:q=>/#hrp/.test(q)?null:{dataset:x}},clientX:478,clientY:114});go({a:'hrTab',i:'sh'});const l=say();out({a:'hrPoke'});assert(d.hr.m==='talk'&&say()===l,'先收頁面、不說話');
  go({a:'hrTab',i:'bag'});assert(els.hrh.innerHTML.includes('收起這一頁'));out({a:'hrX'});assert(d.hr&&d.hr.m==='talk'&&els.hrh.innerHTML.includes('離開靜室'),'✕ 先收頁面');

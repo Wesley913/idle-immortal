@@ -6,7 +6,7 @@ const UN=[...js.match(/const UNLOCK=\[[\s\S]*?\]\];|const UNLOCK=[\s\S]*?\n\/\//
 go({tab:'mail'});assert(P().includes('天意未至')&&P().includes('天道信箱')&&P().includes('天意如此這般'));assert(els.mlb.hidden);assert(M().includes('data-tab="mail"'));
 // 開放：信封出現、「更多」有數字，打開就讀過、標「新」，離開再回來就不標
 go({tab:'meditate'});d.S.layer=3;d.advance(500);go({tab:'meditate'});assert(!(els.modal||{}).innerHTML,'不跳視窗');assert(!els.mlb.hidden&&/>1<\/em>/.test(els.mlb.innerHTML));assert(/未讀 1/.test(M())&&els.tabs.innerHTML.includes('有新消息'));
-go({tab:'mail'});assert(els.mlb.hidden&&/採集<\/span><span class="tag hi">新/.test(P())&&!/未讀/.test(M()));go({tab:'mail'});assert(/>新</.test(P()),'還在這頁就留著');go({tab:'meditate'});go({tab:'mail'});assert(P().includes('靈草、礦材都從這裡來')&&!/>新</.test(P()));
+go({tab:'mail'});assert(els.mlb.hidden&&/採集<\/span><span class="tag hi">新/.test(P())&&!/未讀/.test(M()));go({tab:'mail'});assert(/>新</.test(P()),'還在這頁就留著');go({tab:'meditate'});go({tab:'mail'});assert(P().includes('靈草、礦材於此取得')&&!/>新</.test(P()));
 // 離線時開放的（因果滿了、領悟神遊、重傷）回來也收得到；新的在上面
 const S=d.S;go({tab:'meditate'});d.setT(d.newT());S.yg=60;S.hurt=1;S.qg={w:1};S.hl={0:1};d.advance(500);d.setT(null);go({tab:'meditate'});for(const k of ['fate','heal','qd','wander'])assert.strictEqual(S.mail[k],1,k);
 S.hl[1]=1;go({tab:'mail'});assert(P().indexOf('歸元術')<P().indexOf('仙緣')&&P().indexOf('仙緣')<P().indexOf('靈草、礦材'),'新的在上面');

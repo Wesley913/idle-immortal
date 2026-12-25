@@ -35,7 +35,7 @@ again('all');assert.strictEqual(n(),-1);open(0,3);assert.strictEqual(n(),-1);
 go({a:'tour'});assert(/1 \/ 6/.test(tip()),'四步加採集兩步');go({a:'trSkip'});assert.strictEqual(n(),-1);
 // 三魂輪轉（0.07.66；0.07.68 起從信裡開始）：真的打開最近的行動、勾兩件、點名稱開始；正在做的那件點了也要開始輪轉
 again('base mail gather craft combat');Object.assign(d.S.ul,{gather:1,craft:1,combat:1,vit:1,home:1,codex:1,market:1,hun:undefined});d.S.rc=['meditate.0','gather.0','craft.0'];d.S.xp.gather=d.S.xp.craft=1e5;d.S.act={t:'skill',sk:'meditate',id:0,prog:0};d.S.qi=1e4;
-open(2,3);letter('hun');assert(/按「＋」勾好就開始/.test(els.panel.innerHTML),'信本身就寫怎麼用');assert(/就在這裡設定/.test(tip())&&!/trNext/.test(tip())&&/1 \/ 4/.test(tip()));
+open(2,3);letter('hun');assert(/按「＋」勾選後啟用/.test(els.panel.innerHTML),'信本身就寫怎麼用');assert(/就在這裡設定/.test(tip())&&!/trNext/.test(tip())&&/1 \/ 4/.test(tip()));
 go({a:'rcList'});d.tourDraw();assert(/勾兩件事/.test(tip()),'打開後往下');assert(els.mnL.innerHTML.includes('data-a="hunPick"'),'選單留著');
 go({a:'hunPick',i:'meditate.0'});d.tourDraw();assert(/勾兩件事/.test(tip()),'一件還不夠');go({a:'hunPick',i:'gather.0'});assert(d.S.hun.on===1&&d.S.act.sk==='meditate','正在做的也勾了，滿兩件就開始');d.tourDraw();assert(/自動換手/.test(tip())&&/知道了/.test(tip()));go({a:'trNext'});assert.strictEqual(store.ii_tour,'base mail gather craft combat hun');
 // 沒在做勾的那兩件：多一步，點名稱才開始
