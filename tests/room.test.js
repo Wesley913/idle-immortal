@@ -52,6 +52,21 @@ assert.strictEqual(new Set(fl(all)).size,fl(all).length,'沒有重複');
 for(const h of ['tz','xm'])for(const [r,l,st,o] of [[0,null,0,0],[3,null,0,3],[4,null,1,0],[6,null,1,2],[7,null,2,0],[8,null,2,1],[8,0,0,3],[0,2,2,0],[8,1,1,2]]){const [a,b]=at(h,r,l);assert(d.HRL[h][st].hi.includes(a),h+r+l+a);assert.strictEqual(b,d.HRL[h][st].old[o]);}
 S.look=null;S.realm=4;}
 S.hero='xm';d.hrOpen();assert(d.HRL.xm[1].hi.includes(say())&&els.hr.innerHTML.includes('玄命'));d.hrClose(1);
+// 0.08.08 聊聊：角色問、玩家選、角色回；由淺到深、問完一輪才重複；連聊五題無話可說，歇三十分鐘再聊；不動任何數值；收起題目不算問過
+{const TK=d.TKL,q=()=>TK[S.hero][S.look].q,opts=()=>[...body().matchAll(/data-a="hrAns" data-i="(\d)">([^<]+)</g)].map(m=>m[2]);const keep=()=>{const {tk,log,t,...o}=S;return JSON.stringify(o);};
+ assert.deepStrictEqual(['tz','xm'].map(h=>TK[h].map(x=>x.q.length)),[[12,12,20],[12,12,20]],'題庫');
+ const all=['tz','xm'].flatMap(h=>TK[h]),tx=x=>[...x.q.flatMap(t=>[t[0],...t.slice(1).flatMap(o=>o.slice(0,2))]),...x.no];
+ for(const x of all){assert.strictEqual(x.no.length,6);for(const t of x.q){assert(t.length>=3&&t.length<=4,t[0]);for(const o of t.slice(1))assert(o[0].length>=4&&[undefined,0,1,2].includes(o[2]),o[0]);}for(const l of tx(x))assert(d.TKE[l]&&!/[一-鿿]/.test(d.TKE[l]),l+' → '+d.TKE[l]);}
+ for(const h of ['tz','xm'])for(const i of [0,1])for(const l of tx(TK[h][i]))assert(!/吃醋|想你|想起你|心動|喜歡你|心上|臉頰|暖手|撒嬌|好看|同行/.test(l),'幼年、少年不寫曖昧：'+l);
+ for(const h of ['tz','xm'])for(const l of [0,1,2]){Object.assign(S,{hero:h,realm:8,look:l,lk:2,tk:{}});S.hp=d.maxHp();d.hrOpen();const Q=q(),seen=[],b=keep();
+  for(let i=0;i<Q.length;i++){now+=i%5?1000:d.TK_CD;go({a:'hrAsk'});const k=Q.findIndex(t=>t[0]===say());assert(k>=0&&d.hr.m==='ask','問一題');assert(!seen.includes(k),'一輪內不重複');assert(k<=i+3,'由淺到深 '+[i,k]);assert.deepStrictEqual(opts(),Q[k].slice(1).map(o=>o[0]));
+   if(i===1){go({a:'hrX'});clk({target:{closest:s=>/#hrp/.test(s)?null:{dataset:{a:'hrX'}}}});if(!d.hr)d.hrOpen();assert(d.hr.m==='talk'&&!S.tk[h+l].includes(k),'收起來不算');go({a:'hrAsk'});}
+   const k2=Q.findIndex(t=>t[0]===say()),o=i%(Q[k2].length-1);seen.push(k2);go({a:'hrAns',i:''+o});assert(say()===Q[k2][o+1][1]&&d.hr.m==='talk'&&/近況/.test(body()),'回話');}
+  assert.strictEqual(new Set(seen).size,Q.length,'全部問過');now+=d.TK_CD;go({a:'hrAsk'});assert(Q.slice(0,4).some(t=>t[0]===say()),'下一輪從頭');assert.strictEqual(keep(),b,'數值不動');d.hrClose(1);}
+ Object.assign(S,{hero:'xm',look:2,tk:{}});d.hrOpen();for(let i=0;i<5;i++){go({a:'hrAsk'});go({a:'hrAns',i:'0'});}let l='';for(let i=0;i<20;i++){go({a:'hrAsk'});assert(d.hr.m==='talk'&&TK.xm[2].no.includes(say())&&say()!==l,'無話可說，輪流');l=say();}
+ now+=d.TK_CD-1000;go({a:'hrAsk'});assert.strictEqual(d.hr.m,'talk','還沒歇夠');now+=1000;go({a:'hrAsk'});assert.strictEqual(d.hr.m,'ask','歇夠了');d.hrClose(1);
+ S.tk={n:9,t:now+1e9};d.hrOpen();go({a:'hrAsk'});assert.strictEqual(d.hr.m,'ask','時鐘往回撥不會卡住');d.hrClose(1);S.tk={xm2:'x'};d.hrOpen();go({a:'hrAsk'});go({a:'hrAns',i:'1'});assert(S.tk.xm2.length===2,'壞存檔不當掉');d.hrClose(1);
+ Object.assign(S,{hero:'tz',look:null,realm:3,tk:{}});}
 // 0.08.04 靜室裡直接求仙緣：開放後閒聊那排多一顆；花的因果、結果都和坊市同一套，求完換她說一句；因果不夠不扣
 {Object.assign(S,{hero:'tz',look:0,realm:4,yg:0});delete S.ul.fate;d.hrOpen();assert(!body().includes('data-i="fate"'),'還沒開放');S.ul.fate=true;d.render();assert(body().includes('data-a="hrTab" data-i="fate"'));
  const F=d.HRL.tz[0];go({a:'hrTab',i:'fate'});assert(d.hr.m==='fate'&&say()===F.open.fate&&/消耗因果/.test(body())&&body().includes('因果 0')&&(body().match(/aria-disabled/g)||[]).length===2);
