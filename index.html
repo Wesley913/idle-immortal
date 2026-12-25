@@ -527,8 +527,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.20';
+const VERSION='0.08.21';
 const PATCH_NOTES=[
+  ['0.08.21','2026-12-26',['天尊多了害羞的表情：在靜室摸她的頭、聊聊時說中她的心事，或在角色頁多點幾下立繪，就看得到']],
   ['0.08.20','2026-12-26',['動作視窗點一下放大時，連瀏覽器的網址列也一起收起來；再點一下或返回就恢復（不支援的瀏覽器維持原本的放大，例如 iPhone）']],
   ['0.08.19','2026-12-26',['修正：少年玄命的立繪多了一只耳環，改成和幼年、成年一樣只戴一邊']],
   ['0.08.18','2026-12-26',['天尊立繪的呼吸更明顯：肩膀起伏、胸口微張，幼年快一點、成年慢一點','天尊三個年齡的微笑重畫','靜室裡說話時，表情會留到整句說完，不會說到一半就變回平常的臉']],
@@ -557,8 +558,7 @@ const PATCH_NOTES=[
   ['0.07.95','2026-12-25',['山水主題的宣紙紋再濃一點，看得更清楚']],
   ['0.07.94','2026-12-25',['突破成功的數字改成一格一格跳，一行一行來，定住時才亮出漲了幾倍','突破成功的那一刻，動作視窗會震一下']],
   ['0.07.93','2026-12-25',['山水主題的底色換成淡淡的宣紙紋','山水主題的朱砂紅只留給印章和「可以突破」的牌子，一個畫面一處；其他警示、紅點、數量牌改成赭色，血條照舊']],
-  ['0.07.92','2026-12-25',['坊市掌櫃的話改短，固定一行，不再把下面的東西往下推','坊市頁的提示改到上方場景裡，不再蓋住買賣按鈕']],
-  ['0.07.91','2026-12-25',['歷練的小怪、首領和血煞首領統一畫風：顏色降一階、偏暖，外圍加上墨色描邊，跟場景更搭']]];
+  ['0.07.92','2026-12-25',['坊市掌櫃的話改短，固定一行，不再把下面的東西往下推','坊市頁的提示改到上方場景裡，不再蓋住買賣按鈕']]];
 const XP_SCALE=3, MAX_OFFLINE=12*3600e3, KEY='wendao_dongfu_v1';
 
 /* ---------- level table (Melvor-style curve) ---------- */
@@ -3179,7 +3179,7 @@ if(window.addEventListener)window.addEventListener('resize',()=>{if(zm)zmFit();}
 /* ---------- 角色頁的動態立繪：一張透明圖用 WebGL 網格變形讓它動；不支援時留著靜態圖。0.06.98 天尊三階段也接回來：各自的脖子、胸口、腳踝與閉眼圖位置在 TZL ---------- */
 // 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素。天尊三張構圖不同，用 L＝[身體中線 x, 脖子 y, 胸口 y, 腳踝 y] 算：離中線越遠的頭髮、袖子、衣襬越會飄，臉、腿、腳不動
 // TZL 後四個數是閉眼圖貼的位置 x、y、寬、高（tianzun-q/eyes/eyes.py 印出來的）
-// 表情（0.07.49）：點立繪輪流微笑、驚訝、不悅。img/<角色>-face.webp 三格橫排，這裡是貼在立繪上的 [x,y,寬,高]
+// 表情（0.07.49）：點立繪輪流微笑、驚訝、不悅。img/<角色>-face.webp 橫排，天尊多第四格害羞（0.08.21），這裡是貼在立繪上的 [x,y,寬,高]
 const TZF={'tz-child':[372,145,186,148],'tz-teen':[400,125,142,108],'tz-adult':[432,95,136,98],'xm-child':[392,178,172,128],'xm-teen':[424,133,122,92],'xm-adult':[434,150,108,86]};
 const TZL={'tz-child':[470,285,400,1000,371,176,203,88],'tz-teen':[462,235,350,990,389,132,156,87],'tz-adult':[488,205,300,1000,422,90,130,83]};
 // 玄命三張（0.07.41）：XMB 是會飄的四塊 [x, y, 半徑]＝髮帶、左襬、右襬、腰間流蘇；劍、手臂、靴子不在範圍內，才不會跟著彎。閉眼圖由 demo-out/muse-26/eyes.py 產生
@@ -3209,9 +3209,9 @@ void main(){uv=p/vec2(864.,1152.);vec2 q=p,d=vec2(0.);
  for(int i=0;i<4;i++){float k=blob(B[i].xy,B[i].z),w=t*(1.3+float(i)*.2)-p.y*.008+float(i);d+=k*vec2(sin(w)*8.+s*wind*18.,cos(w)*3.-wind*14.);}
  }
  q+=d;q.y-=lift;
- gl_Position=vec4((q-vec2(432.,cy))*view*vec2(1.,-1.),0.,1.);}`,TZ_FS=`precision mediump float;varying vec2 uv;uniform sampler2D a,b,d;uniform vec4 E,F;uniform float lid,glow,mood,face;
+ gl_Position=vec4((q-vec2(432.,cy))*view*vec2(1.,-1.),0.,1.);}`,TZ_FS=`precision mediump float;varying vec2 uv;uniform sampler2D a,b,d;uniform vec4 E,F;uniform float lid,glow,mood,face,fn;
 void main(){vec4 c=texture2D(a,uv);vec2 f=(uv*vec2(864.,1152.)-F.xy)/F.zw;
- if(mood>0.&&f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.){vec4 k=texture2D(d,vec2((f.x+face)/3.,f.y))*mood;c.rgb=c.rgb*(1.-k.a)+k.rgb*c.a;}
+ if(mood>0.&&f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.){vec4 k=texture2D(d,vec2((f.x+face)/fn,f.y))*mood;c.rgb=c.rgb*(1.-k.a)+k.rgb*c.a;}
  vec2 e=(uv*vec2(864.,1152.)-E.xy)/E.zw;
  if(e.x>0.&&e.x<1.&&e.y>0.&&e.y<1.){vec4 k=texture2D(b,e)*smoothstep(.4,.6,lid);c.rgb=c.rgb*(1.-k.a)+k.rgb*c.a;}
  float g=max(0.,c.g-c.r*1.12)*glow*1.6;c.rgb+=vec3(.35,1.,.8)*g;gl_FragColor=c;}`;
@@ -3220,22 +3220,22 @@ function tzMake(){
   const box=document.createElement('div'),cv=document.createElement('canvas'),fx=document.createElement('canvas');
   const gl=cv.getContext&&cv.getContext('webgl',{antialias:true});if(!gl)return {box:null};
   box.className='tz';box.append(cv,fx);
-  const o={hero:heroImg(),box,cv,fx,gl,c2:fx.getContext('2d'),U:{},on:false,T:0,cast:9,bl:2.2,tx:0,ty:0,look:9,last:0,m:[],cy:HERO()==='xm'?588:566,vh:1180,s:{wind:0,lift:0,yaw:0,pitch:0,lid:0,glow:0,nod:0,mood:0},fc:0,face:0,nx:-1,soft:false};
+  const o={hero:heroImg(),box,cv,fx,gl,c2:fx.getContext('2d'),U:{},on:false,T:0,cast:9,bl:2.2,tx:0,ty:0,look:9,last:0,m:[],cy:HERO()==='xm'?588:566,vh:1180,s:{wind:0,lift:0,yaw:0,pitch:0,lid:0,glow:0,nod:0,mood:0},fc:0,fn:3,face:0,nx:-1,soft:false};
   const im=[o.hero,o.hero+'-eyes'].map(n=>{const i=new Image();i.src='img/'+n+'.webp';return i;});
   Promise.all(im.map(i=>i.decode())).then(()=>{
     const g=gl.createProgram();[[gl.VERTEX_SHADER,TZ_VS],[gl.FRAGMENT_SHADER,TZ_FS]].forEach(([t,c])=>{const s=gl.createShader(t);gl.shaderSource(s,c);gl.compileShader(s);gl.attachShader(g,s);});
     gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(g));gl.useProgram(g);
-    for(const n of ['view','cy','t','a','b','d','F','face','hero','L','E','B','bre','amp',...Object.keys(o.s)])o.U[n]=gl.getUniformLocation(g,n);
+    for(const n of ['view','cy','t','a','b','d','F','face','fn','hero','L','E','B','bre','amp',...Object.keys(o.s)])o.U[n]=gl.getUniformLocation(g,n);
     const v=[];for(let j=0;j<96;j++)for(let i=0;i<72;i++){const x=i*12,y=j*12;v.push(x,y,x+12,y,x,y+12,x+12,y,x+12,y+12,x,y+12);}o.n=v.length/2;
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
     const l=gl.getAttribLocation(g,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     const tex=(i,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);
       for(const w of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);for(const w of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,w,gl.LINEAR);};im.forEach(tex);
-    if(TZF[o.hero]){const i=new Image();i.src='img/'+o.hero+'-face.webp';i.decode().then(()=>{tex(i,2);o.fc=1;}).catch(()=>{});}// 表情圖沒載到就只是不換表情
+    if(TZF[o.hero]){const i=new Image();i.src='img/'+o.hero+'-face.webp';i.decode().then(()=>{tex(i,2);o.fn=Math.round(i.naturalWidth/TZF[o.hero][2]);gl.uniform1f(o.U.fn,o.fn);o.fc=1;}).catch(()=>{});}// 表情圖沒載到就只是不換表情
     gl.uniform1i(o.U.a,0);gl.uniform1i(o.U.b,1);gl.uniform1i(o.U.d,2);gl.uniform4f(o.U.F,...(TZF[o.hero]||[0,0,1,1]));gl.uniform1f(o.U.hero,XMB[o.hero]?1:0);if(XMB[o.hero])gl.uniform3fv(o.U.B,XMB[o.hero]);{const l=TZL[o.hero];gl.uniform4f(o.U.L,...l.slice(0,4));gl.uniform4f(o.U.E,...l.slice(4));gl.uniform1f(o.U.cy,o.cy);}gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.on=true;tzMount();
   }).catch(()=>{o.box=null;});
   cv.addEventListener('webglcontextlost',()=>{box.remove();delete TZC[o.hero];if(tz===o)tz=null;dirty=true;});
-  box.addEventListener('pointerup',()=>{if(hr)return;o.cast=0;o.soft=false;o.hold=0;o.nx=(o.nx+1)%3;});// 靜室裡看點到哪裡，見 hrPoke
+  box.addEventListener('pointerup',()=>{if(hr)return;o.cast=0;o.soft=false;o.hold=0;o.nx=(o.nx+1)%o.fn;});// 靜室裡看點到哪裡，見 hrPoke
   box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();o.tx=(e.clientX-r.left)/r.width*2-1;o.ty=(e.clientY-r.top)/r.height*2-.6;o.look=0;});
   return o;
 }
@@ -3249,7 +3249,7 @@ function tzSim(o,dt){const s=o.s,rest=!hr&&!!S.act&&(S.act.sk==='meditate'||S.ac
   const go=(k,v,q)=>{s[k]+=(v-s[k])*(1-Math.exp(-dt*q));},look=o.look<4&&!r;
   go('wind',big?1+.18*Math.sin(o.T*7):0,big?3:1.8);go('lift',big?34:r?12+5*Math.sin(o.T*1.1):0,2.2);go('glow',big?1:r?.3:0,3);
   go('yaw',look?o.tx:0,5);go('pitch',look?o.ty:0,5);go('nod',r?1:0,2);
-  if(o.T>o.bl+.16)o.bl=o.T+2.4+Math.random()*3;if(o.cast>.1&&cast)o.face=o.nx;go('mood',cast&&o.fc?1:0,cast?14:5);go('lid',!(s.mood>.3&&o.face>0)&&(r||o.cast<(o.fc?.16:.9)||o.T>=o.bl)?1:0,32)/* 閉眼圖是平常臉的眉眼，驚訝、不悅時一眨眼眉毛會跳，這兩張臉先不眨 */;if(XMB[o.hero])s.glow=0;
+  if(o.T>o.bl+.16)o.bl=o.T+2.4+Math.random()*3;if(o.cast>.1&&cast)o.face=o.nx;go('mood',cast&&o.fc?1:0,cast?14:5);go('lid',!(s.mood>.3&&o.face>0)&&(r||o.cast<(o.fc?.16:.9)||o.T>=o.bl)?1:0,32)/* 閉眼圖是平常臉的眉眼，其他表情一眨眼眉毛會跳，先不眨 */;if(XMB[o.hero])s.glow=0;
   if(Math.random()<dt*(big?34:r?5:0))o.m.push({x:72+Math.random()*720,y:1120-Math.random()*300,v:90+Math.random()*(big?260:40),r:2+Math.random()*4,l:0,e:1.6+Math.random()*1.6});
   o.m=o.m.filter(m=>{m.l+=dt;m.y-=m.v*dt;return m.l<m.e;});}
 function tzDraw(n){const o=tz;if(!o||!o.on||!o.box||!o.box.isConnected)return;const r=o.box.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!r.width)return;
@@ -4212,13 +4212,13 @@ const TKL={
       ['天外來客，你小時候，也有人叫你別亂跑嗎？',['有，天天叫','真好。……我是說，真吵。'],['沒有人叫過','那我叫你。別亂跑。……好了，現在有了。']],
       ['我煉壞了一爐丹。……你會覺得我沒用嗎？',['再煉一爐就好','好。我記了火候，第七轉要慢。……這是誰教我的？'],['我也常搞砸','你也會？……那、那我們一樣。',1]],
       ['你不在的時候，我數了星星。你猜數到多少？',['一百顆吧','一百零七。最後那顆閃了一下，像在應我。'],['星星數不完的','數得完。……數到你回來，就算數完。']],
-      ['有件事很怪。我沒學過，手卻會結印。你怕嗎？',['我不怕啊','那我也不怕。……剛剛是有一點。'],['這樣很厲害','不是厲害，是它自己動的。……再說一次也可以。']],
+      ['有件事很怪。我沒學過，手卻會結印。你怕嗎？',['我不怕啊','那我也不怕。……剛剛是有一點。'],['這樣很厲害','不是厲害，是它自己動的。……再說一次也可以。',3]],
       ['我問你。黑的地方，是真的什麼都沒有嗎？',['什麼都沒有','嗯。我本來就知道。……燈還是別滅。'],['有，還有我在','……喔。那就不算黑。']],
       ['外面有雷聲。是來找我的嗎？',['只是要下雨了','喔。雨不找人。……你還是坐過來。'],['我陪你一起聽','一、二、三……遠了。你數的時候，它就遠了。']],
       ['你那邊的人，天黑了都會回家嗎？',['會，有人等著','有人等。……那是什麼感覺？你慢慢說。'],['也不是每個人','那可以待在這裡。不是收留，是蒲團剛好空著。']],
       ['如果我忘記你的名字，你會生氣嗎？',['會有一點點','那我寫在手上。洗掉了，再寫。'],['再告訴你一次','……要說很多次也可以？好。那我不怕了。',1]],
       ['修煉到最後，會剩下什麼？你說。',['會變得很強','強，然後呢？……以前，好像也有人這樣問我。'],['剩下記得的人','那我要多記一點。先從你今天說的話開始。']],
-      ['明天，你還會來吧？……我只是問問。',['一定會來的','嗯。我沒有高興。臉紅是……爐火烤的。',1],['我盡量趕來','盡量是多少？……算了。門我開著，是為了通風。']]],
+      ['明天，你還會來吧？……我只是問問。',['一定會來的','嗯。我沒有高興。臉紅是……爐火烤的。',3],['我盡量趕來','盡量是多少？……算了。門我開著，是為了通風。']]],
       no:['……（低頭撥著蒲團上的線頭）','……（把一顆靈石推給你，又拿回去）','……（看你一眼，假裝在打坐）','話說完了。……你不用走。安靜也可以。','……（肚子叫了一聲，裝作沒聽見）','今天的話用完了。等一下……會長出新的。']},
     {q:[['換我考你：一天裡，你最喜歡哪個時辰？',['清晨的時候','我也是！露水還在，練起劍來會發亮。明早一起？'],['深夜的時候','難怪你總是晚睡。晚課我陪你，但說好只到子時。']],
       ['我笑起來是不是太大聲？書上說要端莊。',['笑大聲才好','哈哈！好，那是書上寫錯了，我去折個角。'],['確實有一點','啊，真的啊……那我在外頭端莊，在這裡大聲。',1]],
@@ -4226,7 +4226,7 @@ const TKL={
       ['我對著笑的那株草開花了！要取什麼名字？',['就叫它小笑','小笑……好！明天我介紹你們認識。'],['讓你來取吧','那叫「第一名」。……別笑，我很認真。']],
       ['我昨天答錯一題，想了整晚。你也會這樣嗎？',['我也常這樣','原來不只有我。下次睡不著，我們各想各的錯，一起想。'],['錯了就算了','「就算了」……這句我要抄下來，比心法還難學。']],
       ['說一件你最近煩心的事吧。我不告訴別人。',['事情太多了','那就一層一層來。我背劍譜也是，今天只背一頁。'],['其實都還好','真的？你說還好的時候，聲音會變小。……我等你想說。']],
-      ['你有沒有什麼，以前很怕，現在不怕了？',['我以前怕黑','我也是！這件事，你可不准跟別人提。',1],['現在還是會怕','沒關係。怕著走也算走，我就是這樣走過來的。']],
+      ['你有沒有什麼，以前很怕，現在不怕了？',['我以前怕黑','我也是！這件事，你可不准跟別人提。',3],['現在還是會怕','沒關係。怕著走也算走，我就是這樣走過來的。']],
       ['你覺得，朋友和同門差在哪裡？',['朋友會說心事','那我們是朋友。我的心事，都被你聽光了。'],['好像沒什麼差','有差。同門會跟我搶第一，你只會叫我早點睡。']],
       ['如果我先突破了，你會不會覺得我走太快？',['我會替你高興','那我就放心往前跑了。跑一段，回頭等你一段。'],['那你等等我','等！我把心得寫成筆記，你照著走，很快就追上。']],
       ['要是能寫信給以後的我，你會寫什麼？',['別把自己累壞','這句很像你。我會好好收著，等她來拆。'],['記得按時吃飯','噗。好，我替她答應你。……她不會忘了吧？']],
@@ -4234,24 +4234,24 @@ const TKL={
       ['救世這件事，你覺得我做得到嗎？說實話。',['你做得到的','嗯！聽你說完，肩膀忽然輕了。我再去練一遍。'],['一個人太難了','所以才有你呀。我算過了，兩個人，剛剛好。']]],
       no:['……（翻著劍譜，嘴角彎彎的）','話都說完啦。讓我攢一點，再跟你說。','……（替你把茶斟滿，笑了笑）','……（在紙上寫了幾個字，迅速蓋住）','安靜一會兒也好。不說話，也不悶。','……（望著窗外的雲，輕輕哼歌）']},
     {q:[['冰山這兩個字，是誰說的？',['是坊市的人','他們沒見過本座替人留茶。……你見過，便夠了。'],['其實是我說的','那道友可知，冰也會化。……只是要坐近些才瞧得見。',1]],
-      ['道友今日，可曾想起本座？……隨口一問。',['想起好幾次','……是嗎。茶涼了，本座去換一盞。不是躲你。',1],['今天忙忘了','無妨。本座也只想了三回。……四回。',2]],
+      ['道友今日，可曾想起本座？……隨口一問。',['想起好幾次','……是嗎。茶涼了，本座去換一盞。不是躲你。',3],['今天忙忘了','無妨。本座也只想了三回。……四回。',2]],
       ['道友不在時，本座把棋下到一半。要接嗎？',['那我執黑子','好。慢慢下。本座不想贏得太快。'],['你又要讓我','讓你一子，換你多坐一刻。本座不虧。']],
       ['方才你袖上有別人的香。去了何處？',['去坊市買香','坊市。……下回想要什麼香，本座替你調。'],['你是在吃醋嗎','本座不食人間酸物。……只是那香，不適合你。',2]],
-      ['方才在髮間別了一朵花。道友怎麼不說話？',['真的很好看','本座問的是花。……你看的，是花嗎？',1],['我看呆了嘛','……莫說這種話。本座的結界都鬆了一寸。',1]],
-      ['道友可知，本座為何讓日頭走慢些？',['為了多修煉','……道友的悟性，有待精進。',2],['想多留我一會','既已看破，何必說破。……今日，再慢一些可好？',1]],
-      ['本座的手，是不是太涼了？',['我幫你暖著','……只准一會兒。……再一會兒。',1],['夏天剛剛好','倒會說話。那到了夏日，不許去別處乘涼。']],
+      ['方才在髮間別了一朵花。道友怎麼不說話？',['真的很好看','本座問的是花。……你看的，是花嗎？',3],['我看呆了嘛','……莫說這種話。本座的結界都鬆了一寸。',3]],
+      ['道友可知，本座為何讓日頭走慢些？',['為了多修煉','……道友的悟性，有待精進。',2],['想多留我一會','既已看破，何必說破。……今日，再慢一些可好？',3]],
+      ['本座的手，是不是太涼了？',['我幫你暖著','……只准一會兒。……再一會兒。',3],['夏天剛剛好','倒會說話。那到了夏日，不許去別處乘涼。']],
       ['別的修士請道友論道，道友去了嗎？',['我沒有去啊','本座也沒有很在意。……這茶是甜的，你多喝些。'],['去了一會兒','一會兒。……他講得好，還是本座講得好？',2]],
       ['道友送過本座許多東西。可知最喜歡哪樣？',['是靈石對吧','俗氣。……是你每回推門，說的那聲「我來了」。',2],['是丹藥對吧','苦的。……但是你遞過來，便不苦了。']],
-      ['本座替你算了一卦。要聽吉的，還是真的？',['想聽吉利的','近日有人念著你。……此卦甚準，不必問是誰。'],['想聽真話','真話也是同一句。只是……本座說不出口。',1]],
-      ['道友喜歡什麼樣的人？本座只是好奇眾生。',['話少心軟的','話少的人很多。……心軟的，本座倒認得一個。',1],['像你這樣的','風大，沒聽清。……勞道友，再說一回。',1]],
-      ['本座若撒一回嬌，道友會不會笑？',['我不會笑的','那……今日別走太早。……好了，說完了。忘了它。',1],['會笑得很開心','罷了。你笑起來，倒值得本座丟這一回臉。']],
-      ['有一句話，本座想了三日，仍未說出口。',['我等你說啊','那便再等等。……能讓你等的話，總是要緊的。'],['現在說說看','本座……今日的雲很好。……明日一定說。',1]],
-      ['道友待旁人，也是這般溫柔嗎？',['只有對你這樣','把話收回去，本座會當真。……不，別收。',1],['好像差不多','差不多。……容本座去降一場雨，冷靜片刻。',2]],
+      ['本座替你算了一卦。要聽吉的，還是真的？',['想聽吉利的','近日有人念著你。……此卦甚準，不必問是誰。'],['想聽真話','真話也是同一句。只是……本座說不出口。',3]],
+      ['道友喜歡什麼樣的人？本座只是好奇眾生。',['話少心軟的','話少的人很多。……心軟的，本座倒認得一個。',3],['像你這樣的','風大，沒聽清。……勞道友，再說一回。',3]],
+      ['本座若撒一回嬌，道友會不會笑？',['我不會笑的','那……今日別走太早。……好了，說完了。忘了它。',3],['會笑得很開心','罷了。你笑起來，倒值得本座丟這一回臉。']],
+      ['有一句話，本座想了三日，仍未說出口。',['我等你說啊','那便再等等。……能讓你等的話，總是要緊的。'],['現在說說看','本座……今日的雲很好。……明日一定說。',3]],
+      ['道友待旁人，也是這般溫柔嗎？',['只有對你這樣','把話收回去，本座會當真。……不，別收。',3],['好像差不多','差不多。……容本座去降一場雨，冷靜片刻。',2]],
       ['本座怕自己的力量嚇著你。……你怕過嗎？',['從來沒怕過','那便好。天地都怕本座，有你一個不怕，就夠了。'],['只怕你太累','……許久沒人這樣答了。今日的茶，本座替你斟。',1]],
-      ['夢裡喚了你一聲，醒來你竟真的在。巧嗎？',['還真是巧啊','巧。……那往後，本座多夢幾回。'],['我聽見才來的','胡說。……胡說得好。',1]],
-      ['長生路遠，道友可想過，要與誰同行？',['想與你同行','……本座可移山海，偏偏接不住你這一句。',1],['我還沒想好','不急。本座別的沒有，唯獨時日很多。']],
+      ['夢裡喚了你一聲，醒來你竟真的在。巧嗎？',['還真是巧啊','巧。……那往後，本座多夢幾回。'],['我聽見才來的','胡說。……胡說得好。',3]],
+      ['長生路遠，道友可想過，要與誰同行？',['想與你同行','……本座可移山海，偏偏接不住你這一句。',3],['我還沒想好','不急。本座別的沒有，唯獨時日很多。']],
       ['若本座不再是天尊，道友還會來嗎？',['當然還會來','多謝。……這句本座收在心裡，不入乾坤袋。'],['那怎麼稱呼你','喚名字便好。……只許你喚。',1]],
-      ['若本座說想你，道友會如何？',['說我也想你','本座只是打個比方。……你這樣答，叫人如何接話。',1],['那我更常來','好，本座記下了。天道作證，不可反悔。']],
+      ['若本座說想你，道友會如何？',['說我也想你','本座只是打個比方。……你這樣答，叫人如何接話。',3],['那我更常來','好，本座記下了。天道作證，不可反悔。']],
       ['若有來世，道友還願遇見本座嗎？',['當然願意啊','那本座留個記號。……就留在你心上，可好？',1],['先過好這一世','也對。來世太遠，本座只想留住今日這盞茶。']]],
       no:['……（垂眸飲茶，耳尖微紅）','……（欲言又止，替你添了茶）','容本座靜一靜。……不是趕你。','……（指尖在案上寫了個字，又抹去）','無話。……有你在，無話也好。','……（看你一眼，日頭又慢了些）']}],
   xm:[{q:[['糖葫蘆到底什麼味？老子就隨便問問。',['酸酸甜甜的','又酸又甜？毛病真多。……下次帶兩串，一串驗毒。'],['你一定會喜歡','少替老子做主！……一串幾文錢？',2]],
@@ -4344,7 +4344,7 @@ function hrAsk(){const L=tkL(),T=S.tk,d=Date.now()-(T.t||0);if(d<0||d>=TK_CD)T.n
 function hrAns(i){const T=S.tk,k=tkK(),o=tkL().q[hr.q][i+1];T[k]=[].concat(T[k]||[],hr.q);T.n=(T.n||0)+1;T.t=Date.now();hr.m='talk';hrSay(o[1],o[2]||0);}
 // 點立繪：眼睛以上是摸頭，眼睛到脖子是戳臉，其他地方都算拉袖子；座標換回 864×1152 原圖，位置照 TZL
 function hrPoke(e){if(hr.rb)return;const r=$('hrt').getBoundingClientRect(),z=Math.min(r.width/880,r.height/1180),[cx,ny,,,,ey]=TZL[heroImg()],x=Math.abs((e.clientX-r.left-r.width/2)/z+432-cx),y=(e.clientY-r.top-r.height/2)/z+576;
-  if(x<300){const k=x<150&&y<ny?y<ey?0:1:2,b=hrBad();hrSay(b||hrPick(hrL().tap[k]),b&&!k?2:k);}}
+  if(x<300){const k=x<150&&y<ny?y<ey?0:1:2,b=hrBad();hrSay(b||hrPick(hrL().tap[k]),b&&!k?2:k||HERO()==='xm'?k:3);}}
 function hrDraw(){const put=(id,h)=>{if(hr.h[id]!==h){hr.h[id]=h;setH($(id),h);}},now=new Date(),p2=n=>String(n).padStart(2,'0'),EN_=LANG==='en',s=Math.floor((Date.now()-hr.t0)/1000),g=hr.t,m=hr.m;
   if(!tz||tz.hero!==heroImg()||tz.box&&tz.on&&tz.box.parentNode!==$('hrt'))tzMount();
   put('hrh','<div class="hrc"><small>'+now.toLocaleDateString(EN_?'en-US':'zh-TW',{month:EN_?'short':'long',day:'numeric',weekday:'short'})+'</small><b class="num">'+p2(now.getHours())+':'+p2(now.getMinutes())+(EN_?'':'<small>'+shichen(now)+'</small>')+'</b></div>'

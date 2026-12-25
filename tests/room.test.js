@@ -40,7 +40,7 @@ const sim=(o,t)=>{for(let i=0;i<t*30;i++)d.tzSim(o,1/30);return o.s;},mk=soft=>(
 // 0.08.18 表情留到整句說完：hold 秒內不變回平常臉
 {const o=mk(1);o.nx=0;o.hold=6;assert(sim(o,5).mood>.9,'還在說');assert(sim(o,2.5).mood<.1,'說完收起');}
 // 0.08.17 閉眼圖是平常臉的眉眼：驚訝、不悅時不眨眼，微笑照眨
-for(const [f,on] of [[0,1],[1,0],[2,0]]){const o=mk(1);o.nx=f;sim(o,1);o.bl=o.T;const l=sim(o,.1).lid;assert(on?l>.6:l<.05,'眨眼 '+f+' '+l);}
+for(const [f,on] of [[0,1],[1,0],[2,0],[3,0]]){const o=mk(1);o.nx=f;sim(o,1);o.bl=o.T;const l=sim(o,.1).lid;assert(on?l>.6:l<.05,'眨眼 '+f+' '+l);}
 {const a=mk(true),b=mk(false);sim(a,1);sim(b,1);assert(a.T>.9&&a.face===2&&a.s.mood>.9&&a.s.lift<.01&&a.s.wind<.01,'只換表情');assert(b.s.mood>.9&&b.s.lift>20&&b.s.wind>.5,'起風');sim(a,4);assert(a.s.mood<.05);}
 // 時鐘那一圈：在靜室時把帳接進來，離開太久也不另外跳閉關歸來
 assert(/const H=hr&&hr\.t;/.test(js)&&js.includes('T=H||newT()')&&js.includes('if(!H)awayDone(')&&js.includes('else{T=H;advance(dt);T=null;}'));
@@ -64,7 +64,7 @@ S.hero='xm';d.hrOpen();assert(d.HRL.xm[1].hi.includes(say())&&els.hr.innerHTML.i
 {const TK=d.TKL,q=()=>TK[S.hero][S.look].q,opts=()=>[...body().matchAll(/data-a="hrAns" data-i="(\d)">([^<]+)</g)].map(m=>m[2]);const keep=()=>{const {tk,log,t,...o}=S;return JSON.stringify(o);};
  assert.deepStrictEqual(['tz','xm'].map(h=>TK[h].map(x=>x.q.length)),[[12,12,20],[12,12,20]],'題庫');
  const all=['tz','xm'].flatMap(h=>TK[h]),tx=x=>[...x.q.flatMap(t=>[t[0],...t.slice(1).flatMap(o=>o.slice(0,2))]),...x.no];
- for(const x of all){assert.strictEqual(x.no.length,6);for(const t of x.q){assert(t.length>=3&&t.length<=4,t[0]);for(const o of t.slice(1))assert(o[0].length>=4&&[undefined,0,1,2].includes(o[2]),o[0]);}for(const l of tx(x))assert(d.TKE[l]&&!/[一-鿿]/.test(d.TKE[l]),l+' → '+d.TKE[l]);}
+ for(const x of all){assert.strictEqual(x.no.length,6);for(const t of x.q){assert(t.length>=3&&t.length<=4,t[0]);for(const o of t.slice(1))assert(o[0].length>=4&&[undefined,0,1,2,...(d.TKL.tz.includes(x)?[3]:[])].includes(o[2]),o[0]);}for(const l of tx(x))assert(d.TKE[l]&&!/[一-鿿]/.test(d.TKE[l]),l+' → '+d.TKE[l]);}
  for(const h of ['tz','xm'])for(const i of [0,1])for(const l of tx(TK[h][i]))assert(!/吃醋|想你|想起你|心動|喜歡你|心上|臉頰|暖手|撒嬌|好看|同行/.test(l),'幼年、少年不寫曖昧：'+l);
  for(const h of ['tz','xm'])for(const l of [0,1,2]){Object.assign(S,{hero:h,realm:8,look:l,lk:2,tk:{}});S.hp=d.maxHp();d.hrOpen();const Q=q(),seen=[],b=keep();
   for(let i=0;i<Q.length;i++){now+=i%5?1000:d.TK_CD;go({a:'hrChat',i:'ask'});const k=Q.findIndex(t=>t[0]===say());assert(k>=0&&d.hr.m==='ask','問一題');assert(!seen.includes(k),'一輪內不重複');assert(k<=i+3,'由淺到深 '+[i,k]);assert.deepStrictEqual(opts(),Q[k].slice(1).map(o=>o[0]));

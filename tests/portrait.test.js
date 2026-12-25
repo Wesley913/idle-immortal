@@ -20,4 +20,6 @@ for(const f of ['tz-child','tz-teen','tz-adult','tz-looks','tz-child-eyes','tz-t
 // 表情：每個有登記的角色都有圖檔，貼的位置在立繪範圍內
 assert(Object.keys(d.TZF).length===6);for(const k in d.TZF){const [x,y,w,h]=d.TZF[k];assert(fs.existsSync(require('path').join(__dirname,'..','img',k+'-face.webp'))&&x>=0&&y>=0&&x+w<=864&&y+h<=1152,'face '+k);}
 assert(!/(^|})\.tz[ {]/m.test(fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8')),'.tz 樣式只能給 #tz 裡面，不然會套到 .looks.tz');
+// 表情圖格數：天尊四格（多害羞）、玄命三格；讀 webp 檔頭的寬
+{const w=k=>{const b=fs.readFileSync(require('path').join(__dirname,'..','img',k+'-face.webp'));assert.strictEqual(b.toString('latin1',12,16),'VP8X');return b.readUIntLE(24,3)+1;};for(const k in d.TZF)assert.strictEqual(w(k),d.TZF[k][2]*(k[0]==='t'?4:3),'face cells '+k);}
 console.log('portrait ok');
