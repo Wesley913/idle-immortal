@@ -79,4 +79,11 @@ const old=n=>{const st={},{d}=load(st);d.S.nick='墨塵';d.S.ttl=1;d.S.t=Date.no
   g.d.resetToGate(!keep);if(reload)g=load(st);g.d.S.hero=hero;const t=start(g);assert(g.d.RBL[hero][n].includes(t),[hero,r,keep,reload,t].join());assert.strictEqual(g.d.S.realm,0);
   assert(new RegExp(hero==='xm'?'快按上面的 ✕':'先按上面的 ✕').test(g.els.hrb.innerHTML),'提醒關掉才開始');g.d.hrClose(1);assert(!g.d.hr);g.d.hrOpen();assert(!/上面的 ✕/.test(g.els.hrb.innerHTML),'之後自己進來就沒有');g.d.hrClose(1);const g2=load(st);g2.go({a:'gEnter'});assert(!g2.d.hr,'只在那一刻說一次');}
  const {d}=load({}),all=[...d.RBL.tz,...d.RBL.xm].flat();assert.strictEqual(all.length,24);assert.strictEqual(new Set(all).size,24);for(const x of all)assert(!/[一-鿿]/.test(d.trEN(x)),x);}
+// 帶來的神通是關著的：重來後「修行」、選單和靜室的神通入口亮紅點，從哪裡點開都會熄；重來前停在神通頁也一樣；沒帶神通不亮（0.08.00）
+for(const [so,g,how] of [[['tl'],'修煉','hr'],[['tl'],'神通','page'],[[],'修煉','']]){const st={ii_tour:'all'},{d,els,go}=load(st),K='meditate.神通',nav=()=>els.tabs.innerHTML.split('</button>')[0].includes('ndot');go({a:'gEnter'});
+ d.S.so=so.slice();d.S.so0=so.slice();d.S.xp.meditate=1e6;if(so.length){go({tab:'meditate'});go({a:'sub',sk:'meditate',g});}go({tab:'set'});go({a:'rstKeepOk'});go({a:'rbGo'});for(const x of [{a:'gStep',v:'name'},{a:'gSkip'},{a:'gEnter'}])go(x);
+ assert(d.hr);d.render();assert.strictEqual(!!(d.S.ng||{})[K],!!so.length,'亮紅點');assert.strictEqual(/data-i="sh"[^]*?ndot/.test(els.hrsl.innerHTML),!!so.length,'靜室');
+ if(how==='hr'){go({a:'hrTab',i:'sh'});assert(!d.S.ng[K]&&!/ndot/.test(els.hrsl.innerHTML),'靜室點開就熄');d.hrClose(1);d.render();assert(!nav());continue;}
+ d.hrClose(1);d.render();assert.strictEqual(nav(),!!so.length,'修行');assert(/data-g="修煉"/.test(els.panel.innerHTML),'落在修煉');
+ if(how==='page'){go({a:'mnPg'});d.render();assert(!d.S.ng[K]&&!nav(),'點開神通頁就熄');}}
 console.log('gate ok');
