@@ -8,7 +8,7 @@ const mk=new Function('vNow','setTimeout','Image','navigator','HERO','VERSION','
 const im={},d=mk(()=>now,(f,ms)=>tm.push([now+ms,f]),Image,navigator,()=>'tz','9',im);
 const to=t=>{now=t;tm.filter(x=>x[0]<=now).forEach(x=>{tm.splice(tm.indexOf(x),1);x[1]();});},ok=i=>{i.naturalWidth=9;i.onload();};
 const one=d.rmImg('zone3');assert.strictEqual(one.src,'img/zone3.webp');to(2000);d.rmImg('zone3');assert.strictEqual(d.netTip(),'');
-to(3000);assert.strictEqual(d.rmImg('zone3'),one);assert.strictEqual(d.netTip(),'圖片載入中…');
+to(3000);assert.strictEqual(d.rmImg('zone3'),one);assert.strictEqual(d.netTip(),'［跨界通訊丟失，正在重新連線...］');
 to(8000);const two=d.rmImg('zone3');assert(two!==one&&two.src==='img/zone3.webp?r=1');assert.strictEqual(d.netTip(),'連線不穩，圖片重試中…');
 ok(one);assert.strictEqual(d.rmImg('zone3'),one,'the first request may still win');assert.strictEqual(d.netTip(),'');
 ok(two);two.onerror();to(60000);assert.strictEqual(d.rmImg('zone3'),one,'a late duplicate changes nothing');
