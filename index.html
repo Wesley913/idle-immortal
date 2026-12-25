@@ -181,7 +181,7 @@ html:has(.mks [data-sk=market]) #toasts{right:max(26px,calc(50% - 214px));bottom
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}@keyframes tout{to{opacity:0;transform:translateY(-4px)}}
 .hit{display:inline-block;margin-left:6px;font-weight:600;color:var(--ink2);animation:hitup .7s ease-out forwards}.hit.crit{color:var(--warn);font-size:1.25em;font-weight:800}
 .hit.h4{font-size:1.1em}.hit.h6{font-size:1.2em;font-weight:700}.hit.h8{font-size:1.32em;font-weight:800;letter-spacing:.02em}.hit.crit.h4{font-size:1.35em}.hit.crit.h6{font-size:1.45em}.hit.crit.h8{font-size:1.6em}
-.bkup .gain{color:var(--ink2);font-weight:600}
+.bkup .gain{color:var(--ink2);font-weight:600}.cuw [data-cu]{color:var(--act)}.cuw .gain{visibility:hidden}
 .qfx{position:fixed;z-index:40;pointer-events:none;font-size:12.5px;font-weight:600;line-height:1;color:#a6f7c3;white-space:nowrap;font-variant-numeric:tabular-nums;animation:qfx 1s ease-out forwards}
 @keyframes qfx{0%{opacity:0;transform:translateY(2px)}15%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
 .qfx.still{animation:none!important;transform:translateY(-10px)}
@@ -544,8 +544,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.93';
+const VERSION='0.07.94';
 const PATCH_NOTES=[
+  ['0.07.94','2026-12-25',['突破成功的數字改成一格一格跳，一行一行來，定住時才亮出漲了幾倍','突破成功的那一刻，動作視窗會震一下']],
   ['0.07.93','2026-12-25',['山水主題的底色換成淡淡的宣紙紋','山水主題的朱砂紅只留給印章和「可以突破」的牌子，一個畫面一處；其他警示、紅點、數量牌改成赭色，血條照舊']],
   ['0.07.92','2026-12-25',['坊市掌櫃的話改短，固定一行，不再把下面的東西往下推','坊市頁的提示改到上方場景裡，不再蓋住買賣按鈕']],
   ['0.07.91','2026-12-25',['歷練的小怪、首領和血煞首領統一畫風：顏色降一階、偏暖，外圍加上墨色描邊，跟場景更搭']],
@@ -1516,17 +1517,18 @@ function breakthrough(){
   else{S.hp=Math.max(1,Math.floor(maxHp()*0.3));L('突破失敗，靈氣潰散，身受重傷','bad');drainAll();bk.res='roll';}
   bk.after=snap();
 }
-// 突破成功: each new number counts up from the old one (the markup already holds the final text)
-function cuRoll(){const els=[...document.querySelectorAll('#modal [data-cu]')],t0=performance.now(),D=1100;
-  const tick=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);for(const el of els){const [a,c]=el.dataset.cu.split(',').map(Number);el.textContent=fmt(a+(c-a)*e);}if(p<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);}
+// 突破成功：新數字一格一格跳（跟「+數字」同樣 70ms 一下，不平滑往上數）。先停一下看清舊值，再一行一行來；定住那一下倍率才出現、整行抖一下
+function cuRoll(){[...document.querySelectorAll('#modal [data-cu]')].forEach((el,i)=>{const [a,c]=el.dataset.cu.split(',').map(Number),li=el.closest('li'),K=7;li.classList.add('cuw');el.textContent=fmt(a);
+  for(let k=1;k<=K;k++)setTimeout(()=>{el.textContent=fmt(Math.round(a+(c-a)*k/K));if(k===K){li.classList.remove('cuw');li.classList.add('shk');}},450+i*700+k*70);});}
 // replay: one strike every 600 ms, then the result; gray theme / reduced motion / tests jump to the end
 const bkStage=on=>{const a=$('app');if(a&&a.classList)a.classList.toggle('trib',on);};
 // 底部那條（平常是目前行動）演出中改寫演到哪裡
 const bkCap=(t,w,p)=>{bkTx=[t,w,p];renderRun();};
 // 動作視窗跟著演（0.07.72）：血條、靈氣只走到這一雷；靈氣擋不住的那一雷，畫面晃一晃
-function tbHud(b,k){const s=k?b.strikes[k-1]:b.before,h=$('enh'),q=$('qi'),w=$('qib'),p=$('photo');bkQ=s.qi;renderLoc();
+const tbShake=()=>{const p=$('photo');if(p&&p.animate)p.animate([0,-4,4,-3,2,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:300});};
+function tbHud(b,k){const s=k?b.strikes[k-1]:b.before,h=$('enh'),q=$('qi'),w=$('qib');bkQ=s.qi;renderLoc();
   if(h)h.style.width=Math.max(0,Math.min(100,s.hp/b.before.mh*100))+'%';if(q)q.innerHTML=wHtml('qi');if(w)w.style.width=Math.min(100,s.qi/b.before.qm*100)+'%';
-  if(k&&!s.sh&&p&&p.animate)p.animate([0,-4,4,-3,2,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:300});}
+  if(k&&!s.sh)tbShake();}
 // 突破提示框按下：確認框列成功率、天劫預估與消耗，取消或突破
 function brkAsk(){tbReady();const EN=LANG==='en',ch=Math.max(0,breakChance()),t=S.realm>=1?tribPreview():null;
   const li=[[EN?'Success':'成功率',ch+'%'+(pillOn()?(EN?' (pill +20%)':'（含'+ITEMS[bpItem(S.realm)].n+' +20%）'):'')]];
@@ -1541,7 +1543,7 @@ function showBreak(){
   // what this strike took, shown under the counter
   const hitLine=k=>{const p=k>1?b.strikes[k-2]:B,c=b.strikes[k-1];return '生命 −'+fmt(p.hp-c.hp)+(c.sh?'，靈氣 −'+fmt(p.qi-c.qi):'，靈氣耗盡');};
   const row=(k,v)=>'<li>'+k+'　<b class="num">'+v+'</b></li>';
-  // old → new (×gain); data-cu lets cuRoll() count the new number up from the old one
+  // old → new (×gain); data-cu lets cuRoll() step the new number up from the old one
   const grow=(a,c)=>fmt(a)+' → <span data-cu="'+Math.floor(a)+','+Math.floor(c)+'">'+fmt(c)+'</span>'+(a>0&&c>a?' <small class="gain">×'+fmt1(c/a)+'</small>':'');
   const title=b.res==='ok'?'突破成功！踏入'+REALMS[A.realm]:b.res==='trib'?'天劫未過，不支倒地':'突破失敗';
   const sheet=()=>{const m=$('modal');if(m.classList)m.classList.toggle('low',true);
@@ -1554,7 +1556,7 @@ function showBreak(){
   // 略過：直接從結局演起，結果馬上跳出來
   showBreak.end=()=>{clearTimeout(bkTimer);if(bkPlaying){TB.t0=performance.now()-tbTE(b)*1000;reveal();}sheet();};
   if(still){reveal();sheet();return;}
-  const over=()=>{reveal();bkTimer=setTimeout(sheet,2200);};
+  const over=()=>{reveal();if(b.res==='ok')tbShake();bkTimer=setTimeout(sheet,2200);};
   const frame=k=>{tbHud(b,k);bkCap(k?LANG==='en'?'Bolt '+k+' / '+n:'第 '+k+' / '+n+' 道天雷':'天劫降臨',k?hitLine(k):'天雷將至⋯⋯',k/n*100);
     if(k<b.strikes.length)bkTimer=setTimeout(()=>frame(k+1),k?1300:1200);else bkTimer=setTimeout(over,1400);};
   // hold page redraws until the result shows, so the header does not give the outcome away

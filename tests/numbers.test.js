@@ -28,4 +28,10 @@ assert(d.hitSz(9999)===''&&d.hitSz(1e4)===' h4'&&d.hitSz(2e6)===' h6'&&d.hitSz(3
 {const store2={ii_lang:'en'};global.localStorage={getItem:k=>store2[k]??null,setItem(k,v){store2[k]=v}};global.Element=undefined;
  const w={__TEST:1,addEventListener(){}};global.window=w;eval(js);const f=w.__dbg.fmt;
  assert(f(12345)==='12.3K'&&f(1.3e9)==='1.3B'&&f(1.66e15)==='1.66Qa','en units '+[f(12345),f(1.3e9),f(1.66e15)]);}
+// 0.07.94 突破成功的數字一格一格跳：只停在固定幾格、一路往上、最後是真值；一行接一行，定住時倍率才亮
+{const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').match(/function cuRoll\(\)[\s\S]*?\n(?=\/\/)/)[0],Q=[],ord=[],mk=cu=>{const c=new Set();const li={classList:{add:k=>c.add(k),remove:k=>c.delete(k)},c};return {dataset:{cu},closest:()=>li,li,seen:[],set textContent(v){this.seen.push(v);ord.push(cu);}};};
+ const E=[mk('100,800'),mk('5,12')];new Function('document','fmt','setTimeout',src+'cuRoll();')({querySelectorAll:()=>E},x=>x,(f,ms)=>Q.push([ms,f]));
+ assert(E.every(e=>e.li.c.has('cuw')),'倍率先藏著');Q.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
+ assert.deepStrictEqual(E[0].seen,[100,200,300,400,500,600,700,800]);assert.deepStrictEqual(E[1].seen,[5,6,7,8,9,10,11,12]);assert(E.every(e=>!e.li.c.has('cuw')&&e.li.c.has('shk')),'定住');
+ assert(ord.slice(2).every((c,i)=>c===(i<7?'100,800':'5,12')),'一行一行來 '+ord);}
 console.log('numbers ok');
