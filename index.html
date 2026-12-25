@@ -409,7 +409,7 @@ html[data-theme=gray] :is(.hrbg,#hrt){filter:grayscale(1) contrast(1.1)}
 .mkn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}button.mkn{cursor:pointer}.mkn>.cx{flex:none;zoom:.75;margin:0}.mkn>svg{flex:none;width:48px;height:48px;padding:6px;fill:var(--accent)}.mkn>span{flex:1;min-width:0}.mkn b{display:block;font-size:14px;font-weight:600}.mkn small{display:block;font-size:12.5px;line-height:1.45;color:var(--ink2)}
 @media(max-width:360px){.mkn>.cx{zoom:.5625}.mkn>svg{width:36px;height:36px;padding:4px}}
 .mkr{display:flex;gap:8px;width:100%;margin-top:auto}.mkr.c{flex-direction:column}.mkr .btn{flex:1;min-width:0;min-height:44px;padding:3px 7px;line-height:1.25}.mkr small{display:block;font-size:12.5px;color:inherit;opacity:.85}
-.hrk{display:flex;flex-wrap:wrap;gap:8px}.hrk .btn{flex:0 1 auto;min-width:54px;min-height:44px;padding:4px clamp(10px,4vw,16px);font-size:14px}.hrk.c{gap:5px}.hrk.c .btn{flex:1 1 42px;min-width:auto;max-width:84px;padding:4px 4px;white-space:nowrap}@media(max-width:379px){.hrk.c:has(:nth-child(7)) .btn{flex-basis:22%}}.hra{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}.hra .btn{min-height:44px;padding:4px 8px;font-size:14px;line-height:1.35;white-space:normal}
+.hrk{display:flex;flex-wrap:wrap;gap:8px}.hrk .btn{flex:0 1 auto;min-width:54px;min-height:44px;padding:4px clamp(10px,4vw,16px);font-size:14px}.hrk.c .btn{flex:1 1 0}.hra{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}.hra .btn{min-height:44px;padding:4px 8px;font-size:14px;line-height:1.35;white-space:normal}
 #hrb>:is(ul,p:not([class])){margin:0;font-size:12.5px;line-height:1.5}#hrb>ul{padding-left:18px}.hrf{position:sticky;bottom:0;align-items:center;padding-top:8px;background:var(--surface)}.hrf>span{flex:none}
 .hri{display:flex;align-items:center;gap:10px;padding:7px 9px;border:1px solid var(--edge);border-radius:2px;background:var(--card)}.hri+.hri{margin-top:8px}.hri>div{flex:1;min-width:0}.hri b{font-size:14px;font-weight:600}.hri small{display:block;font-size:12.5px;line-height:1.45;color:var(--ink2)}.hri>svg{flex:none;width:36px;height:36px}.hri>.cx{flex:none;zoom:.5625;margin:0}.hri .btn{flex:none;min-height:44px;padding:3px 13px}.hri [data-a=md]{cursor:pointer}.hri .nm{all:unset;cursor:pointer;font-size:14px;font-weight:600}.hri .nm:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.hri .tag{margin:0 2px 0 6px;padding:0 5px;font-size:11px}.shh{margin:14px 2px 8px;font-size:12.5px;line-height:1.45;color:var(--ink2)}.shh:first-child{margin-top:0}.shh b{margin-right:6px;font-size:14px;color:var(--ink)}
 #hr:not([hidden])~#toasts{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
@@ -527,8 +527,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.14';
+const VERSION='0.08.15';
 const PATCH_NOTES=[
+  ['0.08.15','2026-12-26',['靜室下面的聊天按鈕從六顆併成「聊聊」和「近況」兩顆，內容都還在：聊聊會輪流提問、閒聊、說往事、談靈寵；近況輪流說手上的事和升層還缺什麼']],
   ['0.08.14','2026-12-25',['丹藥的 Tier 不再重複：還靈丹改為 Tier 3，後面依序順延，最高是混沌丹 Tier 12。只改編號，煉製等級、材料、靈氣消耗和藥效都不變','丹藥統一照 Tier 由低到高排：乾坤袋的「種類」排序、圖鑑、右上角的藥效標籤，都和煉製頁同一個順序；同一種丹依普通、上品、極品排，破境丹、渡厄丹也排回自己的 Tier']],
   ['0.08.13','2026-12-25',['煉丹動作重做：不再拿勺子對著水盆攪。煉氣、築基的丹用藥壺煎藥，金丹到化神用丹爐、掌心送真火，煉虛以上用寶壺、以法火煉化；飛進去的藥材和煉出來的丹就是這張丹方的圖','釣魚的水面調低，船和人物跟著往下，頭頂不再貼到畫框']],
   ['0.08.12','2026-12-25',['圖片載入太久時的提示改成「［跨界通訊丟失，正在重新連線...］」，窄手機放不下會折成兩行']],
@@ -557,8 +558,7 @@ const PATCH_NOTES=[
   ['0.07.89','2026-12-25',['天尊與玄命在幼年、少年、成年各有自己的個性與口吻：靜室裡的早晚招呼、近況、往事、閒聊和各種反應全部重寫，跟著目前的樣貌換']],
   ['0.07.88','2026-12-25',['Android 的返回手勢不再直接離開遊戲：先關掉開著的視窗、選單、靜室或道具小卡；沒有東西可關時會提示，再按一次才離開。電腦按 Esc 也能關視窗了']],
   ['0.07.87','2026-12-25',['靈田相同的田併成一行：同一種靈草、同時種下的寫成「×幾」，空地也併在一起，洞府頁更短']],
-  ['0.07.86','2026-12-25',['洞府把用不到的按鈕收起來：靈田種滿時不再顯示「全部種下」，開墾到六塊、設施升到頂後也不再留著灰色按鈕']],
-  ['0.07.85','2026-12-25',['修好十層後的突破卡：天劫風險、資源不足和「壓境」按鈕跑到畫面右上角外面，現在回到卡片裡；手機上底部導引列也因此跑位、會跟著滑動，一起修好了','修行頁上方「每小時」那兩行拿掉，底部讀條已經寫了每次多少、多久後滿']]];
+  ['0.07.86','2026-12-25',['洞府把用不到的按鈕收起來：靈田種滿時不再顯示「全部種下」，開墾到六塊、設施升到頂後也不再留著灰色按鈕']]];
 const XP_SCALE=3, MAX_OFFLINE=12*3600e3, KEY='wendao_dongfu_v1';
 
 /* ---------- level table (Melvor-style curve) ---------- */
@@ -4307,7 +4307,7 @@ function hrSay(t,f,big){hr.raw=t;hr.tx=LANG==='en'?TKE[t]||trEN(t).trim():t;hr.t
 function hrType(){const n=hr.tx.length,k=window.__TEST||tzStill()?n:Math.min(n,Math.floor((vNow()-hr.ts)/(LANG==='en'?22:55)));if(k===hr.k)return;hr.k=k;$('hrq1').textContent=hr.tx.slice(0,k);$('hrq2').textContent=hr.tx.slice(k);}
 // t：指定開口說的話（新的一世、重新開始前）；rb：重新開始前的確認 {drop,gm}，開場頁上也能開；hr.nw：新的一世剛進來，下面多一行小字提醒關掉才開始
 function hrOpen(t,rb){if(hr||bkHold||gate&&!rb||trN>=0)return;mnOpen='';$('modal').innerHTML='';infoId=null;if(!t)S.mail.hr=0;// 自己找到了，那封介紹信就算讀過
-  hr={t:newT(),t0:Date.now(),m:'talk',h:{},rb,nw:t&&!rb};const e=$('hr'),L=hrL(),B=rmBase().n,h=new Date().getHours();
+  hr={t:newT(),t0:Date.now(),m:'talk',h:{},c:{},rb,nw:t&&!rb};const e=$('hr'),L=hrL(),B=rmBase().n,h=new Date().getHours();
   e.innerHTML='<div class="hrbg" style="background-image:url(img/'+B+(isNight()&&NIGHT_BG.includes(B)?'-n':'')+'.webp)"></div><div class="hrw"><div id="hrt" data-a="hrPoke"><img src="img/'+heroImg()+'.webp" alt="'+heroName()+'立繪"></div><div id="hrh"></div><div class="hrs l" id="hrsl"></div><div class="hrs r" id="hrsr"></div>'
     +'<div id="hrp"><span class="hrn">'+heroName()+'</span><p id="hrq" data-a="hrFast" aria-hidden="true"><span id="hrq1"></span><span id="hrq2"></span></p><span id="hrl" role="status"></span><div id="hrb"></div></div></div>';
   e.hidden=false;e.ariaLabel=LANG==='en'?'Quiet Room':'靜室';$('app').inert=true;
@@ -4318,7 +4318,11 @@ function rbTalk(drop,gm){confirmReset=false;hrOpen(hrPick(RCL[HERO()][lkNow()][!
 function hrClose(q){if(!hr)return;const {t,t0,rb}=hr,ms=Date.now()-t0;hr=null;$('hr').hidden=true;$('hr').innerHTML='';$('app').inert=false;forceP=true;render();if(!q&&!rb&&ms>=60000)showOffline(t,ms,1);}
 const hrUsed=id=>{if(!hr)return;const k=ITEMS[id].k;hrSay(hrL().use[k==='drink'?1:k==='fm'?2:0],k==='pill'?2:0);};
 function hrTab(m){const L=hrL();hr.m=m;if(m!=='talk')hrSay(m==='mail'?L.mail[mlKeys().length?0:1]:L.open[m],0);$('hrb').scrollTop=0;render();}
-function hrChat(k){const L=hrL(),a=S.act,x=(k==='now'||k==='say')&&hrBad();
+// 下面只放兩顆（Wesley，0.08.15）：聊聊輪流提問、閒聊、往事、靈寵；近況輪流說手上的事和升層還缺什麼。hr.c：這次進來各按了幾下
+const HR_C={talk:['ask','say','old','pet'],st:['now','aim']};
+function hrChat(k){if(HR_C[k]){const l=HR_C[k].filter(x=>x!=='pet'||S.pet.cur!=null),n=hr.c[k]||0;hr.c[k]=n+1;k=l[n%l.length];}
+  if(k==='ask'){hrAsk();return;}
+  const L=hrL(),a=S.act,x=(k==='now'||k==='say')&&hrBad();
   if(x)hrSay(x,2);
   else if(k==='now')hrSay(L.do[!a?'idle':a.sk||a.t]||L.do.idle,0);
   else if(k==='old')hrSay(L.old[Math.max(0,Math.min(L.old.length-1,S.realm-LOOKS[lkNow()][2]))]);// 樣貌和境界可以不同，取那個階段最接近的一句
@@ -4344,7 +4348,7 @@ function hrDraw(){const put=(id,h)=>{if(hr.h[id]!==h){hr.h[id]=h;setH($(id),h);}
   const c=(k,n)=>'<button class="btn" data-a="hrChat" data-i="'+k+'">'+n+'</button>',I=m==='bag'?bagIds('all').filter(useBtn):[];
   put('hrb',m==='mail'?mailPanel():m==='look'?lookRow():m==='sh'?shCards():m==='fate'?hrFate():m==='ask'?'<div class="hra">'+tkL().q[hr.q].slice(1).map((o,i)=>'<button class="btn" data-a="hrAns" data-i="'+i+'">'+(LANG==='en'?TKE[o[0]]:o[0])+'</button>').join('')+'</div>'
     :m==='bag'?I.map(id=>'<div class="hri">'+itPic(id)+'<div><b>'+iname(id)+' <span class="num">×'+fmt(S.inv[id])+'</span></b><small>'+itStat(id)+'</small></div>'+useBtn(id)+'</div>').join('')||'<p class="pt-hint">乾坤袋裡沒有能直接用的東西。丹藥、料理、咖啡、陣圖都可以在這裡用。</p>'
-    :'<div class="hrk c"><button class="btn" data-a="hrAsk">聊聊</button>'+c('now','近況')+c('aim','修行')+c('old','往事')+c('say','閒聊')+(S.pet.cur!=null?c('pet','靈寵'):'')+(isOpen('fate')?'<button class="btn" data-a="hrTab" data-i="fate">仙緣</button>':'')+'</div>'+(hr.nw?'<p class="pt-hint" style="margin:10px 2px 0">'+(HERO()==='xm'?'快按上面的 ✕，打坐練氣去！別磨蹭。':'該打坐練氣了。先按上面的 ✕，我陪你。')+'</p>':''));}
+    :'<div class="hrk c">'+c('talk','聊聊')+c('st','近況')+(isOpen('fate')?'<button class="btn" data-a="hrTab" data-i="fate">仙緣</button>':'')+'</div>'+(hr.nw?'<p class="pt-hint" style="margin:10px 2px 0">'+(HERO()==='xm'?'快按上面的 ✕，打坐練氣去！別磨蹭。':'該打坐練氣了。先按上面的 ✕，我陪你。')+'</p>':''));}
 // tabs that never change the running action sit as icon buttons under the sprite instead of in the tab row
 const INFO_TABS=['char','codex','bag','home','pet','market','mail','set'];
 let mainTab='meditate';// 最近一次停留的主分頁，快捷鈕再按一次時回到這裡
@@ -4921,8 +4925,7 @@ document.addEventListener('click',function(e){
     case 'hrPoke':hrPoke(e);return;
     case 'hrFast':if(hr)hr.ts=-1e9;return;
     case 'hrTab':if(hr)hrTab(hr.m===d.i?'talk':d.i);return;
-    case 'hrChat':if(hr)hrChat(d.i);return;
-    case 'hrAsk':if(hr)hrAsk();break;
+    case 'hrChat':if(!hr)return;hrChat(d.i);if(hr.m==='ask')break;return;
     case 'hrAns':if(hr&&hr.m==='ask')hrAns(+d.i);break;
     case 'hrX':hrClose();return;
     case 'trNext':tourGo(trN+1);break;
