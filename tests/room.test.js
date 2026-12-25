@@ -52,4 +52,11 @@ assert.strictEqual(new Set(fl(all)).size,fl(all).length,'沒有重複');
 for(const h of ['tz','xm'])for(const [r,l,st,o] of [[0,null,0,0],[3,null,0,3],[4,null,1,0],[6,null,1,2],[7,null,2,0],[8,null,2,1],[8,0,0,3],[0,2,2,0],[8,1,1,2]]){const [a,b]=at(h,r,l);assert(d.HRL[h][st].hi.includes(a),h+r+l+a);assert.strictEqual(b,d.HRL[h][st].old[o]);}
 S.look=null;S.realm=4;}
 S.hero='xm';d.hrOpen();assert(d.HRL.xm[1].hi.includes(say())&&els.hr.innerHTML.includes('玄命'));d.hrClose(1);
+// 0.08.04 靜室裡直接求仙緣：開放後閒聊那排多一顆；花的因果、結果都和坊市同一套，求完換她說一句；因果不夠不扣
+{Object.assign(S,{hero:'tz',look:0,realm:4,yg:0});delete S.ul.fate;d.hrOpen();assert(!body().includes('data-i="fate"'),'還沒開放');S.ul.fate=true;d.render();assert(body().includes('data-a="hrTab" data-i="fate"'));
+ const F=d.HRL.tz[0];go({a:'hrTab',i:'fate'});assert(d.hr.m==='fate'&&say()===F.open.fate&&/消耗因果/.test(body())&&body().includes('因果 0')&&(body().match(/aria-disabled/g)||[]).length===2);
+ go({a:'draw',n:'1'});assert(S.yg===0&&!body().includes('<li>'),'不夠不扣');S.yg=520;d.render();const n=S.log.length;
+ go({a:'draw',n:'1'});assert(S.yg===470&&F.fate.includes(say())&&(body().match(/<li>/g)||[]).length===1);const l=say();go({a:'draw',n:'10'});assert(S.yg===20&&F.fate.includes(say())&&say()!==l&&(body().match(/<li>/g)||[]).length===10,'十連');
+ const got=body().match(/<ul>.*<\/ul>/)[0].replace(/<\/?ul>/g,'');clk({target:{closest:q=>/#hrp/.test(q)?null:{dataset:{a:'hrX'}}}});assert(d.hr.m==='talk'&&body().includes('近況'),'✕ 先回閒聊');d.hrClose(1);
+ S.ul.market=true;go({tab:'market'});go({a:'sub',sk:'market',g:'仙緣'});assert(els.panel.innerHTML.includes(got)&&els.panel.innerHTML.includes('因果 20'),'坊市看到同一份結果');S.look=null;}
 console.log('room ok');
