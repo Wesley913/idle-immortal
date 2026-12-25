@@ -8,7 +8,7 @@ assert.deepStrictEqual(acts.map(a=>a.out),want,'craft');
 assert.deepStrictEqual(acts.map(a=>a.t+1),[1,2,3,4,5,6,7,8,9,10,11,12],'Tier 1–12, no repeats');
 const full=want.flatMap(id=>[id,id+'q1',id+'q2'].filter(x=>I[x]));
 S.inv={};for(const id of [...full].reverse())S.inv[id]=1;S.inv.h0=S.inv.yq=1;
-S.mk={t:Date.now(),g:[],b:[]};
+d.bagIds('all');S.mk.b=[];// 先讓坊市換好這一批，再清空：收購中的會排最前面，而且是隨機的
 assert.deepStrictEqual(d.bagIds('pill'),[...full,'yq'],'bag pill tab');
 assert.deepStrictEqual(d.bagIds('all').filter(id=>full.includes(id)),full,'bag all tab');
 S.ul={...S.ul,craft:true,codex:true};S.cl={m:{},p:{}};S.cl.i=Object.fromEntries(full.map(id=>[id,1]));
