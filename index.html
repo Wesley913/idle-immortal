@@ -527,8 +527,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.08';
+const VERSION='0.08.09';
 const PATCH_NOTES=[
+  ['0.08.09','2026-12-25',['洞府的劍架改成橫式：劍收進劍鞘，一把一層橫放在托鉤上，不再沒鞘倒插著；演武場升級，劍一樣會多起來']],
   ['0.08.08','2026-12-25',['靜室多了「聊聊」：換天尊、玄命問你，你選一句回，他們再接話。題目由淺到深，幼年、少年、成年各有一套，問完一輪才會重複','連聊五題會無話可說，歇三十分鐘再聊；成年之後，話裡多了點別的意思']],
   ['0.08.07','2026-12-25',['圖鑑和歷練區域的妖獸小圖換成和動作視窗裡的大圖同一套顏色，外圍加上墨色描邊']],
   ['0.08.06','2026-12-25',['靈寵幫工採集多一個「持有最少的」：哪一種最少就採哪一種（小布袋裡的也算），每做完一份重新挑，離線也一樣','深色按鈕上的小字看不清楚，修好了（例如採集目標選中那顆的「持有」）']],
@@ -2016,7 +2017,7 @@ function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){const now=vNow();for(const p o
   const gp=/^w\d/.test(k)?'walk':/^m\d/.test(k)?'mine':/^[bu]\d/.test(k)?'cast':/^p\d/.test(k)?'pick':/^h\d/.test(k)?'hammer':/^f\d|^pull/.test(k)?'fish':/^s\d/.test(k)?'stir':k==='shut'||/^[cdij]\d/.test(k)?'stand':/^t\d/.test(k)?'sit':/^y\d/.test(k)?'bath':k.replace(/2$|Dn$/,'');if(gp!==HM.g){HM.t=/mine|hammer|cast/.test(gp+HM.g)?0:now;HM.g=gp;}const q=(now-HM.t)/180;if(q>=0&&q<1&&!rmStill()){const d=.07*(1-q)**2;o.translate(37,69);o.scale(1+d*.6,1-d);o.translate(-37,-69);}// 換動作：先微微一蹲再彈起，不硬切（挖礦、打鐵、御劍前後不壓，免得忽胖忽瘦）
   if(rot){o.translate(37,69);o.rotate(rot);o.translate(-37,-69);}LITC.bad=0;let c=hdLit(k);if(!c&&hdK(k)!==k)c=hdLit(hdK(k));if(c&&!LITC.bad&&theme!=='gray')c=hdMove(c,k,now);RM.spr.cv=c;if(c){if(c.width!==416)o.imageSmoothingEnabled=true;o.drawImage(c,-15,-11,104,80);}else{const s=RM.spr,w=s.w||69;s.hd=null;o.drawImage(rmImg(s.img||'px-tz'),s.sx,0,w,69,-(s.ox||0),0,w,69);}o.restore();}else o.drawImage(tz,sx,0,69,69,x,y,69,69);}
 const HOF=()=>hdOn()&&hdXm()?{f:3,y:7,h:9,sw:[28,40],sk:'#feebdc'}:HERO()==='xm'?{f:1,y:2,h:-1,sw:[29,39],sk:'#feebdc'}:{f:0,y:0,h:0,sw:[28,40],sk:'#feefd4'};
-const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);if(rmIm[n])return rmIm[n];const im=new Image();im.onerror=()=>setTimeout(()=>{if(rmIm[n]===im)delete rmIm[n];},3000);im.src='img/'+n+'.webp'+(/^(tz[12]?-[hw]|(boss|rare|mob)a?-|xm-slash)/.test(n)?'?v='+VERSION:'');return rmIm[n]=im;};// 沒載到（網路不穩）就 3 秒後重試，不然那張圖會一直缺到重新整理
+const rmImg=n=>{if(n.startsWith('px-tz')&&HERO()==='xm')n='px-xm'+n.slice(5);if(rmIm[n])return rmIm[n];const im=new Image();im.onerror=()=>setTimeout(()=>{if(rmIm[n]===im)delete rmIm[n];},3000);im.src='img/'+n+'.webp'+(/^(tz[12]?-[hw]|(boss|rare|mob)a?-|xm-slash|dongfu-hd)/.test(n)?'?v='+VERSION:'');return rmIm[n]=im;};// 沒載到（網路不穩）就 3 秒後重試，不然那張圖會一直缺到重新整理
 // 夜景：手機時間晚上七點到早上五點換 img/<底圖>-n.webp（跟白天圖逐點對齊，座標共用），還沒載到先用白天圖；賽博、灰階配色不換。仙宮本來就是夜裡、赤炎洞（3）與九幽冥河（6）在地底，沒有夜景圖。歷練與礦洞的夜景是程式調的：demo-out/night-zones/night.py，裡面的 NZ_C 要跟這裡一樣
 const NZ=[0,1,2,4,5,7,8],NZ_C='#a8b2e2',NIGHT_BG=['room-dongfu','room-dongfu2','herb-field','lake-side','forge-room','cook-room','bath-room','brood-garden','mine-cave',...NZ.flatMap(z=>['zone'+z,'zone'+z+'-near'])],
   isNight=(h=new Date().getHours())=>theme!=='cyber'&&theme!=='gray'&&(h>=19||h<5),
@@ -2025,15 +2026,15 @@ const NZ=[0,1,2,4,5,7,8],NZ_C='#a8b2e2',NIGHT_BG=['room-dongfu','room-dongfu2','
 const RMBG=[{n:'room-dongfu',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu2',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]},{n:'room-dongfu3',win:null,lamp:[246,66],smk:[273,118],coal:[273,137]}],
   rmBase=()=>{const d=(typeof S!=='undefined'&&S&&S.dt)||0;return RMBG[d>=6?2:d>=3?1:0];};
 // 擺件（0.05.29）：各階放不同擺件；位置是 [左緣, 落地那一列]。荒山：破碗接漏水＋生鏽空罐；青竹：竹子盆栽；靈泉：再加石砌小靈泉；雲霧山莊換底圖；紫府：紫晶簇；玄天：再加仙鶴。
-// 太虛洞天換仙宮底圖；九霄仙宮：渾天儀；混元聖境：再加混沌青蓮盆。演武場：兵器架一直在，劍照演武場等級插上 1～3 把（有等級、四成、八成上限）
+// 太虛洞天換仙宮底圖；九霄仙宮：渾天儀；混元聖境：再加混沌青蓮盆。演武場：兵器架一直在，劍照演武場等級橫放 1～3 把（有等級、四成、八成上限）
 const DFP_AT={bowl:[233,152],bamboo:[235,152],spring:[93,155],crystal:[235,151],crane:[100,154],armil:[233,151],lotus:[100,154],rack:[192,138]},
   DFP_TIER=[['bowl'],['bamboo'],['bamboo','spring'],[],['crystal'],['crystal','crane'],[],['armil'],['armil','lotus']];
 // 擺件都在四倍細緻的 img/dongfu-hd.webp：[x, y, 寬, 高]（圖上像素，四個等於場景一格）
-const DFH={rack:[0,0,100,108],sword:[104,0,16,88],bowl:[124,0,76,53],bamboo:[0,112,76,124],spring:[84,112,144,92],crystal:[236,112,64,88],crane:[308,112,100,136],armil:[416,112,72,112],lotus:[496,112,84,108]};
+const DFH={rack:[0,0,100,108],sword0:[208,0,112,26],sword1:[208,28,112,26],sword2:[208,56,112,26],bowl:[124,0,76,53],bamboo:[0,112,76,124],spring:[84,112,144,92],crystal:[236,112,64,88],crane:[308,112,100,136],armil:[416,112,72,112],lotus:[496,112,84,108]};
 const dfProps=()=>DFP_TIER[Math.min(8,S.dt||0)],dfSwords=()=>{const d=S.up&&S.up.dojo||0,m=upMax();return d<=0?0:d>=m*.8?3:d>=m*.4?2:1;};
 function drawDfProps(o){const hd=rmImg('dongfu-hd');if(!hd.naturalWidth)return;
   const put=(n,x,b)=>{const [sx,sy,w,h]=DFH[n];o.drawImage(hd,sx,sy,w,h,x,b-h/4,w/4,h/4);};
-  const [rx,rb]=DFP_AT.rack;put('rack',rx,rb);for(let i=0;i<dfSwords();i++)put('sword',rx+6.25+i*4.5,rb-5);
+  const [rx,rb]=DFP_AT.rack;put('rack',rx,rb);for(let i=0;i<dfSwords();i++)put('sword'+i,rx-3,rb-19+i*5.75);// 由上往下一層一把，劍柄在左邊突出架外
   for(const n of dfProps().slice().sort((a,b)=>DFP_AT[a][1]-DFP_AT[b][1]))put(n,DFP_AT[n][0],DFP_AT[n][1]);}
 // 柔和光暈：放射漸層壓成橢圓，放大後自然變成一圈圈像素色階
 function rmGlow(o,x,y,rx,ry,col,al){o.save();o.translate(x,y);o.scale(rx,ry);const g=o.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba('+col+','+al+')');g.addColorStop(.55,'rgba('+col+','+al*.45+')');g.addColorStop(1,'rgba('+col+',0)');o.fillStyle=g;o.beginPath();o.arc(0,0,1,0,7);o.fill();o.restore();}

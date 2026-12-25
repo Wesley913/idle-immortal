@@ -11,7 +11,7 @@ const P=t=>{S.dt=t;return d.dfProps().join();};
 assert.strictEqual(P(0),'bowl');assert.strictEqual(P(1),'bamboo');assert.strictEqual(P(2),'bamboo,spring');assert.strictEqual(P(3),'');
 assert.strictEqual(P(4),'crystal');assert.strictEqual(P(5),'crystal,crane');
 assert.strictEqual(P(6),'');assert.strictEqual(P(7),'armil');assert.strictEqual(P(8),'armil,lotus');
-for(const n of ['bowl','bamboo','spring','crystal','crane','rack','sword','armil','lotus'])assert(d.DFH[n]&&d.DFH[n][2]>0,'sprite '+n);
+for(const n of ['bowl','bamboo','spring','crystal','crane','rack','sword0','sword1','sword2','armil','lotus'])assert(d.DFH[n]&&d.DFH[n][2]>0,'sprite '+n);
 for(const n in d.DFP_AT)assert(d.DFH[n],'placed sprite exists '+n);
 // 擺件落在鏡頭看得到的地板帶（y 58–154 之間落地）
 for(const n in d.DFP_AT){const [x,b]=d.DFP_AT[n];assert(b>100&&b<=156&&x>=0&&x+d.DFH[n][2]/4<=320,'in frame '+n);}
