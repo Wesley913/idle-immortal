@@ -67,3 +67,31 @@ console.log('egg dot ok');
  for(const n of ['-3','0.5','x'])go({a:'buy',i:'0',n});assert(S.mk.g[0].n>=0&&S.inv.h3===21&&S.stones===c*0.5,'odd amounts do nothing');
  S.stones=1e9;go({a:'goTab',v:'bag'});go({a:'sub',sk:'market',g:'出售'});go({a:'goTab',v:'market'});assert.strictEqual(on(),'購買','jumping here to get an item opens the buying page');}
 console.log('market pages ok');
+// 0.08.03 靈露、靈晶：每小時補貨、存貨越多越便宜、一個一個計價，立即換貨不影響
+{const d=window.__dbg,S=d.S,P=()=>els.panel.innerHTML,H=3600e3,R0=[3,3,4,6,8,12,16,24],now=Date.now;let t=Math.floor(now()/H)*H+6e4;Date.now=()=>t;
+ S.pet={cur:2,h:null};S.inv={};S.layer=1;const shop=()=>{go({tab:'market'});go({a:'sub',sk:'market',g:'購買'});};
+ for(let r=0;r<8;r++){const R=R0[r],g=Math.floor(r/3),b=d.tcBuy(r)/6;S.realm=r;delete S.by;S.mk=null;d.mkCheck();
+  assert(S.by.ld===R&&S.by.lj===R,'剛上架 '+r);
+  for(const k of ['ld'+g,'lj'+g]){const lo=2*d.ITEMS[k].p,at=m=>Math.max(lo,Math.round(b*m));
+   assert.strictEqual(d.byPrice(k,1),at(1.2));assert.strictEqual(d.byPrice(k,R),at(1.2));assert.strictEqual(d.byPrice(k,R+1),at(1.2*.85));assert.strictEqual(d.byPrice(k,8*R),at(.4));
+   for(let n=1;n<8*R;n++)assert(d.byPrice(k,n)>=d.byPrice(k,n+1),'越多越便宜');}
+  t+=H;d.mkCheck();assert(S.by.ld===2*R&&S.by.lj===2*R,'每小時補一批');t+=100*H;d.mkCheck();assert(S.by.ld===8*R,'離線也補，有上限');t-=50*H;d.mkCheck();assert(S.by.ld===8*R);}
+ // 買走就漲回去，總價逐個算；立即換貨、時鐘往回調都不補
+ S.realm=2;delete S.by;S.mk=null;d.mkCheck();t+=2*H;d.mkCheck();assert.strictEqual(S.by.ld,12);S.stones=1e9;
+ const sum=[...Array(12)].reduce((n,_,i)=>n+d.byPrice('ld0',i+1),0);assert.deepStrictEqual(d.byDeal('ld',12),[12,sum]);assert(sum>12*d.byPrice('ld0',12),'不能用存滿價一次掃光');
+ shop();assert(P().includes('九九成~稀罕物~')&&P().includes('下品靈露')&&P().includes('下品靈晶')&&P().includes('每小時補 4')&&/data-k="ld" data-n="12" data-hold>長按買 12/.test(P()));
+ let s0=S.stones;const p=d.byPrice('ld0',12);go({a:'buyby',k:'ld'});assert(S.inv.ld0===1&&S.by.ld===11&&S.stones===s0-p);
+ go({a:'buyby',k:'ld',n:'11'});assert(S.inv.ld0===12&&S.by.ld===0&&S.stones===s0-sum&&S.by.lj===12,'兩樣分開算');
+ s0=S.stones;go({a:'buyby',k:'ld'});assert(S.stones===s0&&S.inv.ld0===12,'售罄');assert(P().includes('九九成~稀罕物~'),'還有靈晶');
+ go({a:'mkref'});assert(S.by.ld===0&&S.by.lj===12,'立即換貨不補');t-=5*H;d.mkCheck();assert(S.by.ld===0);t+=H;d.mkCheck();assert.strictEqual(S.by.ld,4);
+ for(const n of ['-3','0.5'])go({a:'buyby',k:'lj',n});assert(!S.inv.lj0);
+ S.stones=d.byPrice('ld0',4)*1.5;go({a:'buyby',k:'ld',n:'4'});assert(S.inv.ld0===13&&S.by.ld===3&&S.stones>=0,'買得起幾個算幾個');
+ S.by.ld=S.by.lj=0;shop();assert(!P().includes('九九成')&&P().includes('售罄'),'兩樣都沒貨就不喊');
+ // 道具來源：只有目前境界的品級寫坊市
+ const src=k=>d.itemSrc(k).some(x=>x[0]==='坊市');assert(src('ld0')&&src('lj0')&&!src('ld1'));S.realm=3;assert(src('ld1')&&!src('ld0'));
+ // 渡劫期不賣；舊存檔與壞資料照常
+ S.realm=8;S.by={h:1,ld:5,lj:5};S.stones=1e15;shop();assert(!P().includes('data-a="buyby"')&&!P().includes('九九成')&&!P().includes('NaN'));go({a:'buyby',k:'ld'});assert(!S.inv.ld2&&S.stones===1e15);
+ S.realm=4;for(const b of [undefined,null,5,'x',[],{},{h:NaN,ld:1,lj:1},{h:1,ld:'9',lj:2}]){S.by=b;d.mkCheck();assert(S.by.ld===8&&S.by.lj===8,'壞資料 '+JSON.stringify(b));}
+ S.by.ld=5;assert.strictEqual(d.normalize(JSON.parse(JSON.stringify(S))).by.ld,5,'存檔留著存貨');
+ Date.now=now;}
+console.log('dew and crystal ok');
