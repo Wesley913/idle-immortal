@@ -20,6 +20,13 @@ const sh=[...css.matchAll(/box-shadow:([^;}]+)/g)].filter(m=>/(^|,)\s*0 -?\d+(px
 assert(!sh.length,'blurred shadows: '+sh);
 assert(/\.wallet\{[^}]*background:var\(--card\);color:var\(--ink\)\}/.test(css),'wallet uses theme colors');
 assert(!/\bInter\b/.test(css),'Inter (never loaded) is gone from the font stack');
+// 0.07.93 朱砂規則（山水）：朱砂只給印章和突破牌，牌子亮著時印章退成墨色；警示是赭色，血條另用 --hp；紙紋只有山水
+const root=css.match(/:root\{[\s\S]*?\n\}/)[0],hue=x=>{const [r,g,b]=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));return 60*(g-b)/(r-Math.min(g,b));};
+assert(hue(root.match(/--warn:(#\w{6})/)[1])>=18,'--warn is ochre, not red');
+const seals=[...new Set([...css.matchAll(/var\(--seal-bg\)/g)].map(m=>sel(css,m.index)))].filter(x=>!/^(\.realm|\.wallet b \.u\.seal|\.mile|\.gseal|\d+%)$/.test(x));assert(!seals.length,'cinnabar is only for seals: '+seals);
+assert(/html\[data-theme=shan\]:has\(#top \.sig\.bk\):has\(#gate:empty\)\{--seal-bg:var\(--ink\)\}/.test(css),'one cinnabar spot per screen');
+assert(/\.bar\.hp>i\{[^}]*var\(--hp\)/.test(css)&&/--hp:#9f3923/.test(root),'HP bar keeps its red');
+assert((css.match(/--paper:url/g)||[]).length===1&&/html\[data-theme=shan\]\{--paper:url/.test(css),'paper texture is shan only');
 // 0.07.51 外部字型不能擋住畫面：連不上 Google 時先用內建字型
 for(const l of h.match(/<link[^>]*rel="stylesheet"[^>]*>/g)||[])assert(/media="print" onload=/.test(l),'web font must not block the first paint: '+l);
 console.log('typescale ok');
