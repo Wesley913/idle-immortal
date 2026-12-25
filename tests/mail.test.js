@@ -11,10 +11,10 @@ go({tab:'mail'});assert(els.mlb.hidden&&/採集<\/span><span class="tag hi">新/
 const S=d.S;go({tab:'meditate'});d.setT(d.newT());S.yg=60;S.hurt=1;S.qg={w:1};S.hl={0:1};d.advance(500);d.setT(null);go({tab:'meditate'});for(const k of ['fate','heal','qd','wander'])assert.strictEqual(S.mail[k],1,k);
 S.hl[1]=1;go({tab:'mail'});assert(P().indexOf('歸元術')<P().indexOf('仙緣')&&P().indexOf('仙緣')<P().indexOf('靈草、礦材'),'新的在上面');
 // 全部的信：按了都到得了那一頁，沒有引導的那些也不會壞
-Object.assign(S,{realm:8,layer:10,sa:1,so:['tl'],so0:['tl']});S.mx.wander={0:2e7};S.xp.gather=1e12;S.rt.end={t:1,s:0,h:1,sc:1,see:0};d.advance(500);go({tab:'mail'});for(const k of names)assert.strictEqual(S.mail[k],0,k);
+Object.assign(S,{realm:8,layer:10,sa:1,so:['tl'],so0:['tl']});S.mx.wander={0:2e7};S.xp.gather=1e12;S.rt.end={t:1,s:0,h:1,sc:1,see:0};d.advance(500);go({tab:'mail'});for(const k of names)assert.strictEqual(S.mail[k],/^pt\d$/.test(k)?undefined:0,k+'（靈寵的信只在帶著轉世時寄）');
 for(const [k,t,g] of [['market','data-a="buyMk"|貨架'],['vit','data-g="煉體"'],['heal','data-g="治療"'],['wander','data-g="奇功"'],['sh','data-g="神通"'],['farm','靈田|種下'],['codex','完成度'],['rt','羅天大醮'],['pet','靈寵']]){go({tab:'mail'});go({a:'mailGo',i:k});assert(new RegExp(t).test(P())&&!P().includes('data-a="mailGo"'),k);}
 // 天道自己的話（0.07.71）：沒有要去的地方，信上不放按鈕；有地方去的都有按鈕
-go({tab:'mail'});for(const c of P().split('<div class="card wide">').slice(1)){const k=names.find(n=>c.startsWith('<h3><span>'+MAIL({})[n][0]+'<'));assert(k,c.slice(0,60));assert.strictEqual(/data-a="mailGo"/.test(c),!/^(b\d|top|end|m120|rb)$/.test(k),k);}
+go({tab:'mail'});for(const c of P().split('<div class="card wide">').slice(1)){const k=names.find(n=>c.startsWith('<h3><span>'+MAIL({})[n][0]+'<'));assert(k,c.slice(0,60));assert.strictEqual(/data-a="mailGo"/.test(c),!/^(b\d|top|end|m120|rb|pt\d)$/.test(k),k);}
 assert.strictEqual(names.filter(k=>/^b\d$/.test(k)).length,8,'八個大境界各一封');
 // 一步一步來：到哪個境界寄哪一封，不會提早寄後面的
 go({tab:'meditate'});S.realm=0;for(let i=1;i<=8;i++)delete S.mail['b'+i];for(let i=1;i<=8;i++){S.realm=i;S.layer=1;d.render();assert.deepStrictEqual(Object.keys(S.mail).filter(k=>/^b/.test(k)).length,i);assert.strictEqual(S.mail['b'+i],1);}

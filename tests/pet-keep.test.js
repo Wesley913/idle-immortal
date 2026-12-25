@@ -23,4 +23,10 @@ r.pet(2,60,75,['tl']);r.reset('keep');assert(/照樣帶走：青羽靈鶴/.test(
 r.d.gate={k:'back',li:[],ms:1,was:1,act:'',sh:''};r.go({a:'gSheet',v:'rst'});assert(/帶著轉世：青羽靈鶴/.test(r.$('gate').innerHTML));r.$('grst').value='2887';r.go({a:'gReset'});r.go({a:'rbGo'});r.enter();assert.strictEqual(r.d.S.pet.cur,2);
 // 0.07.60 寄的沒有靈寵
 r=boot({[RB]:'{"so":["tl"],"wd":null}'});assert(r.d.S.so[0]==='tl'&&r.d.S.pet.cur==null);
+assert(!Object.keys(r.d.S.mail).some(k=>/^pt/.test(k)),'沒有靈寵就不寄');
+// 靈寵來信（0.08.00）：每一種各一封，只有跟著來的那隻寄；讀過、存檔重開都不會再寄；有英文
+const EN=eval('('+js.match(/const EN_DICT=(\{.*\});?/)[1]+')');
+for(const [i,n] of [[0,'靈鼠來信'],[1,'靈狐來信'],[2,'靈鶴來信']]){r=boot({});r.pet(i,60,75);r.reset();r.enter();const pt=()=>Object.keys(r.d.S.mail).filter(k=>/^pt\d$/.test(k)).map(k=>k+r.d.S.mail[k]).join();
+assert.strictEqual(pt(),'pt'+i+'1',n);r.go({tab:'mail'});assert(r.P().includes(n)&&/我好像又重生了/.test(r.P()));assert.strictEqual(pt(),'pt'+i+'0');r.d.save();r=boot(r.store);r.go({a:'gEnter'});assert.strictEqual(pt(),'pt'+i+'0','重開不再寄');
+assert(EN[n],n);}
 console.log('pet-keep ok');

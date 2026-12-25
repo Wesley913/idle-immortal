@@ -77,6 +77,6 @@ const old=n=>{const st={},{d}=load(st);d.S.nick='墨塵';d.S.ttl=1;d.S.t=Date.no
  assert.strictEqual(start(load({...TK})),null,'第一次玩不說');{const g=load({});start(g);assert(!g.d.hr,'第一次玩先走引導');}
  for(const hero of ['tz','xm'])for(const [r,keep,n] of [[0,0,0],[8,0,0],[1,1,1],[5,1,2],[7,1,3]])for(const reload of [0,1]){const st={...TK};let g=load(st);start(g);const S=g.d.S;S.realm=r;S.layer=1;if(keep)S.pet=Object.assign(S.pet,{cur:0,am:50,sy:60,ad:Date.now(),st:Date.now()});
   g.d.resetToGate(!keep);if(reload)g=load(st);g.d.S.hero=hero;const t=start(g);assert(g.d.RBL[hero][n].includes(t),[hero,r,keep,reload,t].join());assert.strictEqual(g.d.S.realm,0);
-  g.d.hrClose(1);assert(!g.d.hr);const g2=load(st);g2.go({a:'gEnter'});assert(!g2.d.hr,'只在那一刻說一次');}
+  assert(new RegExp(hero==='xm'?'快按上面的 ✕':'先按上面的 ✕').test(g.els.hrb.innerHTML),'提醒關掉才開始');g.d.hrClose(1);assert(!g.d.hr);g.d.hrOpen();assert(!/上面的 ✕/.test(g.els.hrb.innerHTML),'之後自己進來就沒有');g.d.hrClose(1);const g2=load(st);g2.go({a:'gEnter'});assert(!g2.d.hr,'只在那一刻說一次');}
  const {d}=load({}),all=[...d.RBL.tz,...d.RBL.xm].flat();assert.strictEqual(all.length,24);assert.strictEqual(new Set(all).size,24);for(const x of all)assert(!/[一-鿿]/.test(d.trEN(x)),x);}
 console.log('gate ok');
