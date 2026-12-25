@@ -33,6 +33,16 @@ S.xp.gather=1e12;const HT=top('靈草').out;for(const [k,g,lo] of [['herb','靈�
 {const pick=v=>{go({a:'dpTg'});assert(els.panel.innerHTML.includes('data-a="dpAim" data-i="2"'),'list open');assert(/持有 \d/.test(els.panel.innerHTML)&&els.panel.innerHTML.includes('・持有 '),'0.06.67 held counts');home('dp');assert(els.panel.innerHTML.includes('data-a="dpAim" data-i="2"'),'a redraw keeps it open');go({a:'dpAim',i:v});assert(!els.panel.innerHTML.includes('data-a="dpAim"'),'closed after choosing');};S.inv={};S.mx.gather={1:1e5,2:10};S.pet.dp={t:Date.now()-H,k:'herb',p:0};home('dp');assert(els.panel.innerHTML.includes('data-a="dpTg"'),'target button');
  pick('2');assert(S.pet.dp.a===2&&S.pet.bag.it[HT]>0&&!S.pet.bag.it.h2,'old hour stays the highest Tier herb');S.pet.dp.t-=H;go({a:'dpGet'});assert(S.inv.h2>0&&S.mx.gather[0]>0&&S.mx.gather[2]===10&&S.mx.gather[1]===1e5,'chosen herb, lowest Rank 精通');
  pick('');assert(!('a' in S.pet.dp),'back to automatic');}
+// 0.08.06 持有最少的: tops up whatever is owned least (pouch included), picks again after every share, offline = online, no time lost
+{const A=d.SK.gather.acts.filter(a=>a.grp==='靈草'&&a.lv<=d.lv('gather'));S.xp.gather=1e12;S.mx.gather={};
+ const start=()=>{S.inv={};A.forEach((a,i)=>S.inv[a.out]=i===1?0:20);S.mx.gather={};S.pet.bag=null;S.pet.dp={t:Date.now(),k:'herb',p:0,a:'min'};};
+ start();S.pet.dp.t-=60e3;home('dp');assert(Object.keys(S.pet.bag.it).join()===A[1].out&&S.pet.bag.it[A[1].out]>5,'only the scarcest at first '+JSON.stringify(S.pet.bag.it));assert(els.panel.innerHTML.includes('採集目標：持有最少的')&&els.panel.innerHTML.includes('做「'+A[1].n+'」'),'says which');
+ go({a:'dpTg'});assert(els.panel.innerHTML.includes('data-a="dpAim" data-i="min">持有最少的<small')&&/btn pri" aria-pressed="true" data-a="dpAim" data-i="min"/.test(els.panel.innerHTML),'in the list, marked');go({a:'dpTg'});
+ start();S.pet.dp.t-=6*H;home('dp');const one={...S.pet.bag.it},tot=A.map(a=>(S.inv[a.out]||0)+(one[a.out]||0));assert(Math.max(...tot)-Math.min(...tot)<=1,'evened out '+tot);
+ const used=A.reduce((x,a)=>x+(one[a.out]||0)*a.iv,0);start();S.pet.dp.a=0;S.pet.dp.t-=6*H;home('dp');const all=S.pet.bag.it.h0*A[0].iv;assert(Math.abs(used/all-1)<0.002,'no time lost '+used/all);
+ start();for(let i=0;i<6*60;i++){S.pet.dp.t=Date.now()-60e3;home('dp');}for(const a of A)assert(Math.abs((S.pet.bag.it[a.out]||0)-(one[a.out]||0))<=1,'1 min steps = one long absence');
+ go({a:'dpTg'});go({a:'dpAim',i:'0'});assert(S.pet.dp.a===0);go({a:'dpAim',i:'min'});assert(S.pet.dp.a==='min','chosen by tapping');
+ assert(/\.btn\.pri small\{color:inherit\}/.test(require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8')),'small print on a dark button is readable');S.pet.dp=null;S.pet.bag=null;S.inv={};}
 // 親密度 80+: about 5% more shares, none below
 {const R0=Math.random,w=am=>{S.pet.am=am;S.pet.ad=Date.now();S.inv={};S.mx.gather={1:1e5};work('herb',1);return S.inv[HT];};const lo=w(79);let i=0;Math.random=()=>i++%20/20;const hi=w(80);Math.random=R0;assert(hi>lo&&Math.abs(hi/lo-1.05)<0.01,'gift '+[lo,hi]);assert(S.log[0].m.includes('份是牠多做的'),'says so');S.pet.am=75;}
 // switching jobs keeps the pouch; a full ring leaves materials there and loses nothing
