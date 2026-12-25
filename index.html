@@ -527,8 +527,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.24';
+const VERSION='0.08.25';
 const PATCH_NOTES=[
+  ['0.08.25','2026-12-26',['煉製靈物（天材地寶）需要的靈露、靈晶，從各 3 份降到各 1 份']],
   ['0.08.24','2026-12-26',['煉丹的藥壺改成直柄的煎藥壺，柄朝人、壺嘴朝外；扇子改成對著爐火搧']],
   ['0.08.23','2026-12-26',['天尊多了開心大笑的表情：可以升層或突破時、喝到好喝的、聊到高興的事，或在角色頁多點幾下立繪，就看得到']],
   ['0.08.22','2026-12-26',['修正：更新後第一次進靜室，天尊臉旁邊可能多出半張臉']],
@@ -557,8 +558,7 @@ const PATCH_NOTES=[
   ['0.07.99','2026-12-25',['重新開始新的一世，踏進洞府時，天尊和玄命會先跟你說幾句話；前世走得越遠，記得的越多','重新開始輸入確認碼之後，會先聽角色說一句，再按一次「重新來過」才會真的重來']],
   ['0.07.98','2026-12-25',['受傷、疲憊、恍神、神識受損時，天尊和玄命在靜室會說不一樣的話，好了就恢復平常']],
   ['0.07.97','2026-12-25',['坊市的提示改貼在場景底部的靈石條上，不再蓋住角色、寵物和狀態牌；小視窗裡也一樣','提示的中文字上緣不再被切掉']],
-  ['0.07.96','2026-12-25',['新增古琴配樂，預設關閉，在設定的「一般」打開；全部由程式即時彈奏，每次都不一樣，切到別的程式會自己停']],
-  ['0.07.95','2026-12-25',['山水主題的宣紙紋再濃一點，看得更清楚']]];
+  ['0.07.96','2026-12-25',['新增古琴配樂，預設關閉，在設定的「一般」打開；全部由程式即時彈奏，每次都不一樣，切到別的程式會自己停']]];
 const XP_SCALE=3, MAX_OFFLINE=12*3600e3, KEY='wendao_dongfu_v1';
 
 /* ---------- level table (Melvor-style curve) ---------- */
@@ -764,7 +764,7 @@ const GRADE=['下品','中品','上品'], BYP_P=0.04, BYP_STONE=0.03;
 GRADE.forEach((g,i)=>{ITEMS['ld'+i]={n:g+'靈露',k:'byp',p:[15,120,900][i]};ITEMS['lj'+i]={n:g+'靈晶',k:'byp',p:[20,160,1200][i]};});
 const bypOf=a=>a.out&&/^[ho]\d$/.test(a.out)?(a.out[0]==='h'?'ld':'lj')+Math.floor(+a.out[1]/3):null;
 const bypChance=a=>(BYP_P+mLv('gather',a.id)*0.0004)*luckDrop();
-TC.forEach((n,r)=>{const g=Math.floor(r/3);SK.craft.acts.push({id:500+r,n,lv:[1,20,30,45,60,72,82,90][r],iv:8000,xp:Math.round(FX[r]*2),inp:{['h'+r]:10,['ld'+g]:3,['lj'+g]:3},out:'c'+r,grp:'靈物'});});
+TC.forEach((n,r)=>{const g=Math.floor(r/3);SK.craft.acts.push({id:500+r,n,lv:[1,20,30,45,60,72,82,90][r],iv:8000,xp:Math.round(FX[r]*2),inp:{['h'+r]:10,['ld'+g]:1,['lj'+g]:1},out:'c'+r,grp:'靈物'});});
 for(const k in USEIT){const u=USEIT[k];ITEMS[k]={n:u[0],k:['cf','cfx','cola'].includes(k)?'drink':'use',p:Math.round(u[3]/4),en:u[1],amt:u[2]};}
 // 物價看產地境界: tier 0 is 練氣, tiers 1–3 築基, then one 大境界 per tier. Within a realm prices step ×1.2;
 // between 大境界 they step so that farming the top zone one realm below (碾壓) earns ~30% of the zone at your realm

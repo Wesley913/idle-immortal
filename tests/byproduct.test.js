@@ -14,6 +14,6 @@ S.inv={};S.stones=0;Math.random=()=>0.99;d.start('gather',100);d.advance(3100);d
 assert(!S.inv.lj0&&S.stones===0,'no byp');
 go({tab:'gather'});assert(els.panel.innerHTML.includes('伴生'));
 // 靈物: refine 天材地寶 from herbs + 靈露 + 靈晶
-S.inv={h0:10,ld0:3,lj0:3};S.xp.craft=1e9;Math.random=()=>0.99;d.start('craft',500);d.advance(8100);Math.random=R;
+S.inv={h0:10,ld0:1,lj0:1};S.xp.craft=1e9;Math.random=()=>0.99;d.start('craft',500);d.advance(8100);Math.random=R;
 assert(S.inv.c0===1&&!(S.inv.ld0>0),'tc crafted '+JSON.stringify(S.inv));
 console.log('byproduct ok');
