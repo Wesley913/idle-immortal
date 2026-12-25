@@ -27,7 +27,7 @@ go({tab:'set'});go({tab:'meditate'});assert(!dot('set')&&dot('bag'),'set cleared
 assert(d.S.nw.home&&d.S.nw.codex,'locked ones keep the mark');
 // restart (轉世重修): all five light again
 go({tab:'bag'});go({tab:'meditate'});assert(!dot('bag'),'bag cleared');
-go({a:'rstKeepOk'});go({a:'gEnter'});go({tab:'meditate'});
+go({a:'rstKeepOk'});go({a:'rbGo'});go({a:'gEnter'});go({tab:'meditate'});
 assert(FIVE.every(k=>d.S.nw[k]),'restart relights all five');assert(dot('char')&&dot('bag')&&dot('set'),'drawn again after restart');
 // the old save case runs in its own process
 const r=require('child_process').spawnSync(process.execPath,[__filename],{env:Object.assign({},process.env,{RB_OLD:'1'}),encoding:'utf8'});

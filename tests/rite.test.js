@@ -54,7 +54,7 @@ go({tab:'set'});go({a:'sub',sk:'set',g:'紀錄'});assert(html().includes('救世
 const s0=S.ms[0];d.hallAdd({n:'x',sc:1,h:9e5,t:Date.now(),s:s0});assert(d.hallList().length===1);
 for(let i=0;i<14;i++)d.hallAdd({n:'n'+i,sc:1000+i,h:500,t:Date.now(),s:i+1});
 const a=d.hallList();assert(a.length===10&&a[0].s===s0&&a.every((x,i)=>!i||a[i-1].sc>=x.sc)&&a[9].sc===1005);
-els.rstCode={value:'2887'};go({a:'reset',v:'drop'});assert(d.S.rt.n===0&&d.hallList().length===10,'survives a restart');
+els.rstCode={value:'2887'};go({a:'reset',v:'drop'});go({a:'rbGo'});assert(d.S.rt.n===0&&d.hallList().length===10,'survives a restart');
 // 沒有起始時間的舊存檔從第一版那天算；排行榜壞掉不當機
 d.gate=null;S=d.S;S.ms={0:0};d.rtEnd();assert(S.rt.end.s===Date.UTC(2026,10,29,16)&&S.rt.end.h>=0);
 store.ii_hall='{oops';assert(d.hallList().length===0);go({tab:'set'});go({a:'sub',sk:'set',g:'紀錄'});assert(html().includes('還沒有人完成羅天大醮'));

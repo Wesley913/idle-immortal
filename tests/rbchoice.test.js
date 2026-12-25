@@ -7,10 +7,10 @@ global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v
 const d=window.__dbg,go=x=>clk({target:{closest:()=>({dataset:x})}});const P=()=>document.getElementById('panel').innerHTML;
 const setup=(realm)=>{const S=d.S;S.realm=realm;S.layer=10;S.so=['tl','lz','wq'];go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});};
 setup(8);assert(P().includes('data-v="keep"')&&P().includes('data-v="drop"'),'two choices at 渡劫');
-document.getElementById('rstCode').value='2887';go({a:'reset',v:'drop'});assert.deepStrictEqual(d.S.so,[],'drop clears');
-setup(8);document.getElementById('rstCode').value='2887';go({a:'reset',v:'keep'});assert.deepStrictEqual(d.S.so,['tl','lz','wq'],'keep carries');
+document.getElementById('rstCode').value='2887';go({a:'reset',v:'drop'});go({a:'rbGo'});assert.deepStrictEqual(d.S.so,[],'drop clears');
+setup(8);document.getElementById('rstCode').value='2887';go({a:'reset',v:'keep'});go({a:'rbGo'});assert.deepStrictEqual(d.S.so,['tl','lz','wq'],'keep carries');
 // below 煉虛: 繼承 keeps only what came from past lives
 setup(3);d.S.so0=['tl'];go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});assert(P().includes('data-v="keep"')&&P().includes('data-v="drop"'),'choice also below 煉虛');
-document.getElementById('rstCode').value='2887';go({a:'reset',v:'keep'});assert.deepStrictEqual(d.S.so,['tl','lz','wq'],'asks first (0.06.12)');go({a:'rstKeepOk'});assert.deepStrictEqual(d.S.so,['tl'],'only past-life arts kept');assert.deepStrictEqual(d.S.so0,['tl'],'so0 set');
+document.getElementById('rstCode').value='2887';go({a:'reset',v:'keep'});go({a:'rbGo'});assert.deepStrictEqual(d.S.so,['tl','lz','wq'],'asks first (0.06.12)');go({a:'rstKeepOk'});go({a:'rbGo'});assert.deepStrictEqual(d.S.so,['tl'],'only past-life arts kept');assert.deepStrictEqual(d.S.so0,['tl'],'so0 set');
 d.S.so=[];go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});assert(!P().includes('data-v="keep"'),'no 神通: single reset button');
 console.log('ok rbchoice');

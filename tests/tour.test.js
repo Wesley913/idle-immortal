@@ -18,7 +18,7 @@ go({a:'trNext'});assert.strictEqual(n(),-1);assert(els.tour.hidden&&store.ii_tou
 go({a:'tour'});assert.strictEqual(n(),0);assert(/trNext/.test(tip()));d.tourDraw();assert.strictEqual(n(),0,'重看時不會自己跳過第一步');
 miss='#tabs .mo';go({a:'trNext'});go({a:'trNext'});assert(/升層/.test(tip()),'找不到就跳過');miss='';key.forEach(f=>f({key:'Escape',target:{},preventDefault(){}}));assert.strictEqual(n(),-1);
 // 看過之後重新開始、回來的玩家都不再出現
-const again=seen=>{store.ii_tour=seen;d.resetToGate();enter();};
+const again=seen=>{store.ii_tour=seen;d.resetToGate();enter();assert(d.hr,'新的一世先在靜室說話');d.tourDraw();assert.strictEqual(n(),-1,'靜室開著不引導');go({a:'hrX'});};
 again('base');assert.strictEqual(n(),-1);delete store.ii_tour;d.gate={k:'back',li:[],ms:1,was:1,act:''};go({a:'gEnter'});assert.strictEqual(n(),-1,'回來的玩家不出現');
 // 0.07.68：開放新功能改寄信。第一次收到信時指出信箱在哪，點開就結束；之後的信只亮信封
 const open=(r,l)=>{d.S.realm=r;d.S.layer=l;d.checkUnlocks();go({a:'closeModal'});d.tourDraw();},tab=k=>{go({tab:k});d.tourDraw();},letter=k=>{go({tab:'mail'});assert(els.panel.innerHTML.includes('data-a="mailGo" data-i="'+k+'">帶我做一次'),k+' 的信');go({a:'mailGo',i:k});};

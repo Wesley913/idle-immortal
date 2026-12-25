@@ -49,19 +49,34 @@ const old=n=>{const st={},{d}=load(st);d.S.nick='墨塵';d.S.ttl=1;d.S.t=Date.no
 // 5. reset from the back gate needs the fixed code 2887, then deletes the save and opens the first gate
 {const st={[KEY]:old(10*3600e3)},{d,els,go}=load(st);go({a:'gSheet',v:'rst'});
  assert(els.gate.innerHTML.includes('id="grst"')&&els.gate.innerHTML.includes('輸入 2887 確認刪除'),'code field on the reset sheet');
- go({a:'gReset'});assert(KEY in st&&d.gate.k==='back'&&els.gate.innerHTML.includes('確認碼不對'),'no code: nothing deleted');
- els.grst.value='1234';go({a:'gReset'});assert(KEY in st&&d.gate.k==='back','wrong code: nothing deleted');
+ go({a:'gReset'});go({a:'rbGo'});assert(KEY in st&&d.gate.k==='back'&&els.gate.innerHTML.includes('確認碼不對'),'no code: nothing deleted');
+ els.grst.value='1234';go({a:'gReset'});go({a:'rbGo'});assert(KEY in st&&d.gate.k==='back','wrong code: nothing deleted');
  go({a:'gSheet',v:''});go({a:'gSheet',v:'rst'});assert(!els.gate.innerHTML.includes('確認碼不對'),'reopening clears the error');
- els.grst.value=' 2887 ';go({a:'gReset'});
+ els.grst.value=' 2887 ';go({a:'gReset'});go({a:'rbGo'});
  assert(!(KEY in st)&&d.gate.k==='first'&&!d.S.nick,'reset');}
 // 5b. settings 重新開始 needs 2887 typed in, then deletes the save and opens the first gate; nothing saved until 進入洞府
 {const st={[KEY]:old(30*60e3)},{d,els,go}=load(st);d.S.nick='墨塵';go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});
  assert(els.panel.innerHTML.includes('id="rstCode"')&&els.panel.innerHTML.includes('輸入 2887，再選下面其中一個。'),'code field in settings');
- go({a:'reset'});assert(KEY in st&&!d.gate&&els.panel.innerHTML.includes('確認碼不對'),'no code: only warns');
- els.rstCode.value='2888';go({a:'reset'});go({a:'reset'});assert(KEY in st&&!d.gate,'wrong code twice: still nothing deleted');
- els.rstCode.value='2887';go({a:'reset'});assert(!(KEY in st)&&d.gate&&d.gate.k==='first'&&d.gate.st==='intro'&&!d.S.nick,'settings reset opens gate');
+ go({a:'reset'});go({a:'rbGo'});assert(KEY in st&&!d.gate&&els.panel.innerHTML.includes('確認碼不對'),'no code: only warns');
+ els.rstCode.value='2888';go({a:'reset'});go({a:'rbGo'});go({a:'reset'});go({a:'rbGo'});assert(KEY in st&&!d.gate,'wrong code twice: still nothing deleted');
+ els.rstCode.value='2887';go({a:'reset'});go({a:'rbGo'});assert(!(KEY in st)&&d.gate&&d.gate.k==='first'&&d.gate.st==='intro'&&!d.S.nick,'settings reset opens gate');
  go({tab:'set'});assert(!(KEY in st),'no save before 進入洞府');go({a:'gStep',v:'name'});go({a:'gSkip'});go({a:'gEnter'});assert(KEY in st&&d.gate===null,'enter saves');}
+// 5c. 重新開始前的對話（v0.07.99）：確認碼對了先聽角色說一句，存檔不動；取消回到原處，按「重新來過」才重來。設定頁和開場頁都要問；照目前樣貌、有沒有東西可帶走說不同的話
+{for(const hero of ['tz','xm'])for(const [r,l] of [[0,0],[5,1],[8,2]])for(const keep of [0,1])for(const gate of [0,1]){const st={ii_tour:'all',[KEY]:old(30*60e3)};let g=load(st);const {d,els,go}=g,S=d.S,ask=()=>{if(gate){d.gate={k:'back',li:[],ms:1,was:1,act:'',sh:'rst'};els.grst={value:'2887'};go({a:'gReset'});}else{go({tab:'set'});go({a:'sub',sk:'set',g:'存檔'});els.rstCode={value:'2887'};go({a:'reset'});}};
+  if(d.gate)go({a:'gEnter'});go({a:'closeModal'});Object.assign(S,{hero:hero==='xm'?'xm':undefined,realm:r,look:null,so:[],so0:[],mx:{}});if(keep)Object.assign(S.pet,{cur:0,am:50,sy:60,ad:Date.now(),st:Date.now()});const tag=[hero,r,keep,gate].join();
+  ask();assert(d.hr&&d.hr.rb&&KEY in st&&S.realm===r,'先問 '+tag);assert(d.RCL[hero][l][keep].includes(d.hr.raw),tag+d.hr.raw);assert(/data-a="hrX">再想想[^]*data-a="rbGo">重新來過/.test(els.hrb.innerHTML)&&!(els.hrsl||{}).innerHTML,'只有兩個選擇');
+  go({a:'hrX'});assert(!d.hr&&KEY in st&&d.S.realm===r&&!!d.gate===!!gate,'取消什麼都沒變 '+tag);ask();assert(d.backStep()&&!d.hr&&KEY in st,'返回鍵也是取消');go({a:'rbGo'});assert(KEY in st&&d.S.realm===r,'沒在對話裡按不算');
+  if(!gate){const t=st[KEY+'_tab'];ask();st[KEY+'_tab']='別的分頁';go({a:'rbGo'});assert(!d.hr&&KEY in st&&d.S.realm===r&&d.gate.k==='other','別的分頁接手了就不能動存檔');st[KEY+'_tab']=t;d.gate=null;}
+  ask();go({a:'rbGo'});assert(!d.hr&&!(KEY in st)&&d.gate.k==='first'&&d.S.realm===0,'確認才重來 '+tag);}
+ const {d}=load({}),all=[d.RCL.tz,d.RCL.xm].flat(3);assert.strictEqual(all.length,24);assert.strictEqual(new Set(all).size,24);for(const x of all)assert(!/[一-鿿]/.test(d.trEN(x)),x);}
 // 6. English: gate text translated (the page translates on innerHTML; the fake DOM does not, so call trEN)
 {const st={ii_lang:'en'},{d,els}=load(st);const h=d.trEN(els.gate.innerHTML);
  assert(h.includes('<h1>Idle Immortal</h1>')&&h.includes('>Begin<')&&h.includes('Have a save? Import it'),'en '+h.slice(0,400));}
+// 新的一世（v0.07.99）：重新開始後進洞府，角色在靜室說一段；第一次玩、讀舊存檔都不說。沒帶東西來說第 0 組，有繼承就看前世最高到過幼年、少年、成年
+{const start=g=>{g.go({a:'gStep',v:'name'});g.go({a:'gSkip'});g.go({a:'gEnter'});return g.d.hr?g.d.hr.raw:null;},TK={ii_tour:'all'};
+ assert.strictEqual(start(load({...TK})),null,'第一次玩不說');{const g=load({});start(g);assert(!g.d.hr,'第一次玩先走引導');}
+ for(const hero of ['tz','xm'])for(const [r,keep,n] of [[0,0,0],[8,0,0],[1,1,1],[5,1,2],[7,1,3]])for(const reload of [0,1]){const st={...TK};let g=load(st);start(g);const S=g.d.S;S.realm=r;S.layer=1;if(keep)S.pet=Object.assign(S.pet,{cur:0,am:50,sy:60,ad:Date.now(),st:Date.now()});
+  g.d.resetToGate(!keep);if(reload)g=load(st);g.d.S.hero=hero;const t=start(g);assert(g.d.RBL[hero][n].includes(t),[hero,r,keep,reload,t].join());assert.strictEqual(g.d.S.realm,0);
+  g.d.hrClose(1);assert(!g.d.hr);const g2=load(st);g2.go({a:'gEnter'});assert(!g2.d.hr,'只在那一刻說一次');}
+ const {d}=load({}),all=[...d.RBL.tz,...d.RBL.xm].flat();assert.strictEqual(all.length,24);assert.strictEqual(new Set(all).size,24);for(const x of all)assert(!/[一-鿿]/.test(d.trEN(x)),x);}
 console.log('gate ok');
