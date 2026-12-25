@@ -527,8 +527,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.21';
+const VERSION='0.08.22';
 const PATCH_NOTES=[
+  ['0.08.22','2026-12-26',['修正：更新後第一次進靜室，天尊臉旁邊可能多出半張臉']],
   ['0.08.21','2026-12-26',['天尊多了害羞的表情：在靜室摸她的頭、聊聊時說中她的心事，或在角色頁多點幾下立繪，就看得到']],
   ['0.08.20','2026-12-26',['動作視窗點一下放大時，連瀏覽器的網址列也一起收起來；再點一下或返回就恢復（不支援的瀏覽器維持原本的放大，例如 iPhone）']],
   ['0.08.19','2026-12-26',['修正：少年玄命的立繪多了一只耳環，改成和幼年、成年一樣只戴一邊']],
@@ -557,8 +558,7 @@ const PATCH_NOTES=[
   ['0.07.96','2026-12-25',['新增古琴配樂，預設關閉，在設定的「一般」打開；全部由程式即時彈奏，每次都不一樣，切到別的程式會自己停']],
   ['0.07.95','2026-12-25',['山水主題的宣紙紋再濃一點，看得更清楚']],
   ['0.07.94','2026-12-25',['突破成功的數字改成一格一格跳，一行一行來，定住時才亮出漲了幾倍','突破成功的那一刻，動作視窗會震一下']],
-  ['0.07.93','2026-12-25',['山水主題的底色換成淡淡的宣紙紋','山水主題的朱砂紅只留給印章和「可以突破」的牌子，一個畫面一處；其他警示、紅點、數量牌改成赭色，血條照舊']],
-  ['0.07.92','2026-12-25',['坊市掌櫃的話改短，固定一行，不再把下面的東西往下推','坊市頁的提示改到上方場景裡，不再蓋住買賣按鈕']]];
+  ['0.07.93','2026-12-25',['山水主題的底色換成淡淡的宣紙紋','山水主題的朱砂紅只留給印章和「可以突破」的牌子，一個畫面一處；其他警示、紅點、數量牌改成赭色，血條照舊']]];
 const XP_SCALE=3, MAX_OFFLINE=12*3600e3, KEY='wendao_dongfu_v1';
 
 /* ---------- level table (Melvor-style curve) ---------- */
@@ -3179,7 +3179,7 @@ if(window.addEventListener)window.addEventListener('resize',()=>{if(zm)zmFit();}
 /* ---------- 角色頁的動態立繪：一張透明圖用 WebGL 網格變形讓它動；不支援時留著靜態圖。0.06.98 天尊三階段也接回來：各自的脖子、胸口、腳踝與閉眼圖位置在 TZL ---------- */
 // 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素。天尊三張構圖不同，用 L＝[身體中線 x, 脖子 y, 胸口 y, 腳踝 y] 算：離中線越遠的頭髮、袖子、衣襬越會飄，臉、腿、腳不動
 // TZL 後四個數是閉眼圖貼的位置 x、y、寬、高（tianzun-q/eyes/eyes.py 印出來的）
-// 表情（0.07.49）：點立繪輪流微笑、驚訝、不悅。img/<角色>-face.webp 橫排，天尊多第四格害羞（0.08.21），這裡是貼在立繪上的 [x,y,寬,高]
+// 表情（0.07.49）：點立繪輪流微笑、驚訝、不悅。玄命 img/<角色>-face.webp 三格，天尊 -face4.webp 多第四格害羞；格數變了一定要換檔名，手機留著舊網頁時會拿舊切法切新圖（tz-*-face.webp 三格留給舊網頁）。這裡是貼在立繪上的 [x,y,寬,高]
 const TZF={'tz-child':[372,145,186,148],'tz-teen':[400,125,142,108],'tz-adult':[432,95,136,98],'xm-child':[392,178,172,128],'xm-teen':[424,133,122,92],'xm-adult':[434,150,108,86]};
 const TZL={'tz-child':[470,285,400,1000,371,176,203,88],'tz-teen':[462,235,350,990,389,132,156,87],'tz-adult':[488,205,300,1000,422,90,130,83]};
 // 玄命三張（0.07.41）：XMB 是會飄的四塊 [x, y, 半徑]＝髮帶、左襬、右襬、腰間流蘇；劍、手臂、靴子不在範圍內，才不會跟著彎。閉眼圖由 demo-out/muse-26/eyes.py 產生
@@ -3231,7 +3231,7 @@ function tzMake(){
     const l=gl.getAttribLocation(g,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     const tex=(i,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);
       for(const w of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);for(const w of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,w,gl.LINEAR);};im.forEach(tex);
-    if(TZF[o.hero]){const i=new Image();i.src='img/'+o.hero+'-face.webp';i.decode().then(()=>{tex(i,2);o.fn=Math.round(i.naturalWidth/TZF[o.hero][2]);gl.uniform1f(o.U.fn,o.fn);o.fc=1;}).catch(()=>{});}// 表情圖沒載到就只是不換表情
+    if(TZF[o.hero]){const i=new Image();i.src='img/'+o.hero+(o.hero[0]==='t'?'-face4':'-face')+'.webp';i.decode().then(()=>{tex(i,2);o.fn=Math.round(i.naturalWidth/TZF[o.hero][2]);gl.uniform1f(o.U.fn,o.fn);o.fc=1;}).catch(()=>{});}// 表情圖沒載到就只是不換表情
     gl.uniform1i(o.U.a,0);gl.uniform1i(o.U.b,1);gl.uniform1i(o.U.d,2);gl.uniform4f(o.U.F,...(TZF[o.hero]||[0,0,1,1]));gl.uniform1f(o.U.hero,XMB[o.hero]?1:0);if(XMB[o.hero])gl.uniform3fv(o.U.B,XMB[o.hero]);{const l=TZL[o.hero];gl.uniform4f(o.U.L,...l.slice(0,4));gl.uniform4f(o.U.E,...l.slice(4));gl.uniform1f(o.U.cy,o.cy);}gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.on=true;tzMount();
   }).catch(()=>{o.box=null;});
   cv.addEventListener('webglcontextlost',()=>{box.remove();delete TZC[o.hero];if(tz===o)tz=null;dirty=true;});
