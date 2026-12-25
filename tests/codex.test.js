@@ -34,5 +34,5 @@ let clk2;document.addEventListener=(t,f)=>{if(t==='click')clk2=f;};(0,eval)(js.r
  S.realm=1;S.layer=3;S.ul={gather:true,craft:true,market:true,codex:true,combat:true};const p0=d.clPct();if(d.gate)d.gate=null;d.render();clk2({target:{closest:()=>({dataset:{tab:'codex'}})}});
  assert(card().includes('>5 / 13<'));assert.strictEqual(rows().length,13);assert(/採集<.*煉氣期三層/.test(rows()[0])&&/歷練<.*築基期三層/.test(rows()[4]));
  assert(/？？？/.test(rows()[5])&&/築基期六層/.test(rows()[5])&&!/煉體/.test(card()),'還沒開放的不寫名字');assert.strictEqual(d.clPct(),p0);
- S.realm=8;S.layer=6;S.rt.n=1;d.render();assert(/人祭<.*渡劫期三層/.test(rows()[10])&&/地祭<.*渡劫期六層/.test(rows()[11])&&/？？？.*渡劫期九層/.test(rows()[12]));}
+ S.realm=8;S.layer=6;S.rt.n=1;d.render();assert(/點星<.*渡劫期三層/.test(rows()[10])&&/登星<.*渡劫期六層/.test(rows()[11])&&/？？？.*渡劫期九層/.test(rows()[12]));}
 console.log('codex ok');
