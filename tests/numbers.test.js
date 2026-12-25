@@ -22,8 +22,6 @@ assert(/兆$/.test(d.fmt(d.qiMax())),'top qi cap '+d.fmt(d.qiMax()));S().dt=0;S(
  Math.random=()=>0;d.breakthrough();Math.random=R;assert(S().realm===3,'broke through');d.showBreak();
  const h=els.modal.innerHTML;assert(h.includes('生命上限')&&h.includes('傷害上限')&&h.includes('靈氣上限')&&h.includes('data-cu=')&&/×\d/.test(h),'dialog '+h);
  assert(S().qi>=Math.round(1000*d.QK[3]/d.QK[2])&&S().qi%1===0,'qi rescaled '+S().qi);}
-// damage numbers grow with size
-assert(d.hitSz(9999)===''&&d.hitSz(1e4)===' h4'&&d.hitSz(2e6)===' h6'&&d.hitSz(3e8)===' h8','hit sizes');
 // English keeps K/M/B/T
 {const store2={ii_lang:'en'};global.localStorage={getItem:k=>store2[k]??null,setItem(k,v){store2[k]=v}};global.Element=undefined;
  const w={__TEST:1,addEventListener(){}};global.window=w;eval(js);const f=w.__dbg.fmt;

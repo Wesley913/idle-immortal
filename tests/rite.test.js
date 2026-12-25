@@ -35,7 +35,7 @@ S.layer=8;assert(d.rtSt()===0);S.layer=9;assert(d.rtSt()===3);
 // 天祭：每次探索都遇到同一種怪，熱度不動，圖鑑不多一格
 S.act=null;S.cm=null;full();assert(d.mnList('combat')[0].acts.some(a=>a.k==='combat.9'));go({tab:'combat'});assert(html().includes('無間界層'));
 const n0=d.clN().m;go({a:'fight',z:'9'});for(const r of [0,0.5,0.99]){S.cm=null;S.act.rp=2999;Math.random=()=>r;d.advance(500);Math.random=R;assert(S.cm&&S.cm.e==='boss'&&S.act.heat===0,'always the same foe');}
-assert(d.actLabel().includes('天魔分身'));go({tab:'combat'});assert(html().includes('每次探索都會遇到天魔分身')&&!html().includes('undefined')&&!html().includes('NaN'));
+assert(d.actLabel().includes('天魔分身'));go({tab:'combat'});go({a:'md',i:'ht'});assert(html().includes('每次探索都會遇到天魔分身')&&!html().includes('undefined')&&!html().includes('NaN'));
 d.encounter('boss');beat(9,'boss');assert(S.rt.w===1&&d.clN().m===n0,'counted once, no codex entry');
 // 戰敗只停下，次數保留
 full();if(!S.act)d.fight(9);d.encounter('boss');S.hp=1;S.cm.hp=1e30;for(let t=0;t<400&&S.act;t++){S.qi=1e15;d.advance(500);}assert(!S.act&&S.rt.w===1,'defeat keeps the count');

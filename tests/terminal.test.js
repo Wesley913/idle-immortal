@@ -16,8 +16,7 @@ assert(/\.stl \.bk::before\{content:'\['\}\.stl \.bk::after\{content:'\]'\}/.tes
 S.en.q=0;S.en.s=0;S.cond.q=1;S.cond.s=1;go({tab:'char'});
 const html=Object.values(els).map(e=>e.innerHTML).join('');const tags=html.match(/data-a="cond"[^>]*>[^<]*(<span class="bk">)?/g)||[];
 assert(tags.length>=2&&tags.every(t=>t.endsWith('<span class="bk">')),'every status tag is bracketed: '+tags.length);
-// ④ 一般傷害浮字逐格；主題區塊外，三個主題都吃得到
-assert(/\.dfx:not\(\.crit\)\{animation-timing-function:steps\(9,end\)\}/.test(css),'damage float steps');
+// ④ 主題區塊外，三個主題都吃得到
 assert(!/html\[data-theme=[a-z]+\] \.num\{font-family/.test(css),'not tied to one theme');
 {const st=h=>h.indexOf('id="top"')<h.indexOf('id="st"')&&h.indexOf('id="st"')<h.indexOf('id="wl"');const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');assert(st(src)&&src.includes("setH($('st'),stLine())"),'狀態標籤在動作視窗的突破印章底下');}
 console.log('terminal ok');

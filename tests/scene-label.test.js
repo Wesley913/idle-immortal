@@ -27,4 +27,7 @@ for(const w of [...new Set(Object.values(want)),...d.ZONES.map(z=>z.n),...'子�
 // 標籤寫進畫面，時辰沒變就不重寫
 S.act=null;d.renderLoc();assert(/^洞府・.時$/.test(els.loc.innerHTML),els.loc.innerHTML);
 els.loc.innerHTML='x';d.renderLoc();assert.strictEqual(els.loc.innerHTML,'x','no rewrite while unchanged');
+// 0.08.05 歷練時地點上面多一行熱度，跟著變；離開歷練、無間界層都沒有
+S.act={t:'combat',z:3,prog:0,heat:10.4};d.renderLoc();assert.strictEqual(els.ht.innerHTML,'熱度 10/100・初級');S.act.heat=50;d.renderLoc();assert.strictEqual(els.ht.innerHTML,'熱度 50/100・中級');
+S.act.heat=100;d.renderLoc();assert.strictEqual(els.ht.innerHTML,'熱度 100/100・已滿');S.act.z=d.WJ;d.renderLoc();assert.strictEqual(els.ht.innerHTML,'');S.act.z=3;d.renderLoc();assert(els.ht.innerHTML);S.act=null;d.renderLoc();assert.strictEqual(els.ht.innerHTML,'');
 console.log('scene label ok');

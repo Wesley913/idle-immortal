@@ -13,7 +13,7 @@ assert([...sizes].every(v=>FS.includes(v)),'font sizes: '+[...sizes].sort((a,b)=
 assert(sizes.size<=6&&sizes.has(14),'six levels, body 14');
 assert(/html,body\{[^}]*font-size:14px/.test(css),'body text 14px');
 assert(/textarea\{[^}]*font-size:17px/.test(css),'textarea stays at 16px or more so iPhone does not zoom');
-const rd=[];for(const [t,isCss] of [[css,1],[rest,0]])for(const m of t.matchAll(/border-radius:([^;}"']+)/g)){const s=isCss?sel(t,m.index):'inline';if(/^\.(bar|sw)\b/.test(s)||/ndot|dflash/.test(s))continue;for(const v of m[1].trim().split(/\s+/))if(![0,2].includes(parseFloat(v))||v.endsWith('%'))rd.push(s+' '+v);}
+const rd=[];for(const [t,isCss] of [[css,1],[rest,0]])for(const m of t.matchAll(/border-radius:([^;}"']+)/g)){const s=isCss?sel(t,m.index):'inline';if(/^\.(bar|sw)\b/.test(s)||/ndot/.test(s))continue;for(const v of m[1].trim().split(/\s+/))if(![0,2].includes(parseFloat(v))||v.endsWith('%'))rd.push(s+' '+v);}
 assert(!rd.length,'radii: '+rd);
 // 0.07.90 平貼：不用模糊投影（進度條與掃描線的發光、開關圓鈕、突破印章的發光動畫除外）；靈石條的顏色只取主題變數
 const sh=[...css.matchAll(/box-shadow:([^;}]+)/g)].filter(m=>/(^|,)\s*0 -?\d+(px)? [1-9]\d*px /.test(m[1])&&!/^html\[data-theme=cyber\] \.bar|\.sw::after|^\.wscan|^\d+%/.test(sel(css,m.index))).map(m=>sel(css,m.index));

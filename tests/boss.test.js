@@ -8,7 +8,10 @@ strong();go({tab:'combat'});go({a:'md',i:'z0'});assert(els.panel.innerHTML.inclu
 // 初級: only small monsters or nothing, never a boss, heat climbs
 go({a:'fight',z:'0'});Math.random=()=>0;for(let t=0;t<40;t++)d.advance(500);Math.random=R;
 assert(S.act.heat>0&&S.act.heat<50&&!S.log.some(e=>e.m.includes('現身')),'low heat '+S.act.heat);
-go({tab:'combat'});assert(els.panel.innerHTML.includes('初級')&&els.panel.innerHTML.includes('熱度 '));
+// 0.08.05 頁面不再重畫戰鬥：熱度在動作視窗，規則收在「歷練說明」，點開才有；靈氣不夠時收著也看得到
+go({tab:'combat'});{const P=()=>els.panel.innerHTML;assert(!/class="fight"|熱度 \d+ \/ 100|歷練越久/.test(P())&&P().includes('歷練說明 ▾'));assert.strictEqual(els.ht.innerHTML,'熱度 '+Math.floor(S.act.heat)+'/100・初級');
+ go({a:'md',i:'ht'});assert(P().includes('初級：只會遇到小怪')&&P().includes('歷練越久熱度越高')&&P().includes('各耗靈氣'));go({a:'md',i:'ht'});assert(!P().includes('歷練越久'));
+ const q=S.qi;S.qi=0;d.render();assert(/歷練說明 ▾<\/button><span class="tag hi">靈氣不足/.test(P()));S.qi=q;d.render();}
 // 中級: roll 0 brings the boss; killing it keeps the heat
 S.cm=null;S.act.heat=60;S.act.rp=2999;Math.random=()=>0;d.advance(500);Math.random=R;assert(S.cm&&S.cm.e==='boss','boss at mid '+JSON.stringify(S.cm));
 for(let t=0;t<200&&S.cm;t++)d.advance(500);
