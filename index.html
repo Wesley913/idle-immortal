@@ -164,7 +164,7 @@ html:has(#mn.on) .bdk{display:none}html:has(.bdk) #panel{padding-bottom:240px}ht
 .frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}html[lang=en] .frow>span:first-child{width:7.5em}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
 /* 圖鑑小圖：img/codex.webp，9 欄、每格 64；沒收集到的只露剪影 */
 .cxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 4px;margin-top:8px}.cxs.m{grid-template-columns:repeat(3,1fr)}.cxt{text-align:center;font-size:12.5px;cursor:pointer}.cxt.off{color:var(--ink2);cursor:default}
-.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=112) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:2px}.dlg .cx{margin:0 auto 8px}
+.cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=113) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:2px}.dlg .cx{margin:0 auto 8px}
 .tile .cx{zoom:.6875;margin:0 auto}.card p>.cx{zoom:.5;float:left;margin:0 14px 0 0}.card p.zf>.cx{zoom:.625;margin:-6px 12px 0 0}
 .cx.pq1,.cx.pq2{position:relative}.cx.pq1::after,.cx.pq2::after{content:"";position:absolute;inset:-8px;background:url(img/pill-cloud.webp) 0 0/160px 80px no-repeat;animation:pqc 3.2s ease-in-out infinite alternate}.cx.pq2::after{inset:-16px;background:url(img/pill-ring.webp?v=2) 0 0/384px 192px no-repeat;animation:none}.cx.pq2.pr-b::after{background-position:-96px 0}.cx.pq2.pr-p::after{background-position:-192px 0}.cx.pq2.pr-r::after{background-position:-288px 0}html[data-theme=cyber] .cx.pq2::after{background-position-y:-96px}.cxt.off .cx::after{display:none}@keyframes pqc{from{transform:translate(-1.5px,.5px)}to{transform:translate(1.5px,-.5px)}}html[data-theme=gray] .cx::after{animation:none}@media(prefers-reduced-motion:reduce){.cx::after{animation:none}}
 .cx.boss{filter:drop-shadow(1px 0 #d99a1c) drop-shadow(-1px 0 #d99a1c) drop-shadow(0 1px #d99a1c) drop-shadow(0 -1px #d99a1c)}.cx.rare{filter:drop-shadow(1px 0 #9b4de0) drop-shadow(-1px 0 #9b4de0) drop-shadow(0 1px #9b4de0) drop-shadow(0 -1px #9b4de0)}
@@ -527,8 +527,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.06';
+const VERSION='0.08.07';
 const PATCH_NOTES=[
+  ['0.08.07','2026-12-25',['圖鑑和歷練區域的妖獸小圖換成和動作視窗裡的大圖同一套顏色，外圍加上墨色描邊']],
   ['0.08.06','2026-12-25',['靈寵幫工採集多一個「持有最少的」：哪一種最少就採哪一種（小布袋裡的也算），每做完一份重新挑，離線也一樣','深色按鈕上的小字看不清楚，修好了（例如採集目標選中那顆的「持有」）']],
   ['0.08.05','2026-12-25',['歷練頁變短了：戰鬥看上面的動作視窗就好，下面重複的血條和小圖拿掉；熱度改放動作視窗右下角，歷練中切到哪一頁都看得到','熱度怎麼漲、每擊耗多少靈氣，收進歷練頁的「歷練說明」，點開再看']],
   ['0.08.04','2026-12-25',['靜室可以直接求仙緣了：對話框最下面一排多了「仙緣」，消耗的因果和坊市一樣，不用再跑一趟。求到之後，陪你的人會依年紀說句話']],
