@@ -86,4 +86,8 @@ for(const [so,g,how] of [[['tl'],'修煉','hr'],[['tl'],'神通','page'],[[],'�
  if(how==='hr'){go({a:'hrTab',i:'sh'});assert(!d.S.ng[K]&&!/ndot/.test(els.hrsl.innerHTML),'靜室點開就熄');d.hrClose(1);d.render();assert(!nav());continue;}
  d.hrClose(1);d.render();assert.strictEqual(nav(),!!so.length,'修行');assert(/data-g="修煉"/.test(els.panel.innerHTML),'落在修煉');
  if(how==='page'){go({a:'mnPg'});d.render();assert(!d.S.ng[K]&&!nav(),'點開神通頁就熄');}}
+// 巨門要坊市、破軍要歷練開放才開得了：開放那一刻紅點再亮，點開就熄；沒帶那一道、或開放的是別的功能就不亮（0.08.01）
+for(const [so,k,on] of [[['tl','jm'],'market',1],[['tl','sf'],'combat',1],[['tl'],'market',0],[['tl'],'combat',0],[['jm'],'combat',0],[['sf'],'market',0]]){const {d,els,go}=load({ii_tour:'all'}),S=d.S,K='meditate.神通';go({a:'gEnter'});
+ Object.assign(S,{realm:3,layer:9,so:so.slice(),so0:so.slice(),sa:1,ng:{}});for(const u of ['gather','craft','market','codex','combat','vit','home','fate','hun','pet','farm'])S.ul[u]=true;delete S.ul[k];go({tab:'meditate'});d.advance(500);d.render();
+ assert(S.ul[k],k+' 開放了');assert.strictEqual(!!S.ng[K],!!on,so+' '+k);d.advance(500);if(on){go({a:'mnPg'});d.render();assert(!S.ng[K],'點開就熄');d.advance(500);assert(!S.ng[K],'只亮一次');}}
 console.log('gate ok');
