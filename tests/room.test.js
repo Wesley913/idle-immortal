@@ -37,6 +37,8 @@ S.qi=0;S.log.length=0;d.setT(d.hr.t);d.advance(120000);d.setT(null);assert(d.hr.
 go({a:'hrTap'});now+=1000;go({a:'hrTap'});if(!d.hr)go({a:'hrTap'});assert(d.hr);now+=5000;go({a:'hrX'});assert(!els.modal.innerHTML,'不到一分鐘不列');
 // 立繪會動：說話、被點時只換表情；用神通時連同起風、浮起來；過三秒多回到平常
 const sim=(o,t)=>{for(let i=0;i<t*30;i++)d.tzSim(o,1/30);return o.s;},mk=soft=>({hero:'tz-child',s:{wind:0,lift:0,yaw:0,pitch:0,lid:0,glow:0,nod:0,mood:0},T:0,cast:0,look:9,bl:99,nx:2,face:0,fc:1,soft,m:[]});
+// 0.08.17 閉眼圖是平常臉的眉眼：驚訝、不悅時不眨眼，微笑照眨
+for(const [f,on] of [[0,1],[1,0],[2,0]]){const o=mk(1);o.nx=f;sim(o,1);o.bl=o.T;const l=sim(o,.1).lid;assert(on?l>.6:l<.05,'眨眼 '+f+' '+l);}
 {const a=mk(true),b=mk(false);sim(a,1);sim(b,1);assert(a.T>.9&&a.face===2&&a.s.mood>.9&&a.s.lift<.01&&a.s.wind<.01,'只換表情');assert(b.s.mood>.9&&b.s.lift>20&&b.s.wind>.5,'起風');sim(a,4);assert(a.s.mood<.05);}
 // 時鐘那一圈：在靜室時把帳接進來，離開太久也不另外跳閉關歸來
 assert(/const H=hr&&hr\.t;/.test(js)&&js.includes('T=H||newT()')&&js.includes('if(!H)awayDone(')&&js.includes('else{T=H;advance(dt);T=null;}'));
