@@ -40,7 +40,7 @@ const cf=args.find(a=>a[1]===2.4);assert.strictEqual(ctl(2.99,...cf),'b1');asser
 // 轉身：開頭接舊方向（中線 32）、結尾接新方向（中線 37），中途不縮成一條線，寬度與中線都連續
 {const fq=eval(h.match(/flipQ=(q=>\[.*?\]);/)[1]);let p=[-1,32];for(let q=0;q<=1;q+=.02){const [s,c]=fq(q);assert(Math.abs(s)>=.5&&Math.abs(Math.abs(s)-Math.abs(p[0]))<.04&&Math.abs(c-p[1])<.2,'turn '+q);assert(s>0===q>=.5);p=[s,c];}assert(Math.abs(p[0]-1)<.04&&Math.abs(p[1]-37)<.2);}
 // 打坐、煉丹攪湯從坐下、拿起勺子那刻開始演；換場景等圖時留著舊畫面，不清成空白
-assert(/Math\.floor\(poseMs\('sit'\)\/320\)/.test(h)&&/stirK\(poseMs\('stir'\)\)/.test(h)&&/if\(ROOMK\[k\]&&!rm&&pk\)\{PT\.k=pk;PT\.t0=0;return;\}/.test(h));
+assert(/Math\.floor\(poseMs\('sit'\)\/320\)/.test(h)&&/if\(ROOMK\[k\]&&!rm&&pk\)\{PT\.k=pk;PT\.t0=0;return;\}/.test(h));
 pr=0;for(let p=0;p<.65;p+=1/60){const a=fl('cast',p,0,false);assert(Math.abs(a-pr)<.03,'cast jump at '+p);pr=a;}assert.strictEqual(fl('wait',1,0,false),0);
 // 人物不可消失：存好的小畫布拿出來要再檢查，抄不出來要重載，最後還有舊小圖頂著
 assert(!/if\(LITC\.c\[n\]\)return LITC\.c\[n\]/.test(h),'cached frames are re-checked');assert(/litFail=k=>/.test(h)&&/s\.hd=null;o\.drawImage\(rmImg\(s\.img/.test(h),'falls back to the small sprite');
