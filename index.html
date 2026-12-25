@@ -527,9 +527,10 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.09';
+const VERSION='0.08.10';
 const PATCH_NOTES=[
-  ['0.08.09','2026-12-25',['洞府的劍架改成橫式：劍收進劍鞘，一把一層橫放在托鉤上，不再沒鞘倒插著；演武場升級，劍一樣會多起來']],
+  ['0.08.10','2026-12-25',['洞府劍架的劍轉向：劍柄改朝右、劍尖朝左，右手一伸就能拔劍']],
+ ['0.08.09','2026-12-25',['洞府的劍架改成橫式：劍收進劍鞘，一把一層橫放在托鉤上，不再沒鞘倒插著；演武場升級，劍一樣會多起來']],
   ['0.08.08','2026-12-25',['靜室多了「聊聊」：換天尊、玄命問你，你選一句回，他們再接話。題目由淺到深，幼年、少年、成年各有一套，問完一輪才會重複','連聊五題會無話可說，歇三十分鐘再聊；成年之後，話裡多了點別的意思']],
   ['0.08.07','2026-12-25',['圖鑑和歷練區域的妖獸小圖換成和動作視窗裡的大圖同一套顏色，外圍加上墨色描邊']],
   ['0.08.06','2026-12-25',['靈寵幫工採集多一個「持有最少的」：哪一種最少就採哪一種（小布袋裡的也算），每做完一份重新挑，離線也一樣','深色按鈕上的小字看不清楚，修好了（例如採集目標選中那顆的「持有」）']],
@@ -2034,7 +2035,7 @@ const DFH={rack:[0,0,100,108],sword0:[208,0,112,26],sword1:[208,28,112,26],sword
 const dfProps=()=>DFP_TIER[Math.min(8,S.dt||0)],dfSwords=()=>{const d=S.up&&S.up.dojo||0,m=upMax();return d<=0?0:d>=m*.8?3:d>=m*.4?2:1;};
 function drawDfProps(o){const hd=rmImg('dongfu-hd');if(!hd.naturalWidth)return;
   const put=(n,x,b)=>{const [sx,sy,w,h]=DFH[n];o.drawImage(hd,sx,sy,w,h,x,b-h/4,w/4,h/4);};
-  const [rx,rb]=DFP_AT.rack;put('rack',rx,rb);for(let i=0;i<dfSwords();i++)put('sword'+i,rx-3,rb-19+i*5.75);// 由上往下一層一把，劍柄在左邊突出架外
+  const [rx,rb]=DFP_AT.rack;put('rack',rx,rb);for(let i=0;i<dfSwords();i++)put('sword'+i,rx+1,rb-19+i*5.75);// 由上往下一層一把，劍柄在右邊突出架外（右手好拔）
   for(const n of dfProps().slice().sort((a,b)=>DFP_AT[a][1]-DFP_AT[b][1]))put(n,DFP_AT[n][0],DFP_AT[n][1]);}
 // 柔和光暈：放射漸層壓成橢圓，放大後自然變成一圈圈像素色階
 function rmGlow(o,x,y,rx,ry,col,al){o.save();o.translate(x,y);o.scale(rx,ry);const g=o.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba('+col+','+al+')');g.addColorStop(.55,'rgba('+col+','+al*.45+')');g.addColorStop(1,'rgba('+col+',0)');o.fillStyle=g;o.beginPath();o.arc(0,0,1,0,7);o.fill();o.restore();}
