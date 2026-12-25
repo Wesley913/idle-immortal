@@ -154,7 +154,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 html:has(#mn.on) .bdk{display:none}html:has(.bdk) #panel{padding-bottom:240px}html:has(.bdk) #toasts{bottom:calc(310px + env(safe-area-inset-bottom))}@media(max-height:700px){.bdk:has(.eff){bottom:calc(10px + env(safe-area-inset-bottom))}}@media(max-height:600px){.bdk{bottom:calc(10px + env(safe-area-inset-bottom))}}/* 矮螢幕放不下，小卡先疊在膠囊上 */
 .chip.on{background:var(--act);color:#fff}button.chip{border:0;font:inherit;font-size:12.5px;color:inherit}button.chip.on{color:#fff}
 .mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--track)}h3+.mrow{border-top:0;margin-top:4px}.mi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.mi small{color:var(--ink2);font-size:12.5px}.ma{display:flex;gap:6px;flex:none}
-.frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
+.frow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.frow>span:first-child{width:5.5em;flex:none}html[lang=en] .frow>span:first-child{width:7.5em}.frow .bar{margin:0}.frow small,.frow .tag{flex:none;min-width:4.5em;text-align:right}
 /* 圖鑑小圖：img/codex.webp，9 欄、每格 64；沒收集到的只露剪影 */
 .cxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 4px;margin-top:8px}.cxs.m{grid-template-columns:repeat(3,1fr)}.cxt{text-align:center;font-size:12.5px;cursor:pointer}.cxt.off{color:var(--ink2);cursor:default}
 .cx{display:block;width:64px;height:64px;margin:0 auto 2px;background:url(img/codex.webp?v=112) 0 0/576px 1280px no-repeat;image-rendering:pixelated}.cx.no{background:var(--track);border-radius:12px}.dlg .cx{margin:0 auto 8px}
@@ -539,8 +539,9 @@ html[data-theme=cyber] .pt-it{box-shadow:inset 0 0 0 1px rgba(0,216,240,.18)}htm
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.86';
+const VERSION='0.07.87';
 const PATCH_NOTES=[
+  ['0.07.87','2026-12-25',['靈田相同的田併成一行：同一種靈草、同時種下的寫成「×幾」，空地也併在一起，洞府頁更短']],
   ['0.07.86','2026-12-25',['洞府把用不到的按鈕收起來：靈田種滿時不再顯示「全部種下」，開墾到六塊、設施升到頂後也不再留著灰色按鈕']],
   ['0.07.85','2026-12-25',['修好十層後的突破卡：天劫風險、資源不足和「壓境」按鈕跑到畫面右上角外面，現在回到卡片裡；手機上底部導引列也因此跑位、會跟著滑動，一起修好了','修行頁上方「每小時」那兩行拿掉，底部讀條已經寫了每次多少、多久後滿']],
   ['0.07.84','2026-12-25',['洞府的圖示換成圓頂雙峰、山腳一扇拱門']],
@@ -3600,14 +3601,15 @@ function skillsCard(){
     return h;}).join('')+'</div>';
 }
 function farmHtml(){
-  // one card: a line per plot, then pick a herb, 全部種下 and 採收＆播種 (0.06.61, was 全部收成)
+  // one card: a line per group of plots, then pick a herb, 全部種下 and 採收＆播種 (0.06.61, was 全部收成)
   // 用不到的按鈕收起來（0.07.86）：沒有空地就沒有「全部種下」，開墾到頂就沒有「開墾」
   const ps=S.farm.p,now=Date.now(),ready=farmReadyN(),free=S.farm.n-ps.length,c=Math.round(HOME_M*PLOT_COST[S.farm.n-2]),sel=farmSel(),hs=have('h'+sel);
-  let rows='';
-  for(let k=0;k<S.farm.n;k++){const p=ps[k];
-    if(!p){rows+='<div class="frow"><span style="color:var(--ink2)">空地</span><div class="bar" style="flex:1"></div><small></small></div>';continue;}
-    const el=now-p.t,left=farmDur(p.i)-el,ok=left<=0;
-    rows+='<div class="frow"><span>'+HERB[p.i]+'</span><div class="bar qi" style="flex:1"><i style="width:'+Math.min(100,el/farmDur(p.i)*100)+'%"></i></div>'+(ok?'<span class="tag hi">可收成</span>':'<small class="num">剩 '+fmtLeft(left)+'</small>')+'</div>';}
+  // 相同的田併成一行（0.07.87）：同一種靈草、都熟了或一分鐘內種下的算一組，顯示最晚熟的那塊；空地也併
+  const gs=[],x=n=>n>1?' ×'+n:'';
+  for(const p of ps){const ok=farmReady(p),g=gs.find(g=>g.i===p.i&&g.ok===ok&&(ok||Math.abs(g.t-p.t)<60e3));if(g){g.n++;g.t=Math.max(g.t,p.t);}else gs.push({i:p.i,t:p.t,ok,n:1});}
+  let rows=gs.map(g=>{const el=now-g.t,d=farmDur(g.i);
+    return '<div class="frow"><span>'+HERB[g.i]+x(g.n)+'</span><div class="bar qi" style="flex:1"><i style="width:'+Math.min(100,el/d*100)+'%"></i></div>'+(g.ok?'<span class="tag hi">可收成</span>':'<small class="num">剩 '+fmtLeft(d-el)+'</small>')+'</div>';}).join('');
+  if(free>0)rows+='<div class="frow"><span style="color:var(--ink2)">空地'+x(free)+'</span><div class="bar" style="flex:1"></div><small></small></div>';
   const n=Math.min(free,Math.floor(hs/SEED));
   return '<h3 class="grp" style="margin-top:12px">靈田　<span class="num" style="font-family:var(--mono),var(--font-b);font-size:12.5px;font-weight:400">'+ps.length+' / '+S.farm.n+' 塊</span></h3><div class="grid"><div class="card wide">'+rows
     +'<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><select id="fsel" aria-label="要種的靈草" style="flex:1 1 100%;min-width:0;max-width:100%;width:100%;text-overflow:ellipsis;font:inherit;font-size:17px;padding:8px 10px;border-radius:8px;border:1px solid var(--track);background:var(--surface);color:var(--ink)">'

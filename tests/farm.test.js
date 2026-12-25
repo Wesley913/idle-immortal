@@ -57,6 +57,10 @@ S.inv={h0:30};S.farm.p=[{i:0,t:Date.now()}];go({a:'harvestAll'});assert(S.farm.p
 {const pg=()=>{go({tab:'home'});return els.panel.innerHTML;};S.stones=1e9;S.inv={h0:99};S.farm.n=5;S.farm.p=[];let h=pg();assert(h.includes('data-a="plantAll"')&&h.includes('data-a="plot"'),'free plots: both shown');
 S.farm.n=6;S.farm.p=Array.from({length:6},()=>({i:0,t:Date.now()}));h=pg();assert(!h.includes('data-a="plantAll"')&&!h.includes('data-a="plot"')&&h.includes('data-a="harvestAll"')&&h.includes('6 / 6 塊'),'full field: only 採收＆播種');
 const n0=(h.match(/data-a="up"/g)||[]).length,up={...S.up};assert(n0===4,'4 facilities '+n0);S.up.qi=10;h=pg();assert((h.match(/data-a="up"/g)||[]).length===3&&h.includes('10 / 10'),'maxed facility has no button');S.dt=1;assert((pg().match(/data-a="up"/g)||[]).length===4,'擴建後上限提高，按鈕回來');S.dt=0;S.up=up;S.farm.p=[];}
+// 0.07.87 相同的田併成一行：同靈草、一分鐘內種下或都熟了；空地也併
+{const rows=()=>{go({tab:'home'});return els.panel.innerHTML.split('class="frow"').slice(1).map(x=>x.split('</div></div>')[0].replace(/^>/,'').replace(/<[^>]*>/g,'|').split('|').filter(Boolean)[0]);},m=60e3,N=Date.now();
+S.farm.n=6;S.farm.p=[{i:0,t:N},{i:0,t:N-1000},{i:0,t:N-3*m},{i:1,t:N}];assert.deepStrictEqual(rows(),['靈草 ×2','靈草','凝露草','空地 ×2'],JSON.stringify(rows()));
+S.farm.p=[0,1,2,3,4,5].map(k=>({i:0,t:N-(6+k*9)*m}));assert.deepStrictEqual(rows(),['靈草 ×6'],'all ripe in one row');S.farm.p=[];assert.deepStrictEqual(rows(),['空地 ×6']);}
 console.log('farm ok');
 // 0.06.61 the button reads 採收＆播種 (always, even with too few seeds to replant); English Harvest & Replant
 {const h=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');require('assert')(h.includes("'>採收＆播種'+(ready?")&&!h.includes("'>全部收成'")&&h.includes('"採收＆播種":"Harvest & Replant"'),'harvest button renamed');}
