@@ -53,6 +53,10 @@ S.inv={};S.farm.p=[{i:0,t:Date.now()-6*60e3}];S.farm.n=6;go({a:'harvestAll'});co
 S.inv={h0:1};S.farm.p=[{i:1,t:Date.now()-11*60e3}];S.xp.gather=1e9;els.fsel={value:'0'};go({a:'harvestAll'});assert(S.farm.p.length===0,'1 seed: no replant');
 // nothing ripe: no replant
 S.inv={h0:30};S.farm.p=[{i:0,t:Date.now()}];go({a:'harvestAll'});assert(S.farm.p.length===1&&S.inv.h0===30,'nothing ripe → no replant');
+// 0.07.86 用不到的按鈕收起來：種滿時沒有「全部種下」、有空地才出現；開墾到頂沒有「開墾」；設施升滿沒有升級鈕
+{const pg=()=>{go({tab:'home'});return els.panel.innerHTML;};S.stones=1e9;S.inv={h0:99};S.farm.n=5;S.farm.p=[];let h=pg();assert(h.includes('data-a="plantAll"')&&h.includes('data-a="plot"'),'free plots: both shown');
+S.farm.n=6;S.farm.p=Array.from({length:6},()=>({i:0,t:Date.now()}));h=pg();assert(!h.includes('data-a="plantAll"')&&!h.includes('data-a="plot"')&&h.includes('data-a="harvestAll"')&&h.includes('6 / 6 塊'),'full field: only 採收＆播種');
+const n0=(h.match(/data-a="up"/g)||[]).length,up={...S.up};assert(n0===4,'4 facilities '+n0);S.up.qi=10;h=pg();assert((h.match(/data-a="up"/g)||[]).length===3&&h.includes('10 / 10'),'maxed facility has no button');S.dt=1;assert((pg().match(/data-a="up"/g)||[]).length===4,'擴建後上限提高，按鈕回來');S.dt=0;S.up=up;S.farm.p=[];}
 console.log('farm ok');
 // 0.06.61 the button reads 採收＆播種 (always, even with too few seeds to replant); English Harvest & Replant
 {const h=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');require('assert')(h.includes("'>採收＆播種'+(ready?")&&!h.includes("'>全部收成'")&&h.includes('"採收＆播種":"Harvest & Replant"'),'harvest button renamed');}
