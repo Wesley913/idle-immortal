@@ -527,8 +527,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.23';
+const VERSION='0.08.24';
 const PATCH_NOTES=[
+  ['0.08.24','2026-12-26',['煉丹的藥壺改成直柄的煎藥壺，柄朝人、壺嘴朝外；扇子改成對著爐火搧']],
   ['0.08.23','2026-12-26',['天尊多了開心大笑的表情：可以升層或突破時、喝到好喝的、聊到高興的事，或在角色頁多點幾下立繪，就看得到']],
   ['0.08.22','2026-12-26',['修正：更新後第一次進靜室，天尊臉旁邊可能多出半張臉']],
   ['0.08.21','2026-12-26',['天尊多了害羞的表情：在靜室摸她的頭、聊聊時說中她的心事，或在角色頁多點幾下立繪，就看得到']],
@@ -557,8 +558,7 @@ const PATCH_NOTES=[
   ['0.07.98','2026-12-25',['受傷、疲憊、恍神、神識受損時，天尊和玄命在靜室會說不一樣的話，好了就恢復平常']],
   ['0.07.97','2026-12-25',['坊市的提示改貼在場景底部的靈石條上，不再蓋住角色、寵物和狀態牌；小視窗裡也一樣','提示的中文字上緣不再被切掉']],
   ['0.07.96','2026-12-25',['新增古琴配樂，預設關閉，在設定的「一般」打開；全部由程式即時彈奏，每次都不一樣，切到別的程式會自己停']],
-  ['0.07.95','2026-12-25',['山水主題的宣紙紋再濃一點，看得更清楚']],
-  ['0.07.94','2026-12-25',['突破成功的數字改成一格一格跳，一行一行來，定住時才亮出漲了幾倍','突破成功的那一刻，動作視窗會震一下']]];
+  ['0.07.95','2026-12-25',['山水主題的宣紙紋再濃一點，看得更清楚']]];
 const XP_SCALE=3, MAX_OFFLINE=12*3600e3, KEY='wendao_dongfu_v1';
 
 /* ---------- level table (Melvor-style curve) ---------- */
@@ -2812,16 +2812,16 @@ function drawHatch(c){
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(RM.off,RM.cx*4,0,640,384,0,0,SILW,SILH);x.imageSmoothingEnabled=true;
   return true;
 }
-// 煉丹（0.08.13）：洞府右邊的角落，器具看這一爐用的靈草是哪一階：煉氣、築基＝藥壺煎藥（坐著，蒲扇自己搧火），金丹到化神＝丹爐（掌心真火），煉虛以上＝寶壺（法火從小香爐竄上來托著）。
-// 道具在 img/alch-hd.webp（demo-out/alch-demo/atlas.py 產生，四像素一格）。藥材與成品用這張丹方自己的圖鑑小圖。火焰、煙都由時間直接算出位置，不留粒子；減少動態與灰階停在煉化那一刻
-const AH={furnace:[0,0,189,268],pot:[192,0,208,168],fan:[192,172,100,112],urn:[404,0,93,184]},AL={t0:0,k:'',g:{}},
+// 煉丹（0.08.13）：洞府右邊的角落，器具看這一爐用的靈草是哪一階：煉氣、築基＝藥壺煎藥（坐著，蒲扇自己搧火：握柄那端不動，扇面朝爐口搧出去快、收回來慢；藥壺直柄朝人、壺嘴朝外），金丹到化神＝丹爐（掌心真火），煉虛以上＝寶壺（法火從小香爐竄上來托著）。
+// 道具在 img/alch-hd2.webp（demo-out/alch-demo/atlas2.py 產生，排法變了就換檔名，舊檔留給舊網頁，四像素一格）。藥材與成品用這張丹方自己的圖鑑小圖。火焰、煙都由時間直接算出位置，不留粒子；減少動態與灰階停在煉化那一刻
+const AH={furnace:[0,0,189,268],pot:[500,0,240,169],fan:[192,172,100,112],urn:[404,0,93,184]},AL={t0:0,k:'',g:{}},
   alTier=a=>{const n=Math.max(0,...Object.keys(a&&a.inp||{}).map(k=>/^h\d$/.test(k)?+k[1]:0));return n<2?0:n<5?1:2;},
   // 掌心在人物格裡的位置（416×320）：天尊、玄命各自三個造型幾乎相同
   AL_P={tz:{b1:[250,145],cast:[280,110],c3:[275,135],g1:[295,168]},xm:{b1:[278,200],cast:[303,166],c3:[285,156],g1:[287,178]}},
   alGlow=(o,x,y,rx,ry,col,a)=>{if(a<=.01)return;let c=AL.g[col];if(!c){c=AL.g[col]=document.createElement('canvas');c.width=c.height=48;rmGlow(c.getContext('2d'),24,24,24,24,col,1);}
     o.save();o.globalCompositeOperation='lighter';o.globalAlpha=Math.min(1,a);o.imageSmoothingEnabled=true;o.drawImage(c,x-rx,y-ry,rx*2,ry*2);o.restore();};
 function drawAlch(c){
-  const B=rmBase(),bg=bgIm(B.n),tz=rmImg('px-tz'),im=rmImg('alch-hd'),cx=rmImg('codex');if(!bg.naturalWidth||!tz.naturalWidth||!im.naturalWidth)return false;
+  const B=rmBase(),bg=bgIm(B.n),tz=rmImg('px-tz'),im=rmImg('alch-hd2'),cx=rmImg('codex');if(!bg.naturalWidth||!tz.naturalWidth||!im.naturalWidth)return false;
   const live=theme!=='gray',still=!live||rmStill(),now=vNow(),a=getAct(S.act.sk,S.act.id),T=alTier(a),TX=T?172:164,FB=147,F=AL,key=a.id+HERO();RM.t=now;
   if(!RM.off){RM.off=document.createElement('canvas');rmOff2();}
   if(RM.m!=='alch'||F.k!==key){RM.m='alch';F.k=key;F.t0=now;}
@@ -2843,15 +2843,15 @@ function drawAlch(c){
     toss=(mx,my)=>{if(!still)m3.forEach((h,i)=>{const q=(p-.5-i*.42)/.95;if(q<0||q>1)return;const e=E(q);ic(h,mix(hx,mx,e),mix(hy,my,e)-Math.sin(e*Math.PI)*14,12*(1-.35*Math.max(0,q-.7)/.3),Math.min(q*6,(1-q)*8),q*3);});},// 藥材一樣樣從掌心飛進去
     beam=(ex,ey,c1,c2)=>{G(hx+2,hy,9,9,c1,.8*ph);for(let i=0;i<20;i++){const q=(t*1.5+i/20)%1;G(mix(hx+2,ex,q),mix(hy,ey,q)+Math.sin(q*9-t*8+i)*2.4*Math.sin(q*Math.PI),3.8+2*q,3.2+1.6*q,i%3?c1:c2,.6*ph);}},// 掌心送出的火
     out=(X,y0,y1)=>{if(still||p<6.6||p>8.6)return;const u=E((p-6.6)/.6),v=E((p-7.4)/.8),x=mix(X,hx,v),y=mix(mix(y0,y1,u),hy-3,v),al=Math.min(1,(8.6-p)*6);G(X,y1,12,22,'255,220,120',.6*u*(1-v));G(x,y,12,12,'255,215,110',.7*al);ic(a.out,x,y,13,al);};// 成丹飛回手中
-  if(T===0){const [,,W,H]=AH.pot,w=W/4,h=H/4,X=271,L=X-w/2,top=FB+1-h,qx=X-.6,rx=w*.255,lift=still?0:p<2.3?8*E((p-.2)/.4)*(1-E((p-2)/.3)):13*E((p-6.5)/.3)*(1-E((p-8.2)/.5)),jy=heat>.6&&lift<1&&!still?-Math.abs(Math.sin(t*19))*1.1*heat:0;
-    shade(X,FB,w*.4,3.5);part('pot',L,top);if(lift>.5){o.fillStyle='#1c0d06';o.beginPath();o.ellipse(qx,top+h*.19,rx*.9,h*.075,0,0,7);o.fill();}
+  if(T===0){const [,,W,H]=AH.pot,w=W/4,h=H/4,X=267,L=X-32,top=FB+1-h,qx=X-.4,rx=13.3,lift=still?0:p<2.3?8*E((p-.2)/.4)*(1-E((p-2)/.3)):13*E((p-6.5)/.3)*(1-E((p-8.2)/.5)),jy=heat>.6&&lift<1&&!still?-Math.abs(Math.sin(t*19))*1.1*heat:0;
+    shade(X,FB,21,3.5);part('pot',L,top);if(lift>.5){o.fillStyle='#1c0d06';o.beginPath();o.ellipse(qx,top+h*.19,rx*.9,h*.075,0,0,7);o.fill();}
     o.save();o.translate(0,jy-lift);o.beginPath();o.rect(qx-rx*.35,top-2,rx*.7,h*.2);o.ellipse(qx,top+h*.18,rx,h*.085,0,0,7);o.clip();part('pot',L,top);o.restore();// 壺蓋
     G(X,FB-7,15,9,'255,140,40',(.3+.6*heat)*fl);
-    for(let i=0;i<9;i++){const q=(t*.35+i/9)%1;puff(L+1-q*5+Math.sin(q*7+i)*2,top+h*.22-q*30,1.2+q*3.4,'#fff6e6',.5*(1-q)*heat);}
+    for(let i=0;i<9;i++){const q=(t*.35+i/9)%1;puff(L+w-1-q*9+Math.sin(q*7+i)*2,top+h*.29-q*30,1.2+q*3.4,'#fff6e6',.5*(1-q)*heat);}
     for(let i=0;i<7;i++){const q=(t*.7+rnd(i))%1;dot(X+(rnd(i+9)-.5)*20,FB-6-q*18,1,'#ffd36b',(1-q)*heat);}
     man();toss(X,top+5);
-    if(ph>0){const [,,fw,fh]=AH.fan,z=.8;o.save();o.globalAlpha=ph;o.translate(X-27,FB-1+Math.sin(t*2)*.8);o.rotate(-.3+Math.sin(t*9)*.32*ph);o.scale(z,z);part('fan',-fw/8,-fh/4);o.restore();
-      o.strokeStyle='#fff6e0';o.lineWidth=.6;for(let i=0;i<4;i++){const q=(t*1.6+i/4)%1;o.globalAlpha=.55*ph*(1-q);o.beginPath();o.moveTo(X-18+q*6,FB-12+i*3);o.lineTo(X-13+q*6,FB-12+i*3);o.stroke();}o.globalAlpha=1;}
+    if(ph>0){const [,,fw,fh]=AH.fan,z=.8,g=t*1.5%1,sw=g<.35?E(g/.35):1-E((g-.35)/.65);o.save();o.globalAlpha=ph;o.translate(X-35,FB-3+Math.sin(t*2)*.8);o.rotate(.22+.62*sw);o.scale(z*.62,z);part('fan',-fw/8,-fh/4);o.restore();
+      o.strokeStyle='#fff6e0';o.lineWidth=.6;for(let i=0;i<3;i++){const q=(g-.15)/.5,x=X-22+q*11;if(q<0||q>1)break;o.globalAlpha=.7*ph*(1-q);o.beginPath();o.moveTo(x,FB-12+i*3.5);o.lineTo(x+5,FB-11+i*3);o.stroke();}o.globalAlpha=1;}
     out(X,top+6,top-1);}
   else if(T===1){const [,,W,H]=AH.furnace,w=W/4,h=H/4,X=270,L=X-w/2,top=FB-h,cy=87,my=top+cy/4+.6,lift=still?0:p<2.3?11*E((p-.2)/.4)*(1-E((p-2)/.3)):14*E((p-6.5)/.3)*(1-E((p-8.2)/.5)),sh=heat>.6&&lift<1&&!still?heat:0;
     shade(X,FB-2,w*.46,4);part('furnace',L,top,cy);
