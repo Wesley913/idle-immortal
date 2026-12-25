@@ -18,4 +18,8 @@ for(const [W,H,D,touch,k,rot] of [[393,852,3,1,12,1],[412,915,2.625,1,11,1],[360
 // 連點兩下：放大前、放大後都進靜室，不會先放大
 t+=2000;tap();t+=150;tap();run();assert(d.hr&&!d.zm,'連點進靜室');go({a:'hrX'});assert(!d.hr);
 d.zmSet(true);t+=2000;tap();t+=150;tap();run();assert(d.hr,'放大時連點也進靜室');d.zmSet(false);go({a:'hrX'});
+// 真全螢幕（0.08.20）：放大時要求、縮回時離開；系統先離開就跟著縮回；要求被拒照樣放大；還沒進去就縮回，進去後馬上離開
+{const D=document,E=D.documentElement;let q=0,x=0,no=false;D.fullscreenElement=null;E.requestFullscreen=()=>{q++;return no?Promise.reject(new Error('no')):Promise.resolve();};D.exitFullscreen=()=>{x++;return Promise.resolve();};
+d.zmSet(true);assert(q===1&&x===0);D.fullscreenElement=E;d.zmSet(false);assert(q===1&&x===1);D.fullscreenElement=null;
+d.zmSet(true);d.zmSet(false);assert(q===2&&x===1);no=true;d.zmSet(true);assert(d.zm&&q===3);d.zmSet(false);}
 console.log('zoom ok');
