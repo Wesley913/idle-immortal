@@ -174,9 +174,9 @@ html[lang=en][data-theme=gray] .cx[data-pu=g]::before{content:'Q'}html[lang=en][
 .cxt.off .cx,html[data-theme=gray] .cxt.off .cx{filter:brightness(0);opacity:.28}html[data-theme=cyber] .cxt.off .cx{filter:brightness(0) invert(1);opacity:.22}.cxt.off .cx.no,html[data-theme] .cxt.off .cx.no{filter:none;opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12.5px;padding:2px 9px;border:1px solid var(--edge);border-radius:2px;background:none;cursor:pointer}.chip.off{color:var(--ink2);opacity:.6;cursor:default}
 #toasts{position:fixed;right:max(12px,calc(50% - 228px));bottom:calc(144px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(360px,86vw);pointer-events:none}
-/* 坊市的按鈕都在右下，提示改放上方場景裡、信箱下面；內嵌又矮的視窗場景不釘住，照舊放下面 */
-html:has(.mks [data-sk=market]) #toasts{right:max(26px,calc(50% - 214px));bottom:auto;top:calc(68px + env(safe-area-inset-top))}
-@media(max-width:739px) and (max-height:600px){html[data-embed]:has(.mks [data-sk=market]) #toasts{top:auto;bottom:calc(144px + env(safe-area-inset-bottom))}}
+/* 坊市的按鈕都在右下，提示改貼在場景底部的靈石條上（--tt 由 putToasts 量），太長就往下折，不蓋角色、寵物和狀態牌；只有一行高，所以只顯示最新一則 */
+html:has(.mks [data-sk=market]) #toasts{right:max(26px,calc(50% - 214px));bottom:auto;top:var(--tt,223px);max-width:min(360px,calc(100vw - 52px))}
+html:has(.mks [data-sk=market]) .toast{display:flex;align-items:center;gap:.5em;box-sizing:border-box;min-height:27px;padding:2px 10px 0;line-height:1.2}html:has(.mks [data-sk=market]) .toast:not(:last-child){display:none}
 .toast{background:var(--card);color:var(--ink);border:1px solid var(--ink);padding:8px 14px;border-radius:2px;font-size:12.5px;line-height:1.4;animation:tin .25s ease-out,tout .4s ease-in 3.1s forwards}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}@keyframes tout{to{opacity:0;transform:translateY(-4px)}}
 .hit{display:inline-block;margin-left:6px;font-weight:600;color:var(--ink2);animation:hitup .7s ease-out forwards}.hit.crit{color:var(--warn);font-size:1.25em;font-weight:800}
@@ -234,7 +234,7 @@ html[data-theme=gray] .wallet b .u.seal,html[data-theme=gray] .combo,html[data-t
 .wscan{position:fixed;z-index:39;height:2px;background:var(--act);box-shadow:0 0 6px var(--act);pointer-events:none;animation:wscan .5s linear forwards}
 @keyframes wscan{from{transform:translateY(0);opacity:.9}to{transform:translateY(24px);opacity:0}}
 .toast::before{content:'> ';color:var(--accent);font-weight:700}
-.toast .tt{display:inline;animation:ttype .45s steps(12) both}@keyframes ttype{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.toast .tt{display:inline;animation:ttype .45s steps(12) both}@keyframes ttype{from{clip-path:inset(-.3em 100% -.3em 0)}to{clip-path:inset(-.3em 0)}}
 .dfx{font-weight:600}
 /* 0.06.18 終端元素清單（山水、賽博、灰階都一樣，只有這幾樣；世界層的圖不套）：
    ① 數字一律等寬：.num、數值列、錢包、浮字、連擊、日誌時間（中文字落到內文字型，不變形）
@@ -544,8 +544,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.07.96';
+const VERSION='0.07.97';
 const PATCH_NOTES=[
+  ['0.07.97','2026-12-25',['坊市的提示改貼在場景底部的靈石條上，不再蓋住角色、寵物和狀態牌；小視窗裡也一樣','提示的中文字上緣不再被切掉']],
   ['0.07.96','2026-12-25',['新增古琴配樂，預設關閉，在設定的「一般」打開；全部由程式即時彈奏，每次都不一樣，切到別的程式會自己停']],
   ['0.07.95','2026-12-25',['山水主題的宣紙紋再濃一點，看得更清楚']],
   ['0.07.94','2026-12-25',['突破成功的數字改成一格一格跳，一行一行來，定住時才亮出漲了幾倍','突破成功的那一刻，動作視窗會震一下']],
@@ -1039,7 +1040,10 @@ const TOAST_MS=3500,TOAST_MAX=3;let toasts=[],toastN=0;
 const toastKey=m=>{const k=m.match(/^(\S+) 升至 Lv/);return k?'lv'+k[1]:/^修為精進/.test(m)?'layer':m;};
 function toast(m){const k=toastKey(m);toasts=toasts.filter(x=>x.k!==k);toasts.push({m,k,t:vNow(),n:++toastN});if(toasts.length>TOAST_MAX)toasts.shift();drawToasts();}
 // 突破演出和結果視窗開著時訊息先收著（時間也停），不先說出結果、不蓋住數字
-function drawToasts(){const el=$('toasts');if(!el)return;const now=vNow();el.innerHTML=bkHold?'':toasts.map(x=>'<div class="toast"><span class="tt" style="animation-delay:-'+(now-x.t)+'ms">'+x.m+'</span></div>').join('');}// 系統訊息逐字打出；重畫時接回進度
+// 坊市的提示貼著靈石條；內嵌矮視窗場景捲走時停在視窗最上面
+function putToasts(){const w=$('wl'),el=$('toasts');if(toasts.length&&w&&w.getBoundingClientRect&&el.style.setProperty)el.style.setProperty('--tt',Math.max(6,Math.round(w.getBoundingClientRect().top))+'px');}
+if(window.addEventListener)window.addEventListener('scroll',putToasts,{capture:true,passive:true});
+function drawToasts(){const el=$('toasts');if(!el)return;putToasts();const now=vNow();el.innerHTML=bkHold?'':toasts.map(x=>'<div class="toast"><span class="tt" style="animation-delay:-'+(now-x.t)+'ms">'+x.m+'</span></div>').join('');}// 系統訊息逐字打出；重畫時接回進度
 function expireToasts(){if(bkHold)return;const n=toasts.length;toasts=toasts.filter(x=>vNow()-x.t<TOAST_MS);if(toasts.length!==n)drawToasts();}
 function addItem(id,n){clSeen('i',id);(S.ia||(S.ia={}))[id]=simNow??Date.now();S.inv[id]=(S.inv[id]||0)+n;if(T)T.items[id]=(T.items[id]||0)+n;}
 function addStones(n){S.stones+=n;if(T)T.stones+=n;}

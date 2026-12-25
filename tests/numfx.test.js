@@ -64,6 +64,9 @@ S.realm=1;S.layer=1;d.showOffline({qi:5000},3*3600e3);assert(/qhero/.test(els.mo
 assert(/if\(d\.a==='qhSkip'\)/.test(js),'tap handler');
 // 0.05.05 終端機風：系統訊息 > 開頭逐字打出、重畫接回進度；破單位掃描線；閉關視窗掃描紋；等寬字
 els.toasts=mk('toasts');d.toast('測試訊息');now+=200;d.toast('第二則');assert(/<div class="toast"><span class="tt" style="animation-delay:-200ms">測試訊息<\/span><\/div>/.test(els.toasts.innerHTML),'toast types out and keeps its place on redraw '+els.toasts.innerHTML);
+// 0.07.97 坊市的提示貼著靈石條上緣；場景捲走時停在視窗最上面；打字動畫不切到中文字上緣
+{const v={};els.wl=mk('wl');els.toasts.style={setProperty:(k,x)=>v[k]=x};els.wl.getBoundingClientRect=()=>({top:223.4});d.toast('第三則');assert.strictEqual(v['--tt'],'223px');els.wl.getBoundingClientRect=()=>({top:-80});d.toast('第四則');assert.strictEqual(v['--tt'],'6px');els.toasts.style={};}
+assert(/html:has\(\.mks \[data-sk=market\]\) #toasts\{[^}]*top:var\(--tt/.test(html)&&/@keyframes ttype\{from\{clip-path:inset\(-/.test(html),'market toast sits on the wallet strip');
 made.length=0;els.qi.parentNode=mk('qicell');d.S.nu={qi:1};document.documentElement.dataset.theme='';d.S.qi=3e8;d.WR.qi.v=null;d.wHtml('qi');assert(made.some(e=>e.className==='wscan'&&e.style.width==='208px'),'scan line across the wallet cell');
 assert(/class="dlg qback"/.test(els.modal.innerHTML),'offline dialog gets the scan texture');
 assert(/\.toast::before\{content:'> '/.test(html)&&/\.wallet b,\.wallet #qim,\.qfx,\.dfx,\.combo,\.qhero b,\.qin li \.num,\.toast\{font-family:var\(--mono\)/.test(html),'mono numbers, > prompt');
