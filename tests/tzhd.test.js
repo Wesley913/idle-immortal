@@ -11,7 +11,7 @@ for(const p of ['xm','xm1','xm2']){HDS.forEach((a,i)=>assert.deepStrictEqual(xmS
 {const PRE=eval('('+h.match(/const HD_PRE=(\{[^}]*\})/)[1]+')');for(const k of Object.values(PRE).flat())assert(k in HD,'preload '+k);const T=h.match(/function tbPose[\s\S]*?\n(?=\S)/)[0];for(const m of T.matchAll(/'([a-z]\w*)'/g))if(!/^(ok|trib|fail)$/.test(m[1]))assert(m[1] in HD,'trib '+m[1]);
 const sk=h.match(/sitK=\(\)=>[^\[]*\[([^\]]*)\]/)[1]+','+h.match(/const stirK=[^\n]*?\[([^\]]*)\]/)[1];for(const k of sk.split(','))assert(k.slice(1,-1) in HD,k);}
 for(const m of h.matchAll(/hdPut\(\w+,'(\w+)'/g))assert(m[1] in HD,m[1]);
-assert(/const p=\(HERO\(\)==='xm'\?\['xm','xm1','xm2'\]:/.test(h));assert(!/'m0'\]/.test(h.match(/function mineSwing[\s\S]*?\n(?=\/\/ 掄鎚)/)[0]),'m0 grips with the other hand');assert(!/RM\.off\.width=(320|640)|RM\.off,c?x\*2|RM\.off,CX\*2|[^s]o\.setTransform\(2,/.test(h),'every scene uses the 4x canvas');
+assert(/hdNm=\(\)=>\(HERO\(\)==='xm'\?\['xm','xm1','xm2'\]:/.test(h));assert(!/'m0'\]/.test(h.match(/function mineSwing[\s\S]*?\n(?=\/\/ 掄鎚)/)[0]),'m0 grips with the other hand');assert(!/RM\.off\.width=(320|640)|RM\.off,c?x\*2|RM\.off,CX\*2|[^s]o\.setTransform\(2,/.test(h),'every scene uses the 4x canvas');
 // 動作視窗的畫布要跟場景輸出（SILW×SILH）一樣大，不然只看得到左上角
 const sw=h.match(/const SILW=(\d+),SILH=(\d+)/);assert(h.includes('<canvas id="pet" width="'+sw[1]+'" height="'+sw[2]+'"'),'#pet canvas matches SILW×SILH');
 // 光影：歷練九區、三種洞府底圖都有光色；有天尊的場景都要有一筆，格式正確
