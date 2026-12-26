@@ -1,13 +1,13 @@
-// 動作視窗全螢幕（0.08.01）：單點放大、再點或返回縮回；連點兩下照樣進靜室；引導、開場、突破中不放大；放大倍數是整數、放得下、手機直拿轉橫
+// 動作視窗全螢幕（0.08.01）：按放大鏡放大（0.08.40，單點不放大）、點一下或返回縮回；連點兩下照樣進靜室；引導、開場、突破中不放大；放大倍數是整數、放得下、手機直拿轉橫
 const assert=require('assert');const {els,clk}=require('./load');const d=window.__dbg,S=d.S,go=x=>clk({target:{closest:()=>({dataset:x})}});
 let late=[];global.setTimeout=(f,ms)=>{if(ms===300)late.push(f);return 0;};const run=()=>{const l=late;late=[];l.forEach(f=>f());};
 const pet=els.pet||document.getElementById('pet'),zmc=document.getElementById('zmc');let n=0;zmc.getContext=()=>({drawImage(a){assert.strictEqual(a,pet);n++;}});
 let coarse=true;global.innerWidth=393;global.innerHeight=852;global.devicePixelRatio=3;global.matchMedia=q=>({matches:/orientation/.test(q)&&coarse&&innerHeight>innerWidth&&innerWidth<740});
 d.zmSet(true);assert(!d.zm,'開場頁不放大');go({a:'gEnter'});go({a:'closeModal'});
-// 單點：等一下才放大；再點縮回；返回也縮回
+// 單點不放大；放大鏡才放大；放大後點一下縮回；返回也縮回
 let t=Date.now();Date.now=()=>t;const tap=()=>{go({a:'hrTap'});};
-tap();assert(!d.zm,'先等是不是連點');run();assert(d.zm&&els.zm.hidden===false&&n===1&&!d.hr);t+=2000;tap();run();assert(!d.zm&&els.zm.hidden===true&&!d.hr);
-t+=2000;tap();run();assert(d.zm&&d.backStep()&&!d.zm&&!d.hr,'返回縮回');assert(!d.backStep(),'沒有多攔一次');
+tap();run();assert(!d.zm&&!d.hr&&n===0,'單點不放大');go({a:'zoom'});assert(d.zm&&els.zm.hidden===false&&n===1&&!d.hr);t+=2000;tap();assert(d.zm,'先等是不是連點');run();assert(!d.zm&&els.zm.hidden===true&&!d.hr);
+go({a:'zoom'});assert(d.zm&&d.backStep()&&!d.zm&&!d.hr,'返回縮回');assert(!d.backStep(),'沒有多攔一次');
 // 倍數：一格（160×96 格）是實體像素的整數倍、整張放得下、再大一級就放不下；轉橫後靠齊實體像素
 const px=v=>parseFloat(v),near=(a,m)=>assert(Math.abs(a-Math.round(a))<1e-6,m+' '+a);
 for(const [W,H,D,touch,k,rot] of [[393,852,3,1,12,1],[412,915,2.625,1,11,1],[360,780,3,1,11,1],[852,393,3,1,12,0],[820,1180,2,1,10,0],[1280,800,1,0,8,0],[400,700,1,0,2,0]]){
