@@ -527,8 +527,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.26';
+const VERSION='0.08.27';
 const PATCH_NOTES=[
+  ['0.08.27','2026-12-26',['天尊多了發愁和生氣的表情：受傷、疲憊、說起往事或轉世道別時會發愁，不再像在生氣；生氣的樣子在角色頁多點幾下立繪看得到','天尊的眼眸隨年歲變色：幼年偏琥珀，成年偏金']],
   ['0.08.26','2026-12-26',['天道信箱的信全部改寫成系統公告，對象是全體修仙者；靈寵寄的信不變']],
   ['0.08.25','2026-12-26',['煉製靈物（天材地寶）需要的靈露、靈晶，從各 3 份降到各 1 份']],
   ['0.08.24','2026-12-26',['煉丹的藥壺改成直柄的煎藥壺，柄朝人、壺嘴朝外；扇子改成對著爐火搧']],
@@ -557,8 +558,7 @@ const PATCH_NOTES=[
   ['0.08.01','2026-12-25',['點一下動作視窗，畫面放大到全螢幕；再點一下或按返回就縮回。手機直拿時畫面轉橫。連點兩下照樣進靜室','動作視窗的畫面更銳利，不再糊糊的','坊市、歷練開放時，如果帶著巨門、破軍，神通的紅點會再亮一次，提醒你可以打開了']],
   ['0.08.00','2026-12-25',['新的一世剛進靜室時，下面多一行提醒：按上面的 ✕ 就能開始打坐練氣','跟著你轉世的靈寵，也會寄一封信給你，三隻各有各的脾氣','帶著神通轉世時，「修行」和神通入口會亮紅點，提醒你重新打開']],
   ['0.07.99','2026-12-25',['重新開始新的一世，踏進洞府時，天尊和玄命會先跟你說幾句話；前世走得越遠，記得的越多','重新開始輸入確認碼之後，會先聽角色說一句，再按一次「重新來過」才會真的重來']],
-  ['0.07.98','2026-12-25',['受傷、疲憊、恍神、神識受損時，天尊和玄命在靜室會說不一樣的話，好了就恢復平常']],
-  ['0.07.97','2026-12-25',['坊市的提示改貼在場景底部的靈石條上，不再蓋住角色、寵物和狀態牌；小視窗裡也一樣','提示的中文字上緣不再被切掉']]];
+  ['0.07.98','2026-12-25',['受傷、疲憊、恍神、神識受損時，天尊和玄命在靜室會說不一樣的話，好了就恢復平常']]];
 const XP_SCALE=3, MAX_OFFLINE=12*3600e3, KEY='wendao_dongfu_v1';
 
 /* ---------- level table (Melvor-style curve) ---------- */
@@ -3179,7 +3179,7 @@ if(window.addEventListener)window.addEventListener('resize',()=>{if(zm)zmFit();}
 /* ---------- 角色頁的動態立繪：一張透明圖用 WebGL 網格變形讓它動；不支援時留著靜態圖。0.06.98 天尊三階段也接回來：各自的脖子、胸口、腳踝與閉眼圖位置在 TZL ---------- */
 // 變形依序：呼吸、頭繞脖子轉、五官多移一點（立體感）、長髮、左袖、裙襬（避開靴子）、流蘇與飄帶；座標是 864×1152 原圖的像素。天尊三張構圖不同，用 L＝[身體中線 x, 脖子 y, 胸口 y, 腳踝 y] 算：離中線越遠的頭髮、袖子、衣襬越會飄，臉、腿、腳不動
 // TZL 後四個數是閉眼圖貼的位置 x、y、寬、高（tianzun-q/eyes/eyes.py 印出來的）
-// 表情（0.07.49）：點立繪輪流微笑、驚訝、不悅。玄命 img/<角色>-face.webp 三格，天尊 -face5.webp 多害羞、喜；格數變了一定要換檔名，手機留著舊網頁時會拿舊切法切新圖（tz-*-face.webp、-face4.webp 留給舊網頁）。這裡是貼在立繪上的 [x,y,寬,高]
+// 表情（0.07.49）：點立繪輪流微笑、驚訝、不悅。玄命 img/<角色>-face.webp 三格，天尊 -face7.webp 多害羞、喜、怒、愁；格數變了一定要換檔名，手機留著舊網頁時會拿舊切法切新圖（tz-*-face.webp、-face5.webp 留給舊網頁）。這裡是貼在立繪上的 [x,y,寬,高]
 const TZF={'tz-child':[372,145,186,148],'tz-teen':[400,125,142,108],'tz-adult':[432,95,136,98],'xm-child':[392,178,172,128],'xm-teen':[424,133,122,92],'xm-adult':[434,150,108,86]};
 const TZL={'tz-child':[470,285,400,1000,371,176,203,88],'tz-teen':[462,235,350,990,389,132,156,87],'tz-adult':[488,205,300,1000,422,90,130,83]};
 // 玄命三張（0.07.41）：XMB 是會飄的四塊 [x, y, 半徑]＝髮帶、左襬、右襬、腰間流蘇；劍、手臂、靴子不在範圍內，才不會跟著彎。閉眼圖由 demo-out/muse-26/eyes.py 產生
@@ -3231,7 +3231,7 @@ function tzMake(){
     const l=gl.getAttribLocation(g,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     const tex=(i,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);
       for(const w of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);for(const w of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,w,gl.LINEAR);};im.forEach(tex);
-    if(TZF[o.hero]){const i=new Image();i.src='img/'+o.hero+(o.hero[0]==='t'?'-face5':'-face')+'.webp';i.decode().then(()=>{tex(i,2);o.fn=Math.round(i.naturalWidth/TZF[o.hero][2]);gl.uniform1f(o.U.fn,o.fn);o.fc=1;}).catch(()=>{});}// 表情圖沒載到就只是不換表情
+    if(TZF[o.hero]){const i=new Image();i.src='img/'+o.hero+(o.hero[0]==='t'?'-face7':'-face')+'.webp';i.decode().then(()=>{tex(i,2);o.fn=Math.round(i.naturalWidth/TZF[o.hero][2]);gl.uniform1f(o.U.fn,o.fn);o.fc=1;}).catch(()=>{});}// 表情圖沒載到就只是不換表情
     gl.uniform1i(o.U.a,0);gl.uniform1i(o.U.b,1);gl.uniform1i(o.U.d,2);gl.uniform4f(o.U.F,...(TZF[o.hero]||[0,0,1,1]));gl.uniform1f(o.U.hero,XMB[o.hero]?1:0);if(XMB[o.hero])gl.uniform3fv(o.U.B,XMB[o.hero]);{const l=TZL[o.hero];gl.uniform4f(o.U.L,...l.slice(0,4));gl.uniform4f(o.U.E,...l.slice(4));gl.uniform1f(o.U.cy,o.cy);}gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.on=true;tzMount();
   }).catch(()=>{o.box=null;});
   cv.addEventListener('webglcontextlost',()=>{box.remove();delete TZC[o.hero];if(tz===o)tz=null;dirty=true;});
@@ -4307,8 +4307,9 @@ const hrL=()=>HRL[HERO()][lkNow()];
 let hr=null,hrTp=0;// hr：{t 這次閉關的收穫（和離線共用 newT 的格式）,t0 幾點進來,m 開著哪一頁,tx 台詞,ts 開始打字的時間,k 打到第幾字,h 各區塊上次的內容}
 const hrPick=a=>{const b=a.filter(x=>!hr||x!==hr.raw);return b[Math.floor(Math.random()*b.length)]||a[0];};// 不連續說同一句
 // 有負面狀態時，招呼、近況、閒聊、點立繪改說這些；同時有幾種就混著說，都好了回傳 undefined、照平常說
+const hrBF=()=>HERO()==='tz'?6:2;// 狀態不好時的臉：天尊發愁，玄命沒有那張、用不悅
 function hrBad(){const b=hrL().bad,w=hpWarn(),k=['q','j','s'].filter(e=>S.cond[e]),l=k.map(e=>b[e]);if(w)l.push(b[w[1]==='輕傷'?'h':'H']);return hrPick(w&&k.length>2?b.x:l.flat());}
-// 說一句話；f：表情（0 微笑、1 驚訝、2 不悅），big：連同起風、浮起來（用神通時）
+// 說一句話；f：表情（0 微笑、1 驚訝、2 不悅；只有天尊：3 害羞、4 喜、5 怒、6 愁），big：連同起風、浮起來（用神通時）
 function hrSay(t,f,big){hr.raw=t;hr.tx=LANG==='en'?TKE[t]||trEN(t).trim():t;hr.ts=vNow();hr.k=-1;$('hrl').textContent=hr.tx;if(tz&&f!=null){tz.cast=0;tz.nx=f;tz.soft=!big;tz.hold=big?0:Math.max(3.2,hr.tx.length*(LANG==='en'?.022:.055)+2.5);}hrType();}
 // 逐字打出來；還沒打的字先透明佔位，框的高度不會跳。測試、灰階、減少動態直接整句
 function hrType(){const n=hr.tx.length,k=window.__TEST||tzStill()?n:Math.min(n,Math.floor((vNow()-hr.ts)/(LANG==='en'?22:55)));if(k===hr.k)return;hr.k=k;$('hrq1').textContent=hr.tx.slice(0,k);$('hrq2').textContent=hr.tx.slice(k);}
@@ -4318,7 +4319,7 @@ function hrOpen(t,rb){if(hr||bkHold||gate&&!rb||trN>=0)return;mnOpen='';$('modal
   e.innerHTML='<div class="hrbg" style="background-image:url(img/'+B+(isNight()&&NIGHT_BG.includes(B)?'-n':'')+'.webp)"></div><div class="hrw"><div id="hrt" data-a="hrPoke"><img src="img/'+heroImg()+'.webp" alt="'+heroName()+'立繪"></div><div id="hrh"></div><div class="hrs l" id="hrsl"></div><div class="hrs r" id="hrsr"></div>'
     +'<div id="hrp"><span class="hrn">'+heroName()+'</span><p id="hrq" data-a="hrFast" aria-hidden="true"><span id="hrq1"></span><span id="hrq2"></span></p><span id="hrl" role="status"></span><div id="hrb"></div></div></div>';
   e.hidden=false;e.ariaLabel=LANG==='en'?'Quiet Room':'靜室';$('app').inert=true;
-  const x=hrBad();hrSay(t||x||L.hi[h<5||h>=23?3:h<11?0:h<18?1:2],x?2:0);render();}
+  const x=hrBad();hrSay(t||x||L.hi[h<5||h>=23?3:h<11?0:h<18?1:2],x||rb&&HERO()==='tz'?hrBF():0);render();}
 // q：不列收穫（從信裡跳去別頁時）
 // 確認碼對了先聽角色說一句，按「重新來過」（rbGo）才真的重來；離開靜室就是取消
 function rbTalk(drop,gm){confirmReset=false;hrOpen(hrPick(RCL[HERO()][lkNow()][!drop&&(gm||keepSo().length||rbEtc())?1:0]),{drop,gm});}
@@ -4330,9 +4331,9 @@ const HR_C={talk:['ask','say','old','pet'],st:['now','aim']};
 function hrChat(k){if(HR_C[k]){const l=HR_C[k].filter(x=>x!=='pet'||S.pet.cur!=null),n=hr.c[k]||0;hr.c[k]=n+1;k=l[n%l.length];}
   if(k==='ask'){hrAsk();return;}
   const L=hrL(),a=S.act,x=(k==='now'||k==='say')&&hrBad();
-  if(x)hrSay(x,2);
+  if(x)hrSay(x,hrBF());
   else if(k==='now')hrSay(L.do[!a?'idle':a.sk||a.t]||L.do.idle,0);
-  else if(k==='old')hrSay(L.old[Math.max(0,Math.min(L.old.length-1,S.realm-LOOKS[lkNow()][2]))]);// 樣貌和境界可以不同，取那個階段最接近的一句
+  else if(k==='old')hrSay(L.old[Math.max(0,Math.min(L.old.length-1,S.realm-LOOKS[lkNow()][2]))],HERO()==='tz'&&lkNow()!==1?6:null);// 樣貌和境界可以不同，取那個階段最接近的一句
   else if(k==='pet')hrSay(PETS[S.pet.cur][0]+L.pet,0);
   else if(k==='say')hrSay(hrPick(L.say),0);
   else{const top=S.realm>=TOP&&S.layer>=10,m=top?[]:S.layer>=10?breakMiss():S.qi<layerCost()?['靈氣差 '+fmt(layerCost()-S.qi)]:[];hrSay(top?L.aim[3]:m.length?L.aim[0]+'（'+m.join('、')+'）':L.aim[S.layer>=10?1:2],m.length?null:!top&&HERO()==='tz'&&(lkNow()<2||S.layer>=10)?4:0);}}
@@ -4344,7 +4345,7 @@ function hrAsk(){const L=tkL(),T=S.tk,d=Date.now()-(T.t||0);if(d<0||d>=TK_CD)T.n
 function hrAns(i){const T=S.tk,k=tkK(),o=tkL().q[hr.q][i+1];T[k]=[].concat(T[k]||[],hr.q);T.n=(T.n||0)+1;T.t=Date.now();hr.m='talk';hrSay(o[1],o[2]||0);}
 // 點立繪：眼睛以上是摸頭，眼睛到脖子是戳臉，其他地方都算拉袖子；座標換回 864×1152 原圖，位置照 TZL
 function hrPoke(e){if(hr.rb)return;const r=$('hrt').getBoundingClientRect(),z=Math.min(r.width/880,r.height/1180),[cx,ny,,,,ey]=TZL[heroImg()],x=Math.abs((e.clientX-r.left-r.width/2)/z+432-cx),y=(e.clientY-r.top-r.height/2)/z+576;
-  if(x<300){const k=x<150&&y<ny?y<ey?0:1:2,b=hrBad();hrSay(b||hrPick(hrL().tap[k]),b&&!k?2:k||HERO()==='xm'?k:3);}}
+  if(x<300){const k=x<150&&y<ny?y<ey?0:1:2,b=hrBad();hrSay(b||hrPick(hrL().tap[k]),b?(k&&HERO()==='xm'?k:hrBF()):k||HERO()==='xm'?k:3);}}
 function hrDraw(){const put=(id,h)=>{if(hr.h[id]!==h){hr.h[id]=h;setH($(id),h);}},now=new Date(),p2=n=>String(n).padStart(2,'0'),EN_=LANG==='en',s=Math.floor((Date.now()-hr.t0)/1000),g=hr.t,m=hr.m;
   if(!tz||tz.hero!==heroImg()||tz.box&&tz.on&&tz.box.parentNode!==$('hrt'))tzMount();
   put('hrh','<div class="hrc"><small>'+now.toLocaleDateString(EN_?'en-US':'zh-TW',{month:EN_?'short':'long',day:'numeric',weekday:'short'})+'</small><b class="num">'+p2(now.getHours())+':'+p2(now.getMinutes())+(EN_?'':'<small>'+shichen(now)+'</small>')+'</b></div>'
