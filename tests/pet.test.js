@@ -22,7 +22,15 @@ S.qi=1e5;d.advance(1800e3);assert(d.hatchQi()===404&&S.pet.h&&S.pet.h.q===180*84
 go({tab:'set'});go({tab:'pet'});{const m=els.panel.innerHTML.match(/剩約 ([^<]+)</);assert(m&&/^(29 分|30 分)/.test(m[1]),'time left '+(m&&m[1]));}
 go({a:'incub'});assert(!S.act,'stop pauses');d.advance(60e3);assert(S.pet.h.q===180*84,'no progress while paused');
 go({a:'incub'});S.qi=500;d.advance(30e3);assert(!S.act&&S.pet.h.q===181*84&&S.log[0].m.includes('孵化暫停'),'low qi stops');
-S.qi=1e5;go({a:'incub'});d.advance(1800e3);assert(!S.pet.h&&S.pet.cur===0&&!S.act,'hatched');
+S.qi=1e5;go({a:'incub'});d.advance(1800e3);
+// 0.08.31 孵滿不會自己破殼：停下、提醒，等玩家敲三下；敲破前不說是誰，中途關掉可以重來
+assert(S.pet.h&&S.pet.h.q===30000&&S.pet.cur==null&&!S.act,'waits for the player');assert(!S.log.some(e=>e.m.includes('尋寶靈鼠')),'no spoiler');
+go({tab:'set'});go({tab:'pet'});assert(els.panel.innerHTML.includes('敲開蛋殼')&&!els.panel.innerHTML.includes('尋寶靈鼠'));d.advance(3600e3);assert(S.pet.h.q===30000&&S.pet.cur==null,'keeps waiting');
+{const I=global.Image,sT=global.setTimeout;let w=0,q=[];global.Image=function(){Object.defineProperty(this,'naturalWidth',{get:()=>w});};global.setTimeout=(f,ms)=>{q.push([f,ms]);return 1;};
+go({a:'incub'});assert(els.modal.innerHTML.includes('敲三下')&&!els.modal.innerHTML.includes('靈鼠'));go({a:'eggTap'});assert(d.EG.n===0,'圖沒讀到先不算');w=9;go({a:'eggTap'});go({a:'eggTap'});assert(d.EG.n===2&&S.pet.cur==null);
+go({a:'closeModal'});go({a:'incub'});assert(d.EG.n===0,'關掉重來');q=[];for(let i=0;i<5;i++)go({a:'eggTap'});assert(d.EG.n===3&&q.filter(x=>x[1]===600).length===1&&S.pet.cur==null,'炸開前還沒算');
+q.filter(x=>x[1]===600)[0][0]();d.eggOut();go({a:'closeModal'});global.Image=I;global.setTimeout=sT;}
+assert(!S.pet.h&&S.pet.cur===0&&S.log.filter(e=>e.m.includes('破殼而出')).length===1,'hatched once');
 assert(d.ringCap()===cap0+5,'ring +5');assert(S.log.some(e=>e.m.includes('尋寶靈鼠')&&e.m.includes('破殼')));
 // one pet at a time: a second egg cannot hatch while the pet is kept
 S.inv.eg2=1;go({a:'hatch',i:'2'});assert(!S.pet.h,'one pet');
@@ -46,7 +54,7 @@ go({tab:'market'});S.mk.eg=1;go({a:'sub',sk:'market',g:'購買'});assert((els.pa
 S.stones=12e4;go({a:'buyegg',i:'0'});assert(!S.inv.eg0,'colour not on sale');go({a:'buyegg',i:'1'});assert(S.inv.eg1===1&&S.stones===6e4,'bought');
 go({a:'buyegg',i:'2'});assert(!S.inv.eg2&&S.stones===6e4,'one egg max');
 Math.random=()=>0;m=d.fateEvent();Math.random=R;assert(S.inv.eg1===1&&!S.inv.eg0&&!S.inv.eg2,'仙緣 no second egg '+m);
-go({a:'hatch',i:'1'});S.qi=2e5;d.advance(7300e3);assert(S.pet.cur===1,'hatched again');
+go({a:'hatch',i:'1'});S.qi=2e5;d.advance(7300e3);assert(d.eggUp());d.eggOut();assert(S.pet.cur===1,'hatched again');
 S.inv.eg2=1;go({a:'hatch',i:'2'});S.inv={};S.pet.cur=2;
 const h0=(S.pet.cur=null,d.maxHit());S.pet.cur=2;assert(Math.abs(d.maxHit()-h0*1.1)<1e-9,'crane +10%');
 // each restock: an egg is on sale only 5% of the time
