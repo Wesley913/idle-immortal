@@ -532,8 +532,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.33';
+const VERSION='0.08.34';
 const PATCH_NOTES=[
+  ['0.08.34','2026-12-26',['靜室裡沒人理天尊時多兩個動作：少年會喝口茶，成年會把頭髮撥到耳後']],
   ['0.08.33','2026-12-26',['靜室裡的角色更靈動：會自己看向別處、歪頭、換腳站，頭髮、衣袖、流蘇慢半拍跟著甩；拖頭髮或袖子拉得動，放開會彈回去','靜室右側新增「近看」，放大到上半身','一段時間沒理天尊，她會自己理理頭髮、湊近看看你、打個盹、深呼吸，偶爾自言自語','立繪飄動改成照部位算：手、臉、佛珠、腿和劍不再跟著頭髮一起扭']],
   ['0.08.32','2026-12-26',['靈寵小屋：沒派工作時，靈寵在小屋玩耍，睏了回草窩睡；幫工時大多在工作的地方走動，偶爾回小屋玩耍或休息，歷練則是出門去，看不到牠；每 6 小時可以摸頭一次，親密度 +0.1；你和靈寵都在修煉時，牠偶爾會輕手輕腳從你身旁走過','英文模式：補上幫工頁漏翻的字']],
   ['0.08.31','2026-12-26',['靈蛋孵滿後不會自己破殼：到靈寵頁親手敲三下，看看是誰從煙裡跑出來，還會跟你說第一句話；還沒敲開前，角色閒著時會守在蛋旁邊']],
@@ -562,8 +563,7 @@ const PATCH_NOTES=[
   ['0.08.08','2026-12-25',['靜室多了「聊聊」：換天尊、玄命問你，你選一句回，他們再接話。題目由淺到深，幼年、少年、成年各有一套，問完一輪才會重複','連聊五題會無話可說，歇三十分鐘再聊；成年之後，話裡多了點別的意思']],
   ['0.08.07','2026-12-25',['圖鑑和歷練區域的妖獸小圖換成和動作視窗裡的大圖同一套顏色，外圍加上墨色描邊']],
   ['0.08.06','2026-12-25',['靈寵幫工採集多一個「持有最少的」：哪一種最少就採哪一種（小布袋裡的也算），每做完一份重新挑，離線也一樣','深色按鈕上的小字看不清楚，修好了（例如採集目標選中那顆的「持有」）']],
-  ['0.08.05','2026-12-25',['歷練頁變短了：戰鬥看上面的動作視窗就好，下面重複的血條和小圖拿掉；熱度改放動作視窗右下角，歷練中切到哪一頁都看得到','熱度怎麼漲、每擊耗多少靈氣，收進歷練頁的「歷練說明」，點開再看']],
-  ['0.08.04','2026-12-25',['靜室可以直接求仙緣了：對話框最下面一排多了「仙緣」，消耗的因果和坊市一樣，不用再跑一趟。求到之後，陪你的人會依年紀說句話']]];
+  ['0.08.05','2026-12-25',['歷練頁變短了：戰鬥看上面的動作視窗就好，下面重複的血條和小圖拿掉；熱度改放動作視窗右下角，歷練中切到哪一頁都看得到','熱度怎麼漲、每擊耗多少靈氣，收進歷練頁的「歷練說明」，點開再看']]];
 const XP_SCALE=3, MAX_OFFLINE=12*3600e3, KEY='wendao_dongfu_v1';
 
 /* ---------- level table (Melvor-style curve) ---------- */
@@ -3202,11 +3202,15 @@ const TZL={'tz-child':[470,285,400,1000,371,176,203,88],'tz-teen':[462,235,350,9
 // 玄命三張（0.07.41）。哪裡會飄看 img/<角色>-w.webp（0.08.33，demo-out/tz-live-833/weights.py）。閉眼圖由 demo-out/muse-26/eyes.py 產生
 Object.assign(TZL,{'xm-child':[455,318,400,1000,380,188,189,99],'xm-teen':[479,253,350,1000,429,132,112,73],'xm-adult':[463,247,350,1000,434,148,106,68]});
 // 天尊的呼吸（0.08.18）：[一次幾秒, 肩膀抬高幾像素]；吸得快、吐得慢、停一下，胸廓微張、頭慢半拍。玄命照舊用 br
+// 手臂姿勢圖 img/<角色>-pose.webp（0.08.34，Muse 110、111，demo-out/muse-110/pose.py）：左右兩格 半路｜到位；P＝貼在立繪上的 [x,y,寬,高]；A＝到位時手肘→指尖，這一帶不跟頭髮飄
+const TZP={'tz-teen':{P:[297,194,241,363],A:[335,470,470,235]},'tz-adult':{P:[142,132,367,525],A:[345,330,405,150]}};
 const TZB={'tz-child':[3.3,8],'tz-teen':[3.9,10],'tz-adult':[4.6,10]},ez3=x=>x*x*(3-2*x),tzBre=p=>p<.38?ez3(p/.38):p<.88?1-ez3((p-.38)/.5):0;
-const TZ_VS=`attribute vec2 p;attribute vec3 w;uniform vec2 view,cam;uniform float t,wind,lift,yaw,pitch,nod,hero,roll,lean,hip,s1,s2;uniform vec4 L,D;uniform float bre,amp;varying vec2 uv;
+// pa 在兩段著色器都有，精度要一樣（mediump），不然有的手機連結失敗
+const TZ_VS=`attribute vec2 p;attribute vec3 w0;uniform vec2 view,cam;uniform float t,wind,lift,yaw,pitch,nod,hero,roll,lean,hip,s1,s2;uniform vec4 L,D,A;uniform mediump float pa;uniform float bre,amp;varying vec2 uv;
 float ss(float a,float b,float x){return smoothstep(a,b,x);}
 float blob(vec2 c,float r){vec2 d=(p-c)/r;return exp(-dot(d,d));}
 void main(){uv=p/vec2(864.,1152.);vec2 q=p,d=vec2(0.);
+ vec2 ab=A.zw-A.xy;float ad=length(p-A.xy-ab*clamp(dot(p-A.xy,ab)/dot(ab,ab),0.,1.));vec3 w=w0*(1.-pa*(1.-ss(45.,85.,ad)));
  float br=sin(t*1.7);
  if(hero<.5){float x=p.x-L.x,r=abs(x);
   float ch=(p.y-L.z)/150.;
@@ -3227,9 +3231,11 @@ void main(){uv=p/vec2(864.,1152.);vec2 q=p,d=vec2(0.);
  d.x+=lean*far*far+hip*exp(-pow((p.y-L.z-190.)/210.,2.));
  d+=D.zw*blob(D.xy,120.)*min(1.,(w.x+w.y+w.z)*1.4);
  q+=d;q.y-=lift;
- gl_Position=vec4((q-cam)*view*vec2(1.,-1.),0.,1.);}`,TZ_FS=`precision mediump float;varying vec2 uv;uniform sampler2D a,b,d;uniform vec4 E,F;uniform float lid,glow,mood,face,fn;
+ gl_Position=vec4((q-cam)*view*vec2(1.,-1.),0.,1.);}`,TZ_FS=`precision mediump float;varying vec2 uv;uniform sampler2D a,b,d,pt;uniform vec4 E,F,P;uniform float pa,pb;uniform float lid,glow,mood,face,fn;
 void main(){vec4 c=texture2D(a,uv);vec2 f=(uv*vec2(864.,1152.)-F.xy)/F.zw;
  if(mood>0.&&f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.){vec4 k=texture2D(d,vec2((f.x+face)/fn,f.y))*mood;c.rgb=c.rgb*(1.-k.a)+k.rgb*c.a;}
+ vec2 u=(uv*vec2(864.,1152.)-P.xy)/P.zw;
+ if(pa>0.&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec2 v=vec2(clamp(u.x,.003,.997)*.5,u.y);c=mix(c,mix(texture2D(pt,v),texture2D(pt,v+vec2(.5,0.)),pb),pa);}
  vec2 e=(uv*vec2(864.,1152.)-E.xy)/E.zw;
  if(e.x>0.&&e.x<1.&&e.y>0.&&e.y<1.){vec4 k=texture2D(b,e)*smoothstep(.4,.6,lid);c.rgb=c.rgb*(1.-k.a)+k.rgb*c.a;}
  float g=max(0.,c.g-c.r*1.12)*glow*1.6;c.rgb+=vec3(.35,1.,.8)*g;gl_FragColor=c;}`;
@@ -3243,15 +3249,17 @@ function tzMake(){
   Promise.all(im.map(i=>i.decode())).then(()=>{
     const g=gl.createProgram();[[gl.VERTEX_SHADER,TZ_VS],[gl.FRAGMENT_SHADER,TZ_FS]].forEach(([t,c])=>{const s=gl.createShader(t);gl.shaderSource(s,c);gl.compileShader(s);gl.attachShader(g,s);});
     gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(g));gl.useProgram(g);
-    for(const n of ['view','cam','t','a','b','d','D','F','face','fn','hero','L','E','bre','amp','roll','lean','hip','s1','s2',...Object.keys(o.s)])o.U[n]=gl.getUniformLocation(g,n);
+    for(const n of ['view','cam','t','a','b','d','D','F','face','fn','hero','L','E','bre','amp','roll','lean','hip','s1','s2','P','A','pt','pa','pb',...Object.keys(o.s)])o.U[n]=gl.getUniformLocation(g,n);
     const wc=document.createElement('canvas');wc.width=73;wc.height=97;const wg=wc.getContext('2d');wg.drawImage(im.pop(),0,0);const W=wg.getImageData(0,0,73,97).data,v=[],pt=(i,j)=>{const k=(j*73+i)*4;v.push(i*12,j*12,W[k]/255,W[k+1]/255,W[k+2]/255);};
     for(let j=0;j<96;j++)for(let i=0;i<72;i++)for(const [a,b] of [[0,0],[1,0],[0,1],[1,0],[1,1],[0,1]])pt(i+a,j+b);o.n=v.length/5;
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
-    for(const [n,c,f] of [['p',2,0],['w',3,8]]){const l=gl.getAttribLocation(g,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,gl.FLOAT,false,20,f);}gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    for(const [n,c,f] of [['p',2,0],['w0',3,8]]){const l=gl.getAttribLocation(g,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,gl.FLOAT,false,20,f);}gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     const tex=(i,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);
       for(const w of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);for(const w of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,w,gl.LINEAR);};im.forEach(tex);
     if(TZF[o.hero]){const i=new Image();i.src='img/'+o.hero+(o.hero[0]==='t'?'-face7':'-face')+'.webp';i.decode().then(()=>{tex(i,2);o.fn=Math.round(i.naturalWidth/TZF[o.hero][2]);gl.uniform1f(o.U.fn,o.fn);o.fc=1;}).catch(()=>{});}// 表情圖沒載到就只是不換表情
-    gl.uniform1i(o.U.a,0);gl.uniform1i(o.U.b,1);gl.uniform1i(o.U.d,2);gl.uniform4f(o.U.F,...(TZF[o.hero]||[0,0,1,1]));gl.uniform1f(o.U.hero,o.hero[0]==='x'?1:0);{const l=TZL[o.hero];gl.uniform4f(o.U.L,...l.slice(0,4));gl.uniform4f(o.U.E,...l.slice(4));}gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.on=true;tzMount();
+    gl.uniform1i(o.U.a,0);gl.uniform1i(o.U.b,1);gl.uniform1i(o.U.d,2);gl.uniform1i(o.U.pt,3);{const p=TZP[o.hero]||{P:[0,0,1,1],A:[0,0,1,1]};gl.uniform4f(o.U.P,...p.P);gl.uniform4f(o.U.A,...p.A);}
+    if(TZP[o.hero]){const i=new Image();i.src='img/'+o.hero+'-pose.webp';i.decode().then(()=>{tex(i,3);o.pc=1;}).catch(()=>{});}// 沒載到就只是不做那個動作
+    gl.uniform4f(o.U.F,...(TZF[o.hero]||[0,0,1,1]));gl.uniform1f(o.U.hero,o.hero[0]==='x'?1:0);{const l=TZL[o.hero];gl.uniform4f(o.U.L,...l.slice(0,4));gl.uniform4f(o.U.E,...l.slice(4));}gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.on=true;tzMount();
   }).catch(()=>{o.box=null;});
   cv.addEventListener('webglcontextlost',()=>{box.remove();delete TZC[o.hero];if(tz===o)tz=null;dirty=true;});
   box.addEventListener('pointerup',()=>{if(hr)return;o.cast=0;o.soft=false;o.hold=0;o.nx=(o.nx+1)%o.fn;});// 靜室裡看點到哪裡，見 hrPoke
@@ -3275,23 +3283,27 @@ function tzSim(o,dt){const s=o.s,rest=!hr&&!!S.act&&(S.act.sk==='meditate'||S.ac
   o.m=o.m.filter(m=>{m.l+=dt;m.y-=m.v*dt;return m.l<m.e;});}
 // 靜室裡的靈動（0.08.33，Wesley：「增加立繪的動態」「一段時間如果沒有互動，角色會簡單做些行為……做行為前保證已經讀取完必須的資料才動作」）
 // 平常每隔幾秒自己看別處、歪頭、換腳站；hrQ（多久沒互動）滿 HR_IDLE 秒才輪流做 TZI 裡的行為，一碰就停；先只有天尊（Wesley：「以天尊先實驗」）。立繪、閉眼、部位圖、表情圖都讀完（o.on、o.fc）才會開始
-let hrQ=0;const HR_IDLE=20,V0={roll:0,lean:0,hip:0,inn:0},tzV=()=>({g:{...V0},...V0,p1:0,v1:0,p2:0,v2:0,deep:0,next:2,act:null,gap:0,last:'',D:{x:0,y:0,dx:0,dy:0,vx:0,vy:0,on:0}});
+let hrQ=0;const HR_IDLE=20,V0={roll:0,lean:0,hip:0,inn:0,pa:0,pb:0},tzV=()=>({g:{...V0},...V0,p1:0,v1:0,p2:0,v2:0,deep:0,next:2,act:null,gap:0,last:'',D:{x:0,y:0,dx:0,dy:0,vx:0,vy:0,on:0}});
 const TZS=[[-1,-.2,-.03,-8,5],[1,.1,.025,8,-5],[.4,-.3,.055,4,3],[.1,0,-.015,12,-10],[-.3,.5,.03,-4,3],[0,0,0,0,0]],// 小動作 [左右看, 上下看, 歪頭, 身體傾, 重心]
   tzLook=(o,x,y)=>{o.tx=x;o.ty=y;o.look=0;},tzFace=(o,f,s)=>{o.cast=0;o.nx=f;o.soft=true;o.hold=s;},
   // 行為 [幾秒, (立繪, V, 已過幾秒, 上一刻)]：像實況主待機，安靜、幅度小、不說話（Wesley：「也不說話就靜靜的，或是搔首弄姿」）
   TZI={hair:[5,(o,V,t,b)=>{const a=t<1.5,c=t<2.3;tzLook(o,a?-.7:c?.6:.1,a?.5:-.1);V.g.roll=a?.055:c?-.045:.015;V.g.lean=a?4:c?-5:0;V.g.hip=c?0:-6;if(b<2.5&&t>=2.5)tzFace(o,0,2);}],// 偏頭把頭髮甩到身後
     near:[7,(o,V,t)=>{const a=t<5.2;V.g.inn=a?1:0;tzLook(o,a?.25*Math.sin(t*1.3):0,a?.35:0);V.g.roll=a&&t>1.6?.035:0;}],// 湊近鏡頭看看你
     doze:[8.6,(o,V,t,b)=>{const z=t<6.8,q=Math.min(1,t%2.3/1.9);o.shut=z&&t>.4;tzLook(o,0,z?.3+.9*q:-.2);V.g.roll=z?.015+.03*q:0;if(b<6.8&&t>=6.8)tzFace(o,1,1.1);}],// 打盹，醒來愣一下
-    breath:[5.5,(o,V,t,b)=>{if(!b)V.deep=1;o.shut=t>.5&&t<3.8;tzLook(o,0,t<3.8?-.6:0);V.g.roll=t<3.8?-.02:0;}]};
+    breath:[5.5,(o,V,t,b)=>{if(!b)V.deep=1;o.shut=t>.5&&t<3.8;tzLook(o,0,t<3.8?-.6:0);V.g.roll=t<3.8?-.02:0;}],
+    // 要用姿勢圖的，圖讀完（o.pc）才輪得到；V.g.pa 手離開原位、V.g.pb 到位
+    tea:[8.4,(o,V,t,b)=>{const s=t>2.2&&t<5.4;V.g.pa=t>.5&&t<7.4?1:0;V.g.pb=s?1:0;o.shut=t>2.4&&t<5.2;tzLook(o,0,s?-.15:t<7.4?.55:0);V.g.roll=s?-.012:.015;if(!o.shut&&b<5.2&&t>=5.2)V.deep=1;},'tz-teen'],// 看著杯子，喝一口，放下
+    comb:[6.4,(o,V,t)=>{const s=t>1&&t<4.2;V.g.pa=t>.5&&t<4.9?1:0;V.g.pb=s?1:0;tzLook(o,s?-.35:0,s?.2:0);V.g.roll=s?.03:0;V.g.lean=s?-3:0;},'tz-adult']},// 把頭髮撥到耳後
+  tziOk=(k,o)=>!TZI[k][2]||TZI[k][2]===o.hero&&!!o.pc;
 function tzLive(o,dt){const V=o.V,D=V.D,talk=o.cast<(o.hold||3.2)&&!V.act;hrQ+=dt;V.gap-=dt;
   if(V.act&&hrQ<HR_IDLE){V.act=null;o.shut=false;V.next=1.5;Object.assign(V.g,V0);}
   if(!V.act&&!talk&&o.hero[0]==='t'&&o.on&&o.fc&&hrQ>=HR_IDLE&&V.gap<=0){
     if(Math.random()<.4&&hr.m==='talk'&&!hr.rb&&!hrBad()){const q=hrQ;hrSay(hrPick(TZM[lkNow()]),null);hrQ=q;V.gap=18+Math.random()*17;}// 自言自語：題目、道具等頁開著時不說，免得蓋掉
-    else{const k=Object.keys(TZI).filter(k=>k!==V.last);V.last=k[Math.floor(Math.random()*k.length)];V.act={k:V.last,t:0};Object.assign(V.g,V0);}}
+    else{const k=Object.keys(TZI).filter(k=>k!==V.last&&tziOk(k,o));V.last=k[Math.floor(Math.random()*k.length)];V.act={k:V.last,t:0};Object.assign(V.g,V0);}}
   if(V.act){const A=V.act,b=A.t;A.t+=dt;TZI[A.k][1](o,V,A.t,b);if(A.t>=TZI[A.k][0]){V.act=null;o.shut=false;V.gap=18+Math.random()*17;V.next=1.5;Object.assign(V.g,V0);}}
   else if((V.next-=dt)<=0&&!D.on){const a=talk?TZS[5]:TZS[Math.floor(Math.random()*TZS.length)];if(!talk&&o.look>2)tzLook(o,a[0],a[1]);[V.g.roll,V.g.lean,V.g.hip]=a.slice(2);V.next=3+Math.random()*2.5;}
   if(D.on)V.g.lean=D.dx/9;
-  for(const k in V.g)V[k]+=(V.g[k]-V[k])*(1-Math.exp(-dt*(k==='roll'?3.2:1.9)));
+  for(const k in V.g)V[k]=k[0]==='p'?V[k]+Math.max(-dt*5,Math.min(dt*5,V.g[k]-V[k])):V[k]+(V.g[k]-V[k])*(1-Math.exp(-dt*(k==='roll'?3.2:1.9)));
   V.deep=Math.max(0,V.deep-dt/4.5);
   // 髮根跟著頭和身體走，中段慢一拍，髮尾再慢一拍；流蘇跟中段
   const a=V.lean*1.2+o.s.yaw*16+V.roll*260,sp=(p,v,to,w,z)=>{V[v]+=((to-V[p])*w*w-2*z*w*V[v])*dt;V[p]+=V[v]*dt;};sp('p1','v1',a,6.2,.2);sp('p2','v2',V.p1,4.6,.18);
@@ -3305,7 +3317,7 @@ function tzDraw(n){const o=tz;if(!o||!o.on||!o.box||!o.box.isConnected)return;co
   if(o.cv.width!==w||o.cv.height!==h){o.cv.width=o.fx.width=w;o.cv.height=o.fx.height=h;gl.viewport(0,0,w,h);}
   if(tzStill()){o.m=[];o.T=0;for(const k in o.s)o.s[k]=0;o.V=tzV();o.z=hr&&hr.near?1:0;}else{tzSim(o,dt);if(hr)tzLive(o,Math.min(dt,.033));}
   const V=hr?o.V:tzV(),D=V.D,[z,X,Y]=tzCam(o,w,h),a=V.lean*1.2+o.s.yaw*16+V.roll*260;gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(U.view,2*z/w,2*z/h);gl.uniform1f(U.t,o.T);{const b=TZB[o.hero]||[1,0];gl.uniform1f(U.amp,b[1]*(1+.9*Math.sin(Math.PI*V.deep)));gl.uniform1f(U.bre,tzBre(o.T/b[0]%1));}gl.uniform1f(U.face,Math.max(0,o.face));for(const k in o.s)gl.uniform1f(U[k],o.s[k]*(hr&&(k==='yaw'||k==='pitch')?2.2:1));
-  gl.uniform2f(U.cam,X,Y);gl.uniform4f(U.D,D.x,D.y,D.dx,D.dy);for(const k of ['roll','lean','hip'])gl.uniform1f(U[k],V[k]);gl.uniform1f(U.s1,hr?(V.p1-a)*1.1:0);gl.uniform1f(U.s2,hr?(V.p2-a)*1.7:0);gl.drawArrays(gl.TRIANGLES,0,o.n);
+  gl.uniform1f(U.pa,ez3(V.pa));gl.uniform1f(U.pb,ez3(V.pb));if(V.pa>0)gl.uniform1f(U.mood,o.s.mood*(1-Math.min(1,V.pa*2)));gl.uniform2f(U.cam,X,Y);gl.uniform4f(U.D,D.x,D.y,D.dx,D.dy);for(const k of ['roll','lean','hip'])gl.uniform1f(U[k],V[k]);gl.uniform1f(U.s1,hr?(V.p1-a)*1.1:0);gl.uniform1f(U.s2,hr?(V.p2-a)*1.7:0);gl.drawArrays(gl.TRIANGLES,0,o.n);
   c2.clearRect(0,0,w,h);c2.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--act-b');
   for(const m of o.m){c2.globalAlpha=Math.sin(Math.PI*m.l/m.e)*.85;const x=(m.x-X+Math.sin(m.l*3+m.r)*5)*z+w/2,y=(m.y-Y)*z+h/2;c2.beginPath();c2.ellipse(x,y,m.r*z*1.1,m.r*z*2.6,0,0,7);c2.fill();}c2.globalAlpha=1;}
 function frame(){const b=$('abar');if(b)b.style.width=actPct()+'%';const n=vNow();for(const k of ['qi','stones'])if(wRolling(k)||n-WSEAL[k]<1000){const e=$(k);if(e)e.innerHTML=wHtml(k);}if(qh&&n-qh.t0<1500){const e=$('qhv');if(e)e.innerHTML=qhNum();}if(n-petLast>=30){petLast=n;if(zm&&(hr||gate||bkHold||$('modal').firstChild))zmSet(false);if(hr)hrType();else{drawPet();if(zm)zmDraw();tourDraw();}if(tab==='pet'){drawPetBan();const e=$('dpb');if(e&&S.pet.dp)e.style.width=dpPct()+'%';}if(gate)for(const id of ['gsil','gsil2']){const c=$(id);if(c&&c.getContext)drawGateHero(c);}}tzDraw(n);if(EG.i!=null)drawEgg(n);raf=requestAnimationFrame(frame);}
@@ -5144,7 +5156,7 @@ function boot(data){
   offInit();backArm();
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return S;});}catch(e){}
-if(window.__TEST){window.__dbg={TZI,TZM,tzV,tzLive,tzCam,hrNear,get hrQ(){return hrQ},set hrQ(v){hrQ=v},get tz(){return tz},petOut,petGone,petPat,patLeft,PB,PWK,EG,eggAsk,eggTap,eggOut,eggUp,drawEgg,wipePet,rmIm,rmImg,TKL,TKE,TK_N,TK_CD,backStep,zmSet,zmFit,get zm(){return zm},HRL,RBL,RCL,rbTalk,tzSim,hrOpen,hrClose,hrSay,hrPoke,get hr(){return hr},moHtml,TZF,isNight,NIGHT_BG,litN,setTheme:v=>{theme=v},get qiFxX(){return qiFxX},lkAt,lkMax,lkNow,heroImg,resetToGate,breakthrough,crash,vetSave,render,actNeed,farmBase,fmtGrow,CRIT,qiCrit,PILL_USE,pillUse,biteP,WJ,WJZ,WJ_M,zoneAt,zLoss,rtSt,rtScore,rtEnd,hallList,hallAdd,mnList,rcGet,defense,setH,rmBase,dfProps,dfSwords,DFH,DFP_AT,bakPush,bakList,save,VERSION,HEROES,HERO,HOF,rmImg,normalize,gHeroSet,hlFloat,get hlFx(){return hlFx},set hlFx(v){hlFx=v},get hlFxC(){return hlFxC},set hlFxT(v){hlFxT=v},actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,byCheck,byPrice,byDeal,itemSrc,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
+if(window.__TEST){window.__dbg={TZI,TZM,TZP,tzV,tzLive,tzCam,hrNear,get hrQ(){return hrQ},set hrQ(v){hrQ=v},get tz(){return tz},petOut,petGone,petPat,patLeft,PB,PWK,EG,eggAsk,eggTap,eggOut,eggUp,drawEgg,wipePet,rmIm,rmImg,TKL,TKE,TK_N,TK_CD,backStep,zmSet,zmFit,get zm(){return zm},HRL,RBL,RCL,rbTalk,tzSim,hrOpen,hrClose,hrSay,hrPoke,get hr(){return hr},moHtml,TZF,isNight,NIGHT_BG,litN,setTheme:v=>{theme=v},get qiFxX(){return qiFxX},lkAt,lkMax,lkNow,heroImg,resetToGate,breakthrough,crash,vetSave,render,actNeed,farmBase,fmtGrow,CRIT,qiCrit,PILL_USE,pillUse,biteP,WJ,WJZ,WJ_M,zoneAt,zLoss,rtSt,rtScore,rtEnd,hallList,hallAdd,mnList,rcGet,defense,setH,rmBase,dfProps,dfSwords,DFH,DFP_AT,bakPush,bakList,save,VERSION,HEROES,HERO,HOF,rmImg,normalize,gHeroSet,hlFloat,get hlFx(){return hlFx},set hlFx(v){hlFx=v},get hlFxC(){return hlFxC},set hlFxT(v){hlFxT=v},actHint,actLabel,qiFloat,wHtml,wv,WR,WSEAL,uIx,gx,CB_MILE,qhHero,qhList,qhVal,get qh(){return qh},set qh(v){qh=v},showOffline,get qiFx(){return qiFx},set qiFx(v){qiFx=v},set qiFxT(v){qiFxT=v},TB,drawTrib,tbTE,BR,HT,HL,FMW,CFW,get CFEV(){return CFEV},get HEV(){return HEV},get gate(){return gate},set gate(v){gate=v},renderGate,awayDone,offLines,fmtAway,gateClick,get S(){return S},set S(v){S=v},QK,BCOST,OLD_BCOST,hpK,hatchQi,zMul,lMul,rMul,realmM,mdHeal,showBreak,normalize,tcBuy,rgHit,rgTake,boot,trEN,take,fmt,qiMax,addQi,distractP,shenMul,layerCost,breakCost,breakChance,advance,start,fight,plant,harvest,harvestAll,buyPlot,mLv,mxAdd,bath,lvXp,breakthrough,layerUp,draw,fateEvent,stop,bagIds,sellTab,keepId,addItem,clPct,clN,clT,clV,enhance,enhCost,tSt,tribRes,toast,get toasts(){return toasts},get lastHit(){return lastHit},normalize,attr,eat,hatch,incubate,abandonPet,buyEgg,ringCap,maxHit,qiUse,sellBid,bidGen,QI_USE,expand,upMax,buyUp,upCost,normalize,encounter,explore,gfV,breakMat,buyMk,buyTc,mkCheck,byCheck,byPrice,byDeal,itemSrc,useIt,mats(){for(const [k,n] of Object.entries(breakMat(S.realm)))S.inv[k]=Math.max(S.inv[k]||0,n);},maxHp,lv,sell,ITEMS,SK,ZONES,newT,setT:function(t){T=t},crit,cQi,PIP,bLeft,complete,FEV,JUNK,BEV,ftNum,CEV,FG,fgKind,CK,ckKind,BD};}
 if(window.__TEST)Object.defineProperties(window.__dbg,Object.getOwnPropertyDescriptors({hunPick,hunGo,hunSkip,hunNext,hunWhy,hunOff,hunNorm,hunAuto,checkUnlocks,renderRun,renderMenu,set mnOpen(v){mnOpen=v},get stopWhy(){return stopWhy},HUN_N}));
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);
 else boot(window.claude&&window.claude.hot&&window.claude.hot.data);
