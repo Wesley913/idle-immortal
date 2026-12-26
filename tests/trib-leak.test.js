@@ -4,7 +4,7 @@ const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const cls=()=>{const c=new Set();return {toggle:(k,on)=>on?c.add(k):c.delete(k),add:k=>c.add(k),remove:k=>c.delete(k),contains:k=>c.has(k)};};
 const els={},anim=[];let clk,q=[],now=1e6;global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false})};global.matchMedia=window.matchMedia;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},classList:cls(),querySelectorAll:()=>[],animate:(k,o)=>anim.push([i,o])}),querySelectorAll:()=>[],addEventListener:(t,f)=>{if(t==='click')clk=f}};
-global.Image=function(){this.naturalWidth=320;this.naturalHeight=180;};global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};global.requestAnimationFrame=()=>1;Date.now=()=>now;Object.defineProperty(global,'performance',{value:{now:()=>now},configurable:true});
+let W=320;global.Image=function(){Object.defineProperty(this,'naturalWidth',{get:()=>W});this.naturalHeight=180;};global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};global.requestAnimationFrame=()=>1;Date.now=()=>now;Object.defineProperty(global,'performance',{value:{now:()=>now},configurable:true});
 global.setTimeout=(f,ms)=>{q.push({f,t:now+(ms||0)});return q.length;};global.clearTimeout=i=>{if(q[i-1])q[i-1].f=null;};
 eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={UP,live,petScene,get bk(){return bk},get bkPlaying(){return bkPlaying},get bkHold(){return bkHold},locName,'));
 const d=window.__dbg,S=d.S,R=Math.random,go=x=>clk({target:{closest:q=>q.includes('bkSkip')&&x.a!=='bkSkip'?null:({dataset:x})}}),run=ms=>{const e=now+ms;for(;;){const n=q.filter(x=>x.f&&x.t<=e).sort((a,b)=>a.t-b.t)[0];if(!n)break;now=n.t;const f=n.f;n.f=null;f();}now=e;};
@@ -32,4 +32,8 @@ start(4,0);run(3000+1200+1300*8+1400+300);assert(!d.bkPlaying&&!title(),'結局�
 for(let r=0;r<8;r++){start(r,0);assert.strictEqual(d.locName(),r<3?'原野':r<6?'高山':'空中','場景 '+r);go({a:'bkSkip'});go({a:'closeModal'});}
 // 煉氣升築基：沒有天雷也不倒數，成功和失敗開場一模一樣
 start(0,0);const t1=els.run.innerHTML;assert(d.bk.res==='ok'&&!els.bkcd.innerHTML&&cap().includes('衝擊瓶頸'));run(9000);assert(title().includes('突破成功'));go({a:'closeModal'});start(0,.999);assert(d.bk.res==='roll');assert.strictEqual(els.run.innerHTML,t1);
+// 0.08.28 圖沒讀齊就一直等、不倒數；讀齊才從三開始數；等不下去可以略過
+go({a:'bkSkip'});go({a:'closeModal'});W=0;start(3,0);assert(cap().includes('資源讀取中 0 / ')&&!els.bkcd.innerHTML,'先讀取 '+cap());run(6e4);assert(cap().includes('連線不穩')&&!els.bkcd.innerHTML&&d.bkPlaying,'一直等 '+cap());
+W=320;run(150);assert(els.bkcd.innerHTML.includes('3')&&cap().includes('天劫降臨'),'讀齊才倒數');run(2800);assert(els.bkcd.innerHTML.includes('1')&&!cap().includes('道天雷'));run(1500);assert(!els.bkcd.innerHTML&&cap().includes('第 1 / 7'),cap());go({a:'bkSkip'});go({a:'closeModal'});
+W=0;start(3,0);run(2e4);go({a:'bkSkip'});assert(title().includes('突破成功'));go({a:'closeModal'});W=320;run(9e4);assert(!title()&&!dark());
 console.log('trib-leak ok');
