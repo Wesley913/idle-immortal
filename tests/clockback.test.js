@@ -8,7 +8,7 @@ global.document={documentElement:{dataset:{}},createElement:()=>({width:0,height
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};
 let now=2e12;Date.now=()=>now;
 eval(h.split('<script>')[1].split('</script>')[0].replace('window.__dbg={','window.__dbg={frame,HM,HD,sitK,stirK,poseMs,RM,toast,expireToasts,toastN:()=>toasts.length,vNow,'));
-const d=window.__dbg,S=d.S,BACK=9*3600e3;
+const d=window.__dbg,S=d.S,BACK=9*3600e3;d.gate=null;// 登入頁蓋住時本來就不必每格重畫（0.08.44）
 // 主畫面迴圈：倒退後每 40 毫秒仍要重畫
 els.pet={width:384,height:288,style:{},getContext:ctx};let drawn=0;Object.defineProperty(d.RM,'t',{get(){return this._t||0},set(v){this._t=v;drawn++;}});
 S.act={t:'skill',sk:'meditate',id:7,prog:0};const run=n=>{drawn=0;for(let i=0;i<n;i++){now+=40;d.frame();}return drawn;};

@@ -10,4 +10,7 @@ const load=k=>{const i=d.rmImg(k);i.naturalWidth=9;i.onload();};
 ['zone0','boss-wolf','tz-h3'].forEach(load);S.act=null;now+=20000;d.hdSweep();assert(d.rmIm['zone0']&&d.rmIm['boss-wolf']&&!d.rmIm['tz-h3']);
 S.act={t:'combat',z:0,prog:0};now+=30000;d.rmImg('zone0');now+=31000;d.hdSweep();assert(d.rmIm['zone0'],'還在用的不放');assert(d.rmIm['boss-wolf'],'歷練中妖獸圖不放');
 S.act=null;now+=61000;d.hdSweep();assert(!d.rmIm['zone0']&&!d.rmIm['boss-wolf']);
+// 0.08.44 離開歷練放掉妖獸畫布；立繪離開畫面一分鐘才還顯示記憶體，還在畫面上的不動
+let lost=0;const o=d.TZC.x={on:true,box:{isConnected:true},last:now,gl:{getExtension:()=>({loseContext(){lost++;}})}};
+S.act={t:'combat',z:0,prog:0};d.FT_PC.a=1;now+=61000;d.hdSweep();assert(d.FT_PC.a&&!lost);S.act=null;o.box.isConnected=false;o.last=now-50000;d.hdSweep();assert(!d.FT_PC.a&&!lost);now+=11000;d.hdSweep();assert.strictEqual(lost,1);
 console.log('frame ok');
