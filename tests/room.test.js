@@ -1,5 +1,5 @@
 // 靜室（0.07.74）：連點動作視窗兩下進去；閒聊、用道具、取用神通、看信、換樣貌都在裡面做；視同閉關——手上的事照做、不跳訊息，待滿一分鐘離開時一次列出收穫；台詞兩位主角都齊、都有英文
-const assert=require('assert');const {js,els,clk}=require('./load');
+const fs=require('fs'),path=require('path'),assert=require('assert');const {js,els,clk}=require('./load');
 const d=window.__dbg,S=d.S,go=(x,e)=>clk({target:{closest:()=>({dataset:x})},...e}),say=()=>els.hrq1.textContent,body=()=>els.hrb.innerHTML,G=id=>document.getElementById(id);
 let now=1e12;Date.now=()=>now;G('hr').hidden=true;
 if(d.gate)go({a:'gEnter'});Object.assign(S,{realm:3,layer:4,so:['tl','lc'],sa:1});S.sh.lc=2;for(const k of ['gather','craft','combat','market'])S.ul[k]=true;S.mail={};S.hp=d.maxHp();d.render();go({a:'closeModal'});
@@ -42,6 +42,13 @@ const sim=(o,t)=>{for(let i=0;i<t*30;i++)d.tzSim(o,1/30);return o.s;},mk=soft=>(
 // 0.08.17 閉眼圖是平常臉的眉眼：驚訝、不悅時不眨眼，微笑照眨
 for(const [f,on] of [[0,1],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0]]){const o=mk(1);o.nx=f;sim(o,1);o.bl=o.T;const l=sim(o,.1).lid;assert(on?l>.6:l<.05,'眨眼 '+f+' '+l);}
 {const a=mk(true),b=mk(false);sim(a,1);sim(b,1);assert(a.T>.9&&a.face===2&&a.s.mood>.9&&a.s.lift<.01&&a.s.wind<.01,'只換表情');assert(b.s.mood>.9&&b.s.lift>20&&b.s.wind>.5,'起風');sim(a,4);assert(a.s.mood<.05);}
+// 0.08.33 靜室的靈動：沒互動滿 20 秒才做行為，圖沒讀完不做，一說話就停、睜眼；四種都跑得完且數字正常
+{const hp0=S.hp;S.hp=d.maxHp();d.hrOpen();const run=(h,fc)=>{const o=Object.assign(mk(1),{hero:h,on:true,fc,V:d.tzV(),z:0,vh:1300,cy:640,cast:99,hold:1,tx:0,ty:0});const seen=new Set(),mut=new Set();let first=0;d.hrSay('安',null);d.hrQ=0;for(let i=1;i<30*3000;i++){d.tzSim(o,1/30);d.tzLive(o,1/30);if(d.TZM[0].includes(say())){first=first||i/30;mut.add(say());}if(o.V.act){if(o.V.act.k==='doze'&&o.V.act.t>2&&o.V.act.t<6)assert(o.s.lid>.9,'打盹閉眼');first=first||i/30;seen.add(o.V.act.k);}for(const k of ['roll','lean','hip','p1','p2'])assert(Number.isFinite(o.V[k])&&Math.abs(o.V[k])<90,k+o.V[k]);}return {o,seen,first,mut};};
+ const a=run('tz-child',1),b=run('xm-teen',1);assert(a.first>=20&&a.first<27,'第一次 '+a.first);assert(a.seen.size===4&&!b.seen.size);assert(a.mut.size===6&&!b.mut.size,'自言自語六句都輪得到，玄命沒有');d.hr.m='bag';assert(!run('tz-child',1).mut.size,'開著別頁不說');d.hr.m='talk';S.hp=1;assert(!run('tz-child',1).mut.size,'重傷不說');S.hp=d.maxHp();
+ for(const x of d.TZM.flat())assert(d.TKE[x]&&!/[一-鿿]/.test(d.TKE[x])&&x.length<=34,x);assert.strictEqual(new Set(d.TZM.flat()).size,18);assert.strictEqual(run('tz-child',0).seen.size,0,'圖沒讀完');
+ const o=a.o;d.hrQ=99;o.V=d.tzV();o.cast=99;d.hr.m='bag';for(let i=0;i<60;i++)d.tzLive(o,1/30);d.hr.m='talk';assert(o.V.act,'正在做');go({a:'hrChat',i:'say'});assert(d.hrQ===0);d.tzLive(o,1/30);assert(!o.V.act&&!o.shut,'一說話就停');
+ go({a:'hrNear'});assert(d.hr.near&&/data-a="hrNear" aria-pressed="true"/.test(els.hrsr.innerHTML));for(let i=0;i<90;i++)d.tzLive(o,1/30);o.V=d.tzV();const c=d.tzCam(o,560,757),f=d.tzCam({...o,z:0},560,757);assert(c[0]/f[0]>1.7&&c[2]-757/2/c[0]<30,'近看：放大、頭頂沒切掉');go({a:'hrNear'});assert(!d.hr.near);d.hrClose(1);S.hp=hp0;}
+for(const h of ['tz','xm'])for(const a of ['child','teen','adult'])assert(fs.existsSync(path.join(__dirname,'..','img',h+'-'+a+'-w.webp')),h+a);
 // 時鐘那一圈：在靜室時把帳接進來，離開太久也不另外跳閉關歸來
 assert(/const H=hr&&hr\.t;/.test(js)&&js.includes('T=H||newT()')&&js.includes('if(!H)awayDone(')&&js.includes('else{T=H;advance(dt);T=null;}'));
 // 從信裡過去；在信裡按別的「去看看」會先離開靜室
