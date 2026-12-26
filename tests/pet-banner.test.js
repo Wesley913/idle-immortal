@@ -19,8 +19,18 @@ go({a:'ptab',i:'dp'});assert(P().includes('data-a="dispatch" data-i="med"')&&P()
 go({tab:'meditate'});go({tab:'pet'});assert(P().includes('data-a="feed" data-i="pill"'),'back to the feed tab after leaving');
 go({a:'dispatch',i:'med'});h=P();assert(h.includes('id="psay"')&&h.includes('吸氣，吐氣，這口算你的。')&&h.includes('data-a="dpGet"'),'at work: the pet stays, with a job line');
 S.pet.dp.t=Date.now()-2*H;go({tab:'pet'});assert(P().includes('領取：靈氣 +'),'the button lists the pouch');
-go({a:'dpGet'});go({tab:'pet'});go({a:'poke'});go({tab:'pet'});assert(P().includes('摸頭不加同步率，但可以多摸。'),'poke');
-S.pet.fz=Date.now()+0.5*H;go({tab:'pet'});go({a:'poke'});go({a:'poke'});go({tab:'pet'});assert(P().includes('肚子在打雷，不是天劫。'),'hungry line');
+go({a:'dpGet'});go({tab:'pet'});
+// 摸頭：每 6 小時一次，親密度 +0.1，滿 100 不再加；中間再摸只說話
+{const am=S.pet.am;assert(P().includes('可以摸頭了'));go({a:'poke'});go({tab:'pet'});assert(Math.abs(S.pet.am-am-.1)<1e-9&&P().includes('羽毛別弄亂')&&P().includes('後可摸頭'),'pat +0.1');
+  go({a:'poke'});go({tab:'pet'});assert(Math.abs(S.pet.am-am-.1)<1e-9&&P().includes('剛摸過了，不過多摸也沒關係。'),'poke');
+  S.pet.pt-=6*H;S.pet.am=99.95;assert(d.petPat()&&S.pet.am===100&&!d.petPat(),'capped at 100');S.pet.am=am;}
+// 幫工：每 5 分鐘 4 分鐘在外、1 分鐘回小屋；歷練出門時看不到牠也摸不到；餓了回小屋
+{const at=(k,m)=>{d.PB.say='';S.pet.dp={t:Date.now(),s:Date.now()-m*60e3,k,p:0};go({tab:'pet'});return P();};let n=0;for(let i=0;i<50;i++){at('herb',i/10);n+=d.petOut();}assert.strictEqual(n,40,'80% out');
+  assert(at('herb',1).includes('靈草田')&&at('herb',4.5).includes('靈寵小屋')&&P().includes('回來把羽毛理順'),'place');
+  assert(at('fight',1).includes('外出歷練中')&&P().includes('id="psay" hidden'),'away');S.pet.pt=0;const am=S.pet.am;go({a:'poke'});assert(S.pet.am===am,'no pat while away');
+  assert(at('fight',4.5).includes('靈寵小屋')&&!P().includes('id="psay" hidden'),'home from the fight');const z=S.pet.fz;S.pet.fz=0;assert(!d.petOut());S.pet.fz=z;S.pet.pt=Date.now();S.pet.dp=null;}
+
+S.pet.fz=Date.now()+0.5*H;go({tab:'pet'});for(let i=0;i<3&&!(d.PB.pk===0&&i);i++)go({a:'poke'});go({tab:'pet'});assert(P().includes('肚子在打雷，不是天劫。'),'hungry line');
 console.log('pet-banner ok');
 // 三隻靈寵各一張動作圖，5 欄 5 列、每格 208×184（有損 WebP 帶透明：VP8X 標頭的寬高）
 for(const k of [0,1,2]){const b=fs.readFileSync(require('path').join(__dirname,'..','img','pet-'+k+'.webp'));assert(b.toString('latin1',12,16)==='VP8X'&&b.readUIntLE(24,3)+1===1040&&b.readUIntLE(27,3)+1===920,'pet sheet '+k);}

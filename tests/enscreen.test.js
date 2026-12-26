@@ -36,7 +36,8 @@ for(const sk of Object.keys(d.SK))d.SK[sk].acts.forEach(a=>run('action '+sk+' '+
 d.ZONES.forEach((z,i)=>['mob','boss','rare'].forEach(e=>run('zone '+i+' '+e,()=>{rich();S().act={t:'combat',z:i,prog:0,mp:0,rp:0,heat:e==='mob'?0:100};d.encounter(e);for(let j=0;j<80&&S().cm;j++)d.advance(500);go({tab:'combat'});})));
 for(let r=0;r<9;r++)run('fate events '+r,()=>{rich();S().realm=r;for(let i=0;i<300;i++){const m=d.fateEvent();if(m)check(trEN(m),ctx);if(i%20==0)S().inv={};}});
 for(const i of [0,1,2])run('pet '+i,()=>{rich();S().pet.cur=null;S().pet.h=null;d.hatch(i);d.advance(3700e3);go({tab:'pet'});
-  global.setTimeout=f=>{f();};go({a:'incub'});go({a:'eggTap'});go({a:'eggTap'});go({a:'eggTap'});global.setTimeout=()=>{};go({a:'closeModal'});assert(S().pet.cur===i,'egg opened');go({tab:'pet'});press('pet'+i);});
+  global.setTimeout=f=>{f();};go({a:'incub'});go({a:'eggTap'});go({a:'eggTap'});go({a:'eggTap'});global.setTimeout=()=>{};go({a:'closeModal'});assert(S().pet.cur===i,'egg opened');go({tab:'pet'});press('pet'+i);
+  S().pet.fz=Date.now()+9e6;for(const k of ['med','vit','herb','ore','bug','fight']){go({a:'dispatch',i:k});go({a:'ptab',i:'dp'});go({tab:'pet'});}S().pet.pt=0;go({a:'poke'});go({tab:'pet'});go({a:'ptab',i:'rule'});});// 幫工卡、摸頭以前靠運氣才會點到
 run('sell and lock',()=>{rich();for(const k of ['h0','p6q2','w3','va4'])for(const a of ['lock','lock','sell'])go({a,i:k,n:'1'});go({a:'sellTab'});go({tab:'bag'});});
 run('farm',()=>{rich();go({tab:'home'});go({a:'plantAll'});S().farm.p.forEach(p=>p.t-=999*60e3);go({tab:'home'});go({a:'harvestAll'});});
 for(let r=0;r<9;r++)run('ascend '+r,()=>{rich();S().realm=r;S().layer=10;d.mats();go({tab:'meditate'});go({a:'brk'});go({a:'break'});d.advance(10000);go({a:'closeModal'});});
