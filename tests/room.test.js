@@ -51,7 +51,7 @@ for(const [f,on] of [[0,1],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0]]){const o=mk(1);o
  assert.deepStrictEqual(Object.keys(d.TZP),['tz-child','tz-teen','tz-adult','xm-child','xm-teen','xm-adult']);for(const k in d.TZP)assert(d.TZP[k].n*d.TZP[k].P[2]<=4096,'手機貼圖上限');
  // 0.08.37 看狀況：說的話對得上、一輪內不重複、行為權重
  {const w0=[S.act,S.realm,S.layer,S.cond],ks=Object.keys(d.TZWc),c0={...d.TZWc},all=[];for(const h of ['tz','xm'])for(const x of d.TZW[h]){assert.deepStrictEqual(Object.keys(x),ks);for(const k of ks){assert.strictEqual(x[k].length,2);all.push(...x[k]);}}
-  assert.strictEqual(new Set(all).size,48);for(const x of all)assert(d.TKE[x]&&!/[一-鿿]/.test(d.TKE[x])&&x.length<=34,x);for(const h of ['tz','xm'])for(const i of [0,1])for(const x of Object.values(d.TZW[h][i]).flat())assert(!/想你|喜歡你|心動|臉頰/.test(x),x);
+  assert.strictEqual(new Set(all).size,60);for(const x of all)assert(d.TKE[x]&&!/[一-鿿]/.test(d.TKE[x])&&x.length<=34,x);for(const h of ['tz','xm'])for(const i of [0,1])for(const x of Object.values(d.TZW[h][i]).flat())assert(!/想你|喜歡你|心動|臉頰/.test(x),x);
   const L=d.TZW[S.hero][d.lkNow()],M=d.TZM[S.hero][d.lkNow()];for(const k of ks){for(const j of ks)d.TZWc[j]=()=>j===k;d.mutQ.clear();const g=[];for(let i=0;i<40;i++){g.push(d.hrMut());d.hrSay(g[i],null);}assert(g.every(x=>L[k].includes(x)||M.includes(x))&&g.some(x=>L[k].includes(x)),k);}
   for(const j of ks)d.TZWc[j]=()=>false;d.mutQ.clear();const g=[0,1,2,3,4,5].map(()=>d.hrMut());assert.strictEqual(new Set(g).size,6,'一輪內不重複');Object.assign(d.TZWc,c0);
   S.act={t:'skill',sk:'craft',id:0};assert(d.TZWc.craft());S.act={sk:'meditate'};assert(!d.TZWc.craft()&&d.tziW('breath')===2);S.act=null;assert(d.tziW('breath')===1&&!d.TZWc.craft());S.cond={q:true,j:false,s:false};assert(d.tziW('doze')===3);assert(d.late(23)&&d.late(2)&&!d.late(12));[S.act,S.realm,S.layer,S.cond]=w0;}
@@ -60,8 +60,11 @@ for(const [f,on] of [[0,1],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0]]){const o=mk(1);o
 for(const h of ['tz','xm'])for(const a of ['child','teen','adult'])assert(fs.existsSync(path.join(__dirname,'..','img',h+'-'+a+'-w.webp')),h+a);
 // 0.08.36 專屬招呼：離開滿三天、突破成功，第一次進靜室說一次；狀態不好先說傷勢、留到下次；壞存檔的值清掉
 {const k0={hero:S.hero,look:S.look,lk:S.lk,realm:S.realm,hp:S.hp,hg:S.hg},all=[];S.lk=2;S.realm=8;
- for(const h of ['tz','xm'])for(const l of [0,1,2]){Object.assign(S,{hero:h,look:l});S.hp=d.maxHp();const L=d.HGL[h][l],hi=d.HRL[h][l].hi;for(const k of ['away','up']){assert.strictEqual(L[k].length,3);all.push(...L[k]);S.hg=k;d.hrOpen();assert(L[k].includes(say())&&!S.hg,h+l+k);d.hrClose(1);d.hrOpen();assert(hi.includes(say()),'只說一次');d.hrClose(1);}}
- for(const x of all)assert(d.TKE[x]&&!/[一-鿿]/.test(d.TKE[x])&&x.length<=34,x);assert.strictEqual(new Set(all).size,36);
+ for(const h of ['tz','xm'])for(const l of [0,1,2]){Object.assign(S,{hero:h,look:l});S.hp=d.maxHp();const L=d.HGL[h][l],hi=d.HRL[h][l].hi;for(const k of ['away','up']){assert.strictEqual(L[k].length,3);all.push(...L[k]);S.hg=k;d.hrOpen();assert(L[k].includes(say())&&!S.hg,h+l+k);d.hrClose(1);d.hrOpen();assert(hi.includes(say()),'只說一次');d.hrClose(1);}
+  // 0.08.42 分心：半小時最多一次；別的專屬招呼、恍神優先；修行中、沒在做事不說
+  {const N=Date.now,a0=S.act,j0=S.en.j,c0=S.cond,D=()=>{d.hrOpen();const x=say();d.hrClose(1);return x;};let t=N();Date.now=()=>t;assert.strictEqual(L.dis.length,3);all.push(...L.dis);S.en.j=30;S.act={t:'combat',z:0};t+=36e5*(l+1+(h==='xm'?9:1));
+   S.hg='up';assert(L.up.includes(D()));assert(L.dis.includes(D()),'分心');assert(hi.includes(D()));t+=30*6e4;S.act={t:'skill',sk:'meditate',id:0};assert(hi.includes(D()));S.act=null;assert(hi.includes(D()));S.act={t:'combat',z:0};S.en.j=60;assert(hi.includes(D()));S.en.j=30;S.cond={...c0,j:true};assert(!L.dis.includes(D()));S.cond=c0;assert(L.dis.includes(D()));Date.now=N;S.act=a0;S.en.j=j0;}}
+ for(const x of all)assert(d.TKE[x]&&!/[一-鿿]/.test(d.TKE[x])&&x.length<=34,x);assert.strictEqual(new Set(all).size,54);
  S.hg='up';S.hp=1;d.hrOpen();assert(!all.includes(say())&&S.hg==='up','先說傷勢');d.hrClose(1);S.hp=d.maxHp();
  for(const [ms,g] of [[d.HG_AWAY-1,''],[d.HG_AWAY,'away']]){S.hg='';d.awayDone({qi:0,xp:{},inv:{},log:[]},ms,null,null);assert.strictEqual(S.hg,g);d.gate=null;}
  for(const [v,g] of [['x',''],[undefined,''],['up','up']])assert.strictEqual(d.normalize({...S,hg:v}).hg,g);Object.assign(S,k0);}
