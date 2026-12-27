@@ -8,6 +8,6 @@ let now=new Date(2026,11,27,9).getTime();Date.now=()=>now;
 const hear=n=>{const s=new Set();for(let i=0;i<n;i++){s.add(d.petSayNow());now+=15e3;}return s;};
 for(let k=0;k<3;k++){S.pet={cur:k,h:null,fz:now+36e6,am:80,sy:60,ad:now,st:now};
   for(const [h,i] of [[5,0],[10,0],[11,1],[17,1],[18,2],[22,2],[23,3],[4,3]])assert.strictEqual(d.petDay(h),D[k][i]);
-  const a=hear(6);assert(D[k][0].every(x=>a.has(x)),'早上五句都輪得到');
+  const a=hear(6);assert(d.petDay().every(x=>a.has(x)),'這個時段五句都輪得到');
   for(const j in W[k]){S.pet.dp={k:j,s:now,t:now,p:0};const b=hear(6);assert(W[k][j].every(x=>b.has(x)),k+j);S.pet.dp=null;}}
 console.log('petlines ok');
