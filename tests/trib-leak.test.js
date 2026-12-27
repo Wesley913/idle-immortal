@@ -35,5 +35,7 @@ start(0,0);const t1=els.run.innerHTML;assert(d.bk.res==='ok'&&!els.bkcd.innerHTM
 // 0.08.28 圖沒讀齊就一直等、不倒數；讀齊才從三開始數；等不下去可以略過
 go({a:'bkSkip'});go({a:'closeModal'});W=0;start(3,0);assert(cap().includes('資源讀取中 0 / ')&&!els.bkcd.innerHTML,'先讀取 '+cap());run(6e4);assert(cap().includes('連線不穩')&&!els.bkcd.innerHTML&&d.bkPlaying,'一直等 '+cap());
 W=320;run(150);assert(els.bkcd.innerHTML.includes('3')&&cap().includes('天劫降臨'),'讀齊才倒數');run(2800);assert(els.bkcd.innerHTML.includes('1')&&!cap().includes('道天雷'));run(1500);assert(!els.bkcd.innerHTML&&cap().includes('第 1 / 7'),cap());go({a:'bkSkip'});go({a:'closeModal'});
+// 0.08.55 結果頁可直接做分享卡：演出先收乾淨
+global.Image=global.Image||class{};start(3,0);run(2e4);assert(els.modal.innerHTML.includes('data-a="shCard"'));go({a:'shCard'});assert(!d.bkHold&&!dark()&&els.modal.innerHTML.includes('分享卡')&&!els.modal.classList.contains('low'));go({a:'closeModal'});
 W=0;start(3,0);run(2e4);go({a:'bkSkip'});assert(title().includes('突破成功'));go({a:'closeModal'});W=320;run(9e4);assert(!title()&&!dark());
 console.log('trib-leak ok');

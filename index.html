@@ -541,8 +541,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.54';
+const VERSION='0.08.55';
 const PATCH_NOTES=[
+  ['0.08.55','2026-12-27',['突破成功的結果頁多了「做成分享卡」，剛踏入新境界就能直接分享']],
   ['0.08.54','2026-12-27',['新增音效：採集與煉製完成、升級、升層、天雷、突破成敗、摸靈寵、拾得回憶碎片各有短音；預設關閉，到「設定」的「一般」打開，可和配樂分開開關']],
   ['0.08.53','2026-12-27',['分享卡：「設定」的「關於」可做一張境界分享卡，回憶碎片的大圖也能做成卡片，附 QR 碼，可直接分享或長按存圖']],
   ['0.08.52','2026-12-27',['回憶碎片多了四片玄命的日常：體魄、奇功、治療各練到 90 級，以及修行／採集／煉製／鬥級全部 90 級時拾得，現在共 16 片；已經達到的會直接補給你']],
@@ -1570,7 +1571,7 @@ function showBreak(){
     m.innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>'+title+'</h3>'+(b.res==='ok'?'<ul class="bkup">'+row('生命上限',grow(B.mh,A.mh))+row('傷害上限',grow(B.mt,A.mt))+row('靈氣上限',grow(B.qm,A.qm))+row('屬性',gainTxt(AT_BREAK[A.realm]))+(b.aw?row('神通覺醒',SH_N[b.aw]):'')+MEM.filter(m=>!m[2]&&m[3]===A.realm).map(m=>row('回憶碎片',m[0])).join('')
       :b.res==='trib'?'<ul>'+row('承受天雷',b.strikes.length+' / '+n+' 道')+row('修為',REALMS[B.realm]+' '+layerName(B.layer)+' → '+layerName(A.layer))+row('氣精神','耗盡（疲憊、恍神、神識受損）')
       :'<ul>'+(n?row('天劫','已扛過 '+n+' 道'):'')+row('成功率',b.ch+'%，未能突破')+row('生命','降至 '+fmt(A.hp))+row('氣精神','耗盡（疲憊、恍神、神識受損）'))
-      +'</ul><button class="btn pri" data-a="closeModal">'+(b.res==='ok'?'好':'知道了')+'</button></div>';if(b.res==='ok'&&!still)cuRoll();};
+      +'</ul><button class="btn pri" data-a="closeModal">'+(b.res==='ok'?'好':'知道了')+'</button>'+(b.res==='ok'?' <button class="btn" data-a="shCard">做成分享卡</button>':'')+'</div>';if(b.res==='ok'&&!still)cuRoll();};
   // 結局：這時境界、血條、靈氣才換成真的
   const reveal=()=>{bkPlaying=false;sfx(b.res==='ok'?'ok':'fail');$('bkcd').innerHTML='';bkTx=[title,'',100];forceP=true;render();};
   // 略過：直接從結局演起，結果馬上跳出來
@@ -4162,6 +4163,8 @@ function appCard(){if(document.documentElement.dataset.embed)return '';
       :'<p style="margin-top:6px">打開瀏覽器選單，選「安裝」或「加到主畫面」。</p>')+'</div>';}
 // 分享遊戲的 QR（0.08.51）：內容是 GitHub 版網址，預先算好的圖形；網址改了要重新產生
 const QR_URL='https://wesley913.github.io/idle-immortal/',QR='<svg viewBox="0 0 37 37" width="200" height="200" role="img" aria-label="遊戲網址 QR 碼" shape-rendering="crispEdges" style="display:block;margin:10px auto;max-width:100%"><path fill="#fff" d="M0 0h37v37H0z"/><path d="M4 4h7v1h-7zM17 4h3v1h-3zM23 4h1v1h-1zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h2v1h-2zM17 5h3v1h-3zM21 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM21 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM15 7h2v1h-2zM18 7h1v1h-1zM22 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM13 8h1v1h-1zM15 8h3v1h-3zM19 8h2v1h-2zM22 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM15 9h2v1h-2zM18 9h4v1h-4zM23 9h2v1h-2zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM14 11h2v1h-2zM19 11h1v1h-1zM21 11h1v1h-1zM24 11h1v1h-1zM4 12h1v1h-1zM7 12h1v1h-1zM9 12h2v1h-2zM12 12h1v1h-1zM14 12h2v1h-2zM17 12h4v1h-4zM22 12h1v1h-1zM24 12h2v1h-2zM27 12h1v1h-1zM6 13h4v1h-4zM12 13h7v1h-7zM20 13h1v1h-1zM24 13h3v1h-3zM29 13h1v1h-1zM32 13h1v1h-1zM6 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM15 14h3v1h-3zM20 14h2v1h-2zM23 14h1v1h-1zM25 14h1v1h-1zM28 14h4v1h-4zM4 15h3v1h-3zM8 15h2v1h-2zM12 15h3v1h-3zM17 15h3v1h-3zM23 15h2v1h-2zM27 15h2v1h-2zM30 15h2v1h-2zM4 16h1v1h-1zM6 16h2v1h-2zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h4v1h-4zM19 16h3v1h-3zM23 16h4v1h-4zM29 16h1v1h-1zM31 16h2v1h-2zM4 17h3v1h-3zM11 17h1v1h-1zM23 17h2v1h-2zM4 18h1v1h-1zM7 18h8v1h-8zM21 18h2v1h-2zM24 18h1v1h-1zM29 18h4v1h-4zM4 19h5v1h-5zM12 19h1v1h-1zM14 19h9v1h-9zM24 19h1v1h-1zM27 19h1v1h-1zM29 19h1v1h-1zM31 19h1v1h-1zM5 20h2v1h-2zM9 20h2v1h-2zM13 20h1v1h-1zM15 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM23 20h2v1h-2zM27 20h1v1h-1zM31 20h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h2v1h-2zM16 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM26 21h2v1h-2zM29 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM8 22h3v1h-3zM21 22h1v1h-1zM24 22h1v1h-1zM27 22h2v1h-2zM31 22h2v1h-2zM6 23h4v1h-4zM11 23h2v1h-2zM14 23h1v1h-1zM19 23h1v1h-1zM21 23h4v1h-4zM26 23h1v1h-1zM31 23h2v1h-2zM4 24h1v1h-1zM7 24h1v1h-1zM10 24h1v1h-1zM13 24h3v1h-3zM17 24h1v1h-1zM20 24h1v1h-1zM22 24h7v1h-7zM30 24h1v1h-1zM12 25h2v1h-2zM16 25h1v1h-1zM20 25h1v1h-1zM23 25h2v1h-2zM28 25h1v1h-1zM30 25h3v1h-3zM4 26h7v1h-7zM16 26h1v1h-1zM21 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h3v1h-3zM17 27h1v1h-1zM19 27h2v1h-2zM22 27h3v1h-3zM28 27h5v1h-5zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM14 28h2v1h-2zM18 28h4v1h-4zM24 28h5v1h-5zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h1v1h-1zM14 29h3v1h-3zM23 29h9v1h-9zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM13 30h2v1h-2zM17 30h1v1h-1zM20 30h3v1h-3zM25 30h1v1h-1zM28 30h3v1h-3zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM17 31h1v1h-1zM19 31h4v1h-4zM24 31h2v1h-2zM28 31h1v1h-1zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h6v1h-6zM21 32h1v1h-1zM23 32h3v1h-3zM27 32h2v1h-2zM31 32h1v1h-1z"/></svg>';
+// 突破演出收尾：關掉結果頁，或從結果頁去做分享卡
+function bkEnd(){if(bkHold){clearTimeout(bkTimer);bkPlaying=bkHold=false;bkStage(false);if($('modal').classList)$('modal').classList.toggle('low',false);$('bkcd').innerHTML='';toasts.forEach(x=>x.t=vNow());drawToasts();}}
 // 分享卡（0.08.53，Wesley 選 B 名帖＋C 回憶）：畫在 1080 寬的畫布上再轉成圖。i 空＝境界名帖，有值＝第 i 片回憶碎片。
 // 先把圖做好再給分享鈕：iPhone 只准在點擊當下叫出分享選單，等圖載入就過期了；不支援的（itch 內嵌、桌機）長按或右鍵存圖
 let shFile=null,shUrl='';
@@ -5197,7 +5200,7 @@ document.addEventListener('click',function(e){
     case 'hrNear':if(hr)hrNear();return;
     case 'hrFast':if(hr)hr.ts=-1e9;return;
     case 'mem':memShow(+d.i);break;
-    case 'shCard':shOpen(d.i);return;
+    case 'shCard':bkEnd();shOpen(d.i);return;
     case 'shGo':if(shFile)navigator.share({files:[shFile]}).catch(()=>{});return;// 使用者自己取消也會進 catch
     case 'hrTab':if(hr)hrTab(hr.m===d.i?'talk':d.i);return;
     case 'hrChat':if(!hr)return;hrChat(d.i);if(hr.m==='ask')break;return;
@@ -5217,7 +5220,7 @@ document.addEventListener('click',function(e){
     case 'sgo':{brkAsk();return;}// 突破提示框：先跳確認框（成功率、天劫預估、消耗），按「突破」才執行（他選的）
     case 'sgoOk':{$('modal').innerHTML='';const m=breakMiss();if(m.length){toast('無法突破：'+m.join('、'));break;}stop();breakthrough();showBreak();break;}
     case 'md':mdOpen[d.i]=!mdOpen[d.i];break;
-    case 'closeModal':$('modal').innerHTML='';infoId=null;if(bkHold){clearTimeout(bkTimer);bkPlaying=bkHold=false;bkStage(false);if($('modal').classList)$('modal').classList.toggle('low',false);$('bkcd').innerHTML='';toasts.forEach(x=>x.t=vNow());drawToasts();}break;
+    case 'closeModal':$('modal').innerHTML='';infoId=null;bkEnd();break;
     case 'lock':{const l=S.lock||(S.lock={});if(l[d.i])delete l[d.i];else l[d.i]=1;break;}
     case 'sellTab':sellTab(sub.bag||'all');break;
     case 'export':exportText=encode();break;
