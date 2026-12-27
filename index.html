@@ -51,6 +51,9 @@ small{color:var(--ink2)}
 html[data-embed]{height:100%;overflow:hidden}
 html[data-embed] body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
 @media(max-height:600px){html[data-embed] .pin{position:static}}
+/* 手機往下捲看資料時，動作視窗跟著往上收到剩一條（人物的臉＋靈石靈氣），--pk 是收掉的高度，見 pinFit（0.08.46）。渡劫演出時不收 */
+@media(max-width:739px){.pin{top:calc(var(--pk,0px)*-1)}#app.trib .pin{top:0}
+.photo>:not(#pet,#wl,#bkcd){transition:opacity .2s,visibility .2s}.photo.mini>:not(#pet,#wl,#bkcd){opacity:0;visibility:hidden}}
 /* 0.05.38 itch 窄框裡的兩欄精簡卡（採集、煉製）：右上的 Tier 縮成 T1，名稱至少留兩個字寬，不再被擠成一條 */
 html[data-embed] .card.cc .ck .tw{display:none}html[data-embed] .card.cc .cn{min-width:2.2em}
 .theme{font:inherit;font-size:11px;background:var(--tint);color:var(--ink2);border:0;border-radius:2px;padding:1px 8px;margin-left:6px;min-height:22px}
@@ -532,8 +535,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.45';
+const VERSION='0.08.46';
 const PATCH_NOTES=[
+  ['0.08.46','2026-12-27',['手機往下捲看資料時，動作視窗會跟著縮成一條，只留角色和靈石、靈氣，空出更多地方；捲回最上面就恢復']],
   ['0.08.45','2026-12-26',['夜裡只載入夜景圖，不再連白天的一起載，更省記憶體和流量']],
   ['0.08.44','2026-12-26',['修正開著古琴配樂時，畫面偶爾會卡住一下的問題；打開後會先準備一下才開始彈','離開靜室、歷練後，立繪和妖獸圖會從記憶體放掉']],
   ['0.08.43','2026-12-26',['修正手機記憶體吃緊時，動作視窗會停住不再動的問題：出錯會自己重畫','離開場景後把用不到的圖從記憶體放掉，長時間遊玩不再越用越多']],
@@ -1022,6 +1026,13 @@ function toast(m){const k=toastKey(m);toasts=toasts.filter(x=>x.k!==k);toasts.pu
 // 坊市的提示貼著靈石條；內嵌矮視窗場景捲走時停在視窗最上面
 function putToasts(){const w=$('wl'),el=$('toasts');if(toasts.length&&w&&w.getBoundingClientRect&&el.style.setProperty)el.style.setProperty('--tt',Math.max(6,Math.round(w.getBoundingClientRect().top))+'px');}
 if(window.addEventListener)window.addEventListener('scroll',putToasts,{capture:true,passive:true});
+// 動作視窗收成窄條（0.08.46，只有手機直拿）：收的時候畫面往下移，讓人物的臉（約在畫面四成高）留在窄條中間，超出的下緣裁掉
+const PIN_H=112;
+function pinFit(){const p=$('photo'),c=$('pet'),n=p&&p.parentNode&&p.parentNode.parentNode;if(!n||!n.getBoundingClientRect||!c.style.setProperty)return;
+  const on=matchMedia('(max-width:739px)').matches,off=on?Math.max(0,n.offsetHeight-PIN_H-(parseFloat(getComputedStyle(n).paddingTop)||0)):0;n.style.setProperty('--pk',off+'px');
+  const s=Math.min(off,Math.max(0,-n.getBoundingClientRect().top)),q=off?s/off:0,h=c.offsetHeight,y=Math.round(q*Math.max(0,off+(PIN_H-(p.offsetHeight-h))/2-h*.42));
+  c.style.transform=y?'translateY('+y+'px)':'';c.style.clipPath=y?'inset(0 0 '+y+'px)':'';p.classList.toggle('mini',q>.35);}
+if(window.addEventListener)for(const k of ['scroll','resize'])window.addEventListener(k,pinFit,{capture:true,passive:true});
 function drawToasts(){const el=$('toasts');if(!el)return;putToasts();const now=vNow();el.innerHTML=bkHold?'':toasts.map(x=>'<div class="toast"><span class="tt" style="animation-delay:-'+(now-x.t)+'ms">'+x.m+'</span></div>').join('');}// 系統訊息逐字打出；重畫時接回進度
 function expireToasts(){if(bkHold)return;const n=toasts.length;toasts=toasts.filter(x=>vNow()-x.t<TOAST_MS);if(toasts.length!==n)drawToasts();}
 function addItem(id,n){clSeen('i',id);(S.ia||(S.ia={}))[id]=simNow??Date.now();S.inv[id]=(S.inv[id]||0)+n;if(T)T.items[id]=(T.items[id]||0)+n;}
@@ -1494,7 +1505,7 @@ function breakthrough(){
 function cuRoll(){[...document.querySelectorAll('#modal [data-cu]')].forEach((el,i)=>{const [a,c]=el.dataset.cu.split(',').map(Number),li=el.closest('li'),K=7;li.classList.add('cuw');el.textContent=fmt(a);
   for(let k=1;k<=K;k++)setTimeout(()=>{el.textContent=fmt(Math.round(a+(c-a)*k/K));if(k===K){li.classList.remove('cuw');li.classList.add('shk');}},450+i*700+k*70);});}
 // replay: one strike every 600 ms, then the result; gray theme / reduced motion / tests jump to the end
-const bkStage=on=>{const a=$('app');if(a&&a.classList)a.classList.toggle('trib',on);};
+const bkStage=on=>{const a=$('app');if(a&&a.classList)a.classList.toggle('trib',on);pinFit();};
 // 底部那條（平常是目前行動）演出中改寫演到哪裡
 const bkCap=(t,w,p)=>{bkTx=[t,w,p];renderRun();};
 // 動作視窗跟著演（0.07.72）：血條、靈氣只走到這一雷；靈氣擋不住的那一雷，畫面晃一晃
@@ -5183,7 +5194,7 @@ function boot(data){
     if(dirty||pLate&&!selOpen())render();else live();
     }catch(e){crash(e);}
   },200);
-  if(window.requestAnimationFrame)requestAnimationFrame(frame);
+  pinFit();if(window.requestAnimationFrame)requestAnimationFrame(frame);
   if(window.top===window)document.documentElement.style.overscrollBehaviorY='contain';// 在最上面往下拉不會整頁重新整理（0.08.30）；嵌在 itch 頁面裡時不擋，外層還要能捲
   setInterval(save,5000);
   // the herb picker keeps its choice across the once-a-second redraws of 洞府
