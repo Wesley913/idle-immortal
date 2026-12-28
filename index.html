@@ -541,8 +541,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.57';
+const VERSION='0.08.58';
 const PATCH_NOTES=[
+  ['0.08.58','2026-12-28',['天劫只劈渡劫的人：遠處不再落雷，其餘電光只在雲層裡流竄']],
   ['0.08.57','2026-12-28',['神通「武曲」改成算次數：每顆讓接下來遇到的 7 隻怪物都是首領或稀有首領（熱度滿時），不再倒數 5 分鐘；沒在歷練不會減少，多顆可累加。還沒用完的舊效果會換成次數']],
   ['0.08.56','2026-12-28',['新增「冬眠」：到「設定」的「一般」按下去，整個遊戲停在那一刻，睡多久都不進也不退；靈寵不會餓，靈田、丹藥時效、冷卻與坊市都不動，醒來接著玩']],
   ['0.08.55','2026-12-27',['突破成功的結果頁多了「做成分享卡」，剛踏入新境界就能直接分享']],
@@ -1609,8 +1610,10 @@ function tbPose(b,t,k,tb){const n=b.strikes.length,TE=tbTE(b),q=t-TE,sh=tbSh(b,M
   return t<.7?'t7':tbSeq(t-.7,[['g1',.2],['g3',.2],['g4',99]]);}
 const tbTS=k=>1.2+(k-1)*1.3,tbTE=b=>b.strikes.length?tbTS(b.strikes.length)+1.4:1.8,tbSh=(b,k)=>(b.strikes[k-1]||{}).sh;
 function tbBolt(x0,y0,x1,y1){const pts=[[x0,y0]];let x=x0;for(let y=y0+4;y<y1;y+=4){x+=Math.round((Math.random()-.5)*7);x=Math.round(x+(x1-x)*(y-y0)/(y1-y0)*.5);pts.push([x,y]);}pts.push([x1,y1]);
-  const br=[],i=1+Math.floor(Math.random()*(pts.length-3)),dir=Math.random()<.5?-1:1;let bx=pts[i][0],by=pts[i][1];for(let k=0;k<4;k++){bx+=dir*(2+Math.round(Math.random()*2));by+=3;br.push([bx,by]);}
+  const br=[],i=1+Math.floor(Math.random()*3),dir=Math.random()<.5?-1:1;let bx=pts[i][0],by=pts[i][1];for(let k=0;k<4;k++){bx+=dir*(2+Math.round(Math.random()*2));by+=3;br.push([bx,by]);}
   return {pts,br,from:pts[i]};}
+// 天劫只打渡劫的人（0.08.58，Wesley：「閃電只在雲層流竄或是打渡劫者」）：主雷落在光罩或本人身上、分岔留在雲裡；其餘電光走這條，橫著在雲裡竄（y 38～58），不落地
+function tbRun(t){const s=Math.random()<.5?-1:1,p=[];let x=TB_HX-s*(20+Math.random()*60),y=42+Math.random()*12;for(let i=0;i<18;i++){p.push([Math.round(x),Math.round(y)]);x+=s*(4+Math.random()*3);y=Math.max(38,Math.min(58,y+(Math.random()-.5)*9));}return {p:p.filter(q=>q[0]>70&&q[0]<250),t,d:.28+Math.random()*.12,w:t+.35+Math.random()*.6};}
 const tbIm=b=>[bgIm(tbAt(b)[0]),...['trib-cloud','trib-fall','px-tz'].map(rmImg)],tbAll=()=>[...tbIm(bkHold?TB.b:{before:S}),...(hdOn()?['sit','g1','k1'].map(hdIm):[{},{},{}])].map(x=>x.naturalWidth),tbReady=()=>tbAll().every(w=>w);// 人物大圖一張都還沒載到時也算沒讀齊
 function drawTrib(cv,b,t,still){
   if(!cv||!cv.getContext)return false;const [bg,cd,fm,im]=tbIm(b);if([bg,cd,fm,im].some(x=>!x.naturalWidth)||b.sit&&!tzAct())return false;
@@ -1625,7 +1628,6 @@ function drawTrib(cv,b,t,still){
   // 新的一雷：定好閃電形狀，雷落處噴火花；光罩這一雷碎掉的話碎片往外飛；直接劈中的話頭上冒幾縷煙
   if(k!==TB.last&&k>0&&!still&&!done){const sh=tbSh(b,k),brk=!sh&&k>1&&tbSh(b,k-1),ty=sh?SC[1]-RY:G-66+sy;
     TB.BL[k]=tbBolt(HX+Math.round((Math.random()-.5)*20),44,HX,ty);
-    {const s=k%2?-1:1,x=HX+s*(48+Math.random()*34);TB.far=tbBolt(x,44,x+s*8,122);}// 遠處同時落一道
     {const p=k>1?b.strikes[k-2]:b.before;TB.FX.push({tx:'−'+fmt(p.hp-b.strikes[k-1].hp),x:HX+34,y:G-52,t0:t+.08,c:sh?'#ffe9a0':'#ff8a7a',d:1.1});}
     if(brk)for(let i=0;i<18;i++){const g=Math.PI+i/18*Math.PI;TB.FX.push({x:SC[0]+Math.cos(g)*RX,y:SC[1]+Math.sin(g)*RY,vx:Math.cos(g)*30,vy:Math.sin(g)*30-10,t0:t,c:'#bfe8ff',d:.7,gr:60});}
     for(let i=0;i<8;i++){const g=Math.random()*6.28;TB.FX.push({x:HX,y:ty,vx:Math.cos(g)*26,vy:Math.sin(g)*20-8,t0:t,c:'#fff3a0',d:.35,gr:40});}
@@ -1640,6 +1642,8 @@ function drawTrib(cv,b,t,still){
   const cloud=()=>{for(const s of [0,1])o.drawImage(cd,0,s*cd.naturalHeight/2,cd.naturalWidth,cd.naturalHeight/2,58+(s*2-1)*((1-gq)*110+part*130),2-part*14,204,70);};
   o.globalAlpha=gq*(1-part);cloud();
   if(cf>0){o.globalCompositeOperation='lighter';o.globalAlpha=cf*.7*gq*(1-part);cloud();o.globalCompositeOperation='source-over';}// 雲裡打閃
+  if(n&&!still&&gq>.7&&part<.3){let R=TB.run;if(!R||t<R.t||t>R.w)R=TB.run=tbRun(t);const q=(t-R.t)/R.d;// 電光在雲裡流竄：一小段從一頭跑到另一頭
+    if(q<1){const h=Math.ceil(q*(R.p.length+6)),p=R.p.slice(Math.max(0,h-7),h);if(p.length>1)for(const [w,a,c] of [[5,.2,'#a898ff'],[2.4,.4,'#a898ff'],[1,.95,'#fffbe0']]){o.globalAlpha=a*gq*(1-part);line(p,c,w);}}}
   o.globalAlpha=1;
   if(res==='ok'&&done){const q=cl((t-TE-.4)/.5);o.fillStyle='#ffe9a0';o.globalAlpha=q*(.12+.025*Math.sin(t*3));for(const e of [0,2,4,6,8]){o.beginPath();o.moveTo(HX-14+e,34);o.lineTo(HX+14-e,34);o.lineTo(HX+34-e*1.6,G);o.lineTo(HX-34+e*1.6,G);o.fill();}o.globalAlpha=1;rmGlow(o,HX,G-30,30,40,'255,220,120',.35*q);}// 天上一道金光照下來
   // 靈氣護體光罩：還有靈氣就撐著，下一雷付不起時出現裂痕；成功時跟著雲一起淡掉
@@ -1684,7 +1688,7 @@ function drawTrib(cv,b,t,still){
     for(let i=0;i<3;i++){const g=(still?0:t*3)+i*2.09,x=HX+Math.cos(g)*12,y=G-70+sy+Math.sin(g)*3;px(x,y-1,'#ffe070');px(x-1,y,'#ffe070',3,1);px(x,y+1,'#ffe070');}}// 頭上星星繞圈
   if(burnt){const hx=fall<1?HX:hd?HX-22:HX-58+sy,hy=fall<1?G-70+sy:G-(hd?35:12);if(still)for(let i=0;i<3;i++)disc(hx-3+i*3,hy-4-i*6,2+i,'#9a9aa6');else if(Math.random()<.25)TB.FX.push({sm:1,x:hx-4+Math.random()*8,y:hy,t0:t,d:1.4});}// 冒煙
   if(k>0&&!done&&TB.BL[k]&&tb<.25&&!still){const B=TB.BL[k],al=tb<.08?1:1-(tb-.08)/.17;// 閃電：淡紫光暈＋白芯＋一道分岔
-    for(const [w,a,c] of [[7,.15,'#a898ff'],[3.5,.35,'#a898ff'],[1.3,1,'#fffbe0']]){o.globalAlpha=al*a;line(B.pts,c,w);line([B.from,...B.br],c,w*.6);if(TB.far){o.globalAlpha=al*a*.6;line(TB.far.pts,c,w*.5);}}o.globalAlpha=1;}
+    for(const [w,a,c] of [[7,.15,'#a898ff'],[3.5,.35,'#a898ff'],[1.3,1,'#fffbe0']]){o.globalAlpha=al*a;line(B.pts,c,w);line([B.from,...B.br],c,w*.6);}o.globalAlpha=1;}
   TB.FX=TB.FX.filter(s=>{const g=t-s.t0;if(g<0)return true;if(g>s.d)return false;
     if(s.sm){o.globalAlpha=.6*(1-g/s.d);disc(s.x+Math.sin(g*3+s.x)*3,s.y-g*22,1+Math.round(g*2.5),'#a8a8b4');}// 煙往上飄
     else if(s.tx){o.globalAlpha=Math.min(1,(1-g/s.d)*2);o.font='700 9px sans-serif';o.lineWidth=2;o.strokeStyle='#1d1a22';o.strokeText(s.tx,s.x,s.y-g*10);o.fillStyle=s.c;o.fillText(s.tx,s.x,s.y-g*10);}// 扣掉的生命往上飄

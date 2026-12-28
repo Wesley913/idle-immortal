@@ -2,7 +2,7 @@
 // 天劫未過的結局天尊倒地；突破失敗且全程有靈氣護體時畫圈圈眼；灰階、減少動態只畫一格結局
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-let rec=[];const ctx=()=>{const st={};return new Proxy(st,{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):k==='rotate'?a=>rec.push(['rot',a]):k==='drawImage'?(...a)=>rec.push(['img',...a]):k==='fillRect'?()=>rec.push(['fill',t.fillStyle]):()=>{},set:(t,k,v)=>{t[k]=v;return true}});};
+let rec=[],pth=[];const ctx=()=>{const st={};return new Proxy(st,{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):k==='rotate'?a=>rec.push(['rot',a]):k==='drawImage'?(...a)=>rec.push(['img',...a]):k==='fillRect'?()=>rec.push(['fill',t.fillStyle]):k==='beginPath'?()=>{pth=[];}:k==='moveTo'||k==='lineTo'?(x,y)=>pth.push([x,y]):k==='stroke'?()=>rec.push(['ln',t.strokeStyle,pth]):()=>{},set:(t,k,v)=>{t[k]=v;return true}});};
 const cv=()=>({width:320,height:240,style:{},getContext:ctx});
 const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false})};global.matchMedia=window.matchMedia;
 global.Image=function(){this.naturalWidth=320;this.naturalHeight=180;};
@@ -48,6 +48,12 @@ assert(!swirl(at(mk('trib',1),d.tbTE(mk('trib',1))+1)),'no swirl eyes on 天劫�
  assert.deepStrictEqual(pose({...mk('ok',1),sit:true},end(mk('ok',1))),[K('k4'),K('k4')],'玄命 sitting');assert.deepStrictEqual(pose(mk('ok',1),end(mk('ok',1))),[0,0],'玄命 standing');S.hero=h0;
  for(const res of ['trib','roll'])for(const sh of [0,1])for(let t=0;t<d.tbTE(mk(res,sh))+3;t+=.1)assert(d.drawTrib(cv(),{...mk(res,sh),sit:true},t,false)===true,'sit '+res);
  for(const [a,w] of [[{t:'skill',sk:'meditate',id:0},true],[{t:'skill',sk:'gather',id:100},true],[null,true]]){ready(3);S.hp=d.maxHp();S.act=a;d.mats();d.breakthrough();assert(d.bk.sit===w,'records the pose '+w);}S.act=null;}
+// 閃電只在雲層裡流竄，或落在渡劫的人（光罩頂、頭上）身上，不劈別處（0.08.58）
+{let run=0,hit=0;for(const res of ['ok','trib','roll'])for(const sh of [0,1])for(let j=0;j<20;j++){const b=mk(res,sh);d.TB.FX=[];d.TB.BL=[];d.TB.last=-1;d.TB.run=null;
+  for(let t=-2;t<d.tbTE(b)+2;t+=1/30){rec=[];d.drawTrib(cv(),b,t,false);for(const [k,c,p] of rec)if(k==='ln'&&c==='#fffbe0'){const e=p[p.length-1],low=Math.max(...p.map(q=>q[1]));
+    if(low<=70)run++;else{hit++;assert(e[0]===160&&p.every(q=>Math.abs(q[0]-160)<=34),'bolt strays '+JSON.stringify(p));}}}}
+ assert(run>100&&hit>100,'both kinds show '+run+' '+hit);}
+rec=[];d.drawTrib(cv(),mk('trib',0),0,true);assert(!rec.some(e=>e[0]==='ln'&&e[1]==='#fffbe0'),'still has no lightning');
 // 靜止：直接畫結局，不放閃電與火花
 d.TB.FX=[];r=at(mk('trib',0),0,true);assert(lies(r)&&!d.TB.FX.length,'still shows the fall');
 console.log('trib scene ok');
