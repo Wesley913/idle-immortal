@@ -44,7 +44,7 @@ for(const [n,f] of Object.entries(cases)){const st={[KEY]:mut(f)},r=load(st);
 {const st={[KEY]:mut(o=>{o.sh=null;o.t=Date.now()-3600e3;}),[BK]:JSON.stringify([{t:Date.now()-5e3,w:'auto',r:JSON.stringify(base)}])},r=load(st);
  assert(r.d.gate&&r.d.gate.k==='bad','settling broke');const i=JSON.parse(st[BK]).findIndex(b=>b.w==='auto');r.go({a:'gBak',i:String(i)});
  assert(r.d.gate===null&&r.d.S.log.some(l=>/已還原備份/.test(l.m)),'diary works again after the restore');
- r.d.S.wy=Date.now()-1000;r.d.advance(500);assert(r.d.S.wy===0,'timed effects run out on the real clock');}
+ r.d.S.yq=Date.now()-1000;r.d.advance(500);assert(r.d.bLeft('yq')===0,'timed effects run out on the real clock');}
 
 // 5. 匯入別人的存檔：文字裡的 HTML 一律失效，其他內容照舊
 {const st={[KEY]:JSON.stringify(base)},r=load(st),bad='<img src=x onerror="alert(1)">';

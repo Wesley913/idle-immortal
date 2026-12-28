@@ -41,19 +41,19 @@ console.log('tanlang ok');
  assert(S.sh.lz===0&&S.stones===s0+v&&S.inv.p0===3&&S.inv.h0===5,'lz gives '+(S.stones-s0)+' vs '+v);
  S.sh.lz=1;S.inv={p0:1e9};const s1=S.stones;go({a:'pip',i:'lz'});assert(S.stones===s1+d.qiMax(),'capped at qi cap');S.inv={};
  console.log('lucun (lz) ok');}
-// 武曲 (Tier 6): gives the 狀態「武運昌隆」5 min on real time (fighting or not, offline too); every 探索 meets the zone 首領 (稀有首領 at full 熱度)
+// 武曲 (Tier 6)：0.08.57 起算次數，每顆 7 次；每次探索必遇首領（熱度滿是稀有首領），遇一次少一次，不隨時間減少
 {const S=d.S,R=Math.random;S.act=null;S.sh.wk=0;S.sh.wks=0;S.wy=0;S.ul.combat=0;d.advance(3600000);assert(S.sh.wk===1,'wk 1');
  go({a:'pip',i:'wk'});assert(S.sh.wk===1&&!d.bLeft('wy'),'combat closed: kept');
- S.ul.combat=1;go({a:'pip',i:'wk'});assert(S.sh.wk===0&&Math.abs(d.bLeft('wy')-300000)<50,'used anywhere once 歷練 is open: 5 min');
- S.sh.wk=1;go({a:'pip',i:'wk'});assert(S.sh.wk===0&&Math.abs(d.bLeft('wy')-600000)<50,'second charge adds 5 min');
- go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});assert(Object.values(els).some(e=>/data-i="wy"[^>]*>(<span class="bk">)?武運昌隆 10 分/.test(e.innerHTML)),'shown in the 狀態 row');
+ S.ul.combat=1;go({a:'pip',i:'wk'});assert(S.sh.wk===0&&S.wy===7,'一顆 7 次');
+ S.sh.wk=1;go({a:'pip',i:'wk'});assert(S.sh.wk===0&&S.wy===14,'第二顆累加');
+ go({tab:'meditate'});go({a:'sub',sk:'meditate',g:'神通'});assert(Object.values(els).some(e=>/data-i="wy"[^>]*>(<span class="bk">)?武運昌隆 14 次/.test(e.innerHTML)),'shown in the 狀態 row');
  S.qi=1e9;S.hp=d.maxHp();S.cm=null;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};
  Math.random=()=>0.999;d.explore();assert(S.cm&&S.cm.e==='boss','boss at low heat '+(S.cm&&S.cm.e));
  S.cm=null;d.explore();assert(S.cm&&S.cm.e==='boss','still boss on the next 探索');
  S.cm=null;S.act.heat=100;d.explore();assert(S.cm&&S.cm.e==='rare','rare at full heat');
- S.cm=null;S.act=null;S.wy=Date.now()-1;d.advance(500);assert(!d.bLeft('wy')&&!S.wy&&S.log[0].m==='武運昌隆效力已盡','runs out while idle, with a notice');
+ assert(S.wy===11);S.cm=null;S.act=null;d.advance(3600e3);assert(S.wy===11,'放著不會少');S.wy=7;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};for(let i=0;i<7;i++){assert(S.wy===7-i);S.cm=null;d.explore();assert(S.cm.e!=='mob','第 '+(i+1)+' 隻');}assert(S.wy===0&&S.log.some(l=>l.m==='武運昌隆效力已盡'),'七次用完');S.cm=null;
  S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.explore();assert(!S.cm||S.cm.e==='mob','back to normal');Math.random=R;S.cm=null;S.act=null;
- {const s=JSON.parse(JSON.stringify(S));s.sh.wkp=120000;s.t=Date.now();d.boot(s);assert(Math.abs(d.bLeft('wy')-120000)<100&&!('wkp' in d.S.sh),'0.04.50 call becomes 武運昌隆');d.S.wy=0;}
+ {const s=JSON.parse(JSON.stringify(S));s.sh.wkp=120000;s.t=Date.now();d.boot(s);assert(d.S.wy===7&&!('wkp' in d.S.sh),'0.04.50 call becomes 武運昌隆');d.S.wy=0;const w=(wy,x)=>d.normalize({...s,sh:{},wy,...x}).wy,n=s.t;assert.deepStrictEqual([w(n+4*60e3),w(n+6*60e3),w(n-1),w(5),w('x'),w(n+6*60e3,{zz:n-60e3,t:n+864e5})],[7,14,0,5,0,14],'舊的到期時刻換成次數');}
  console.log('wuqu ok');}
 // 破軍 (Tier 7): 殺伐 switch — 戰鬥傷害 ×1.4, 暴擊率 +15% (cap 50%), 歷練 靈氣 per strike ×2; needs 歷練 open
 {const S=d.S;S.act=null;S.sh.sf=0;S.ul.combat=0;go({a:'sh',i:'sf'});assert(!S.sh.sf,'combat closed blocks');
