@@ -27,7 +27,7 @@ const rich=()=>{const s=S();s.ul=new Proxy({},{get:()=>true,has:()=>true});Objec
 // press every button that is on screen (and the ones in the dialog it opens); skip those that wipe, reload or touch the clipboard
 const SKIP=/^(lang|export|copy|import|reset|bakUse|rstKeepOk|sgoOk|abandonOk|badCopy)$/,done=new Set();
 const press=tag=>{for(const id in raw)for(const m of raw[id].matchAll(/<[^>]*\bdata-a="([^"]+)"[^>]*>/g)){const ds={};for(const a of m[0].matchAll(/data-([a-z]+)="([^"]*)"/g))ds[a[1]]=a[2];
-  const k=tag+JSON.stringify(ds);if(SKIP.test(ds.a)||/^g[A-Z]/.test(ds.a)||id==='modal'&&/^(sell|lock|goTab)$/.test(ds.a)||done.has(k))continue;done.add(k);run(tag+' '+k,()=>go(ds));if(id!=='modal'&&raw.modal)press(tag);go({a:'closeModal'});}};
+  const k=tag+JSON.stringify(ds);if(SKIP.test(ds.a)||/^g[A-Z]/.test(ds.a)||id==='modal'&&/^(sell|lock|goTab)$/.test(ds.a)||done.has(k))continue;done.add(k);run(tag+' '+k,()=>go(ds));if(ds.a==='zzGo')go({a:'gWake'});if(id!=='modal'&&raw.modal)press(tag);go({a:'closeModal'});}};
 const TABS=['meditate','gather','craft','combat','char','codex','bag','home','pet','market','set'];
 const round=tag=>{for(const t of TABS){run(tag+' '+t,()=>go({tab:t}));press(tag+':'+t);}};
 run('late game',()=>{rich();S().realm=8;S().layer=5;});round('late');
