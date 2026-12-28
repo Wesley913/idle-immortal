@@ -541,8 +541,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.58';
+const VERSION='0.08.59';
 const PATCH_NOTES=[
+  ['0.08.59','2026-12-28',['法寶「護身玉佩」不再需要下品靈晶，改用靈草 5、凡鐵礦 8']],
   ['0.08.58','2026-12-28',['天劫只劈渡劫的人：遠處不再落雷，其餘電光只在雲層裡流竄']],
   ['0.08.57','2026-12-28',['神通「武曲」改成算次數：每顆讓接下來遇到的 7 隻怪物都是首領或稀有首領（熱度滿時），不再倒數 5 分鐘；沒在歷練不會減少，多顆可累加。還沒用完的舊效果會換成次數']],
   ['0.08.56','2026-12-28',['新增「冬眠」：到「設定」的「一般」按下去，整個遊戲停在那一刻，睡多久都不進也不退；靈寵不會餓，靈田、丹藥時效、冷卻與坊市都不動，醒來接著玩']],
@@ -736,7 +737,7 @@ pills.push({id:51,n:'破境丹',lv:45,iv:8000,xp:240,inp:{h3:6,h4:3},out:'pj',gr
 const TRS=['護身玉佩','青銅鈴','寒玉珠','赤焰葫蘆','星辰鏡','玄金印','幽冥幡','紫雷鐘','混沌珠'], TRES=[5,8,12,16,20,25,30,35,40];
 const trs=[];
 for(let i=0;i<NT;i++){ITEMS['t'+i]={n:TRS[i],k:'trs',p:LP[i]*5,ta:Math.round(ATK[i]*0.2),td:Math.round(DEF[i]*0.2),tr:TRES[i]};// 法寶: 20% of same-tier weapon 攻擊 / armor 防禦
-  trs.push({id:300+i,n:TRS[i],lv:LV[i],iv:5000,xp:Math.round(FX[i]*1.5),inp:{[i?'l'+i:'lj0']:3,['o'+i]:4},out:'t'+i,grp:'法寶'});}// Tier 1 uses 下品靈晶 (ore byproduct) so it can be made in 練氣
+  trs.push({id:300+i,n:TRS[i],lv:LV[i],iv:5000,xp:Math.round(FX[i]*1.5),inp:i?{['l'+i]:3,['o'+i]:4}:{h0:5,o0:8},out:'t'+i,grp:'法寶'});}// Tier 1 uses herb + ore: 歷練 (loot) is not open yet in 練氣
 // 0.05.71 陣圖使用率太低，先下架（Wesley）：不能煉製、坊市不收購；已持有的照樣能布陣或賣。要恢復就把 fms 加回 SK.craft.acts、bidGen 和 GRP_UL
 // 陣圖: combat consumables, one active at a time, burn down only while fighting (ids 400+)
 const FM_MS=10*60000;
