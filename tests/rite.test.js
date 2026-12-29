@@ -24,10 +24,17 @@ S.layer=9;for(const p of ['h','o','bg','w','a','t','p'])for(let i=0;i<9;i++)S.in
 assert(d.rtSt()===1,'layer alone does not skip a rite');
 for(const p of ['h','o','bg','w','a','t','p']){assert(S.rt.n===0);go({a:'x'});go({a:'rtGive',i:p});go({a:'rtGive',i:p});}
 assert(S.rt.n===1&&S.log.some(e=>e.m==='群星之塔・點星已成'),'點星 done');
-S.layer=5;assert(d.rtSt()===0,'登星 needs layer 6');S.layer=6;assert(d.rtSt()===2);
-// 登星：真的打倒首領才計次；小怪不算；上限 99
+S.layer=5;assert(d.rtSt()===0,'登星 needs layer 6');
+// 登星：真的打倒首領才計次；小怪不算；上限 99；這一世殺過的都算，不必等登星開放、不分境界（0.08.60）
 const R=Math.random,beat=(z,e)=>{full();if(!S.act||S.act.z!==z)d.fight(z);d.encounter(e);S.cm.hp=1;for(let t=0;t<200&&S.cm;t++)d.advance(500);full();};
-beat(0,'mob');assert(!S.rt.b[0],'mob not counted');beat(0,'boss');beat(0,'rare');assert(S.rt.b[0]===2,'boss and rare '+JSON.stringify(S.rt.b));
+beat(0,'mob');assert(!S.rt.b[0],'mob not counted');beat(0,'boss');S.realm=4;beat(0,'rare');S.realm=8;assert(S.rt.b[0]===2&&S.rt.n===1,'boss and rare, before 登星 opens '+JSON.stringify(S.rt.b));
+// 早就殺滿的：升到六層、或六層時點星完成，登星馬上完成；沒滿就不會
+{const b=S.rt.b,up=()=>{S.layer=5;S.qi=1e18;d.layerUp();assert(S.layer===6);};S.rt.b={};for(let z=0;z<9;z++)S.rt.b[z]=99;S.rt.b[4]=98;up();assert(S.rt.n===1,'98 is not enough');
+ S.rt.b[4]=99;up();assert(S.rt.n===2,'full on opening');
+ S.rt.n=0;S.rt.g={};for(const p of ['h','o','bg','w','a','t','p'])for(let i=0;i<9;i++)S.rt.g[p+i]=99;S.rt.g.h0=98;S.inv={h0:1};go({a:'x'});go({a:'rtGive',i:'h'});go({a:'rtGive',i:'h'});assert(S.rt.n===2,'full when 點星 ends '+S.rt.n);S.rt.n=1;S.rt.b=b;}
+// 舊存檔只知道有沒有打贏過：至少算那一兩次，已記的次數不變少
+{const o=JSON.parse(JSON.stringify(S));o.bs={0:{f:1,rf:1},3:{f:1},5:{}};o.rt.b={0:40};const x=d.normalize(o).rt.b;assert(x[0]===40&&x[3]===1&&!x[5],JSON.stringify(x));}
+S.act=null;S.cm=null;S.layer=6;assert(d.rtSt()===2);go({tab:'combat'});assert(html().includes('這一世擊敗的首領都算'));
 for(let z=0;z<9;z++)S.rt.b[z]=99;S.rt.b[8]=98;beat(0,'boss');assert(S.rt.b[0]===99&&S.rt.n===1,'capped');
 S.act=null;d.fight(d.WJ);assert(!S.act,'無間界層 closed before 摘星');assert(d.rcGet('combat.9')===null);
 beat(8,'boss');assert(S.rt.n===2&&S.act,'登星 done, 歷練 goes on');
