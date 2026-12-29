@@ -44,10 +44,12 @@ console.log('craft ok');
  d.S.en.j=50;go({a:'use',i:'cf'});go({a:'use',i:'cf'});assert(d.S.en.j===56&&!d.S.inv.cf,'drank two');}
 {const R=Math.random;d.S.rcp={coffee:1};d.S.inv={cb:2};Math.random=()=>0.05;go({a:'start',sk:'craft',id:'650'});d.advance(3100);Math.random=R;go({a:'stop'});
  assert(d.S.inv.cfx===1&&!d.S.inv.cf,'strong '+JSON.stringify(d.S.inv));d.S.en.j=10;go({a:'use',i:'cfx'});assert(d.S.en.j===40,'30 精');}
-// 提神（0.08.61）：咖啡、特濃咖啡後 4 小時內精的消耗減半，氣與神照舊；再喝重新算 4 小時不累加；快樂水沒有；過期、離線、冬眠都對
+// 提神（0.08.61）：咖啡後 4 小時內精的消耗減半，特濃咖啡是提神plus、剩 20% 且優先（0.08.62），氣與神照舊；再喝重新算 4 小時不累加；快樂水沒有；過期、離線、冬眠都對
 {const H=3600e3,S=d.S,N=Date.now;let now=N();Date.now=()=>now;const drain=()=>{S.cond={};S.qi=1e15;S.en={j:80,q:100,s:100};S.inv={};S.act={t:'skill',sk:'gather',id:0,prog:0};S.fx={k:'gather.0',ms:0};d.advance(500);S.fx.ms=1e9;S.en={j:80,q:100,s:100};S.qi=1e15;d.advance(60e3);return [80-S.en.j,100-S.en.q];};
- S.ts=0;S.inv={cola:1};d.useIt('cola');assert(!d.bLeft('ts'),'cola has none');const [j0,q0]=drain();assert(j0>.5,'drains '+j0);
- for(const c of ['cf','cfx']){S.ts=0;S.inv={[c]:2};d.useIt(c);assert(d.bLeft('ts')===4*H,c);now+=H;d.useIt(c);assert(d.bLeft('ts')===4*H,'resets, no stacking');const [j1,q1]=drain();assert(Math.abs(j1-j0/2)<1e-6&&Math.abs(q1-q0)<.3,'half '+j1+' of '+j0+' 氣 '+q1+' '+q0);}
+ S.ts=S.tp=0;S.inv={cola:1};d.useIt('cola');assert(!d.bLeft('ts')&&!d.bLeft('tp'),'cola has none');const [j0,q0]=drain();assert(j0>.5,'drains '+j0);
+ for(const [c,b,m] of [['cf','ts',.5],['cfx','tp',.2]]){S.ts=S.tp=0;S.inv={[c]:2};d.useIt(c);assert(d.bLeft(b)===4*H&&!d.bLeft(b==='ts'?'tp':'ts'),c);now+=H;d.useIt(c);assert(d.bLeft(b)===4*H,'resets, no stacking');const [j1,q1]=drain();assert(Math.abs(j1-j0*m)<1e-6&&Math.abs(q1-q0)<.3,c+' '+j1+' of '+j0+' 氣 '+q1+' '+q0);}
+ S.inv={cf:1};now+=H;d.useIt('cf');assert(Math.abs(drain()[0]-j0*.2)<1e-6,'plus wins over a later coffee');now+=3*H;assert(!d.bLeft('tp')&&Math.abs(drain()[0]-j0/2)<1e-6,'then the plain one');
+ S.tp=now+H;go({a:'cond',i:'tp'});assert(/提神plus[^]*只剩 20%/.test(els.modal.innerHTML)&&!/undefined|NaN/.test(els.modal.innerHTML),'plus help');go({a:'closeModal'});S.tp=0;S.ts=now+H;
  go({a:'cond',i:'ts'});assert(/提神[^]*精神（精）的消耗減半[^]*重新從 4 小時算起/.test(els.modal.innerHTML)&&!/undefined|NaN/.test(els.modal.innerHTML),'status help');go({a:'closeModal'});
  const left=S.ts;assert(d.normalize(JSON.parse(JSON.stringify(S))).ts===left,'saved');now+=4*H;assert(!d.bLeft('ts')&&Math.abs(drain()[0]-j0)<1e-6,'wears off');
  S.ts=0;S.act=null;S.fx=null;Date.now=N;}
