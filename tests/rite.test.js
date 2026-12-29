@@ -44,6 +44,10 @@ S.act=null;S.cm=null;full();assert(d.mnList('combat')[0].acts.some(a=>a.k==='com
 const n0=d.clN().m;go({a:'fight',z:'9'});for(const r of [0,0.5,0.99]){S.cm=null;S.act.rp=2999;Math.random=()=>r;d.advance(500);Math.random=R;assert(S.cm&&S.cm.e==='boss'&&S.act.heat===0,'always the same foe');}
 assert(d.actLabel().includes('天魔分身'));go({tab:'combat'});go({a:'md',i:'ht'});assert(html().includes('每次探索都會遇到天魔分身')&&!html().includes('undefined')&&!html().includes('NaN'));
 d.encounter('boss');beat(9,'boss');assert(S.rt.w===1&&d.clN().m===n0,'counted once, no codex entry');
+// 越打越強（0.08.64）：第 1 次 1 倍，第 49 次生命 3 倍、攻擊 2 倍，之後不再加；登場的血量照目前次數
+{const w=S.rt.w,Z=d.WJZ,at=n=>{S.rt.w=n;return [Z.boss.hp,Z.boss.atk];},[h0,a0]=at(0),near=(x,y)=>Math.abs(x/y-1)<1e-6;
+ for(const [n,h,a] of [[24,2,1.5],[48,3,2],[49,3,2]]){const v=at(n);assert(near(v[0],h0*h)&&near(v[1],a0*a)&&Z.hp===v[0]&&Z.atk===v[1],n+' '+v);}
+ at(48);d.encounter('boss');assert(S.cm.hp===Z.boss.hp);S.rt.w=w;S.cm=null;}
 // 戰敗只停下，次數保留
 full();if(!S.act)d.fight(9);d.encounter('boss');S.hp=1;S.cm.hp=1e30;for(let t=0;t<400&&S.act;t++){S.qi=1e15;d.advance(500);}assert(!S.act&&S.rt.w===1,'defeat keeps the count');
 // 存檔來回
