@@ -541,8 +541,9 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.62';
+const VERSION='0.08.63';
 const PATCH_NOTES=[
+  ['0.08.63','2026-12-29',['換行動時的離場特效：化神、煉虛、合體期騰空飛走，先慢後快；大乘、渡劫期身影變淡，留下點點星光，再接原本的畫面轉場']],
   ['0.08.62','2026-12-29',['特濃咖啡改為狀態「提神plus」：4 小時內精神（精）的消耗只剩 20%，優先於咖啡的「提神」；兩個各自倒數']],
   ['0.08.61','2026-12-29',['咖啡、特濃咖啡喝下後多一個狀態「提神」：4 小時內精神（精）的消耗減半，離線也算；再喝一杯重新從 4 小時算起']],
   ['0.08.60','2026-12-29',['群星之塔「登星」改算這一世擊敗過的首領，不分境界，不必等登星開放才開始計次。以前的版本沒有記次數，舊存檔從這一版開始累計','「凝金玄晶」的煉製等級從 Lv 20 降到 Lv 12']],
@@ -2071,7 +2072,7 @@ const TN={f:1,m:'',t:0},FLIP_MS=200,flipQ=q=>[(q<.5?-1:1)*(1-.45*Math.sin(q*Math
 function heroTurn(o,now){const f=RM.spr.face;if(f!==TN.f||RM.m!==TN.m){TN.t=RM.m===TN.m&&!rmStill()?now:0;TN.f=f;TN.m=RM.m;}
   const q=(now-TN.t)/FLIP_MS;if(q<0||q>=1)return;const [s,c]=flipQ(q);if(s<0)RM.spr.face=-f;o.translate(c,0);o.scale(s,1);o.translate(-37,0);}
 // 站定畫主角：k 是動作名、rot 是以腳底為軸往前傾；沒有新圖就畫原本的站姿（sx 69＝閉眼）
-function heroAt(o,tz,k,x,y,sx=0,rot=0){if(hdOn()){const now=vNow();for(const p of HD_PRE[RM.m]||[])hdIm(p);RM.spr.hd=k;RM.spr.rot=rot;o.save();o.translate(x,y);heroTurn(o,now);hdShadow(o,k);
+function heroAt(o,tz,k,x,y,sx=0,rot=0){if(RM.hide)return;if(hdOn()){const now=vNow();for(const p of HD_PRE[RM.m]||[])hdIm(p);RM.spr.hd=k;RM.spr.rot=rot;o.save();o.translate(x,y);heroTurn(o,now);hdShadow(o,k);
   const gp=/^w\d/.test(k)?'walk':/^m\d/.test(k)?'mine':/^[bu]\d/.test(k)?'cast':/^p\d/.test(k)?'pick':/^h\d/.test(k)?'hammer':/^f\d|^pull/.test(k)?'fish':/^s\d/.test(k)?'stir':k==='shut'||/^[cdij]\d/.test(k)?'stand':/^t\d/.test(k)?'sit':/^y\d/.test(k)?'bath':k.replace(/2$|Dn$/,'');if(gp!==HM.g){HM.t=/mine|hammer|cast/.test(gp+HM.g)?0:now;HM.g=gp;}const q=(now-HM.t)/180;if(q>=0&&q<1&&!rmStill()){const d=.07*(1-q)**2;o.translate(37,69);o.scale(1+d*.6,1-d);o.translate(-37,-69);}// 換動作：先微微一蹲再彈起，不硬切（挖礦、打鐵、御劍前後不壓，免得忽胖忽瘦）
   if(rot){o.translate(37,69);o.rotate(rot);o.translate(-37,-69);}LITC.bad=0;let c=hdLit(k);if(!c&&hdK(k)!==k)c=hdLit(hdK(k));if(c&&!LITC.bad&&theme!=='gray')c=hdMove(c,k,now);RM.spr.cv=c;if(c){if(c.width!==416)o.imageSmoothingEnabled=true;o.drawImage(c,-15,-11,104,80);}else{const s=RM.spr,w=s.w||69;s.hd=null;o.drawImage(rmImg(s.img||'px-tz'),s.sx,0,w,69,-(s.ox||0),0,w,69);}o.restore();}else o.drawImage(tz,sx,0,69,69,x,y,69,69);}
 const HOF=()=>hdOn()&&hdXm()?{f:3,y:7,h:9,sw:[28,40],sk:'#feebdc'}:HERO()==='xm'?{f:1,y:2,h:-1,sw:[29,39],sk:'#feebdc'}:{f:0,y:0,h:0,sw:[28,40],sk:'#feefd4'};
@@ -2554,7 +2555,7 @@ function drawBattle(c){
       else o.drawImage(fl?ftTint('f'+z+'_'+sp.k+'_'+sp.fr.indexOf(fi),fi,0,fw,fh,'#ffffff',.85):fi,mx,my);// 被砍中閃白
       const w=24,hy=my-6,hm=mx+Math.round(fw/2)-w/2,hx=hy<77?Math.min(hm,Math.round(F.cx)+58):hm;px(hx-1,hy-1,F.e==='mob'?'#1d1a22':'#c89a2a',w+2,4);px(hx,hy,'#4a2a2a',w,2);px(hx,hy,F.hp>.3?'#d8404a':'#ff7a3a',Math.max(0,Math.round(w*F.hp)),2);}// 高的首領血條會碰到右上的突破鈕，往左讓開
     if(fl){o.globalAlpha=.5;rmGlow(o,mx+fw/2,my+fh/2,14,14,'255,255,255',.9);o.globalAlpha=1;}}
-  if(xmDraw)xmDraw();
+  if(xmDraw&&!RM.hide)xmDraw();
   if(isNight()&&NZ.includes(z)){o.globalCompositeOperation='multiply';o.fillStyle=NZ_C;o.fillRect(camX(Math.round(F.cx),32)-2,56,165,100);o.globalCompositeOperation='source-over';}// 夜裡（只染鏡頭看得到的範圍）：人物、妖獸一起染上夜色；飛劍、傷害數字在這之後才畫，照樣亮
   // 飛劍：平常不出現，出手時在指尖凝聚出來，飛去砍一下，飛回時淡掉
   const sword=(x,y,a,al)=>{const cs=Math.cos(a),sn=Math.sin(a);o.globalAlpha=al;for(let i=0;i<13;i++){const X=x+cs*(i-4),Y=y+sn*(i-4);px(X,Y,i<3?'#e3b64b':i===3?'#b88a2a':i>11?'#ffffff':'#dfe8ee');if(i>3&&i<12)px(X-sn,Y+cs,'#9fb0bc');}
@@ -2757,7 +2758,7 @@ function drawBody(c){
   let flash=0,shake=0;if(!still)for(const pt of BD_PULSE){const a=p-pt;if(a>=0&&a<.5){flash=Math.max(flash,1-a/.5);if(a<.25)shake=Math.round(Math.sin(a*80));}}
   rmGlow(o,BX,BY+2,BW+8,10,'190,150,70',.25+flash*.45);
   const oval=(rx,ry,y,c)=>{o.fillStyle=c;o.beginPath();o.ellipse(BX,y,rx,ry,0,0,7);o.fill();};oval(30.5,5,BY+2.5,'#7a4a22');oval(29.5,4.2,BY+2.5,'#5a3418');// 桶的後緣
-  RM.spr={sx:0,x:TX+shake,y:81,face:1,img:'px-tz-bath'};RM.ft=BY-58;RM.hd=0;let bk='bath';if(!still){for(const pt of BD_PULSE){const a=p-pt;if(a>=0&&a<.95)bk=a<.16?'y4':a<.6?'y5':'y6';}if(bk==='bath')bk=ph==='rest'?(p<5.65?'y3':'y2'):'bath';}heroAt(o,tz,bk,TX+shake,81);if(hdOn())prop(o,'towel',TX+29+shake,82);// 新毛巾蓋住圖上原本那條
+  RM.spr={sx:0,x:TX+shake,y:81,face:1,img:'px-tz-bath'};RM.ft=BY-58;RM.hd=0;let bk='bath';if(!still){for(const pt of BD_PULSE){const a=p-pt;if(a>=0&&a<.95)bk=a<.16?'y4':a<.6?'y5':'y6';}if(bk==='bath')bk=ph==='rest'?(p<5.65?'y3':'y2'):'bath';}heroAt(o,tz,bk,TX+shake,81);if(hdOn()&&!RM.hide)prop(o,'towel',TX+29+shake,82);// 新毛巾蓋住圖上原本那條
   // 藥湯水面和桶身（蓋住天尊肩膀以下）
   const water=lerpC('#6aa890','#9a7a3a',still?1:p<.4?0:(p-.4)/1.2);
   oval(29,3.6,BY+3,lerpC('#a89058','#fff0b0',flash));oval(28.6,3.2,BY+3.4,lerpC(water,'#ffe08a',flash));// 上緣一道亮邊
@@ -3243,9 +3244,39 @@ function drawUp(c,rm,now){if(!rm)return;const p=(now-UP.t0)/UP_MS;if(!UP.t0||p>=
   if(p>.75){const f=(p-.75)/.25;rmGlow(o,X,H+2,8+12*f,5+8*f,col,.75*(1-f*f));o.globalAlpha=1-f;o.fillStyle=lt?mo[0]:hi;// 到頂頭頂一亮
     for(let i=0;i<8;i++){const a=i/8*6.283+.4,d=3+13*f;o.fillRect(Math.round(X+Math.cos(a)*d),Math.round(H+2+Math.sin(a)*d*.5-5*f),1,1);}}
   x.globalAlpha=1;x.drawImage(UP.c,0,0,160,96,0,0,c.width,c.height);x.imageSmoothingEnabled=true;}
+// 高境界的離場（0.08.63，Wesley：化神～合體騰空飛走，大乘、渡劫身影變淡留下點點星光）：先演主角離開舊場景，再接原本的轉場。舊場景重畫一次、不畫主角當底，主角另外疊上去
+const PX={t0:0,sc:'',act:null,tub:false,pend:'',fx:'',x:0,y:0,f:1,bg:null,sp:null,st:[]},PX_MS={fly:1300,star:1200},pxKind=()=>S.realm>=7?'star':S.realm>=4?'fly':'';
+function pxCopy(n,w,h,src){let v=PX[n];if(!v)v=PX[n]=document.createElement('canvas');if(v.width!==w||v.height!==h){v.width=w;v.height=h;}const g=v.getContext('2d');g.clearRect(0,0,w,h);g.drawImage(src,0,0,w,h);return v;}
+// 星光的位置：從主角身上挑有顏色的點，分散開來（彼此至少隔一點距離），星光才會排出身影的輪廓
+function pxStars(){PX.st=[];let d;try{d=PX.sp.getContext('2d').getImageData(0,0,416,320).data;}catch(e){return;}
+  for(let n=0;n<900&&PX.st.length<38;n++){const i=Math.floor(Math.random()*416),j=Math.floor(Math.random()*320);if(d[(j*416+i)*4+3]<200)continue;const X=i/4-52,Y=j/4-80;if(PX.st.every(p=>Math.hypot(p[0]-X,p[1]-Y)>5.5))PX.st.push([X,Y,1.8+Math.random()**2*3]);}}
+function pxLeave(c,key){const s=RM.spr,f=key==='rtrib'?'':pxKind();PX.fx='';if(!f||!s||!hdOn()||!ROOMK[PX.sc]||ROOMK[PX.sc]==='trib'||PT.t0||PX.t0)return;
+  const cx=RM.cx||0,cv=hdLit('stand');if(!cv)return;pxCopy('sp',416,320,cv);PX.x=s.x-cx;PX.y=ROOMK[PX.sc]==='body'?23:s.y-58;PX.f=s.face<0?-1:1;
+  let ok;const A=S.act;RM.hide=1;S.act=PX.act;try{ok=drawRoom(c,PX.sc);}catch(e){}RM.hide=0;S.act=A;PX.tub=ROOMK[PX.sc]==='body';if(ok){pxCopy('bg',c.width,c.height,c);PX.fx=f;if(f==='star')pxStars();}}
+function pxDraw(x,c,q){const k=c.height/96,cl=v=>Math.max(0,Math.min(1,v)),X=PX.x+(PX.f<0?32:37),G=PX.y+69,W=PX.tub?59:G,
+    man=(dx,dy,a,sx=1,sy=1)=>{if(a<=0)return;x.save();if(PX.tub){x.beginPath();x.rect(0,0,c.width,60*k);x.clip();}x.globalAlpha=a;x.translate((X+dx)*k,(G+dy)*k);x.scale(PX.f*k*sx,k*sy);x.imageSmoothingEnabled=true;x.drawImage(PX.sp,-52,-80,104,80);x.restore();},
+    dot=(X,Y,c,a,w=1,h=1)=>{x.globalAlpha=cl(a);x.fillStyle=c;x.fillRect(X*k,Y*k,w*k,h*k);},glow=(X,Y,rx,ry,a)=>{x.save();x.globalCompositeOperation='lighter';x.translate(X*k,Y*k);x.scale(rx*k,ry*k);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(190,225,255,'+a+')');g.addColorStop(1,'rgba(190,225,255,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore();},
+    shade=(w,a)=>{x.globalAlpha=a;x.fillStyle='#120e1a';x.beginPath();x.ellipse(X*k,(W-.5)*k,w*k,2*k,0,0,7);x.fill();};
+  x.globalAlpha=1;x.drawImage(PX.bg,0,0);
+  if(PX.fx==='fly'){const a=cl(q/.2),b=cl((q-.2)/.8),sq=Math.sin(a*Math.PI*.5)*(b?Math.max(0,1-b*8):1),up=v=>-130*Math.max(0,v)**3.2;// 先慢後快
+    shade(16*(1-b*.7),.4*(1-b));
+    glow(X,W-1,26,7,.75*a*(1-b));// 腳下聚氣
+    if(b>0){const w=cl(b*1.6);x.globalAlpha=(1-w)*.9;x.strokeStyle='#e4f3ff';x.lineWidth=1.2*k;x.beginPath();x.ellipse(X*k,(W-1)*k,(10+34*w)*k*(PX.tub?.62:1),(2+6*w)*k,0,0,7);x.stroke();// 起飛的氣浪
+      for(let i=0;i<14;i++){const s=i%2?1:-1,v=cl(b*1.5);dot(X+s*(6+(i*7%19)*v*1.7),W-1-((i*5)%11)*Math.sin(v*Math.PI)*.8,'#dfe9f2',(1-v)*.8,1.4,1);}
+      for(let i=0;i<9;i++){const dx=(i*11%25)-12,L=10+i*7%16,Y=G+up(b)*(.98-(i%3)*.06)-8;x.globalAlpha=.5*Math.sin(cl(b*b*1.1)*Math.PI);x.fillStyle=i%3?'#cfe6ff':'#ffffff';x.fillRect((X+dx)*k,Y*k,.7*k,Math.max(0,Math.min(W-Y,L*b*2.2))*k);}// 往上拉的光痕
+      for(let i=3;i>0;i--)man(0,up(b-i*.045),.2*(1-i*.22)*cl(b*4),.98,1.04);}
+    const st=1+.1*cl(b*2);man(0,up(b),1,1+.07*sq-.05*cl(b*2),1-.09*sq+st-1);}
+  else{const e=cl((q-.06)/.44),z=e*e*(3-2*e);// 身影慢慢變淡，輪廓上浮出星光；人不見後星光還亮一陣子，一顆顆熄掉
+    shade(16,.4*(1-z));man(0,-1.5*z,1-z);
+    for(const [j,[sx,sy,r]] of PX.st.entries()){if(PX.tub&&G+sy>58)continue;const s=.04+.42*(j*.618%1),v=(q-s)/(.42+.12*(j*.381%1));if(v<=0||v>=1)continue;
+      const tw=.72+.28*Math.sin(q*22+j*2.4),a=Math.min(1,v/.22,(1-v)/.3)*tw,X1=(X+PX.f*sx+Math.sin(j*1.7+q*4)*1.2)*k,Y1=(G+sy-9*v*v)*k,R=r*k*(.75+.25*tw),col=j%4?'255,190,60':'110,185,255';
+      x.save();x.translate(X1,Y1);x.globalAlpha=a*.9;const g=x.createRadialGradient(0,0,0,0,0,R*1.7);g.addColorStop(0,'rgba('+col+',.95)');g.addColorStop(.35,'rgba('+col+',.4)');g.addColorStop(1,'rgba('+col+',0)');x.fillStyle=g;x.fillRect(-R*1.7,-R*1.7,R*3.4,R*3.4);
+      x.globalAlpha=a;x.fillStyle='#fffdf2';x.beginPath();for(let n=0;n<8;n++){const d=n%2?R*.17:R,h=n*Math.PI/4;x.lineTo(Math.cos(h)*d,Math.sin(h)*d);}x.fill();x.restore();}}
+  x.globalAlpha=1;x.imageSmoothingEnabled=true;}
 function drawPet(){const c=$('pet');if(!c||!c.getContext)return;const k=petScene(),pk=PT.k,key=ROOMK[k]?'r'+ROOMK[k]:'s'+k,now=vNow();// 探索與遇敵同一個場景，不轉場
-  if(PT.k&&key!==PT.k&&!ptQuiet()){const [,g]=ptCv('old',c.width,c.height);g.clearRect(0,0,c.width,c.height);g.drawImage(c,0,0);PT.t0=now;const f=PT_FX.filter(n=>n!==PT.fx);PT.fx=f[Math.floor(Math.random()*f.length)];}// 不連續兩次用同一種
-  PT.k=key;const rm=ROOMK[k]&&drawRoom(c,k);if(ROOMK[k]&&!rm&&pk){PT.k=pk;PT.t0=0;return;}// 新場景的圖還沒下載好：舊畫面先留著，載好再轉場，不閃空白
+  if(PX.t0){const q=(now-PX.t0)/PX_MS[PX.fx];if(q>=0&&q<1){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';pxDraw(x,c,q);return;}PX.t0=0;PT.t0=now;ptCv('old',c.width,c.height)[1].drawImage(PX.bg,0,0);}
+  let lv=0;if(PT.k&&key!==PT.k&&!ptQuiet()){const [,g]=ptCv('old',c.width,c.height);g.clearRect(0,0,c.width,c.height);g.drawImage(c,0,0);if(PX.pend!==key){pxLeave(c,key);PX.pend=key;}lv=PX.fx;PT.t0=now;const f=PT_FX.filter(n=>n!==PT.fx);PT.fx=f[Math.floor(Math.random()*f.length)];}// 不連續兩次用同一種
+  PT.k=key;const rm=ROOMK[k]&&drawRoom(c,k);if(ROOMK[k]&&!rm&&pk){PT.k=pk;PT.t0=0;if(lv){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.drawImage(PT.old,0,0);}return;}PX.pend='';PX.sc=k;PX.act=S.act;if(lv){PX.t0=now;PT.t0=0;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';pxDraw(x,c,0);return;}// 新場景的圖還沒下載好：舊畫面先留著，載好再轉場，不閃空白
   if(!rm){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,c.width,c.height);}drawUp(c,rm,now);
   const p=(now-PT.t0)/PT_MS;if(!PT.t0||p>=1){PT.t0=0;return;}
   const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';ptDraw(x,c,p,rm);
@@ -3255,7 +3286,7 @@ let raf=0;
 function wipePet(){for(const i of ['pet','zmc']){const c=$(i);c.replaceWith(c.cloneNode());}
   rmW.n++;// 圖片換網址重抓，才不會拿到瀏覽器裡同一份壞的
   for(const o of [rmIm,rmT,HR.c,LITC.c,FT.tc,FT_PC,FT_AC,AL.g])for(const k in o)delete o[k];
-  RM.off=TB.off=LITC.ok=LITC.sp=UP.c=UP.h=UP.g=UP.o=FT.sp=null;Object.assign(PT,{k:null,t0:0,old:null,nw:null,lo:null});
+  RM.off=TB.off=LITC.ok=LITC.sp=UP.c=UP.h=UP.g=UP.o=FT.sp=null;Object.assign(PT,{k:null,t0:0,old:null,nw:null,lo:null});Object.assign(PX,{t0:0,pend:'',fx:'',bg:null,sp:null});
   cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
 // 動作視窗全螢幕（0.08.01）：照抄 #pet 的畫面。一格（全畫面 160×96 格）放大成實體像素的整數倍，取放得下的最大倍數；手機直拿轉橫，不然只比平常大一點點
 let zm=false;
