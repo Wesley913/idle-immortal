@@ -91,7 +91,7 @@ node tests/tools/deaths.js index.html <區域> <境界> <層>  # 某區剛解鎖
 |---|---|
 | enscan.js | 列出英文模式仍顯示中文的文字：`node tests/tools/enscan.js [最少中文字數]` |
 | shot.js | 手機尺寸（412×915）截圖，可指定分頁與存檔欄位：`NODE_PATH=~/tools/pw/node_modules node tests/tools/shot.js out.png craft '{"realm":3}'` |
-| redraw.js | 瀏覽器檢查「只更新有變的節點」（setH／morph）：各頁按鈕不被換掉、點按不落空、戰鬥血條與連擊；改重畫相關程式後要跑：`NODE_PATH=~/tools/pw/node_modules node tests/tools/redraw.js` |
+| redraw.js | 瀏覽器檢查「只更新有變的節點」（setH／morph）：十頁互相修補等於重建（收在「更多」裡的六頁照玩家的按法打開）、各頁按鈕不被換掉、靈寵幫工真的按下去不落空、戰鬥時場景畫布與按鈕不被換掉（弱者一隻妖獸要打好幾下、強者連殺）；新手引導一律當作看過。改重畫相關程式後要跑：`NODE_PATH=~/tools/pw/node_modules node tests/tools/redraw.js` |
 | trace_icon.py | 黑白圖示 PNG → 遊戲用的單一 SVG path（自動裁留白）；整張多圖示先切格再逐格描 |
 | hatch-sing | 孵化時唱歌：每拍一個音符、停拍蛋回一聲、人跟拍子晃 1 格、天尊與玄命嘴的位置、灰階與減少動態時靜止 |
 | sim.js / deaths.js / newbie.js | 平衡模擬（境界耗時、各區陣亡、新手區） |

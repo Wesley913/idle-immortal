@@ -8,10 +8,13 @@ const PAGES=['meditate','gather','craft','combat','char','codex','bag','home','p
 (async()=>{const b=await chromium.launch(),errs=[];
   // the tab opens the action menu, so the first click only closes it
   const fight=p=>p.evaluate(()=>{for(let i=0;i<2&&!window.__dbg.S.act;i++)document.querySelector('#panel [data-a="fight"]').click();if(!window.__dbg.S.act)throw Error('fight did not start');});
+  // 新手引導（ii_tour）一律當作看過：引導的遮罩會蓋住頁面，真的按下去會按到遮罩
   const open=async(x,lang)=>{const c=await b.newContext({...devices['Pixel 7']}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
-    await p.addInitScript(([v,l])=>{window.__TEST=1;if(l)Object.defineProperty(navigator,'language',{get:()=>l});if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('wendao_dongfu_v1',v);}},[save(x),lang]);
+    await p.addInitScript(([v,l])=>{window.__TEST=1;if(l)Object.defineProperty(navigator,'language',{get:()=>l});if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('wendao_dongfu_v1',v);localStorage.setItem('ii_tour','all');}},[save(x),lang]);
     await p.goto('file://'+file);await p.waitForSelector('#tabs button',{state:'attached'});await p.evaluate(()=>document.getElementById('modal').innerHTML='');return p;};
-  const tab=(p,t)=>p.evaluate(t=>{const e=document.querySelector('[data-tab="'+t+'"]');if(!e)return false;e.click();return !!document.querySelector('#panel').firstChild;},t);
+  // 角色、圖鑑、乾坤袋、洞府、靈寵、坊市收在底部「更多」裡（0.07.64 起）：先按「更多」，再按裡面的功能鈕，跟玩家一樣
+  const tab=(p,t)=>p.evaluate(t=>{let e=document.querySelector('#tabs [data-tab="'+t+'"]');if(!e){const m=document.querySelector('#tabs [data-a="moList"]');if(m)m.click();e=document.querySelector('#mnL [data-tab="'+t+'"]');}
+    if(!e)return false;e.click();return window.__dbg.S&&!!document.querySelector('#panel').firstChild;},t);
   const jobs=[
   // 1. any page patched into any other page ends up identical to a fresh build
   async()=>{const p=await open({}),H=[];for(const t of PAGES)if(await tab(p,t))H.push(await p.evaluate(()=>document.getElementById('panel').innerHTML));assert(H.length>=8,'pages '+H.length);
@@ -22,12 +25,16 @@ const PAGES=['meditate','gather','craft','combat','char','codex','bag','home','p
     const r=await p.evaluate(async()=>{const q=s=>[...document.querySelectorAll(s)],B=q('#panel button,#tabs button,#active button,#log li'),n0=window.__dbg.S.xp.gather;let k=0;const o=new MutationObserver(()=>k++);o.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true});await new Promise(r=>setTimeout(r,7000));return {all:B.length,gone:B.filter(e=>!e.isConnected).map(e=>e.outerHTML.slice(0,90)),k,xp:window.__dbg.S.xp.gather-n0};});
     if(t!=='combat')assert(r.xp>0,t+': the action never finished');assert(r.k>0);return t+': '+(r.all-r.gone.length)+' / '+r.all+' elements kept'+(r.gone.length?' — replaced: '+r.gone.slice(0,3).join(' | '):'');}),
   // 3. real 120 ms presses on the pet page never miss
-  async()=>{const p=await open({});await tab(p,'pet');let lost=0;for(let i=0;i<40;i++){const k=i%2?'ore':'herb',s='.pt-it[data-i="'+k+'"]';const at=await p.evaluate(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];},s);
+  async()=>{const p=await open({});assert(await tab(p,'pet'),'pet page did not open');let lost=0;for(let i=0;i<40;i++){const k=i%2?'ore':'herb',s='.pt-it[data-a="dispatch"][data-i="'+k+'"]';const at=await p.evaluate(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];},s);
     await p.mouse.move(...at);await p.mouse.down();await p.waitForTimeout(120);await p.mouse.up();if(await p.evaluate(()=>window.__dbg.S.pet.dp.k)!==k){lost++;await p.evaluate(s=>document.querySelector(s).click(),s);}await p.waitForTimeout(37);}assert(lost===0,'lost presses '+lost);return 'presses: 0 / 40 lost';},
-  // 4. fight: a weak hero takes several blows per foe (bar widths), a strong one chains kills (combo marks are rebuilt, so each one plays)
-  ...[['weak',{realm:0,layer:9,xp:{meditate:1e4,gather:0,craft:0,sword:0,vit:1e5}}],['strong',{}]].map(([k,x])=>async()=>{const p=await open(Object.assign({act:null},x));await tab(p,'combat');await fight(p);
-    const r=await p.evaluate(async weak=>{const W=new Set(),C=new Set();let last=null,seen=0;const t0=Date.now();while(Date.now()-t0<90000&&(weak?W.size<4:C.size<3)){const m=document.getElementById('mhb'),c=document.querySelector('#panel .combo');if(m)W.add(m.style.width);if(c&&c!==last){last=c;seen++;C.add(c.textContent);}await new Promise(requestAnimationFrame);}return {w:W.size,seen,c:C.size};},k==='weak');
-    if(k==='weak')assert(r.w>3,'foe bar never moved '+r.w);else assert(r.c>2&&r.seen>=r.c,'combo reused '+JSON.stringify(r));return 'fight, '+k+': '+r.w+' bar widths, '+r.seen+' combo marks for '+r.c+' values';}),
+  // 4. fight (血條和連擊改畫在場景畫布上): a weak hero needs several blows per foe, a strong one chains kills; the scene canvas and the panel buttons stay the same elements meanwhile
+  ...[['weak',{realm:0,layer:9,xp:{meditate:1e4,gather:0,craft:0,sword:0,vit:1e5}}],['strong',{}]].map(([k,x])=>async()=>{const p=await open(Object.assign({act:null},x));assert(await tab(p,'combat'),'combat page did not open');await fight(p);
+    const r=await p.evaluate(async weak=>{const d=window.__dbg,S=d.S,cv=document.getElementById('pet'),B=[...document.querySelectorAll('#panel button')],k0=d.BEV.n,H=new Map();let foe=null,last;const t0=Date.now();
+      while(Date.now()-t0<90000&&(weak?Math.max(0,...H.values())<4:d.BEV.n-k0<3)){if(S.cm&&S.cm!==foe){foe=S.cm;H.set(foe,0);last=undefined;}if(S.cm){if(S.cm.hp!==last)H.set(foe,H.get(foe)+1);last=S.cm.hp;}await new Promise(requestAnimationFrame);}
+      return {blows:Math.max(0,...H.values()),foes:H.size,kills:d.BEV.n-k0,canvas:cv===document.getElementById('pet')&&cv.isConnected,gone:B.filter(e=>!e.isConnected).length,all:B.length};},k==='weak');
+    assert(r.canvas,'scene canvas replaced');assert(!r.gone,'panel buttons replaced '+r.gone+' / '+r.all);
+    if(k==='weak')assert(r.blows>=4,'foe went down too fast '+JSON.stringify(r));else assert(r.kills>=3,'no kill chain '+JSON.stringify(r));
+    return 'fight, '+k+': '+(k==='weak'?r.blows+' foe hp values on one foe':r.kills+' kills in a row')+', canvas and '+r.all+' buttons kept';}),
   async()=>{const p=await open({});const r=await p.evaluate(()=>{const d=document.createElement('div');document.body.append(d);const S=window.__dbg.setH,h=(ms,w)=>'<b class="full" style="animation-delay:-'+ms+'ms">'+w+'</b><details><summary>a</summary></details>';S(d,h(100,1));const e=d.firstChild;d.querySelector('details').open=true;S(d,h(900,2));return [e===d.firstChild,e.style.animationDelay,e.textContent,d.querySelector('details').open];});assert.deepStrictEqual(r,[true,'-100ms','2',true]);return 'glow beat and open details kept';},
   ];
   let fail=0;const out=await Promise.allSettled(jobs.map(j=>j()));for(const o of out){if(o.status==='rejected')fail=1;console.log(o.status==='fulfilled'?'ok   '+o.value:'FAIL '+String(o.reason.message).slice(0,400));}
