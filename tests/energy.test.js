@@ -14,7 +14,7 @@ S.en.q=0;go({tab:'gather'});assert(els.st.innerHTML.includes('疲憊'),'tired ta
 const n0=S.inv.h0||0;d.advance(45e3);const slow=(S.inv.h0||0)-n0;S.en.q=100;const n1=S.inv.h0;d.advance(45e3);const fast=S.inv.h0-n1;
 assert(S.act&&slow>0&&fast>slow,'slower when tired: '+slow+' vs '+fast);
 // 煉製 spends 氣 + a little 神; combat 氣 only
-S.en={j:100,q:100,s:100};S.inv={h0:99};S.xp.craft=0;go({a:'start',sk:'craft',id:'0'});d.advance(30e3);assert(S.en.q<100&&S.en.s<100&&S.en.s>99&&S.en.j===100,'craft '+JSON.stringify(S.en));
+S.en={j:100,q:100,s:100};S.inv={h0:99,o0:99};S.xp.craft=0;go({a:'start',sk:'craft',id:'0'});d.advance(30e3);assert(S.en.q<100&&S.en.s<100&&S.en.s>99&&S.en.j===100,'craft '+JSON.stringify(S.en));
 // start in a fight below the cap and check right after a swing, so 氣 regen cannot hide the spend
 S.en={j:100,q:50,s:100};S.xp.sword=1e9;S.xp.vit=1e9;S.realm=1;S.qi=1e9;S.hp=d.maxHp();go({a:'fight',z:'0'});d.encounter('mob');d.advance(20000);assert(S.en.q<50+20/60*2-0.2&&S.en.j===100&&S.en.s===100,'combat '+JSON.stringify(S.en));// 20 s of regen is +0.67; any swing (-0.25) shows below that
 // 精: same skill > 10 min drains it; switching resets the clock; 修行 restores

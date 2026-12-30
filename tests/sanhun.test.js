@@ -26,7 +26,7 @@ assert.strictEqual(d.hunWhy(HB),'靈氣不足','gather needs Qi for '+d.HUN_N+' 
 d.hunGo();assert.strictEqual(S.hun.on,1);assert.strictEqual(key(),MD,'starts on the first slot that can run');
 assert(logHas('三魂輪轉：①吐納引氣 → ②靈草 → ③引氣丹'),'diary lists the three');
 // 跑一段：三格都要輪到，最近的行動不被打亂
-const seen=run(6*3600e3);
+S.inv.o0=99;const seen=run(6*3600e3);
 assert(seen.has(MD)&&seen.has(HB)&&seen.has(PL),'all three slots ran: '+[...seen]);
 assert.deepStrictEqual(S.rc,[PL,HB,MD],'switching slots leaves recent actions alone');
 assert(logHas('三魂換手：吐納引氣（靈氣已滿） → 靈草'),'修煉 hands over at full Qi');
@@ -38,7 +38,7 @@ S.hun.ks=[MD,HB];S.hun.i=0;S.act={t:'skill',sk:'meditate',id:0,prog:0};S.qi=0;S.
 const seen2=run(3*3600e3);assert(seen2.has(HB)&&seen2.has(MD),'two slots alternate');
 
 // 自己點沒勾的行動：暫停
-S.act={t:'skill',sk:'meditate',id:0,prog:0};S.hun.i=0;S.qi=d.qiMax();S.inv.h0=50;d.start('craft',0);assert(key()===PL&&S.hun.on===0&&logHas('三魂輪轉暫停'),'unticked action pauses');assert.deepStrictEqual(S.hun.ks,[MD,HB],'picks kept');
+S.act={t:'skill',sk:'meditate',id:0,prog:0};S.hun.i=0;S.qi=d.qiMax();S.inv.h0=50;S.inv.o0=50;d.start('craft',0);assert(key()===PL&&S.hun.on===0&&logHas('三魂輪轉暫停'),'unticked action pauses');assert.deepStrictEqual(S.hun.ks,[MD,HB],'picks kept');
 // 點勾選中的行動：自動開始輪轉，從那格輪起（不用按開始鈕）
 S.log.length=0;d.start('gather',0);assert(key()===HB&&S.hun.on===1&&S.hun.i===1,'ticked action starts the cycle at that slot');assert(logHas('三魂輪轉：①吐納引氣 → ②靈草'),'diary says it started');
 // 輪轉中點另一個勾選中的：照樣輪轉，換到那格
@@ -87,7 +87,7 @@ d.mnOpen='rc';d.renderMenu();assert(!/data-a="hunGo"/.test(els.mnL.innerHTML),'0
  S.qi=d.qiMax()-1;d.advance(5000);now+=5000;assert(S.hun.on&&key()===HB,'full Qi skips the other 修煉 slot: '+key());S.xp.meditate=xp0;S.realm=r0;d.stop();}
 Date.now=realNow;// 0.07.67（使用者回報：材料不足就停下來、變成神遊）：正在做的也勾了，滿兩件就直接開始；材料用完換採集，靈氣用完回修煉
 {const AR=d.SK.craft.acts.find(a=>a.n==='青銅甲').id,OR=d.SK.gather.acts.find(a=>a.n==='青銅礦').id,W='craft.'+AR,O='gather.'+OR,M='meditate.2';
- S.realm=2;S.layer=3;Object.assign(S.xp,{meditate:1e6,gather:1e5,craft:1e5});S.qg={w:1};S.idle=0;S.inv={o1:25};S.qi=9e4;S.en={j:100,q:100,s:100};S.hun={ks:[],on:0,i:0,t:0};S.act=null;S.log.length=0;d.start('craft',AR);
+ S.realm=2;S.layer=3;Object.assign(S.xp,{meditate:1e6,gather:1e5,craft:1e5});S.qg={w:1};S.idle=0;S.inv={o1:25,o0:25,l1:25};S.qi=9e4;S.en={j:100,q:100,s:100};S.hun={ks:[],on:0,i:0,t:0};S.act=null;S.log.length=0;d.start('craft',AR);
  d.hunPick(M);assert(!S.hun.on,'one tick is not a cycle');d.hunPick(W);assert(S.hun.on===1&&S.hun.i===1&&key()===W,'second tick starts it on the running action');d.hunPick(O);
  S.hun.on=0;d.mnOpen='rc';d.renderMenu();assert(els.mnL.innerHTML.includes('三魂還沒開始輪轉'),'menu says it is off');S.hun.on=1;d.renderMenu();assert(els.mnL.innerHTML.includes('三魂輪轉中'),'menu says it is on');
  d.advance(120e3);assert(key()===O&&logHas('三魂換手：青銅甲（材料不足） → 青銅礦'),'out of materials: next slot, not a stop '+key());S.inv={};S.qi=1;d.advance(20e3);
