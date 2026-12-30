@@ -88,7 +88,7 @@ S.hero='xm';d.hrOpen();assert(d.HRL.xm[1].hi.includes(say())&&els.hr.innerHTML.i
   assert.strictEqual(hit('st'),L.do.idle);assert(hit('st').startsWith(L.aim[0]),'還缺什麼');}d.hrClose(1);}S.pet.cur=cur;}
 // 0.08.08 聊聊：角色問、玩家選、角色回；由淺到深、問完一輪才重複；連聊五題無話可說，歇三十分鐘再聊；不動任何數值；收起題目不算問過
 {const TK=d.TKL,q=()=>TK[S.hero][S.look].q,opts=()=>[...body().matchAll(/data-a="hrAns" data-i="(\d)">([^<]+)</g)].map(m=>m[2]);const keep=()=>{const {tk,log,t,...o}=S;return JSON.stringify(o);};
- assert.deepStrictEqual(['tz','xm'].map(h=>TK[h].map(x=>x.q.length)),[[12,12,20],[12,12,20]],'題庫');
+ assert.deepStrictEqual(['tz','xm'].map(h=>TK[h].map(x=>x.q.length)),[[13,13,21],[13,13,21]],'題庫');
  const all=['tz','xm'].flatMap(h=>TK[h]),tx=x=>[...x.q.flatMap(t=>[t[0],...t.slice(1).flatMap(o=>o.slice(0,2))]),...x.no];
  for(const x of all){assert.strictEqual(x.no.length,6);for(const t of x.q){assert(t.length>=3&&t.length<=4,t[0]);for(const o of t.slice(1))assert(o[0].length>=4&&[undefined,0,1,2,...(d.TKL.tz.includes(x)?[3,4]:[])].includes(o[2]),o[0]);}for(const l of tx(x))assert(d.TKE[l]&&!/[一-鿿]/.test(d.TKE[l]),l+' → '+d.TKE[l]);}
  for(const h of ['tz','xm'])for(const i of [0,1])for(const l of tx(TK[h][i]))assert(!/吃醋|想你|想起你|心動|喜歡你|心上|臉頰|暖手|撒嬌|好看|同行/.test(l),'幼年、少年不寫曖昧：'+l);
