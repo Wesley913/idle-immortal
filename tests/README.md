@@ -80,8 +80,8 @@ git config core.hooksPath .githooks   # 每個 clone 做一次：推 main 前自
 ## 平衡工具（`tests/tools/`）
 
 ```
-node tests/tools/sim.js <聚靈陣等級> <最多小時>        # 只修行，模擬每個境界花多久
-node tests/tools/newbie.js <最多小時> <目標境界>        # 新手路線：從新存檔自動玩，列出各里程碑時間與停滯點
+node tests/tools/sim.js <聚靈陣等級> <最多小時> [亂數種子]   # 只修行（突破資源直接補齊），模擬每個境界花多久
+node tests/tools/newbie.js <每世最多小時> <目標> [亂數種子] [幾世]   # 新手路線：從新存檔照規則自動玩，目標 9＝救世，可連跑多世帶神通
 node tests/tools/deaths.js index.html <區域> <境界> <層>  # 某區剛解鎖時一小時陣亡幾次
 ```
 
