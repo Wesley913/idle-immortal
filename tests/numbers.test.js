@@ -20,7 +20,7 @@ assert(/兆$/.test(d.fmt(d.qiMax())),'top qi cap '+d.fmt(d.qiMax()));S().dt=0;S(
 // breakthrough: the 靈氣 left keeps its worth in the new realm's unit; the dialog shows old → new with ×
 {S().realm=2;S().layer=10;S().xp.meditate=1e9;S().bp=false;S().hp=d.maxHp();S().qi=d.breakCost()+1000+Math.round(1e6*0.02)*20;d.mats();
  Math.random=()=>0;d.breakthrough();Math.random=R;assert(S().realm===3,'broke through');d.showBreak();
- const h=els.modal.innerHTML;assert(h.includes('生命上限')&&h.includes('傷害上限')&&h.includes('靈氣上限')&&h.includes('data-cu=')&&/×\d/.test(h),'dialog '+h);
+ const h=els.modal.innerHTML;assert(h.includes('生命上限')&&h.includes('傷害上限')&&h.includes('靈氣上限')&&h.includes('data-cu=')&&/×\d/.test(h)&&/aria-label="靈氣上限 [\d,.萬億兆]+ → [\d,.萬億兆]+"/.test(h),'dialog '+h);
  assert(S().qi>=Math.round(1000*d.QK[3]/d.QK[2])&&S().qi%1===0,'qi rescaled '+S().qi);}
 // English keeps K/M/B/T
 {const store2={ii_lang:'en'};global.localStorage={getItem:k=>store2[k]??null,setItem(k,v){store2[k]=v}};global.Element=undefined;
@@ -29,7 +29,8 @@ assert(/兆$/.test(d.fmt(d.qiMax())),'top qi cap '+d.fmt(d.qiMax()));S().dt=0;S(
 // 0.07.94 突破成功的數字一格一格跳：只停在固定幾格、一路往上、最後是真值；一行接一行，定住時倍率才亮
 {const src=require('./src').html.match(/function cuRoll\(\)[\s\S]*?\n(?=\/\/)/)[0],Q=[],ord=[],mk=cu=>{const c=new Set();const li={classList:{add:k=>c.add(k),remove:k=>c.delete(k)},c};return {dataset:{cu},closest:()=>li,li,seen:[],set textContent(v){this.seen.push(v);ord.push(cu);}};};
  const E=[mk('100,800'),mk('5,12')];new Function('document','fmt','setTimeout',src+'cuRoll();')({querySelectorAll:()=>E},x=>x,(f,ms)=>Q.push([ms,f]));
- assert(E.every(e=>e.li.c.has('cuw')),'倍率先藏著');Q.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
- assert.deepStrictEqual(E[0].seen,[100,200,300,400,500,600,700,800]);assert.deepStrictEqual(E[1].seen,[5,6,7,8,9,10,11,12]);assert(E.every(e=>!e.li.c.has('cuw')&&e.li.c.has('shk')),'定住');
+ assert(E.every(e=>e.li.c.has('cuw')&&e.li.c.has('cuq')),'倍率與還沒輪到的新數字先藏著');Q.sort((a,b)=>a[0]-b[0]);
+ Q.filter(q=>q[0]<450+700).forEach(q=>q[1]());assert(!E[0].li.c.has('cuq')&&E[1].li.c.has('cuq'),'第二行輪到前仍藏著');Q.filter(q=>q[0]>=450+700).forEach(q=>q[1]());
+ assert.deepStrictEqual(E[0].seen,[100,200,300,400,500,600,700,800]);assert.deepStrictEqual(E[1].seen,[5,6,7,8,9,10,11,12]);assert(E.every(e=>!e.li.c.has('cuw')&&!e.li.c.has('cuq')&&e.li.c.has('shk')),'定住');
  assert(ord.slice(2).every((c,i)=>c===(i<7?'100,800':'5,12')),'一行一行來 '+ord);}
 console.log('numbers ok');

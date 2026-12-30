@@ -1,11 +1,11 @@
 // English mode on screen: click through every page, menu, button and item, run every action, fight in every zone,
 // roll fate events, and check what gets written to the page and the journal. No Chinese may be left (only the
-// language switch, 天道版本 and the Chinese patch notes stay on purpose), and no two English words may run together.
+// language switch and the Chinese patch notes stay on purpose), and no two English words may run together.
 const fs=require('fs'),assert=require('assert');
 const src=require('./src').html,pick=re=>src.match(re)[0];
 const trEN=new Function(pick(/const EN_DICT=\{.*?\};/)+pick(/const EN_PUNC=\{.*?\};/)+"let enRe=null;"+pick(/function trEN\(h\)\{[\s\S]*?\n.*?\}/)+'return trEN;')();
 const js=src.split('<script>')[1].split('</script>')[0];
-const KEEP=/^(天道版本|語言 Language|Language 語言|中文|切換為中文)$/,GLUE=/[a-z][A-Z][a-z]|[a-z][.,;:][A-Za-z]/;
+const KEEP=/^(語言 Language|Language 語言|中文|切換為中文)$/,GLUE=/[a-z][A-Z][a-z]|[a-z][.,;:][A-Za-z]/;
 const bad=new Map();let ctx='boot';
 const check=(t,where)=>{const c=t.replace(/data-raw[^>]*>[^<]*/g,'').replace(/<h1[^>]*>[^<]*/g,'').replace(/value="[^"]*"/g,'').replace(/data-g="[^"]*"/g,'');
   for(const m of c.matchAll(/[^<>"]*[一-鿿][^<>"]*/g)){const k=m[0].trim();if(!KEEP.test(k)&&!bad.has(k))bad.set(k,where);}

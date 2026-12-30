@@ -150,6 +150,7 @@ html[data-theme=gray] .sig.bk{background:#000;--c:#fff}html[data-theme=gray] .si
 .tile{position:relative;width:100%;min-height:82px;padding:5px 1px 4px;border:1px solid var(--edge);border-radius:2px;background:var(--card);color:var(--ink);font:inherit;text-align:center;cursor:pointer}.tile.on{outline:2px solid var(--act);outline-offset:-2px}.tile.worn{border-color:var(--act)}
 .tile>svg{display:block;width:28px;height:28px;margin:8px auto;fill:var(--ink2)}.tile.t3>svg{fill:var(--act)}.tile.t6>svg{fill:var(--gold-a)}
 .tile .tn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:0 2px;font-size:12.5px;line-height:1.2}html[lang=en] .tile .tn{font-size:11px}
+html[lang=en] .rn .btn{padding:1px 4px;line-height:1.2}html[lang=en] .rn .btn small{font-size:11px;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
 /* item kind = tile tint */
 .tile.k-herb{--kc:#4f9a4a}.tile.k-ore{--kc:#8a7a6a}.tile.k-pill{--kc:#c0504a}.tile.k-elixir{--kc:#8a5ab0}.tile.k-use{--kc:#3a9a9a}.tile.k-wpn{--kc:#4a6ab0}.tile.k-arm{--kc:#a07a3a}.tile.k-trs{--kc:#c0a030}
 .tile.pc-g{--kc:#43a046}.tile.pc-b{--kc:#3d7cc4}.tile.pc-p{--kc:#7a48ad}.tile.pc-r{--kc:#bf423a}
@@ -193,7 +194,7 @@ html:has(.mks [data-sk=market]) .toast{display:flex;align-items:center;gap:.5em;
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}@keyframes tout{to{opacity:0;transform:translateY(-4px)}}
 .hit{display:inline-block;margin-left:6px;font-weight:600;color:var(--ink2);animation:hitup .7s ease-out forwards}.hit.crit{color:var(--warn);font-size:1.25em;font-weight:800}
 .hit.h4{font-size:1.1em}.hit.h6{font-size:1.2em;font-weight:700}.hit.h8{font-size:1.32em;font-weight:800;letter-spacing:.02em}.hit.crit.h4{font-size:1.35em}.hit.crit.h6{font-size:1.45em}.hit.crit.h8{font-size:1.6em}
-.bkup .gain{color:var(--ink2);font-weight:600}.cuw [data-cu]{color:var(--act)}.cuw .gain{visibility:hidden}
+.bkup .gain{color:var(--ink2);font-weight:600}.cuw [data-cu]{color:var(--act)}.cuw .gain{visibility:hidden}.cuq [data-cu]{visibility:hidden}
 .qfx{position:fixed;z-index:40;pointer-events:none;font-size:12.5px;font-weight:600;line-height:1;color:#a6f7c3;white-space:nowrap;font-variant-numeric:tabular-nums;animation:qfx 1s ease-out forwards}
 @keyframes qfx{0%{opacity:0;transform:translateY(2px)}15%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
 .qfx.still{animation:none!important;transform:translateY(-10px)}
@@ -538,16 +539,17 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 </div>
 <div id="hr" role="dialog" aria-modal="true" hidden></div><div id="tour" hidden><div class="tsh"></div><div class="trg"></div><div class="ttp" role="dialog" aria-label="新手引導" id="trT"></div></div><div id="zm" data-a="hrTap" hidden><canvas id="zmc" width="640" height="384" aria-hidden="true"></canvas></div><div id="modal"></div><div id="gate"></div><div id="toasts" aria-live="polite"></div>
 
-<script src="i18n-en.js?v=0.08.72"></script>
-<script src="data/stats.js?v=0.08.72"></script>
-<script src="data/realms.js?v=0.08.72"></script>
-<script src="data/items.js?v=0.08.72"></script>
-<script src="data/zones.js?v=0.08.72"></script>
+<script src="i18n-en.js?v=0.08.73"></script>
+<script src="data/stats.js?v=0.08.73"></script>
+<script src="data/realms.js?v=0.08.73"></script>
+<script src="data/items.js?v=0.08.73"></script>
+<script src="data/zones.js?v=0.08.73"></script>
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.72';
+const VERSION='0.08.73';
 const PATCH_NOTES=[
+  ['0.08.73','2026-12-30',['突破成功視窗：數字逐行跳動時，還沒輪到的那一行不再先顯示「舊 → 舊」，看起來像沒變','英文版：頂部「天道版本」、動作視窗按鈕與狀態鈕的說明補上英文；「開始／停止／出戰／撤退」的按鈕說明補上空格；底部行動列的名稱可換兩行，不再被截斷']],
   ['0.08.72','2026-12-30',['英文版：群星之塔開放公告的「無間界層」也統一為 Avici Layer；中文沒有變動']],
   ['0.08.71','2026-12-30',['英文版劇情用詞修正：無間界層統一為 Avici Layer、群星歸位續篇標題對齊，回憶碎片、閒聊、聊聊與公告的英文改得更通順；中文沒有變動']],
   ['0.08.70','2026-12-30',['劇情補完：開場頁多了「天外連線」的終端機字，天道信箱新增 6 封公告，救世後靈寵各寄一封來信','靜室的往事（救世後換說新的）、閒聊、聊聊各加幾句，回憶碎片說明、群星之塔頁與結算視窗補上新句子；只放進現有位置，沒有新畫面，舊句子都沒改']],
@@ -576,38 +578,7 @@ const PATCH_NOTES=[
   ['0.08.47','2026-12-27',['靜室多了「回憶」：境界突破、修行／採集／煉製／鬥級練到 90 級，各拾得一片回憶碎片，點開可看大圖，共 12 片','選擇「繼承前世」時，拾得的回憶碎片會一起帶走']],
   ['0.08.46','2026-12-27',['手機往下捲看資料時，動作視窗會跟著縮成一條，只留角色和靈石、靈氣，空出更多地方；捲回最上面就恢復']],
   ['0.08.45','2026-12-26',['夜裡只載入夜景圖，不再連白天的一起載，更省記憶體和流量']],
-  ['0.08.44','2026-12-26',['修正開著古琴配樂時，畫面偶爾會卡住一下的問題；打開後會先準備一下才開始彈','離開靜室、歷練後，立繪和妖獸圖會從記憶體放掉']],
-  ['0.08.43','2026-12-26',['修正手機記憶體吃緊時，動作視窗會停住不再動的問題：出錯會自己重畫','離開場景後把用不到的圖從記憶體放掉，長時間遊玩不再越用越多']],
-  ['0.08.42','2026-12-26',['手邊的事做太久、開始分心時進靜室，天尊和玄命會說專屬的話，自言自語也會提到']],
-  ['0.08.41','2026-12-26',['動作視窗的放大鏡改成和小抹布一樣的實心白色，縮小並靠近抹布']],
-  ['0.08.40','2026-12-26',['動作視窗改成按左上角的放大鏡（小抹布旁邊）才會放大，點畫面不會再誤觸；放大後點一下或返回就縮回，連點兩下照樣進靜室']],
-  ['0.08.39','2026-12-26',['幼年玄命在靜室裡沒人理時會偷偷打哈欠，再把嘴巴遮住；夜裡、累的時候更常打','修正幼年玄命頭髮邊緣的白色殘影']],
-  ['0.08.38','2026-12-26',['玄命在靜室裡沒人理時多兩個動作：少年會按住左眼靜一靜，成年會托著下巴想事情','修正少年玄命手腕旁邊的白色殘影']],
-  ['0.08.37','2026-12-26',['幼年天尊在靜室裡會揉眼睛','靜室的小動作會看時間和狀況：夜裡、累的時候多打盹，修煉時多深呼吸，做過的不會馬上重複，久沒互動就漸漸安靜','自言自語會提到正在煉的丹、外出的靈寵、即將突破和深夜，說過的一輪內不重複']],
-  ['0.08.36','2026-12-26',['玄命在靜室裡沒人理時，也會自己做些小動作、自言自語','離開三天以上再回來，或突破成功之後，第一次進靜室會聽到專屬的話']],
-  ['0.08.35','2026-12-26',['天尊喝茶、撥髮的動作更順：手和袖子會一路移過去，不再是淡入淡出']],
-  ['0.08.34','2026-12-26',['靜室裡沒人理天尊時多兩個動作：少年會喝口茶，成年會把頭髮撥到耳後']],
-  ['0.08.33','2026-12-26',['靜室裡的角色更靈動：會自己看向別處、歪頭、換腳站，頭髮、衣袖、流蘇慢半拍跟著甩；拖頭髮或袖子拉得動，放開會彈回去','靜室右側新增「近看」，放大到上半身','一段時間沒理天尊，她會自己理理頭髮、湊近看看你、打個盹、深呼吸，偶爾自言自語','立繪飄動改成照部位算：手、臉、佛珠、腿和劍不再跟著頭髮一起扭']],
-  ['0.08.32','2026-12-26',['靈寵小屋：沒派工作時，靈寵在小屋玩耍，睏了回草窩睡；幫工時大多在工作的地方走動，偶爾回小屋玩耍或休息，歷練則是出門去，看不到牠；每 6 小時可以摸頭一次，親密度 +0.1；你和靈寵都在修煉時，牠偶爾會輕手輕腳從你身旁走過','英文模式：補上幫工頁漏翻的字']],
-  ['0.08.31','2026-12-26',['靈蛋孵滿後不會自己破殼：到靈寵頁親手敲三下，看看是誰從煙裡跑出來，還會跟你說第一句話；還沒敲開前，角色閒著時會守在蛋旁邊']],
-  ['0.08.30','2026-12-26',['手機手感：在最上面往下拉不會再把遊戲重新整理；小按鈕的可按範圍加大，外觀不變；山水主題幾處偏淡的小字加深']],
-  ['0.08.29','2026-12-26',['動作視窗左上角多了一塊小抹布：畫面變黑或破圖時按一下，只重畫動作視窗，修行不會中斷']],
-  ['0.08.28','2026-12-26',['渡劫時先把畫面需要的圖讀齊，讀到了才開始倒數；網路不穩會一直重試，也可以按「略過」直接看結果']],
-  ['0.08.27','2026-12-26',['天尊多了發愁和生氣的表情：受傷、疲憊、說起往事或轉世道別時會發愁，不再像在生氣；生氣的樣子在角色頁多點幾下立繪看得到','天尊的眼眸隨年歲變色：幼年偏琥珀，成年偏金']],
-  ['0.08.26','2026-12-26',['天道信箱的信全部改寫成系統公告，對象是全體修仙者；靈寵寄的信不變']],
-  ['0.08.25','2026-12-26',['煉製靈物（天材地寶）需要的靈露、靈晶，從各 3 份降到各 1 份']],
-  ['0.08.24','2026-12-26',['煉丹的藥壺改成直柄的煎藥壺，柄朝人、壺嘴朝外；扇子改成對著爐火搧']],
-  ['0.08.23','2026-12-26',['天尊多了開心大笑的表情：可以升層或突破時、喝到好喝的、聊到高興的事，或在角色頁多點幾下立繪，就看得到']],
-  ['0.08.22','2026-12-26',['修正：更新後第一次進靜室，天尊臉旁邊可能多出半張臉']],
-  ['0.08.21','2026-12-26',['天尊多了害羞的表情：在靜室摸她的頭、聊聊時說中她的心事，或在角色頁多點幾下立繪，就看得到']],
-  ['0.08.20','2026-12-26',['動作視窗點一下放大時，連瀏覽器的網址列也一起收起來；再點一下或返回就恢復（不支援的瀏覽器維持原本的放大，例如 iPhone）']],
-  ['0.08.19','2026-12-26',['修正：少年玄命的立繪多了一只耳環，改成和幼年、成年一樣只戴一邊']],
-  ['0.08.18','2026-12-26',['天尊立繪的呼吸更明顯：肩膀起伏、胸口微張，幼年快一點、成年慢一點','天尊三個年齡的微笑重畫','靜室裡說話時，表情會留到整句說完，不會說到一半就變回平常的臉']],
-  ['0.08.17','2026-12-26',['修正：角色立繪露出驚訝、不悅的表情時，一眨眼眉毛會突然跳動']],
-  ['0.08.16','2026-12-26',['終局任務「羅天大醮」改名「群星之塔」：人祭、地祭、天祭改為點星、登星、摘星，敘述一起改寫。條件、數量、計分與進度都不變']],
-  ['0.08.15','2026-12-26',['靜室下面的聊天按鈕從六顆併成「聊聊」和「近況」兩顆，內容都還在：聊聊會輪流提問、閒聊、說往事、談靈寵；近況輪流說手上的事和升層還缺什麼']],
-  ['0.08.14','2026-12-25',['丹藥的 Tier 不再重複：還靈丹改為 Tier 3，後面依序順延，最高是混沌丹 Tier 12。只改編號，煉製等級、材料、靈氣消耗和藥效都不變','丹藥統一照 Tier 由低到高排：乾坤袋的「種類」排序、圖鑑、右上角的藥效標籤，都和煉製頁同一個順序；同一種丹依普通、上品、極品排，破境丹、渡厄丹也排回自己的 Tier']],
-  ['0.08.13','2026-12-25',['煉丹動作重做：不再拿勺子對著水盆攪。煉氣、築基的丹用藥壺煎藥，金丹到化神用丹爐、掌心送真火，煉虛以上用寶壺、以法火煉化；飛進去的藥材和煉出來的丹就是這張丹方的圖','釣魚的水面調低，船和人物跟著往下，頭頂不再貼到畫框']]];
+  ['0.08.44','2026-12-26',['修正開著古琴配樂時，畫面偶爾會卡住一下的問題；打開後會先準備一下才開始彈','離開靜室、歷練後，立繪和妖獸圖會從記憶體放掉']]];
 const XP_SCALE=3, MAX_OFFLINE=12*3600e3, KEY='wendao_dongfu_v1';
 
 /* ---------- level table (Melvor-style curve) ---------- */
@@ -816,6 +787,7 @@ function trEN(h){if(!enRe)enRe=new RegExp('data-g="[^"]*"|value="[^"]*"|<h1[^>]*
   return String(h).replace(enRe,m=>EN_DICT[m]??EN_PUNC[m]??m);}
 if(LANG==='en'&&typeof Element!=='undefined'){const D=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
   Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){return D.get.call(this)},set(v){D.set.call(this,trEN(v))}});document.documentElement.lang='en';
+  if(document.querySelectorAll)document.querySelectorAll('[aria-label]').forEach(e=>e.setAttribute('aria-label',trEN(e.getAttribute('aria-label'))));
   $('tabs').setAttribute('aria-label','Pages');$('run').setAttribute('aria-label','Current action');$('mn').setAttribute('aria-label','Action menu');$('mnG').setAttribute('aria-label','Close menu');document.querySelector('footer').textContent='By Wesley';}
 let theme=(()=>{try{return localStorage.getItem(TKEY)}catch(e){}})();if(!THEMES.some(t=>t[0]===theme))theme='shan';
 const applyTheme=()=>{document.documentElement&&(document.documentElement.dataset.theme=theme);const m=document.querySelector&&document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',{cyber:'#0b0e1c',gray:'#ffffff'}[theme]||'#e3eae2');};applyTheme();
@@ -1502,8 +1474,9 @@ function breakthrough(){
   bk.after=snap();
 }
 // 突破成功：新數字一格一格跳（跟「+數字」同樣 70ms 一下，不平滑往上數）。先停一下看清舊值，再一行一行來；定住那一下倍率才出現、整行抖一下
-function cuRoll(){[...document.querySelectorAll('#modal [data-cu]')].forEach((el,i)=>{const [a,c]=el.dataset.cu.split(',').map(Number),li=el.closest('li'),K=7;li.classList.add('cuw');el.textContent=fmt(a);
-  for(let k=1;k<=K;k++)setTimeout(()=>{el.textContent=fmt(Math.round(a+(c-a)*k/K));if(k===K){li.classList.remove('cuw');li.classList.add('shk');}},450+i*700+k*70);});}
+function cuRoll(){[...document.querySelectorAll('#modal [data-cu]')].forEach((el,i)=>{const [a,c]=el.dataset.cu.split(',').map(Number),li=el.closest('li'),K=7,t0=450+i*700;li.classList.add('cuw');li.classList.add('cuq');el.textContent=fmt(a);
+  setTimeout(()=>li.classList.remove('cuq'),t0);// 0.08.73：還沒輪到的行，新數字先藏著，不顯示「舊 → 舊」
+  for(let k=1;k<=K;k++)setTimeout(()=>{el.textContent=fmt(Math.round(a+(c-a)*k/K));if(k===K){li.classList.remove('cuw');li.classList.add('shk');}},t0+k*70);});}
 // replay: one strike every 600 ms, then the result; gray theme / reduced motion / tests jump to the end
 const bkStage=on=>{const a=$('app');if(a&&a.classList)a.classList.toggle('trib',on);pinFit();};
 // 底部那條（平常是目前行動）演出中改寫演到哪裡
@@ -1526,12 +1499,13 @@ function showBreak(){
   Object.assign(TB,{b,still,t0:performance.now()+(n?3000:0),FX:[],BL:[],last:-1});
   // what this strike took, shown under the counter
   const hitLine=k=>{const p=k>1?b.strikes[k-2]:B,c=b.strikes[k-1];return '生命 −'+fmt(p.hp-c.hp)+(c.sh?'，靈氣 −'+fmt(p.qi-c.qi):'，靈氣耗盡');};
-  const row=(k,v)=>'<li>'+k+'　<b class="num">'+v+'</b></li>';
+  const row=(k,v,al)=>'<li'+(al?' aria-label="'+al+'"':'')+'>'+k+'　<b class="num">'+v+'</b></li>';
   // old → new (×gain); data-cu lets cuRoll() step the new number up from the old one
   const grow=(a,c)=>fmt(a)+' → <span data-cu="'+Math.floor(a)+','+Math.floor(c)+'">'+fmt(c)+'</span>'+(a>0&&c>a?' <small class="gain">×'+fmt1(c/a)+'</small>':'');
+  const growAl=(k,a,c)=>k+' '+fmt(a)+' → '+fmt(c);
   const title=b.res==='ok'?'突破成功！踏入'+REALMS[A.realm]:b.res==='trib'?'天劫未過，不支倒地':'突破失敗';
   const sheet=()=>{const m=$('modal');if(m.classList)m.classList.toggle('low',true);
-    m.innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>'+title+'</h3>'+(b.res==='ok'?'<ul class="bkup">'+row('生命上限',grow(B.mh,A.mh))+row('傷害上限',grow(B.mt,A.mt))+row('靈氣上限',grow(B.qm,A.qm))+row('屬性',gainTxt(AT_BREAK[A.realm]))+(b.aw?row('神通覺醒',SH_N[b.aw]):'')+MEM.filter(m=>!m[2]&&m[3]===A.realm).map(m=>row('回憶碎片',m[0])).join('')
+    m.innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>'+title+'</h3>'+(b.res==='ok'?'<ul class="bkup">'+row('生命上限',grow(B.mh,A.mh),growAl('生命上限',B.mh,A.mh))+row('傷害上限',grow(B.mt,A.mt),growAl('傷害上限',B.mt,A.mt))+row('靈氣上限',grow(B.qm,A.qm),growAl('靈氣上限',B.qm,A.qm))+row('屬性',gainTxt(AT_BREAK[A.realm]))+(b.aw?row('神通覺醒',SH_N[b.aw]):'')+MEM.filter(m=>!m[2]&&m[3]===A.realm).map(m=>row('回憶碎片',m[0])).join('')
       :b.res==='trib'?'<ul>'+row('承受天雷',b.strikes.length+' / '+n+' 道')+row('修為',REALMS[B.realm]+' '+layerName(B.layer)+' → '+layerName(A.layer))+row('氣精神','耗盡（疲憊、恍神、神識受損）')
       :'<ul>'+(n?row('天劫','已扛過 '+n+' 道'):'')+row('成功率',b.ch+'%，未能突破')+row('生命','降至 '+fmt(A.hp))+row('氣精神','耗盡（疲憊、恍神、神識受損）'))
       +'</ul><button class="btn pri" data-a="closeModal">'+(b.res==='ok'?'好':'知道了')+'</button>'+(b.res==='ok'?' <button class="btn" data-a="shCard">做成分享卡</button>':'')+'</div>';if(b.res==='ok'&&!still)cuRoll();};
@@ -3453,10 +3427,10 @@ function actCard(sk,a){
     if(sk==='gather'&&bypOf(a))ci.push('<span class="nw">伴生 '+(bypChance(a)*100).toFixed(1)+'%</span>');
     if(isBrood(a))ci.push('族群 '+colN(a)+' / '+COL_MAX);
     const tn=tierTag(sk,a)?'T<span class="tw">ier </span>'+tierN(sk,a):'',hv=a.out&&ITEMS[a.out]?'持有 '+fmt(have(a.out)):'';
-    return '<div class="card cc'+(run?' run':'')+'"><h3><button class="nm cn" data-a="md" data-i="'+mk+'" aria-expanded="false" title="'+a.n+'">'+a.n+'</button>'+(tn?'<span class="tag num ck">'+tn+'</span>':'')+'<button class="go'+(run?' on':hintA===a?' breathe':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button></h3>'
+    return '<div class="card cc'+(run?' run':'')+'"><h3><button class="nm cn" data-a="md" data-i="'+mk+'" aria-expanded="false" title="'+a.n+'">'+a.n+'</button>'+(tn?'<span class="tag num ck">'+tn+'</span>':'')+'<button class="go'+(run?' on':hintA===a?' breathe':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+(LANG==='en'?' ':'')+a.n+'">'+ic(skIc(sk,a))+'</button></h3>'
       +(ci.length?'<p class="ci">'+pic+ci.join('　')+'</p>':'')+('<p class="ch num"><span class="cr">R'+ml+'</span><span>'+hv+'</span></p>')+'</div>';
   }
-  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+(fold?' bg':'')+(CG[sk]?' wide':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span style="flex:1"></span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag num">'+(LANG==='en'?tierTag(sk,a).replace('Tier ','T')+'R'+ml:tierTag(sk,a)+'Rank '+ml)+'</span><button class="go'+(run?' on':hintA===a?' breathe':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+a.n+'">'+ic(skIc(sk,a))+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
+  return '<div class="card '+(run?'run':'')+(locked?' lock':'')+(fold?' bg':'')+(CG[sk]?' wide':'')+'"><h3>'+(fold?'<button class="nm" data-a="md" data-i="'+mk+'" aria-expanded="'+!!open+'">'+a.n+(open?' ▴':' ▾')+'</button><span style="flex:1"></span>':'<span>'+a.n+'</span>')+(fold?'<span class="tag num">'+(LANG==='en'?tierTag(sk,a).replace('Tier ','T')+'R'+ml:tierTag(sk,a)+'Rank '+ml)+'</span><button class="go'+(run?' on':hintA===a?' breathe':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'" aria-pressed="'+run+'" aria-label="'+(run?'停止':'開始')+(LANG==='en'?' ':'')+a.n+'">'+ic(skIc(sk,a))+'</button>':run?'<span class="tag hi">進行中</span>':'<span class="tag">Lv '+a.lv+'</span>')+'</h3>'
     +(med?'<p class="num'+(S.qi>=qiMax()?' full':'')+'"'+(S.qi>=qiMax()?' title="靈氣已滿，修行不再增加"':'')+'>'+bits.join('　')+extra+'</p>':'<p>'+pic+(bits.join('　')||'')+extra+'</p>'+(fold?inp:''))+(fold&&!open?'':(fold?'':inp)+'<p class="num">需要'+SK[sk].n+' Lv '+a.lv+'　'+meta+'</p>'+ql+gdl+mast)
     +(fold?'</div>':'<div class="push">'+(locked?'<small>需要 '+(a.lv>lv(sk)?SK[sk].n+' Lv '+a.lv:'')+(a.lv>lv(sk)&&sk==='meditate'&&a.id>S.realm?'、':'')+(sk==='meditate'&&a.id>S.realm?REALMS[a.id]:'')+'</small>'
       :'<button class="btn '+(run?'stop':'')+'" data-a="start" data-sk="'+sk+'" data-id="'+a.id+'">'+(run?'停止':'開始')+'</button>')+'</div></div>');
@@ -3587,7 +3561,7 @@ function rtCard(){
     +'<p class="lore">獻上的東西不會退還。先用普通品，不夠才用上品、極品；鎖定的道具不會動用。</p>';
   if(st===2)h+='<div class="chips">'+ZONES.map((z,i)=>chip('',z.boss.m,r.b[i]||0,RT_N)).join('')+'</div><p class="lore">這一世擊敗的首領都算，不分境界，稀有首領也算。</p>';
   if(st===3){const run=S.act&&S.act.t==='combat'&&S.act.z===WJ,q=!run&&S.qi<zQi(WJ)?' '+off('靈氣不足，每次出手需 '+fmt(zQi(WJ))+' 靈氣'):'',k=zRk(WJZ);
-    h+=row('<b>無間界層</b>','<span class="num">天魔分身　生命 '+fmt(WJZ.hp)+'　攻擊 '+fmt(WJZ.atk)+'　身法 '+WJZ.spd+'</span>','<span class="tag rk'+k+'">'+['輕鬆','適中','危險'][k]+'</span><button class="go'+(run?' on':'')+'" data-a="fight" data-z="'+WJ+'"'+q+' aria-pressed="'+!!run+'" aria-label="'+(run?'撤退':'出戰')+'無間界層">'+ic('fight')+'</button>')
+    h+=row('<b>無間界層</b>','<span class="num">天魔分身　生命 '+fmt(WJZ.hp)+'　攻擊 '+fmt(WJZ.atk)+'　身法 '+WJZ.spd+'</span>','<span class="tag rk'+k+'">'+['輕鬆','適中','危險'][k]+'</span><button class="go'+(run?' on':'')+'" data-a="fight" data-z="'+WJ+'"'+q+' aria-pressed="'+!!run+'" aria-label="'+(run?'撤退':'出戰')+(LANG==='en'?' ':'')+'無間界層">'+ic('fight')+'</button>')
       +'<p class="num">'+r.w+' / '+RT_W+'</p>'+bar(r.w/RT_W);}
   if(r.end)h+='<p class="num">總分 <b>'+r.end.sc.toLocaleString('en-US')+'</b>　花費 '+r.end.h.toFixed(1)+' 小時</p>';
   return h+'</div>';
@@ -3627,7 +3601,7 @@ function combatPanel(){
     // unlocked zones fold like action cards: name ▾, state, round 出戰／撤退; foe stats stay visible
     if(!locked){const k='z'+i,o=mdOpen[k];
       const r=zRk(z);return '<div class="card rk'+r+(run?' run':'')+'"><h3><button class="nm" data-a="md" data-i="'+k+'" aria-expanded="'+!!o+'">'+z.n+(o?' ▴':' ▾')+'</button><span style="flex:1"></span><span class="tag rk'+r+'" style="margin-right:8px">'+['輕鬆','適中','危險'][r]+'</span>'
-        +'<button class="go'+(run?' on':'')+'" data-a="fight" data-z="'+i+'"'+noQi+' aria-pressed="'+run+'" aria-label="'+(run?'撤退':'出戰')+z.n+'">'+ic('fight')+'</button></h3>'
+        +'<button class="go'+(run?' on':'')+'" data-a="fight" data-z="'+i+'"'+noQi+' aria-pressed="'+run+'" aria-label="'+(run?'撤退':'出戰')+(LANG==='en'?' ':'')+z.n+'">'+ic('fight')+'</button></h3>'
         +'<p class="num zf">'+cxIc('foe'+i)+z.m+'　生命 '+fmt(z.hp)+'　攻擊 '+fmt(z.atk)+'　身法 '+z.spd+'　經驗 '+Math.round(z.xp*XP_SCALE*xpMult())+'</p>'
         +(o?'<p>掉落：'+drops+'</p><p class="num">每次出手、挨打耗靈氣 '+fmt(zQi(i)*sfQ())+(sfOn()?'（破軍・殺伐 ×'+SF_QI+'）':'')+'</p><p>首領：'+z.boss.m+'（生命 '+fmt(z.boss.hp)+'　攻擊 '+fmt(z.boss.atk)+'　身法 '+z.boss.spd+'，掉落'+ITEMS['b'+i].n+'），熱度 '+HEAT_MID+' 起出現'+(bsOf(i).rf?'；稀有首領「'+z.enc.rare.m+'」':'；稀有首領')+'在熱度滿時出現</p>':'')+'</div>';}
     return '<div class="card '+(run?'run':'')+(locked?' lock':'')+'"><h3><span>'+z.n+'</span>'+(run?'<span class="tag hi">歷練中</span>':'<span class="tag">'+z.m+'</span>')+'</h3>'
