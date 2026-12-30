@@ -538,12 +538,17 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 </div>
 <div id="hr" role="dialog" aria-modal="true" hidden></div><div id="tour" hidden><div class="tsh"></div><div class="trg"></div><div class="ttp" role="dialog" aria-label="新手引導" id="trT"></div></div><div id="zm" data-a="hrTap" hidden><canvas id="zmc" width="640" height="384" aria-hidden="true"></canvas></div><div id="modal"></div><div id="gate"></div><div id="toasts" aria-live="polite"></div>
 
-<script src="i18n-en.js?v=0.08.67"></script>
+<script src="i18n-en.js?v=0.08.68"></script>
+<script src="data/stats.js?v=0.08.68"></script>
+<script src="data/realms.js?v=0.08.68"></script>
+<script src="data/items.js?v=0.08.68"></script>
+<script src="data/zones.js?v=0.08.68"></script>
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.67';
+const VERSION='0.08.68';
 const PATCH_NOTES=[
+  ['0.08.68','2026-12-30',['程式整理：境界、物品、區域與各階數值的資料表拆成獨立檔案（data 資料夾），玩法、數值與存檔都不變']],
   ['0.08.67','2026-12-30',['程式整理：英文翻譯拆成獨立檔案 i18n-en.js，玩法、數值與存檔都不變']],
   ['0.08.66','2026-12-30',['根骨改回只加生命與防禦，不加攻擊（0.08.65 短暫加過）']],
   ['0.08.65','2026-12-30',['煉體後七招（鍛骨法～混元體）每升 1 Rank 也永久加根骨 0.3，已練的 Rank 直接算進去；卡片寫明根骨，拿掉沒有作用的「雙倍」']],
@@ -613,46 +618,23 @@ const lvT=sk=>LVX[sk]||lvXp, lvMax=sk=>lvT(sk).length-1;
 function levelOf(xp,t=lvXp){for(let l=t.length-1;l>1;l--)if(xp>=t[l])return l;return 1;}
 
 /* ---------- data ---------- */
+// 0.08.68 基本資料表在 data/：stats.js 各階數值、realms.js 境界、items.js 物品、zones.js 區域（index.html 先載入）；這裡用它們組出 ITEMS、SK、ZONES 的掉落與首領等
 // timed pills (引氣丹, 還靈丹): for some real time every finished 修煉 gives extra 靈氣; eating more adds time; S[key] = end time
 // simNow: the replayed clock while settling offline time (null = live), so 引氣 runs out on time even while away
 let simNow=null;
-const YQ_MS=[5,10,30].map(m=>m*60000);// 引氣丹 time added per pill: normal, 上品, 極品
-const PY_MS=[5,10,30].map(m=>m*60000);// 培元丹 (Tier 6 pill); 0.06.25 every timed pill is 5/10/30 min (Wesley)
-const ZH_MS=[5,10,30].map(m=>m*60000), ZH_QI=1e5;// 0.06.21 造化丹 (Tier 9 pill, was 冥蓮丹, same id p6): a flat 10萬 靈氣 each 修行, not scaled by realm
-const XB_MS=[5,10,30].map(m=>m*60000), XB_P=0.01, XB_X=5;// 0.06.22 魔血丹 (Tier 5 pill, was 雪蓮丹, same id p3): 1% a 修行 for ×5 on that round's whole 靈氣 (buffs and 造化 included)
-const MQ_MS=[5,10,30].map(m=>m*60000), MQ_P=0.05;// 0.06.23 魔氣丹 (Tier 8 pill, was 九轉丹, same id p5): like 魔血 at 5%; with both the chances add (6%), still ×5 and one crit a round
 const critP=()=>(bLeft('xb')?XB_P:0)+(bLeft('mq')?MQ_P:0);
-const NS_MS=[5,10,30].map(m=>m*60000);// 凝神丹 (Tier 4 pill): 歷練 heat
-const BUFF={yq:{n:'引氣',pill:'引氣丹',qi:20,add:'引氣丹 5 分鐘、上品 10 分鐘、極品 30 分鐘'},hq:{n:'還靈',pill:'還靈丹',qi:90,add:'還靈丹每顆 5 分鐘'},ns:{n:'凝神',pill:'凝神丹',heat:2,add:'凝神丹 5 分鐘、上品 10 分鐘、極品 30 分鐘'},xb:{n:'魔血',pill:'魔血丹',crit:XB_X,p:XB_P,ct:'修煉每完成一次，有 1% 機率爆擊，這一次得到的靈氣（含其他丹藥與造化的加成）變成 5 倍（神識受損時沒有）。',add:'魔血丹 5 分鐘、上品 10 分鐘、極品 30 分鐘'},py:{n:'培元',pill:'培元丹',qi:200,add:'培元丹 5 分鐘、上品 10 分鐘、極品 30 分鐘'},mq:{n:'魔氣',pill:'魔氣丹',crit:XB_X,p:MQ_P,ct:'修煉每完成一次，有 5% 機率爆擊，這一次得到的靈氣（含其他丹藥與造化的加成）變成 5 倍（神識受損時沒有）。和魔血同時生效時機率相加，同一輪最多爆一次。',add:'魔氣丹 5 分鐘、上品 10 分鐘、極品 30 分鐘'},zh:{n:'造化',pill:'造化丹',flat:ZH_QI,add:'造化丹 5 分鐘、上品 10 分鐘、極品 30 分鐘'},
-  // 武曲・點將：唯一算次數的狀態（0.08.57，Wesley：「接下來遭遇七次怪物都是Boss或是稀有boss」），S.wy＝還剩幾次
-  wy:{n:'武運昌隆',src:'取用神通「武曲」。',fx:'歷練時每次探索都遇本區首領，熱度滿時為稀有首領。',add:'每次取用武曲 +7 次'},
-  // 咖啡・提神（0.08.61，Wesley：「4小時內精神消耗減半」）：精神＝精，神識不受影響；再喝是重新算 4 小時，不累加。特濃咖啡是提神plus（0.08.62，剩 20%），兩個各自倒數，同時有時以 plus 為準
-  tp:{n:'提神plus',src:'喝下特濃咖啡。',fx:'精神（精）的消耗只剩 20%，優先於提神。',re:'再喝一杯，重新從 4 小時算起'},
-  ts:{n:'提神',src:'喝下咖啡。',fx:'精神（精）的消耗減半；有提神plus時以提神plus為準。',re:'再喝一杯，重新從 4 小時算起'}}, TS_MS=4*3600e3;
 // what a 限時 pill does, in words (修煉 靈氣 or 歷練 熱度)
 const bufTxt=B=>B.crit?'修煉每次 '+B.p*100+'% 機率爆擊，靈氣 ×'+B.crit:B.flat?'修煉每次 +'+fmt(B.flat)+' 靈氣':B.heat?'歷練每次探索熱度額外 +'+B.heat:'修煉每次 +'+fmt(B.qi*qk())+' 靈氣';
-// 築基丹 (Tier 2 pill): eaten any time for 生命 and 靈氣 at once; also the 煉氣–金丹 breakthrough pill
-const ZJ_QI=60;
 const bLeft=k=>k==='wy'?S.wy:Math.max(0,(S[k]||0)-(simNow??Date.now()));
-const HERB=['靈草','凝露草','赤陽花','雪蓮','千年靈芝','九轉仙草','冥河蓮','紫雷竹','混沌青蓮'];
-const ORE=['凡鐵礦','青銅礦','寒鐵礦','赤銅礦','星隕鐵','玄金礦','幽冥石','紫雷晶','混沌神鐵'];
-const PILL=['引氣丹','築基丹','凝神丹','魔血丹','培元丹','魔氣丹','造化丹','紫雷丹','混沌丹'];
-const WPN=['凡鐵劍','青銅劍','寒鐵劍','赤銅劍','星隕劍','玄金劍','幽冥劍','紫雷劍','混沌劍'];
-const ARM=['凡鐵甲','青銅甲','寒鐵甲','赤銅甲','星隕甲','玄金甲','幽冥甲','紫雷甲','混沌甲'];
-const LOOT=['狼牙','山魈毛','虎骨','火蜥鱗','冰蛟角','魔核','鬼將令','雷鵬羽','天魔心'];
-const LV=[1,8,18,30,45,65,75,85,95], NT=LV.length;
-const HP_=[2,5,12,30,80,220,600,1600,4500], OP=[3,7,15,35,90,240,650,1800,5000], PP=[8,20,50,120,320,900,2400,6500,18000], LP=[6,15,40,100,260,700,1900,5200,14000];
 // 跨界: every realm multiplies attributes (and so 生命／傷害／防禦) by RM_STEP, and every layer (1–10) by LM_STEP on top;
 // monsters and healing pills scale with the realm and layer of their zone's foes, so a higher realm overpowers lower zones.
 // Ratio effects (經驗、福緣、速度) use the unmultiplied value.
 // 0.04.68: the step went from ×1.6 to ×4 a realm (+12% a layer). OLD_RM keeps the old ×1.6 where a zone's foes stand a realm
 // above the zone's own tier (ZRL), so each zone costs the same share of 生命 at par as before.
-const RM_STEP=4, rMul=r=>Math.pow(RM_STEP,r), LM_STEP=1.12, lMul=L=>Math.pow(LM_STEP,Math.min(L,10)-1), OLD_RM=1.6, ZRL=[0,0,0,1,2,3,4,5,6];
+const rMul=r=>Math.pow(RM_STEP,r), lMul=L=>Math.pow(LM_STEP,Math.min(L,10)-1);
 // each zone's 小怪: realm ZFR and layer ZFL (see FOE); zMul = their multiplier, less the old step for the realm gap above ZRL
-const ZFR=[1,1,1,1,2,3,4,5,6], ZFL=[1,3,6,9,3,3,3,3,3], zMul=i=>rMul(ZFR[i])*lMul(ZFL[i])/Math.pow(OLD_RM,ZFR[i]-ZRL[i]), ZJ_HP=Math.round(60*zMul(1));
-const HEAL=[25,60,120,220,380,650,1000,1500,2200].map((h,i)=>Math.round(h*zMul(i))), ATK=[70,74,78,84,146,174,192,205,264], DEF=[48,58,66,76,133,163,179,192,249];// same-tier weapon + armor: ~8% 生命 a mob at par (vs ~15% bare)
-const GX=[8,16,30,55,100,180,300,500,800], GI=[3000,3000,3500,3500,4000,4500,5000,5500,6000];
-const AX=[12,26,50,90,170,320,550,900,1500], FX=[20,40,80,150,300,600,1000,1700,2800];
+const zMul=i=>rMul(ZFR[i])*lMul(ZFL[i])/Math.pow(OLD_RM,ZFR[i]-ZRL[i]), ZJ_HP=Math.round(60*zMul(1));
+const HEAL=[25,60,120,220,380,650,1000,1500,2200].map((h,i)=>Math.round(h*zMul(i)));// same-tier weapon + armor: ~8% 生命 a mob at par (vs ~15% bare)
 const ITEMS={};
 for(let i=0;i<NT;i++){
   ITEMS['h'+i]={n:HERB[i],k:'herb',p:HP_[i]};
@@ -662,7 +644,6 @@ for(let i=0;i<NT;i++){
   ITEMS['a'+i]={n:ARM[i],k:'arm',p:Math.round(OP[i]*15),def:DEF[i]};
   ITEMS['l'+i]={n:LOOT[i],k:'loot',p:LP[i]};
 }
-const KIND_NAME={herb:'靈草',ore:'礦材',fish:'魚獲',brood:'蟲產',food:'料理',pill:'丹藥',elixir:'靈丹',wpn:'兵器',arm:'護甲',trs:'法寶',fm:'陣圖',loot:'戰利品',val:'財物',boss:'首領材料',tc:'天材地寶',use:'消耗品',drink:'飲品',byp:'伴生物品',egg:'靈獸蛋',junk:'垃圾'};
 const NAME={meditate:'修行',gather:'採集',craft:'煉製',sword:'鬥級',vit:'體魄',wander:'奇功',heal:'治療'};
 
 const SK={meditate:{n:'修行',acts:[
@@ -690,12 +671,9 @@ for(let i=0;i<NT;i++){
 }
 // gather ore ids start at 100 so they never collide with herb ids (mastery, current action are saved by id)
 for(let i=0;i<NT;i++)SK.gather.acts.push({id:100+i,n:ORE[i],lv:LV[i],iv:GI[i],xp:GX[i],out:'o'+i,grp:'礦材'});
-// 養殖 (採集): each tend grows that colony by one (max COL_MAX) and the harvest grows with it: 1 + colony/10 per tend
-const BUG=['百花蜂','金絲蠶','赤火蠍','寒冰蠶','噬金蟲','血靈蠱','幽冥蝶','紫雷蜂','混沌蠱'],BROOD=['靈蜜','金蠶絲','蠍尾毒','冰蠶絲','金蟲甲','血蠱精','冥蝶粉','雷蜂蜜','混沌蠱晶'],COL_MAX=50;
 for(let i=0;i<NT;i++){ITEMS['bg'+i]={n:BROOD[i],k:'brood',p:HP_[i]*2};
   SK.gather.acts.push({id:300+i,n:BUG[i],lv:LV[i],iv:Math.round(GI[i]*1.5),xp:GX[i],out:'bg'+i,grp:'養殖'});}
 // 煉體 (修行 page): temper the body with a pill and brood goods; trains 體魄 (combat hp/defense), so it lives under the 'vit' xp key
-const BODY=['鐵布衫','銅筋鐵骨','鍛骨法','易筋經','洗髓功','換血訣','鑄身法','雷體功','混元體'];
 SK.vit={n:'煉體',acts:BODY.map((n,i)=>({id:i,n,lv:LV[i],iv:4000,xp:Math.round(GX[i]*1.5),inp:{['p'+i]:1,['bg'+i]:2},grp:'煉體'}))};
 // 鐵布衫／銅筋鐵骨: the materials buy a 藥浴 of TB_BATH (S.tbb[id] = ms left; another bath stacks). While it lasts the
 // action runs at its normal pace without paying materials; the bath clock runs on real time. xp keeps TB_XPS per second
@@ -728,8 +706,6 @@ function learnWander(){if((S.qg||(S.qg={})).w)return false;S.qg.w=1;ngAdd('medit
 // 咖啡: any 釣魚 cast that misses may hook a 咖啡豆; holding one lets the 坊市 sell the 咖啡 食譜 (kept as a flag, no ring slot),
 // which adds 煮咖啡 to 烹飪. A cup restores 3 精 and can be drunk back to back.
 ITEMS.cb={n:'咖啡豆',k:'byp',p:20};
-// 垃圾：釣魚沒上鉤、原本什麼都沒撈到的那一竿，有 JUNK_P 機會撈起一件（不扣氣、靈氣，不另給經驗；咖啡豆、快樂水、靈草礦材的機率不變）。坊市 1 靈石，沒有別的用處
-const JUNK=[['junk0','破草鞋','不知哪位前輩御劍時甩掉的，只有左腳'],['junk1','生鏽空罐','肥宅快樂水的前世，罐底還印著「再來一罐」'],['junk2','水草','纏在魚鉤上的水草，一絲靈氣也沒有']],JUNK_P=0.1;
 JUNK.forEach(([id,n,d])=>{ITEMS[id]={n,k:'junk',p:1,d};});
 // 釣魚場景用：每一竿的結果（空軍 sk、垃圾 junk、快樂水 cola、咖啡豆 cb、勾到靈草礦材 snag、上鉤 fish）
 const FEV={n:0,r:'sk',k:0,j:0},BEV={n:0,r:0,g:0},CEV={n:0,q:0,g:0},HEV={c:0},CFEV={n:0};// HEV.c：青帝印爆擊的次數（給治療場景演金色甘霖）
@@ -737,7 +713,6 @@ const FEV={n:0,r:'sk',k:0,j:0},BEV={n:0,r:0,g:0},CEV={n:0,q:0,g:0},HEV={c:0},CFE
 const COFFEE_P=0.01, COLA_P=0.01, RCP_COST=1000, STRONG_P=0.1;// 煮咖啡 sometimes turns out a 特濃咖啡 (30 精)
 const isBrood=a=>!!a.out&&a.out.startsWith('bg'), colN=a=>(S.col||{})[a.id]||0;
 // 釣魚 (採集) → 烹飪 (煉製): fish cook into dishes that heal like a weaker, cheaper pill
-const FISH=['青鱗魚','銀線鯉','赤鰭魚','寒潭鱘','靈紋鱖','玄背鯤','冥河鮫','雷紋鰻','混沌鰲'],DISH=['烤青鱗','銀鯉湯','赤鰭羹','鱘魚膾','燉靈鱖','鯤背炙','鮫珠粥','雷鰻煲','混沌鰲宴'];
 for(let i=0;i<NT;i++){ITEMS['fi'+i]={n:FISH[i],k:'fish',p:HP_[i]};ITEMS['fd'+i]={n:DISH[i],k:'food',p:Math.round(PP[i]*0.6),heal:Math.round(HEAL[i]*0.6)};
   SK.gather.acts.push({id:200+i,n:FISH[i],lv:LV[i],iv:Math.round(GI[i]*1.2),xp:GX[i],out:'fi'+i,grp:'釣魚'});}
 // 還靈丹 (old 築基丹 id zj): a timed 修煉 靈氣 pill like 引氣丹
@@ -746,18 +721,16 @@ pills.push({id:50,n:'還靈丹',lv:15,iv:6000,xp:60,inp:{h0:6,h1:3},out:'zj',grp
 ITEMS.pj={n:'破境丹',k:'elixir',p:1500};
 pills.push({id:51,n:'破境丹',lv:45,iv:8000,xp:240,inp:{h3:6,h4:3},out:'pj',grp:'丹藥'});
 // 法寶: third equipment slot, adds to all six attributes; made from loot + ore (ids 300+)
-const TRS=['護身玉佩','青銅鈴','寒玉珠','赤焰葫蘆','星辰鏡','玄金印','幽冥幡','紫雷鐘','混沌珠'], TRES=[5,8,12,16,20,25,30,35,40];
 const trs=[];
 for(let i=0;i<NT;i++){ITEMS['t'+i]={n:TRS[i],k:'trs',p:LP[i]*5,ta:Math.round(ATK[i]*0.2),td:Math.round(DEF[i]*0.2),tr:TRES[i]};// 法寶: 20% of same-tier weapon 攻擊 / armor 防禦
   trs.push({id:300+i,n:TRS[i],lv:LV[i],iv:5000,xp:Math.round(FX[i]*1.5),inp:i?{['l'+i]:3,['o'+i]:4}:{h0:5,o0:8},out:'t'+i,grp:'法寶'});}// Tier 1 uses herb + ore: 歷練 (loot) is not open yet in 練氣
 // 0.05.71 陣圖使用率太低，先下架（Wesley）：不能煉製、坊市不收購；已持有的照樣能布陣或賣。要恢復就把 fms 加回 SK.craft.acts、bidGen 和 GRP_UL
 // 陣圖: combat consumables, one active at a time, burn down only while fighting (ids 400+)
 const FM_MS=10*60000;
-const FMS=[{n:'殺伐陣圖',e:'傷害 +30%',lv:1,inp:{l0:2,o0:4}},{n:'金剛陣圖',e:'受到傷害 −30%',lv:25,inp:{l2:2,o2:4}},{n:'聚寶陣圖',e:'掉落與靈石 +50%',lv:40,inp:{l3:2,h3:4}}];
 const fms=FMS.map((f,i)=>{ITEMS['f'+i]={n:f.n,k:'fm',p:LP[i+1]*4,fe:f.e};return {id:400+i,n:f.n,lv:f.lv,iv:6000,xp:Math.round(FX[i+1]*1.5),inp:f.inp,out:'f'+i,grp:'陣圖'};});
 SK.craft.acts=pills.concat(gear,trs,FISH.map((f,i)=>({id:600+i,n:DISH[i],lv:LV[i],iv:3000,xp:Math.round(AX[i]*0.8),inp:{['fi'+i]:1,['h'+i]:2},out:'fd'+i,grp:'烹飪'})),[{id:650,n:'煮咖啡',lv:1,iv:3000,xp:AX[0],inp:{cb:2},out:'cf',grp:'烹飪',rcp:'coffee'}]);
 // 煉製品質: weapons, armor, 法寶 and healing pills can come out 上品 (×1.3) or 極品 (×1.6); stored as separate items "<id>q1"/"<id>q2"
-const QN=['','上品','極品'], QM=[1,1.3,1.6], hasQ=id=>/^[watp]\d$/.test(id);
+const QN=['','上品','極品'], hasQ=id=>/^[watp]\d$/.test(id);
 for(const id of Object.keys(ITEMS))if(hasQ(id))for(let q=1;q<3;q++){const b=ITEMS[id],x={...b,n:QN[q]+b.n,p:b.p*(q===1?2:4),q,base:id};
   for(const k of ['atk','def','ta','td','heal'])if(b[k])x[k]=Math.round(b[k]*QM[q]);if(b.tr)x.tr=Math.min(60,Math.round(b.tr*QM[q]));if(b.buff==='yq')x.bMs=YQ_MS[q];if(b.buff==='py')x.bMs=PY_MS[q];if(b.buff==='ns')x.bMs=NS_MS[q];if(b.buff==='zh')x.bMs=ZH_MS[q];if(b.buff==='xb')x.bMs=XB_MS[q];if(b.buff==='mq')x.bMs=MQ_MS[q];ITEMS[id+'q'+q]=x;}
 // chance grows with the recipe's mastery: 上品 5%→~20%, 極品 1%→~6% at mastery 99
@@ -767,25 +740,8 @@ const iname=id=>{const it=ITEMS[id];if(it.col)return '<span style="color:'+it.co
 const bpItem=r=>r<3?'p1':r<6?'pj':r<8?'dj':null; const bpItemAny=id=>[0,3,6].some(r=>bpItem(r)===id);
 const UPKEY={gather:'gather',craft:'craft'};
 
-const ZONES=[
- {n:'後山野林',m:'野狼',hp:25,atk:3,xp:8,st:[3,8],lv:1,rl:0},
- {n:'幽暗山谷',m:'山魈',hp:84,atk:7.2,xp:20,st:[10,22],lv:8,rl:0},
- {n:'妖獸森林',m:'妖虎',hp:166,atk:12,xp:45,st:[25,50],lv:20,rl:0},
- {n:'赤炎洞',m:'火蜥',hp:330,atk:21,xp:90,st:[60,110],lv:32,rl:1},
- {n:'玄冰淵',m:'冰蛟',hp:715,atk:34,xp:170,st:[120,220],lv:45,rl:2},
- {n:'魔域邊境',m:'魔將',hp:1310,atk:50,xp:320,st:[250,450],lv:60,rl:3},
- {n:'九幽冥河',m:'鬼將',hp:2370,atk:64,xp:550,st:[450,800],lv:75,rl:4},
- {n:'雷澤',m:'雷鵬',hp:4005,atk:75,xp:900,st:[800,1400],lv:85,rl:5},
- {n:'天外戰場',m:'天魔',hp:6500,atk:85,xp:1500,st:[1400,2400],lv:95,rl:6}];
-// 財物: monsters drop valuables instead of 靈石 — a common one (60%) and a rare one (6%) per zone, sold by hand.
-// Prices keep about the old stone income: common 1.5×, rare 12× the zone's average 靈石.
-const VAL=[['狼皮','銀紋狼皮'],['山魈毛皮','山魈靈果'],['斑斕虎皮','虎魄'],['火蜥皮','赤炎晶'],['冰蛟鱗甲','寒玉髓'],['魔將殘甲','魔晶'],['鬼將殘幡','幽冥玉'],['雷鵬翎','雷擊木'],['天魔殘鎧','天魔血玉']];
 ZONES.forEach((z,i)=>{const avg=(z.st[0]+z.st[1])/2;ITEMS['va'+i]={n:VAL[i][0],k:'val',p:Math.round(avg*1.5)};ITEMS['vb'+i]={n:VAL[i][1],k:'val',p:Math.round(avg*12)};
   z.drop=[['h'+i,.5,1,3],['o'+i,.4,1,3],['l'+i,.3,1,1],['va'+i,.6,1,1],['vb'+i,.06,1,1]];z.rl=ZRL[i];z.hp=Math.round(z.hp*rMul(z.rl));z.atk=Math.round(z.atk*rMul(z.rl));});
-// 歷練 熱度: every 探索 step (EXPLORE_MS) raises heat; low heat = small monsters or nothing, from HEAT_MID a 首領 may show,
-// at full heat a 稀有首領 may show (meeting it cools heat to 0). Leaving 歷練 for any reason loses the heat.
-const EXPLORE_MS=3000, HEAT_MAX=100, HEAT_MID=50, HEAT_STEP=1, HEAT_KILL=2, MOB_P=0.6, BOSS_P=0.04, RARE_P=0.05;
-const BN=['狼王','山魈王','白額虎王','炎蜥王','冰蛟龍','魔帥','鬼王','雷鵬王','天魔尊'], BM=['狼王牙','山魈王心','白虎魂','炎蜥丹','蛟龍珠','魔帥印','鬼王旗','雷鵬精魄','天魔元神'];
 ZONES.forEach((z,i)=>{ITEMS['b'+i]={n:BM[i],k:'boss',p:LP[i]*10};
   const enc=(m,hm,am,rm,drop,yg,e)=>({m,hp:Math.round(z.hp*hm),atk:Math.round(z.atk*am),xp:z.xp*rm,st:[z.st[0]*rm,z.st[1]*rm],drop,yg,e});
   z.boss=enc(BN[i],8,1.6,10,[['b'+i,1,1,2],['l'+i,1,2,4],['va'+i,1,4,8],['vb'+i,0.4,1,2]],10,'boss');z.boss.isBoss=true;
@@ -793,17 +749,10 @@ ZONES.forEach((z,i)=>{ITEMS['b'+i]={n:BM[i],k:'boss',p:LP[i]*10};
     rare:Object.assign(enc('血煞'+BN[i],16,2,30,[['b'+i,1,2,4],['l'+i,1,4,8],['c'+Math.min(i,7),0.6,1,1],['va'+i,1,8,15],['vb'+i,1,2,4]],30,'rare'),{isBoss:true})};});
 // 渡厄丹: 合體、大乘 breakthroughs; needs a 鬼王旗 from the 九幽冥河 boss
 ITEMS.dj={n:'渡厄丹',k:'elixir',p:20000};
-// 財: 天材地寶 — every breakthrough needs the current realm's one; always stocked in 坊市, bosses drop them rarely
-const TC=['洗髓靈乳','凝金玄晶','元嬰果','化神花','虛空石','合道晶','大乘舍利','渡劫雷髓'], TC_P=[200,2000,12000,60000,3e5,1.2e6,3e6,8e6];
 TC.forEach((n,r)=>{ITEMS['c'+r]={n,k:'tc',p:Math.round(TC_P[r]/4),r};ZONES[r].boss.drop.push(['c'+r,0.2,1,1]);});
 // 突破資源 (consumed on every attempt): tier herbs and ores, loot from 築基, a boss material from 金丹, plus the 天材地寶
 const breakMat=r=>{const m={['h'+r]:20,['o'+r]:10};if(r>=1)m['l'+r]=5;if(r>=2)m['b'+(r-1)]=1;m['c'+r]=1;return m;};
 const hasMat=()=>Object.entries(breakMat(S.realm)).every(([k,n])=>have(k)>=n);
-// 坊市-only consumables that refill 氣精神 at once: [name, bar, amount, base price (×3 per realm)]
-const USEIT={yq:['回氣丹','q',50,30],qx:['清心香','j',50,30],ys:['養神丹','s',20,200],cf:['咖啡','j',3,20],cfx:['特濃咖啡','j',30,200],cola:['肥宅快樂水','all',1,10]};// 'all': 氣、精、神 each
-// 伴生物品: gathering sometimes also yields 靈露 (herbs) / 靈晶 (ores), graded by tier (0–2 下品, 3–5 中品, 6–8 上品);
-// ore veins also hide loose 靈石. They are refined into 天材地寶 (煉製「靈物」).
-const GRADE=['下品','中品','上品'], BYP_P=0.04, BYP_STONE=0.03;
 GRADE.forEach((g,i)=>{ITEMS['ld'+i]={n:g+'靈露',k:'byp',p:[15,120,900][i]};ITEMS['lj'+i]={n:g+'靈晶',k:'byp',p:[20,160,1200][i]};});
 const bypOf=a=>a.out&&/^[ho]\d$/.test(a.out)?(a.out[0]==='h'?'ld':'lj')+Math.floor(+a.out[1]/3):null;
 const bypChance=a=>(BYP_P+mLv('gather',a.id)*0.0004)*luckDrop();
@@ -814,8 +763,7 @@ for(const k in USEIT){const u=USEIT[k];ITEMS[k]={n:u[0],k:['cf','cfx','cola'].in
 // (fitted with 1 h engine sims at layer 13, no gear, HP kept full; 練氣→築基 has no zone pair, set to ×5). Anchored on tier 4 = 金丹.
 // 天材地寶 sell by where they drop (3× that zone's boss material); buying one for a breakthrough still costs TC_P.
 // Each family (h, o, w, …) keeps its tier-4 price and follows PRICE_C from there, so a higher tier is never cheaper.
-const TIER_R=[0,1,1,1,2,3,4,5,6], R_STEP=[1,5,7.14,6.41,5.44,6.52,6.89],
-  realmPF=r=>r>=2?R_STEP.slice(3,r+1).reduce((a,b)=>a*b,1):1/R_STEP.slice(r+1,3).reduce((a,b)=>a*b,1),
+const realmPF=r=>r>=2?R_STEP.slice(3,r+1).reduce((a,b)=>a*b,1):1/R_STEP.slice(r+1,3).reduce((a,b)=>a*b,1),
   PRICE_C=TIER_R.map((r,i)=>realmPF(r)/Math.pow(1.2,TIER_R.lastIndexOf(r)-i));
 {const fam=k=>{const m=/^([a-z]+)(\d)$/.exec(k);return m&&['herb','ore','loot','val','boss','pill','wpn','arm','trs','fish','food','brood'].includes(ITEMS[k].k)?[m[1],+m[2]]:null;},
   base={};for(const k in ITEMS){const f=fam(k);if(f&&ITEMS[f[0]+4])base[f[0]]=ITEMS[f[0]+4].p;}
@@ -826,7 +774,6 @@ SK.craft.acts.splice(SK.craft.acts.findIndex(a=>a.id===51)+1,0,{id:52,n:'渡厄�
 // tier, half of a par 歷練 hour there (1 h engine sim, HP kept full; 歷練 pays more for its risk). A gathered item is worth
 // its action time at that rate; a crafted one is its inputs plus its own action time and MAT_MS per material; 養殖 at a full colony (×6 a tend). 上品／極品 = base × their effect (×1.3／×1.6).
 // MAT_MS: each input also costs this much handling time, so recipes with more materials add more value
-const MAT_MS=1000, TIME_R=[10604,35438,41663,52008,332095,2670163,18000933,91059960,499344304].map(v=>v*0.5);
 {const tr=a=>TIME_R[LV.filter(l=>l<=a.lv).length-1], inV=a=>Object.entries(a.inp||{}).reduce((n,[k,c])=>n+ITEMS[k].p*c,0);
   for(const a of SK.gather.acts)if(a.out)ITEMS[a.out].p=Math.max(1,Math.round(tr(a)*a.iv/3600e3/(isBrood(a)?1+COL_MAX/10:1)));
   const nIn=a=>Object.values(a.inp||{}).reduce((n,c)=>n+c,0);
@@ -837,13 +784,12 @@ const MAT_MS=1000, TIME_R=[10604,35438,41663,52008,332095,2670163,18000933,91059
   P.forEach((a,n)=>a.t=n);A.splice(i,P.length,...P);}
 const pillOrd=id=>SK.craft.acts.findIndex(a=>a.grp==='丹藥'&&a.out===(ITEMS[id].base||id));// 丹藥照煉製頁的 Tier 順序，不是丹藥回 -1
 
-const REALMS=['煉氣期','築基期','金丹期','元嬰期','化神期','煉虛期','合體期','大乘期','渡劫期'], TOP=REALMS.length-1;
 // BCOST[r]: total qi for layers 1→10 of realm r (layer L→L+1 costs L/45 of it); a breakthrough attempt costs 30% more
 // OLD_BCOST: ×10 per realm up to 化神, then ×5 so late realms stay within reach;
 // costs tuned so each realm takes roughly 1.7–2× the previous one (≈15 min → ≈35 h)
 // 0.04.68: ×12 per realm. QK[r] = new ÷ old cost: every 靈氣 gain and cost scales by the current realm's QK (qk()), so the
 // time a realm takes and what each action costs, measured in 修行, stay as before
-const OLD_BCOST=[5000,40000,1.5e5,1e6,9e6,4.5e7,1.6e8,2.4e8,6e8], BCOST=OLD_BCOST.map((b,r)=>5000*Math.pow(12,r)), QK=BCOST.map((b,r)=>b/OLD_BCOST[r]), qk=()=>QK[S.realm], BREQ=[15,30,45,60,72,82,90,95], CN='一二三四五六七八九十';
+const qk=()=>QK[S.realm], CN='一二三四五六七八九十';
 const UPG=[
  {k:'qi',n:'聚靈陣',d:'修行靈氣 +15% / 級',base:150},
  {k:'gather',n:'靈脈',d:'採集耗時 −5% / 級（10 級後每級 ×0.97）',base:120},
@@ -881,13 +827,13 @@ const lv=s=>levelOf(S.xp[s],lvT(s));
 // 升層 layers 1–9: 90% of the base 靈氣上限 (realm and layer only, no bonuses; low 神識 can leave it out of reach until 神識 recovers)
 // 壓境: 95% of the current 靈氣上限 without the 洞府 bonus
 const baseQiMax=()=>BCOST[S.realm]*(0.1+0.03*S.layer);
-const LMAX=13, layerCost=()=>Math.round(S.layer<10?baseQiMax()*(S.realm===0&&S.layer>=3?0.72:0.9):qiMax()/(1+0.05*(S.dt||0))*0.95), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
+const layerCost=()=>Math.round(S.layer<10?baseQiMax()*(S.realm===0&&S.layer>=3?0.72:0.9):qiMax()/(1+0.05*(S.dt||0))*0.95), breakCost=()=>Math.round(BCOST[S.realm]*0.3);
 // 靈氣 is spent by every 採集／煉製 action (about 1/12 of a same-tier 修行 gain); short of it, the action usually fails
 const QI_USE=[1,4,15,36,90,210,440,800,1300];
 const tierOf=a=>LV.filter(l=>l<=a.lv).length-1;
 // 越境: a 採集／煉製 tier above the current realm costs ×2 per realm of gap, so a higher realm keeps skills affordable
 // 越境: 靈氣 cost when an action's Tier is above your realm, by how many tiers (capped at the last step)
-const OVER_M=[1,1.3,1.7,2.2,2.8], overMul=a=>OVER_M[Math.min(OVER_M.length-1,Math.max(0,tierOf(a)-S.realm))];
+const overMul=a=>OVER_M[Math.min(OVER_M.length-1,Math.max(0,tierOf(a)-S.realm))];
 // 煉體 also pays 靈氣, and more as its Rank rises (+VIT_QI_RK per Rank above 1)
 // ACT_QI_M / CB_QI_M: 1 hour of 修煉 pays for ~2 hours of activity at the same tier (採集、煉製、煉體 ~45%, 歷練 ~30–50% of 修煉 income)
 const ACT_QI_M=5, CB_QI_M=2.5, VIT_QI_RK=0.02, qiUse=(sk,a)=>(sk==='gather'&&!isFish(a))||sk==='craft'?QI_USE[tierOf(a)]*qk()*ACT_QI_M*overMul(a):sk==='vit'?Math.round(QI_USE[tierOf(a)]*qk()*ACT_QI_M*overMul(a)*(1+VIT_QI_RK*(mLv(sk,a.id)-1))):0;
@@ -895,16 +841,8 @@ const ACT_QI_M=5, CB_QI_M=2.5, VIT_QI_RK=0.02, qiUse=(sk,a)=>(sk==='gather'&&!is
 const actLocked=(sk,a)=>a.lv>lv(sk)||(a.rcp&&!(S.rcp||{})[a.rcp])||(sk==='meditate'&&a.id>S.realm)||(sk==='wander'&&!(S.qg||{})[a.id?'z':'w'])||(sk==='heal'&&!hlLearned(a.id));
 const pillOn=()=>{const k=bpItem(S.realm);return S.bp&&!!k&&have(k)>0;};
 const breakChance=()=>Math.min(100,Math.min(90,50+(lv('meditate')-BREQ[S.realm]))+(pillOn()?20:0)+5*Math.max(0,S.layer-10)+gdV(7));
-// six base attributes, all grown by cultivation: start 10, +2 per layer, +10 per breakthrough
-const ATTR=[['gen','根骨','生命、防禦'],['ling','靈力','攻擊'],['shen','身法','出手速度'],['sen','神識','暴擊率'],['wu','悟性','技能經驗'],['fu','福緣','掉落、靈石、雙倍產出']];
-// 功底: each 修行 step counts completions; 9 = one 周天. 49 周天 小成 (40%), 72 大成 (70%), 81 圓滿 (100%) of its bonus
-const GD=[['氣力回復',50,'%'],['生命上限',15,'%'],['靈氣上限',15,'%'],['修行回復神識機率',100,'%'],['技能經驗',15,'%'],['天劫傷害',-15,'%'],['戰鬥傷害',15,'%'],['突破成功率',10,'%'],['全屬性',10,'%']];
-const GD_ST=[[81,'圓滿',1],[72,'大成',0.7],[49,'小成',0.4]], gdZ=i=>Math.floor(((S.gd||{})[i]||0)/9);
+const gdZ=i=>Math.floor(((S.gd||{})[i]||0)/9);
 const gdSt=i=>GD_ST.find(x=>gdZ(i)>=x[0]), gdF=i=>{const t=gdSt(i);return t?t[2]:0;}, gdV=i=>GD[i][1]*gdF(i);
-// attribute growth per 大境界, from the 屬性成長 sheet (columns follow ATTR): AT_LAYER[r] per layer climbed in realm r,
-// AT_BREAK[r] on breaking into realm r (row 0 = starting values)
-const AT_LAYER=[[3,4,2,1,0,0],[4,2,3,0,1,0],[2,4,3,1,0,0],[0,3,2,4,1,0],[0,2,1,4,3,0],[1,0,2,3,4,0],[4,3,0,2,1,0],[1,3,0,2,4,0],[4,2,0,3,1,0]];
-const AT_BREAK=[[10,10,10,10,100,60],[400,200,30,0,10,0],[200,400,30,10,0,0],[0,300,20,40,10,10],[0,200,10,40,30,0],[100,0,20,30,40,10],[400,300,0,20,10,0],[100,300,0,20,40,10],[400,200,0,30,10,0]];
 const atI=k=>ATTR.findIndex(a=>a[0]===k);
 // attribute i of someone at realm R, layer L
 const atAt=(i,R,L)=>{let v=0;for(let r=0;r<=R;r++)v+=AT_BREAK[r][i]+AT_LAYER[r][i]*(r<R?9:Math.min(L,10)-1);return v;};
@@ -918,18 +856,17 @@ const foeStat=(r,L,ml=L)=>({hp:Math.round((20+atAt(0,r,L)*4)*rMul(r)*lMul(ml)),a
 // FOE = [realm, layer, f] of each zone's mobs (combat opens at 築基); bosses are 3 layers up, rares 6, then scaled by BOSS_M / RARE_M.
 // f < 1 shortens fights (to ~10 s like later zones) in zones whose 鬥級 Lv is still low: 血量 ×f, 攻擊 ÷f so the 生命 cost holds.
 // per-zone tweaks on top of FOE: hp/atk for every foe there, ma = extra 攻擊 for 小怪 only
-const ZADJ={0:{hp:1,atk:3.93,ma:1},1:{hp:1.2,atk:3.51,ma:1},2:{hp:1.44,atk:3.33,ma:1},3:{hp:1.728,atk:2.26,ma:1},4:{hp:0.8,atk:3.96,ma:1.5},5:{hp:1,atk:5.26,ma:1},6:{hp:1,atk:5.89,ma:1},7:{hp:1,atk:6.89,ma:1},8:{hp:1,atk:8.91,ma:1}};
-const FOE=ZFR.map((r,i)=>[r,ZFL[i],i<4?.4:1]), MOB_M={hp:1,atk:0.125}, BOSS_M={hp:2,atk:0.19}, RARE_M={hp:3,atk:0.35};
+const FOE=ZFR.map((r,i)=>[r,ZFL[i],i<4?.4:1]);
 const foeX=(o,m,f)=>({hp:Math.round(o.hp*m.hp*f),atk:Math.max(1,Math.round(o.atk*m.atk/f)),spd:o.spd});
 ZONES.forEach((z,i)=>{const [r,L,f]=FOE[i],mob=foeX(foeStat(r,L),MOB_M,f);Object.assign(z,mob);Object.assign(z.enc.mob,mob);
   Object.assign(z.boss,foeX(foeStat(r,Math.min(10,L+3),L),BOSS_M,f));Object.assign(z.enc.rare,foeX(foeStat(r,Math.min(10,L+6),L),RARE_M,f));
   const a=ZADJ[i];if(a){for(const e of [z.enc.mob,z.boss,z.enc.rare]){e.hp=Math.round(e.hp*a.hp);e.atk=Math.round(e.atk*a.atk*(e===z.enc.mob?a.ma:1));}z.hp=z.enc.mob.hp;z.atk=z.enc.mob.atk;}});
 // 無間界層 (0.06.07, 群星之塔・摘星): zone WJ sits outside ZONES, so 圖鑑 totals, 名號 and pet work do not count it.
 // Every 探索 meets the same foe, 天魔分身: a 渡劫期 九層 首領. zoneAt() is ZONES plus this one.
-const WJ=ZONES.length, WJ_M={hp:3,atk:2.4};
+const WJ=ZONES.length;
 ZFR.push(TOP);ZFL.push(9);ZRL.push(TOP);FOE.push([TOP,9,1]);
 // 0.08.64（Wesley）：每擊敗一次就更強，從 1 倍平均升到最後一次的生命 3 倍、攻擊 2 倍
-const WJ_F=foeX(foeStat(TOP,9),WJ_M,1), WJ_UP={hp:2,atk:1}, wjN=k=>Math.round(WJ_F[k]*(1+WJ_UP[k]*Math.min(1,S.rt.w/(RT_W-1))));
+const WJ_F=foeX(foeStat(TOP,9),WJ_M,1), wjN=k=>Math.round(WJ_F[k]*(1+WJ_UP[k]*Math.min(1,S.rt.w/(RT_W-1))));
 const WJZ={n:'無間界層',m:'天魔分身',lv:1,rl:TOP,xp:15000,drop:[],spd:WJ_F.spd,get hp(){return wjN('hp')},get atk(){return wjN('atk')}};
 WJZ.boss={m:WJZ.m,get hp(){return wjN('hp')},get atk(){return wjN('atk')},spd:WJZ.spd,xp:WJZ.xp,st:[0,0],drop:[],yg:10,e:'boss',isBoss:true};WJZ.enc={mob:WJZ.boss,boss:WJZ.boss};
 const zoneAt=i=>+i===WJ?WJZ:ZONES[i], zPic=i=>Math.min(i,ZONES.length-1);// zPic: 圖沿用天外戰場
@@ -1515,7 +1452,6 @@ function layerUp(){
 // Each strike hits 生命 and 靈氣: while qi covers a strike's qi cost (靈氣護體) the 生命 damage is halved,
 // otherwise it lands in full. Strikes scale with 生命上限 (armor does not help); the 法寶's 天劫減免 and 功底 cut both. 生命 0 = fall 3 layers.
 // TRIB_P: all strikes unshielded deal 1.5× 生命上限 (certain fall); fully shielded 0.75× (needs near-full 生命).
-const TRIB_P=1.5, TRIB_QI=0.02;
 const tribN=()=>3+2*(S.realm-1), tribRes=()=>tTr()/100;
 const tribHit=()=>maxHp()*TRIB_P/tribN()*(1-tribRes())*(1+gdV(5)/100)*(1+gfV('trib')/100), tribQi=()=>Math.round(BCOST[S.realm]*TRIB_QI*(1-tribRes())*(1+gdV(5)/100));
 // expected 生命 loss if attempted now (qi left after paying the breakthrough)

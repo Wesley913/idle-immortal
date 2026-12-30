@@ -2,7 +2,7 @@
 
 只需要 Node（不需要瀏覽器）。每支測試載入 `../index.html` 裡的遊戲程式，用假的 DOM 執行。
 
-0.08.67 起英文翻譯拆到 `i18n-en.js`，index.html 在主程式前用 `<script src="檔名?v=版本">` 載入。測試與 tests/tools 的工具讀原始碼一律用 `require('./src').html`（tools 裡是 `require('../src').html`）：它把這些檔照順序接回主程式最前面，讀到的就和瀏覽器跑的一樣。新增外部檔時，在 index.html 加一行 script、在 split.test.js 的 FILES 加上檔名；改 VERSION 時，script 的 `?v=` 一起改。
+0.08.67 起英文翻譯拆到 `i18n-en.js`，0.08.68 起資料表拆到 `data/`（stats.js 各階數值、realms.js 境界、items.js 物品、zones.js 區域），index.html 在主程式前用 `<script src="檔名?v=版本">` 載入。測試與 tests/tools 的工具讀原始碼一律用 `require('./src').html`（tools 裡是 `require('../src').html`）：它把這些檔照順序接回主程式最前面，讀到的就和瀏覽器跑的一樣。新增外部檔時，在 index.html 加一行 script、在 split.test.js 的 FILES 加上檔名；改 VERSION 時，每一行 script 的 `?v=` 一起改（split 測試會擋）。外部檔只放 const、不能用主程式的函式（它們比主程式先跑），名稱全大寫。
 
 ```
 bash tests/run.sh          # 跑全部，任何一支失敗就回傳非零

@@ -13,4 +13,4 @@ function scan(src,min=1){
   return [...seg].filter(s=>zh(TKE[s]||trEN(s)));
 }
 module.exports={scan};
-if(require.main===module){const r=scan(require('.../src').html,+process.argv[2]||1);console.log(r.join('\n')+'\n'+r.length+' left');}
+if(require.main===module){const r=scan(require('../src').html,+process.argv[2]||1);console.log(r.join('\n')+'\n'+r.length+' left');}

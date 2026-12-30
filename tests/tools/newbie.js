@@ -2,7 +2,7 @@
 // milestone happens and where it stalls. Not a balance tool — it answers "can a new player get through?".
 // node tests/tools/newbie.js [maxHours=48] [targetRealm=2]
 const fs=require('fs');
-const js=require('.../src').html.split('<script>')[1].split('</script>')[0];
+const js=require('../src').html.split('<script>')[1].split('</script>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};
