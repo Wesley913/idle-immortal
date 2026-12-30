@@ -12,7 +12,7 @@ assert(els.panel.innerHTML.includes('data-a="bsel" data-i="h0"')&&!els.panel.inn
 {const card=()=>(els.panel.innerHTML.split('class="bdk"')[1]||''),d=window.__dbg;S.inv.fd0=3;S.hp=1;go({a:'bsel',i:'fd0'});assert(/data-a="eat" data-i="fd0" >食用</.test(card()),card());go({a:'eat',i:'fd0'});
  assert(S.inv.fd0===2&&S.hp===Math.min(d.maxHp(),1+d.ITEMS.fd0.heal)&&S.log[0].m.startsWith('吃下'),'eaten');S.hp=d.maxHp();d.render();assert(/data-i="fd0" [^>]*生命已滿/.test(card()),'full: greyed '+card());go({a:'eat',i:'fd0'});assert(S.inv.fd0===2);delete S.inv.fd0;go({a:'bsel',i:'fd0'});}
 const info=id=>{go({a:'info',i:id});return els.modal.innerHTML;};
-let h=info('h0');assert(h.includes('分類</b>　靈草')&&h.includes('煉製「')&&h.includes('還靈丹」需 ×6')&&h.includes('後山野林')&&h.includes('靈田收成'),'herb '+h);
+let h=info('h0');assert(h.includes('分類</b>　靈草')&&h.includes('煉製「')&&h.includes('還靈丹」需 ×3')&&h.includes('後山野林')&&h.includes('靈田收成'),'herb '+h);
 h=info('p1');assert(h.includes('煉氣期 及更高境界突破')&&!h.includes('築基期')&&h.includes('煉製 Lv 8')&&h.includes('成功率 +20%')&&h.includes('靈氣 60'),'zj pill '+h);
 h=info('zj');assert(h.includes('還靈丹')&&h.includes('+90 靈氣')&&h.includes('煉製 Lv 15'),'hq pill '+h);
 h=info('pj');assert(h.includes('適用</b>　更高境界突破')&&!h.includes('元嬰'),'pj hidden');S.realm=5;h=info('pj');assert(h.includes('元嬰期、化神期、煉虛期突破'),'pj reached');S.realm=0;

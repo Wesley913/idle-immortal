@@ -8,7 +8,7 @@ go({tab:'combat'});assert(!els.panel.innerHTML.includes('陣圖'),'no 陣圖 car
 assert.strictEqual(d.normalize({rv:1,nv:2,ms:{},act:{t:'skill',sk:'craft',id:400,prog:0}}).act,null,'a save drawing one stops');
 S.ul.codex=true;go({tab:'codex'});go({a:'sub',sk:'codex',g:'gear'});assert(els.panel.innerHTML.includes('>法寶<')&&!els.panel.innerHTML.includes('>陣圖<'),'codex skips them');S.cl={i:{f0:1}};go({tab:'craft'});go({tab:'codex'});assert(/>陣圖<\/b>　<span class="num">1 \/ 1</.test(els.panel.innerHTML),'codex keeps the ones obtained');
 // 法寶: tier 1 from herb + ore (0.08.59; loot + ore above that), equip raises every attribute
-S.inv={h0:5,o0:8};S.en={j:100,q:100,s:100};go({a:'start',sk:'craft',id:'300'});{const R=Math.random;Math.random=()=>0.99;d.advance(5000);Math.random=R;}assert(S.inv.t0>=1&&!(S.inv.h0>0)&&!(S.inv.o0>0),'crafted '+JSON.stringify(S.inv));
+S.inv={h0:4,o0:6};S.en={j:100,q:100,s:100};go({a:'start',sk:'craft',id:'300'});{const R=Math.random;Math.random=()=>0.99;d.advance(5000);Math.random=R;}assert(S.inv.t0>=1&&!(S.inv.h0>0)&&!(S.inv.o0>0),'crafted '+JSON.stringify(S.inv));
 // 法寶 adds 攻擊／防禦 (20% of same-tier weapon / armor), not attributes
 go({tab:'char'});go({a:'sub',sk:'char',g:'屬性'});const base=+els.panel.innerHTML.match(/根骨・[^<]*<\/small><b class="num">(\d+)/)[1];const hp0=d.maxHp(),mh0=d.maxHit();
 go({a:'equip',i:'t0'});assert(S.eq.t==='t0','equipped');const I=d.ITEMS.t0;assert(I.ta===14&&I.td===10,'t0 '+I.ta+'/'+I.td);

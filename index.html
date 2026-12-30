@@ -538,16 +538,17 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 </div>
 <div id="hr" role="dialog" aria-modal="true" hidden></div><div id="tour" hidden><div class="tsh"></div><div class="trg"></div><div class="ttp" role="dialog" aria-label="新手引導" id="trT"></div></div><div id="zm" data-a="hrTap" hidden><canvas id="zmc" width="640" height="384" aria-hidden="true"></canvas></div><div id="modal"></div><div id="gate"></div><div id="toasts" aria-live="polite"></div>
 
-<script src="i18n-en.js?v=0.08.68"></script>
-<script src="data/stats.js?v=0.08.68"></script>
-<script src="data/realms.js?v=0.08.68"></script>
-<script src="data/items.js?v=0.08.68"></script>
-<script src="data/zones.js?v=0.08.68"></script>
+<script src="i18n-en.js?v=0.08.69"></script>
+<script src="data/stats.js?v=0.08.69"></script>
+<script src="data/realms.js?v=0.08.69"></script>
+<script src="data/items.js?v=0.08.69"></script>
+<script src="data/zones.js?v=0.08.69"></script>
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.68';
+const VERSION='0.08.69';
 const PATCH_NOTES=[
+  ['0.08.69','2026-12-30',['製作配方改成同階主材＋前一階輔材＋一種不同類材料：丹藥加用礦材或蟲產、兵器加用戰利品、護甲改用部分蟲產、法寶加用靈草、烹飪改用前一階靈草加蟲產','售價連湊料時間一起算：低階材料照成品那一階的時間計價，魚算進上鉤率（魚約 5 倍、料理約 2 倍）']],
   ['0.08.68','2026-12-30',['程式整理：境界、物品、區域與各階數值的資料表拆成獨立檔案（data 資料夾），玩法、數值與存檔都不變']],
   ['0.08.67','2026-12-30',['程式整理：英文翻譯拆成獨立檔案 i18n-en.js，玩法、數值與存檔都不變']],
   ['0.08.66','2026-12-30',['根骨改回只加生命與防禦，不加攻擊（0.08.65 短暫加過）']],
@@ -664,10 +665,10 @@ const wId=i=>200+(i<6?i:i+6), aId=i=>200+(i<6?6+i:i+9);
 const pills=[],gear=[];
 for(let i=0;i<NT;i++){
   SK.gather.acts.push({id:i,n:HERB[i],lv:LV[i],iv:GI[i],xp:GX[i],out:'h'+i,grp:'靈草'});
-  pills.push({id:i,n:PILL[i],lv:LV[i],iv:3000,xp:AX[i],inp:{['h'+i]:2},out:'p'+i,grp:'丹藥'});
+  pills.push({id:i,n:PILL[i],lv:LV[i],iv:3000,xp:AX[i],inp:{['h'+i]:2,...(i?{['h'+(i-1)]:1}:{}),...(i<3?{['o'+Math.max(0,i-1)]:1}:{['bg'+(i-1)]:1})},out:'p'+i,grp:'丹藥'});
   // weapon and armor of a tier sit together and share that Tier (t)
-  gear.push({id:wId(i),n:WPN[i],lv:LV[i],iv:4000,xp:FX[i],inp:{['o'+i]:6},out:'w'+i,grp:'武器',t:i});
-  gear.push({id:aId(i),n:ARM[i],lv:LV[i],iv:4000,xp:Math.round(FX[i]*1.3),inp:{['o'+i]:10},out:'a'+i,grp:'武器',t:i});
+  gear.push({id:wId(i),n:WPN[i],lv:LV[i],iv:4000,xp:FX[i],inp:i?{['o'+i]:4,['o'+(i-1)]:2,['l'+i]:1}:{o0:5,l0:1},out:'w'+i,grp:'武器',t:i});
+  gear.push({id:aId(i),n:ARM[i],lv:LV[i],iv:4000,xp:Math.round(FX[i]*1.3),inp:i===0?{o0:8,l0:2}:i===1?{o1:6,o0:3,l1:1}:{['o'+i]:6,['o'+(i-1)]:3,['bg'+i]:2},out:'a'+i,grp:'武器',t:i});
 }
 // gather ore ids start at 100 so they never collide with herb ids (mastery, current action are saved by id)
 for(let i=0;i<NT;i++)SK.gather.acts.push({id:100+i,n:ORE[i],lv:LV[i],iv:GI[i],xp:GX[i],out:'o'+i,grp:'礦材'});
@@ -717,18 +718,18 @@ for(let i=0;i<NT;i++){ITEMS['fi'+i]={n:FISH[i],k:'fish',p:HP_[i]};ITEMS['fd'+i]=
   SK.gather.acts.push({id:200+i,n:FISH[i],lv:LV[i],iv:Math.round(GI[i]*1.2),xp:GX[i],out:'fi'+i,grp:'釣魚'});}
 // 還靈丹 (old 築基丹 id zj): a timed 修煉 靈氣 pill like 引氣丹
 ITEMS.zj={n:'還靈丹',k:'pill',p:150,buff:'hq',bMs:5*60000};// 0.06.25 10 → 5 min, like every normal-grade timed pill
-pills.push({id:50,n:'還靈丹',lv:15,iv:6000,xp:60,inp:{h0:6,h1:3},out:'zj',grp:'丹藥'});
+pills.push({id:50,n:'還靈丹',lv:15,iv:6000,xp:60,inp:{h1:4,h0:3,o0:2},out:'zj',grp:'丹藥'});
 ITEMS.pj={n:'破境丹',k:'elixir',p:1500};
-pills.push({id:51,n:'破境丹',lv:45,iv:8000,xp:240,inp:{h3:6,h4:3},out:'pj',grp:'丹藥'});
+pills.push({id:51,n:'破境丹',lv:45,iv:8000,xp:240,inp:{h4:4,h3:4,bg3:1},out:'pj',grp:'丹藥'});
 // 法寶: third equipment slot, adds to all six attributes; made from loot + ore (ids 300+)
 const trs=[];
 for(let i=0;i<NT;i++){ITEMS['t'+i]={n:TRS[i],k:'trs',p:LP[i]*5,ta:Math.round(ATK[i]*0.2),td:Math.round(DEF[i]*0.2),tr:TRES[i]};// 法寶: 20% of same-tier weapon 攻擊 / armor 防禦
-  trs.push({id:300+i,n:TRS[i],lv:LV[i],iv:5000,xp:Math.round(FX[i]*1.5),inp:i?{['l'+i]:3,['o'+i]:4}:{h0:5,o0:8},out:'t'+i,grp:'法寶'});}// Tier 1 uses herb + ore: 歷練 (loot) is not open yet in 練氣
+  trs.push({id:300+i,n:TRS[i],lv:LV[i],iv:5000,xp:Math.round(FX[i]*1.5),inp:i?{['l'+i]:3,['o'+i]:2,['o'+(i-1)]:2,['h'+i]:1}:{h0:4,o0:6},out:'t'+i,grp:'法寶'});}// Tier 1 uses herb + ore: 歷練 (loot) is not open yet in 練氣
 // 0.05.71 陣圖使用率太低，先下架（Wesley）：不能煉製、坊市不收購；已持有的照樣能布陣或賣。要恢復就把 fms 加回 SK.craft.acts、bidGen 和 GRP_UL
 // 陣圖: combat consumables, one active at a time, burn down only while fighting (ids 400+)
 const FM_MS=10*60000;
 const fms=FMS.map((f,i)=>{ITEMS['f'+i]={n:f.n,k:'fm',p:LP[i+1]*4,fe:f.e};return {id:400+i,n:f.n,lv:f.lv,iv:6000,xp:Math.round(FX[i+1]*1.5),inp:f.inp,out:'f'+i,grp:'陣圖'};});
-SK.craft.acts=pills.concat(gear,trs,FISH.map((f,i)=>({id:600+i,n:DISH[i],lv:LV[i],iv:3000,xp:Math.round(AX[i]*0.8),inp:{['fi'+i]:1,['h'+i]:2},out:'fd'+i,grp:'烹飪'})),[{id:650,n:'煮咖啡',lv:1,iv:3000,xp:AX[0],inp:{cb:2},out:'cf',grp:'烹飪',rcp:'coffee'}]);
+SK.craft.acts=pills.concat(gear,trs,FISH.map((f,i)=>({id:600+i,n:DISH[i],lv:LV[i],iv:3000,xp:Math.round(AX[i]*0.8),inp:i===0?{fi0:1,h0:2}:i===1?{fi1:1,h1:1,h0:1}:{['fi'+i]:1,['h'+(i-1)]:2,['bg'+(i-1)]:1},out:'fd'+i,grp:'烹飪'})),[{id:650,n:'煮咖啡',lv:1,iv:3000,xp:AX[0],inp:{cb:2},out:'cf',grp:'烹飪',rcp:'coffee'}]);
 // 煉製品質: weapons, armor, 法寶 and healing pills can come out 上品 (×1.3) or 極品 (×1.6); stored as separate items "<id>q1"/"<id>q2"
 const QN=['','上品','極品'], hasQ=id=>/^[watp]\d$/.test(id);
 for(const id of Object.keys(ITEMS))if(hasQ(id))for(let q=1;q<3;q++){const b=ITEMS[id],x={...b,n:QN[q]+b.n,p:b.p*(q===1?2:4),q,base:id};
@@ -769,15 +770,19 @@ const realmPF=r=>r>=2?R_STEP.slice(3,r+1).reduce((a,b)=>a*b,1):1/R_STEP.slice(r+
   base={};for(const k in ITEMS){const f=fam(k);if(f&&ITEMS[f[0]+4])base[f[0]]=ITEMS[f[0]+4].p;}
   for(const k in ITEMS){const f=fam(k);if(f&&base[f[0]])ITEMS[k].p=Math.max(1,Math.round(base[f[0]]*PRICE_C[f[1]]));}}
 TC.forEach((n,r)=>{ITEMS['c'+r].p=ITEMS['b'+r].p*3;});
-SK.craft.acts.splice(SK.craft.acts.findIndex(a=>a.id===51)+1,0,{id:52,n:'渡厄丹',lv:90,iv:10000,xp:900,inp:{h7:6,b6:1},out:'dj',grp:'丹藥'});
+SK.craft.acts.splice(SK.craft.acts.findIndex(a=>a.id===51)+1,0,{id:52,n:'渡厄丹',lv:90,iv:10000,xp:900,inp:{h7:4,h6:2,b6:1},out:'dj',grp:'丹藥'});
 // 時間計價: gathered and crafted goods are priced by the time they take. TIME_R = 靈石 per hour of a safe activity at each
 // tier, half of a par 歷練 hour there (1 h engine sim, HP kept full; 歷練 pays more for its risk). A gathered item is worth
 // its action time at that rate; a crafted one is its inputs plus its own action time and MAT_MS per material; 養殖 at a full colony (×6 a tend). 上品／極品 = base × their effect (×1.3／×1.6).
 // MAT_MS: each input also costs this much handling time, so recipes with more materials add more value
-{const tr=a=>TIME_R[LV.filter(l=>l<=a.lv).length-1], inV=a=>Object.entries(a.inp||{}).reduce((n,[k,c])=>n+ITEMS[k].p*c,0);
-  for(const a of SK.gather.acts)if(a.out)ITEMS[a.out].p=Math.max(1,Math.round(tr(a)*a.iv/3600e3/(isBrood(a)?1+COL_MAX/10:1)));
+{const tr=a=>TIME_R[LV.filter(l=>l<=a.lv).length-1], FISH_BITE=0.2;// 魚以上鉤率 20% 計時間（0.08.69）
+  const gT=new Map();for(const a of SK.gather.acts)if(a.out)gT.set(a.out,a.iv/(isBrood(a)?1+COL_MAX/10:1)/(a.out.startsWith('fi')?FISH_BITE:1));
+  for(const a of SK.gather.acts)if(a.out)ITEMS[a.out].p=Math.max(1,Math.round(tr(a)*gT.get(a.out)/3600e3));
   const nIn=a=>Object.values(a.inp||{}).reduce((n,c)=>n+c,0);
-  for(let pass=0;pass<2;pass++)for(const a of SK.craft.acts)if(a.out&&ITEMS[a.out]&&a.inp)ITEMS[a.out].p=Math.max(1,Math.round(inV(a)+tr(a)*(a.iv+MAT_MS*nIn(a))/3600e3));
+  // 低階材料的湊料時間照成品那一階的時薪算（0.08.69）
+  for(let pass=0;pass<2;pass++)for(const a of SK.craft.acts)if(a.out&&ITEMS[a.out]&&a.inp){const R=tr(a);let v=0;
+    for(const [k,c] of Object.entries(a.inp))v+=c*(gT.has(k)?Math.max(ITEMS[k].p,R*gT.get(k)/3600e3):ITEMS[k].p);
+    ITEMS[a.out].p=Math.max(1,Math.round(v+R*(a.iv+MAT_MS*nIn(a))/3600e3));}
   for(const id in ITEMS){const it=ITEMS[id];if(it.q&&it.base)it.p=Math.round(ITEMS[it.base].p*QM[it.q]);}}
 // 丹藥 list in unlock order, numbered Tier 1–12 with no repeats (Wesley, 0.08.14). a.t is only the label; costs and 越境 go by tierOf (unlock level)
 {const A=SK.craft.acts,i=A.findIndex(a=>a.grp==='丹藥'),P=A.filter(a=>a.grp==='丹藥').sort((a,b)=>a.lv-b.lv);

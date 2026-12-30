@@ -20,7 +20,7 @@ near(herb/6,['h0','h0q1','h0q2'].reduce((n,k)=>n+(S.inv[k]||0),0)-h0,'herbs',0.3
 S.qi=d.qiUse('gather',d.SK.gather.acts[0])*40;s=line('gather');let left=mins(s),t=0;while(S.act&&t<3600){d.advance(1000);t++;}
 assert(Math.abs(t/60-left)<=1.2,'runs out when told: '+left+' vs '+t/60);
 // 煉製: the scarcer of 靈氣 and 材料 is named
-S.qi=d.qiMax();S.inv.h0=20;d.start('craft',0);assert(/材料約可撐/.test(line('craft')),'materials run out first');d.stop();
+S.qi=d.qiMax();S.inv.h0=20;S.inv.o0=20;d.start('craft',0);assert(/材料約可撐/.test(line('craft')),'materials run out first');d.stop();
 // 修行頁不再寫每小時那兩行；膠囊第二行（#rni）寫多久後滿、每次多少，時間要和引擎接近
 S.qi=0;Object.assign(S.en,{q:100,j:100,s:100});d.start('meditate',0);assert.equal(line('meditate'),'','no rate line on 修行');s=els.rni.innerHTML;assert(/後滿・每次 \+/.test(s),s);left=mins(s);q0=S.qi;d.advance(60e3);near((d.qiMax()-q0)/left,S.qi-q0,'time to full');
 S.qi=d.qiMax();line('meditate');assert(/靈氣已滿/.test(els.rni.innerHTML),'full');

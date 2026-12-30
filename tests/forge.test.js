@@ -19,8 +19,8 @@ const pill=acts.find(a=>a.grp==='丹藥');S.act={t:'skill',sk:'craft',id:pill.id
 // 煉出極品：CEV 記一筆；煉丹不記
 d.QI_USE.fill(0);const R=Math.random;
 const craft=(id,inv,r)=>{S.inv=inv;S.en={j:100,q:100,s:100};S.act=null;go({a:'start',sk:'craft',id:String(id)});Math.random=()=>r;d.advance(6000);Math.random=R;};
-let n0=d.CEV.n,g0=d.CEV.g;craft(200,{o0:6},0);assert(d.CEV.n>n0&&d.CEV.q===2&&d.CEV.g>g0,'極品 '+JSON.stringify(d.CEV));
-n0=d.CEV.n;g0=d.CEV.g;craft(200,{o0:6},.99);assert(d.CEV.n>n0&&d.CEV.q===0&&d.CEV.g===g0,'normal');
+let n0=d.CEV.n,g0=d.CEV.g;craft(200,{o0:5,l0:1},0);assert(d.CEV.n>n0&&d.CEV.q===2&&d.CEV.g>g0,'極品 '+JSON.stringify(d.CEV));
+n0=d.CEV.n;g0=d.CEV.g;craft(200,{o0:5,l0:1},.99);assert(d.CEV.n>n0&&d.CEV.q===0&&d.CEV.g===g0,'normal');
 // 跑場景：每種器物 30 秒，每輪 4 下 +1；遊戲裡煉出極品後，下一輪發金光
 let now=2e12;Date.now=()=>now;const c={width:384,height:288,style:{},getContext:ctx};
 function run(p,secs,top){S.act={t:'skill',sk:'craft',id:idOf(p),prog:0};let plus=0,gold=0,tops=0,last=0,maxS=0;
