@@ -32,7 +32,7 @@ S.stones=12;d.WR.stones.v=null;assert.strictEqual(d.wHtml('stones'),'12','plain 
 S.realm=2;S.layer=1;assert.strictEqual(d.gx(70),d.fmt(Math.round(70*d.realmM())),'gx = base × 境界倍率');assert(d.realmM()>=16);
 assert(js.includes("'攻擊 +'+gx(w.atk)")&&js.includes("' × 0.6 + 兵器 '+(w?w.atk:0)"),'角色頁：總覽寫乘過境界的，屬性頁的算式寫基礎值');
 assert(/itStat=id=>[^\n]*'攻擊 \+'\+gx\(it\.atk\)/.test(js)&&/extra=' · 攻擊 \+'\+gx\(ITEMS\[a\.out\]\.atk\)/.test(js),'equipped card and craft list scaled');
-assert(/const maxHit=\(\)=>\(3\+attr\('ling'\)\*0\.6\+attr\('gen'\)\*0\.1\+lv\('sword'\)\*0\.6\+\(S\.eq\.w\?ITEMS\[S\.eq\.w\]\.atk:0\)\+tSt\('ta'\)\)\*realmM\(\)/.test(js),'maxHit still uses raw base × 境界倍率');
+assert(/const maxHit=\(\)=>\(3\+attr\('ling'\)\*0\.6\+lv\('sword'\)\*0\.6\+\(S\.eq\.w\?ITEMS\[S\.eq\.w\]\.atk:0\)\+tSt\('ta'\)\)\*realmM\(\)/.test(js),'maxHit still uses raw base × 境界倍率');
 
 // 7 連斬：擊殺累加，100 蓋印記日誌，停下、換區歸零
 S=d.S=d.S;S.realm=1;S.layer=3;S.xp.sword=1e5;S.hp=d.maxHp();S.qi=Math.round(d.qiMax()/2);S.cb=0;

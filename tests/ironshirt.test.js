@@ -24,7 +24,7 @@ console.log('ironshirt ok');
 {S.mx.vit={0:0,1:0};const g=d.attr('gen');S.mx.vit={0:0,1:1e9};assert(d.attr('gen')-g===Math.round(117.6)||d.attr('gen')-g===118,'+1.2/Rank '+(d.attr('gen')-g));console.log('ironshirt3 ok');}
 // 0.08.65：後七招每 Rank 根骨 +0.3；卡片寫出每招的根骨，煉體沒有產物，不寫雙倍
 {const mx=S.mx.vit;S.mx.vit={};const g=d.attr('gen');S.mx.vit={2:1e12};assert(Math.abs(d.attr('gen')-g-29.4)<=1,'+0.3/Rank '+(d.attr('gen')-g));
- for(let i=2;i<9;i++)S.mx.vit[i]=1e12;assert(Math.abs(d.attr('gen')-g-205.8)<=1,'seven acts '+(d.attr('gen')-g));const g1=d.attr('gen'),h1=d.maxHit(),f1=d.defense();S.mx.vit={};assert(Math.abs((h1-d.maxHit())/((g1-g)*0.1*d.realmM()*(1+0.05*S.up.dojo))-1)<0.35&&f1>d.defense(),'根骨 adds 攻擊 and 防禦');S.mx.vit=mx;console.log('vit gen ok');}
+ for(let i=2;i<9;i++)S.mx.vit[i]=1e12;assert(Math.abs(d.attr('gen')-g-205.8)<=1,'seven acts '+(d.attr('gen')-g));const h1=d.maxHit(),f1=d.defense();S.mx.vit={};assert(h1===d.maxHit()&&f1>d.defense(),'根骨 adds 防禦, not 攻擊');S.mx.vit=mx;console.log('vit gen ok');}
 // 煉體 pays 靈氣, more at higher Rank
 {S.mx.vit={0:0};const a=d.SK.vit.acts[0],q1=d.qiUse('vit',a);S.mx.vit={0:1e12};const q99=d.qiUse('vit',a);
  assert(q1>0&&q99>q1*2.7,'qi grows with Rank '+q1+' → '+q99);console.log('vit qi ok');}
