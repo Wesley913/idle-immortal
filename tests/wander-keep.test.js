@@ -1,5 +1,5 @@
 // 神遊系列的 Rank 可以繼承（0.07.60）：不看境界；帶了 Rank 就開局會用，造夢練過的連進化一起帶（0.08.02）；遺忘前程不帶；進洞府前關掉也不丟
-const fs=require('fs'),assert=require('assert');const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const fs=require('fs'),assert=require('assert');const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 function boot(store={}){const els={};let clk;global.window={__TEST:1,addEventListener(){}};
   global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},value:'',querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
   global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}};global.setInterval=()=>{};(0,eval)(js.replace('window.__dbg={','window.__dbg={mLv,learnWander,lvXp,'));

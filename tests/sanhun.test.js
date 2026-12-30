@@ -2,7 +2,7 @@
 // 修煉做到靈氣滿才換；排在修煉前面的耗氣格補滿後先輪到它；整輪都進不去才三魂歸位並寫日記；換格不動最近的行動；
 // 自己點別的行動就暫停；按停止整個停；存檔帶得回來；介面有勾選鈕、行動列的格號與「下一魂」
 const fs=require('fs'),assert=require('assert'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const html=require('./src').html;
 const js=html.split('<script>')[1].split('</script>')[0];
 const els={};let now=1e12;const realNow=Date.now;Date.now=()=>now;
 global.window={__TEST:1,addEventListener(){},innerHeight:900};global.requestAnimationFrame=()=>{};

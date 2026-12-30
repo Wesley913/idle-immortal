@@ -1,6 +1,6 @@
 // 圖片載入：卡住 8 秒另抓一次、先到的先用；失敗 3 秒後重試；畫面在等的圖超過 2.5 秒才提示，載到就消失
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 const a=h.indexOf('const rmT={}'),code=h.slice(a,h.indexOf('\n',h.indexOf('netTip=',a))).replace(/;\/\/.*$/,';');assert(a>0);
 let now=0,tm=[],made=[];const navigator={onLine:true};
 function Image(){this.naturalWidth=0;made.push(this);}

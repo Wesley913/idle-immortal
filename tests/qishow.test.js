@@ -1,6 +1,6 @@
 // 0.05.44 修行卡片寫的靈氣 = 實際入帳（同一取整）；錢包滾動不出現亂數尾數
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 assert(!/nh=rl\?'<span class="scr">'\+scr\(/.test(js),'wallet must not scramble digits');
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
@@ -12,7 +12,7 @@ for(const s of [100,73,37,0]){S.en={j:100,q:100,s};S.cond={q:false,j:false,s:fal
   assert.strictEqual(S.qi,shown,'神 '+s+': card +'+shown+' vs gained '+S.qi);}
 Math.random=R;
 // 0.07.63 靈石、靈氣在動作視窗裡的最下面一條；上緣的線＝靈氣佔上限多少，超過也只到 100%
-const src=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+const src=require('./src').html;
 const ph=src.slice(src.indexOf('<div class="photo"'),src.indexOf('id="dock"'));assert(ph.includes('id="wl"'),'the bar sits inside the picture frame');
 S.qi=Math.round(d.qiMax()/2);S.stones=1234;d.render();const wl=document.getElementById('wl').innerHTML;
 assert(wl.includes('靈石')&&wl.includes('靈氣')&&wl.includes('id="qi"')&&wl.includes('id="qib"'),'both numbers live in the bar');

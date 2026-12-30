@@ -1,6 +1,6 @@
 // 日誌記號：升層▲、解鎖★、壞事!、收穫✓、其他›，放在時辰前面
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 const ctx=()=>new Proxy({},{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{},set:(t,k,v)=>{t[k]=v;return true}});
 const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false})};global.matchMedia=window.matchMedia;
 global.Image=function(){this.naturalWidth=320;this.naturalHeight=180;};

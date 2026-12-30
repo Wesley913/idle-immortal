@@ -1,6 +1,6 @@
 // 0.06.54 三魂輪轉：最近的行動裡，正在做的那格實心＋「輪到」（class now），排隊中的格子只留外框；沒在輪轉時沒有「輪到」
 const fs=require('fs'),assert=require('assert'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const html=require('./src').html;
 const js=html.split('<script>')[1].split('</script>')[0];
 const els={};let now=1e12;const realNow=Date.now;Date.now=()=>now;
 global.window={__TEST:1,addEventListener(){},innerHeight:900};global.requestAnimationFrame=()=>{};

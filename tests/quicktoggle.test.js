@@ -1,6 +1,6 @@
 // 0.05.39 玩家建議：肖像下的快捷鈕再按一次回到原本的主分頁；整列行動卡的開始鈕放大（卡片加上 bg 樣式）
 const fs=require('fs'),assert=require('assert');
-const src=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),js=src.split('<script>')[1].split('</script>')[0];
+const src=require('./src').html,js=src.split('<script>')[1].split('</script>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);

@@ -1,6 +1,6 @@
 // 洞府鈕的靈寵提醒：飽食度低於 25「餓」、布袋放不進乾坤袋「滿」
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 const H=3600e3,store={wendao_dongfu_v1:JSON.stringify({xp:{meditate:0},t:Date.now()})};

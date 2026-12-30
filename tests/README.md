@@ -1,6 +1,8 @@
 # 測試
 
-只需要 Node（不需要瀏覽器）。每支測試直接載入 `../index.html` 裡的遊戲程式，用假的 DOM 執行。
+只需要 Node（不需要瀏覽器）。每支測試載入 `../index.html` 裡的遊戲程式，用假的 DOM 執行。
+
+0.08.67 起英文翻譯拆到 `i18n-en.js`，index.html 在主程式前用 `<script src="檔名?v=版本">` 載入。測試與 tests/tools 的工具讀原始碼一律用 `require('./src').html`（tools 裡是 `require('../src').html`）：它把這些檔照順序接回主程式最前面，讀到的就和瀏覽器跑的一樣。新增外部檔時，在 index.html 加一行 script、在 split.test.js 的 FILES 加上檔名；改 VERSION 時，script 的 `?v=` 一起改。
 
 ```
 bash tests/run.sh          # 跑全部，任何一支失敗就回傳非零
@@ -10,6 +12,7 @@ git config core.hooksPath .githooks   # 每個 clone 做一次：推 main 前自
 
 | 檔案 | 檢查 |
 |---|---|
+| split | 拆檔：外部 .js 的載入順序與檔名、每支帶 `?v=目前版本`、每支自己就能跑（不靠主程式）、名稱不重複、全大寫、主程式沒有再宣告、tests/src.js 接的就是這幾支、主畫面版離線會存這幾支 |
 | mastery | 精通加速、舊存檔載入、版本號顯示 |
 | ring | 乾坤袋格數、擴充鈕（靈石不夠、快滿、到頂）、滿格時的各種情況、角色頁（四頁、裝備三格點了開乾坤袋那一格、沒開放的不提）、圖示格子、分頁、標記、對話框操作、鎖定、整批賣出（二次確認與保護） |
 | realm | 層數費用、突破成功與失敗、一鍵修煉 |

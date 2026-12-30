@@ -1,5 +1,5 @@
 // 作者測試碼：重新開始時輸入，進洞府就有全部神通、6 萬靈石、三魂輪轉；一般確認碼不受影響
-const fs=require('fs'),assert=require('assert');const src=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),js=src.split('<script>')[1].split('</script>')[0],GM=src.match(/GM_CODE='(\d+)'/)[1];
+const fs=require('fs'),assert=require('assert');const src=require('./src').html,js=src.split('<script>')[1].split('</script>')[0],GM=src.match(/GM_CODE='(\d+)'/)[1];
 const ALL=['tl','lz','wq','sf','jm','lc','wk'];
 function boot(store={},sess={}){const els={};let clk;global.window={__TEST:1,addEventListener(){}};
   global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},value:'',querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};

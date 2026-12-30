@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 // load the game with a given localStorage; returns helpers
 function load(store){
   const els={};let clk;global.window={__TEST:1,addEventListener(){}};

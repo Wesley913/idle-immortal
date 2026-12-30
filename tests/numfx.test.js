@@ -1,6 +1,6 @@
 // 0.05.02 數字爽感：錢包滾動、跨萬億兆蓋印、裝備顯示實際加成、連斬、閉關歸來靈氣放大；灰階與減少動態不動
 const fs=require('fs'),assert=require('assert'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const html=require('./src').html;
 const js=html.split('<script>')[1].split('</script>')[0];
 const els={},made=[];let now=1e12;const realNow=Date.now;Date.now=()=>now;
 global.window={__TEST:1,addEventListener(){},innerHeight:900,requestAnimationFrame(){}};

@@ -1,5 +1,5 @@
 // 0.07.96 古琴配樂：預設關、不建立音訊；開關記得住；重新開啟後要玩家點一下才響；切走停、回來續；關掉就收。編出來的音都在五聲音階裡、不排到過去
-const fs=require('fs'),path=require('path'),assert=require('assert'),h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const fs=require('fs'),path=require('path'),assert=require('assert'),h=require('./src').html.split('<script>')[1].split('</script>')[0];
 assert(!/new Audio\(|\.(mp3|ogg|wav|m4a)\b/.test(h),'不用音檔');
 const boot=(store,ac)=>{const els={},on={},made=[],iv=[];
   const P=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){},setValueCurveAtTime(c,t,d){assert(c.every(v=>v>.8&&v<1.3)&&d>0,'滑音幅度');}}),N=()=>({connect(){},gain:P(),frequency:P(),playbackRate:P()});

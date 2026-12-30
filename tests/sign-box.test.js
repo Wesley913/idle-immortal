@@ -1,7 +1,7 @@
 // 突破提示框：標題下的框（框和字是圖，img/sg-*.png）。平常灰色「突破／否決」；靈氣夠升層（含壓境）變金色，點一下升層；
 // 修煉卡片只剩兩行（方案 B），升層按鈕拿掉；可以突破時紅黑閃爍、兩張圖「突破」「承認」輪流蓋章，點一下打開境界突破卡片（不直接突破）；渡劫圓滿後不顯示；修煉卡片併成一條十段層數條
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false})};global.matchMedia=window.matchMedia;
 global.Image=function(){};
 global.document={documentElement:{dataset:{}},createElement:()=>({getContext:()=>new Proxy({},{get:()=>()=>({addColorStop(){}})}),style:{}}),getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
@@ -51,5 +51,5 @@ assert(/<div class="bx">.*?class="nm short lack on" data-a="brk"[^>]*>資源不�
 d.mats();go({tab:'meditate'});assert(!els.panel.innerHTML.includes('>資源不足</button>'),'no hint when mats are there');
 S.xp.meditate=0;S.inv={};go({tab:'meditate'});p=els.panel.innerHTML;assert(p.includes('修行 Lv')&&!p.includes('>資源不足</button>'),'Lv shortfall first');
 // 突破卡的 .bx 那排不能被別處同名的樣式拉走（v0.07.79～84 被乾坤袋小卡的 ✕ 蓋成 position:absolute，跑出畫面）
-assert(!/(^|[},])\s*\.bx\{[^}]*position:absolute/m.test(require('fs').readFileSync(__dirname+'/../index.html','utf8')),'.bx row stays in the card');
+assert(!/(^|[},])\s*\.bx\{[^}]*position:absolute/m.test(require('./src').html),'.bx row stays in the card');
 console.log('sign box ok');

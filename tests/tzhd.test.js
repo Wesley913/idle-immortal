@@ -1,6 +1,6 @@
 // 天尊四倍細緻度小人：圖的格數要跟 HD 表一致，玄命（xm-h*、xm-w）格名與分張相同
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),im=i=>fs.readFileSync(path.join(__dirname,'..','img','tz-h'+i+'.webp'));
+const h=require('./src').html,im=i=>fs.readFileSync(path.join(__dirname,'..','img','tz-h'+i+'.webp'));
 const HDS=h.match(/const HDS=(\[.*?\])\.map/)[1].match(/'[^']+'/g).map(s=>s.slice(1,-1).split(' ')),HD={};HDS.forEach((a,i)=>a.forEach((k,j)=>{assert(!(k in HD),'twice '+k);HD[k]=i*16+j;}));for(let i=0;i<16;i++)HD['w'+i]=999+i;
 // 一個場景一張：每張圖的大小要跟表上的格數一致（一排 4 格、每格 416×320）
 HDS.forEach((a,i)=>{assert(a.length<=16);const b=im(i);assert.strictEqual(b.toString('latin1',12,16),'VP8X');assert.deepStrictEqual([b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1],[1664,320*Math.ceil(a.length/4)],'tz-h'+i);});assert(!fs.existsSync(path.join(__dirname,'..','img','tz-h'+HDS.length+'.webp')),'no leftover sheet');

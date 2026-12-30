@@ -5,4 +5,4 @@ const fit=new Function('$','matchMedia','getComputedStyle',code+';return pinFit;
 fit();assert.strictEqual(pk['--pk'],'142px');assert(!y()&&!cls.mini,'在最上面是原樣');
 top=-71;fit();const half=y();assert(half>0&&cls.mini);top=-142;fit();const full=y();assert(full>half&&full<142,'畫面上緣不露白');assert(pet.style.clipPath.includes(full+'px'));top=-400;fit();assert.strictEqual(y(),full,'收滿就停');
 phone=false;fit();assert(pk['--pk']==='0px'&&!y()&&!cls.mini,'寬螢幕不收');
-assert(/#app\.trib \.pin\{top:0\}/.test(require('fs').readFileSync(__dirname+'/../index.html','utf8')));console.log('pinfit ok');
+assert(/#app\.trib \.pin\{top:0\}/.test(require('./src').html));console.log('pinfit ok');

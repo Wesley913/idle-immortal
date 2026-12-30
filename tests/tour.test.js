@@ -1,5 +1,5 @@
 // 新手引導：新玩家進洞府才出現，第一步要真的按下開始，看過或跳過就不再自動出現，設定頁可以重看；採集、煉製、歷練、三魂從信裡的「帶我做一次」開始（0.07.68）
-const fs=require('fs'),assert=require('assert');const h=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+const fs=require('fs'),assert=require('assert');const h=require('./src').html;
 const store={},els={};let clk,key,miss='';const el=()=>({setAttribute(){},closest:()=>null,innerHTML:'',style:{},dataset:{},hidden:false,children:[{style:{}},{style:{}},{style:{},offsetHeight:100}],offsetHeight:100,classList:{add(){},remove(){},toggle(){}},querySelectorAll:()=>[],querySelector:()=>null,getBoundingClientRect:()=>({left:10,top:10,right:60,bottom:60})});
 global.window={__TEST:1,addEventListener(){},scrollBy(){}};global.innerWidth=400;global.innerHeight=800;const cl={remove(){},contains:()=>false};
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=el()),querySelector:q=>q===miss?null:el(),querySelectorAll:()=>[],addEventListener:(t,f)=>{if(t==='click')clk=f;if(t==='keydown')key=[...(key||[]),f];}};

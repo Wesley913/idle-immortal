@@ -1,6 +1,6 @@
 // 群星之塔：三階的開放條件、獻上、首領計次、無間界層、總分與救世排行榜
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 const els={},store={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:k=>k in store?store[k]:null,setItem(k,v){store[k]=String(v)},removeItem(k){delete store[k]}};global.setInterval=()=>{};eval(js);

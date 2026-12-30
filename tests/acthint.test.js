@@ -1,6 +1,6 @@
 // 0.05.04 行動提示：行動名稱兩側箭頭往內追；重畫接回同一節拍；灰階與減少動態不動；閉關頁的「離線前」仍是純文字
 const fs=require('fs'),assert=require('assert'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const html=require('./src').html;
 const js=html.split('<script>')[1].split('</script>')[0];
 const els={};let now=1e12+500;const realNow=Date.now;Date.now=()=>now;
 global.window={__TEST:1,addEventListener(){},innerHeight:900};global.requestAnimationFrame=()=>{};

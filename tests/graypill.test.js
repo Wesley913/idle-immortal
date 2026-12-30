@@ -1,6 +1,6 @@
 // 0.06.50 灰階丹藥角落字：丹藥小圖帶 data-pu（g 氣／b 境／p 魔／r 血），只在灰階主題顯示左上角黑底白字；非丹藥不帶；未收集的不露字；英文用 Q／B／D／H
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),js=html.split('<script>')[1].split('</script>')[0],css=html.split('<style>')[1].split('</style>')[0];
+const html=require('./src').html,js=html.split('<script>')[1].split('</script>')[0],css=html.split('<style>')[1].split('</style>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);

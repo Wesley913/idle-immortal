@@ -1,5 +1,5 @@
 // 0.08.56 冬眠：睡幾天都不進不退；關掉重開仍在睡；醒來所有倒數與睡前一樣；這一世的圓滿計時扣掉冬眠；匯入冬眠中的存檔直接醒來
-const fs=require('fs'),path=require('path'),assert=require('assert'),h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const fs=require('fs'),path=require('path'),assert=require('assert'),h=require('./src').html.split('<script>')[1].split('</script>')[0];
 let now=1.8e12;Date.now=()=>now;const store={},H=3600e3,DAY=24*H;
 global.localStorage={getItem:k=>store[k]??null,setItem(k,v){store[k]=String(v);},removeItem(k){delete store[k];}};
 const boot=()=>{const els={},iv=[];let clk;global.window={__TEST:1,addEventListener(){}};global.setInterval=f=>{iv.push(f);return iv.length;};

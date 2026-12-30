@@ -1,6 +1,6 @@
 // 0.05.47 重新開始：有神通必選繼承或遺忘；未到煉虛期（0.06.43 前是大乘期）只帶走前世的
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 const els={},store={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},value:'',querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};global.setInterval=()=>{};eval(js);

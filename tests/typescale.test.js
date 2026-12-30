@@ -1,6 +1,6 @@
 // 0.06.19 字級收斂成 6 級、拿掉沒載入的 Inter；0.07.90 圓角一律 0 或 2px，只有進度條（.bar）與開關（.sw）例外
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),css=h.split('<style>')[1].split('</style>')[0],rest=h.replace(css,'');
+const h=require('./src').html,css=h.split('<style>')[1].split('</style>')[0],rest=h.replace(css,'');
 const FS=[11,12.5,14,17,22,32];
 const sel=(t,i)=>{const o=t.lastIndexOf('{',i),c=Math.max(t.lastIndexOf('}',o-1),t.lastIndexOf('{',o-1));return t.slice(c+1,o).trim();};
 // 英文版為了塞進固定大小的印章、地點標籤、日誌時間而縮小的字，是唯一例外

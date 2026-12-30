@@ -1,6 +1,6 @@
 // 煉器的像素場景：武器、護甲、法寶都換成煉器房；煉出極品會記下給場景演；三種器物都能畫且跑不出錯，每輪敲四下各飄一個 +1（灰階與減少動態時靜止）
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 let RMO=false;const ctx=()=>new Proxy({},{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{},set:(t,k,v)=>{t[k]=v;return true}});
 const cv=()=>({width:0,height:0,style:{},getContext:ctx});let clk;
 const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:RMO})};global.matchMedia=window.matchMedia;

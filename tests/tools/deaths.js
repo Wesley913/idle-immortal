@@ -1,5 +1,5 @@
 const fs=require('fs');const [,,file,zone,realm,layer]=process.argv;
-const js=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('../src').read(require('path').resolve(file)).html.split('<script>')[1].split('</script>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);

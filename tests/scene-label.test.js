@@ -1,6 +1,6 @@
 // 場景名標籤：動作框右上角顯示地點＋時辰；歷練顯示區域名，洞府裡的行動顯示洞府；子時是 23–1 點
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 const ctx=()=>new Proxy({},{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{},set:(t,k,v)=>{t[k]=v;return true}});
 const cv=()=>({width:0,height:0,style:{},getContext:ctx});
 const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false})};global.matchMedia=window.matchMedia;

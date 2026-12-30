@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 const els={},root={dataset:{}};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:root,getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 // a saved theme that no longer exists (地城) falls back to 山水
@@ -11,7 +11,7 @@ go({a:'theme'});assert(root.dataset.theme==='shan'&&(go({tab:'set'}),els.panel.i
 // reset keeps theme
 els.rstCode={value:'2887'};go({a:'reset'});go({a:'rbGo'});assert(d.gate&&d.gate.k==='first','reset happened');assert(store.ii_theme==='cyber'&&root.dataset.theme==='cyber','reset keeps theme');
 // css has blocks for every theme
-const css=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');['cyber','gray'].forEach(t=>assert(css.includes('html[data-theme='+t+']')));assert(!css.includes('data-theme=fairy'),'童話 removed');
+const css=require('./src').html;['cyber','gray'].forEach(t=>assert(css.includes('html[data-theme='+t+']')));assert(!css.includes('data-theme=fairy'),'童話 removed');
 // a saved 童話 theme falls back to 山水 on load
 {const st={ii_theme:'fairy'},r2={dataset:{}};const ls=global.localStorage,dd=global.document,w=global.window;
  global.localStorage={getItem:k=>st[k]||null,setItem:(k,v)=>st[k]=v};global.document={...dd,documentElement:r2,addEventListener(){}};global.window={__TEST:1,addEventListener(){}};

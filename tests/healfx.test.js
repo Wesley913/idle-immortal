@@ -1,6 +1,6 @@
 // 0.05.08 青帝印回血的「+數字」：從動作框頭頂跳出、真的回血量、爆擊金色 [暴擊]、每 0.5 秒最多一個、只在青帝印時、離線不跳、灰階與減少動態不動
 const fs=require('fs'),assert=require('assert'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),js=html.split('<script>')[1].split('</script>')[0];
+const html=require('./src').html,js=html.split('<script>')[1].split('</script>')[0];
 const els={},made=[];let RMO=false;global.window={__TEST:1,addEventListener(){},innerHeight:900,matchMedia:()=>({matches:RMO})};global.matchMedia=window.matchMedia;
 const mk=i=>({innerHTML:'',style:{},dataset:{},classList:{toggle(){}},querySelectorAll:()=>[],getBoundingClientRect:()=>i==='pet'?{left:12,top:40,right:238,bottom:209.5,width:226,height:169.5}:{width:0}});
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]=mk(i)),addEventListener(){},

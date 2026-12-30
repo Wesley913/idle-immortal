@@ -1,7 +1,7 @@
 // （0.05.71 起陣圖下架，場景程式保留；這裡把配方加回來測）
 // 陣圖的像素場景：三種陣圖都進洞府；每輪隨機一盤井字遊戲、一定有人連成一線；畫到一半墨跡變多、亮起時有陣紋；一輪 6 秒飄一次 +1；灰階與減少動態時靜止
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 let RMO=false;const ctx=()=>new Proxy({},{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{},set:(t,k,v)=>{t[k]=v;return true}});
 const cv=()=>({width:0,height:0,style:{},getContext:ctx});
 const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:RMO})};global.matchMedia=window.matchMedia;

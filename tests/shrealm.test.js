@@ -1,7 +1,7 @@
 // 0.06.43 神通覺醒改在元嬰期、這一世新醒的神通修到煉虛期就帶得走（Wesley：「神通覺醒改為元嬰期，帶走新繼承改在 虛期」）
 // 舊存檔已在元嬰期以上、這一世還沒覺醒的，載入就醒一道；已醒過的不重複；鎖住的神通分頁標元嬰期；英文跟著改
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 const KEY='wendao_dongfu_v1';
 function load(store){
   const els={};let clk;global.window={__TEST:1,addEventListener(){}};

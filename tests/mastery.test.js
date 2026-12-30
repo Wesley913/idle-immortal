@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+const html=require('./src').html;
 const js=html.split('<script>')[1].split('</script>')[0];
 const els={};const el=()=>({innerHTML:'',textContent:'',style:{},querySelectorAll:()=>[]});
 const store={wendao_dongfu_v1:JSON.stringify({xp:{meditate:0},inv:{},t:Date.now()})};

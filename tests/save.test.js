@@ -1,6 +1,6 @@
 // 存檔保護：讀不出來不開新局蓋檔、自動備份、匯入／重新開始前備份、從備份還原、寫入失敗提示
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 function load(store,opt){
   opt=opt||{};const els={};let clk;global.window={__TEST:1,addEventListener(){}};
   global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};

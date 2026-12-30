@@ -1,6 +1,6 @@
 // 分享遊戲（0.08.51）：設定→關於有 QR 與網址，圖形內嵌、不連外部服務；其他分頁沒有
 const assert=require('assert');const {els,clk}=require('./load');
-const fs=require('fs'),js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+const fs=require('fs'),js=require('./src').html;
 assert(js.includes("QR_URL='https://wesley913.github.io/idle-immortal/'"));
 const q=js.match(/,QR='(<svg.*?<\/svg>)';/)[1];assert(/fill="#fff"/.test(q)&&!/href|url\(/.test(q));
 const d=window.__dbg;if(d.gate)clk({target:{closest:()=>({dataset:{a:'gEnter'}})}});

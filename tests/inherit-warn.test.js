@@ -1,6 +1,6 @@
 // 0.06.12 繼承寫清楚：重新開始那張卡寫帶走幾道（0.07.61 起按鈕叫「繼承前世」）；煉虛期前有這一世新醒的神通時，按下先跳確認（列出散掉的神通、離煉虛期還差幾次突破），確定才重新開始；煉虛期以上照舊直接轉世（0.06.43 起由大乘期改為煉虛期）
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 const els={},store={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},value:'',querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};global.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};global.setInterval=()=>{};eval(js);

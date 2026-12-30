@@ -1,6 +1,6 @@
 // progression sim using the real game engine: node sim.js <qiUpgradeLevel> <maxHours>
 const fs=require('fs');
-const js=fs.readFileSync(require('path').join(__dirname,'..','..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('.../src').html.split('<script>')[1].split('</script>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};
 global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};

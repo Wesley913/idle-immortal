@@ -1,7 +1,7 @@
 // 存檔載入失敗復原（0.06.65，Wesley 2026-12-22 朋友回報）：未知 ID／型別錯不整頁白屏，載入時剔除並寫日記；
 // 畫面或結算出錯改開復原頁（載入自動備份、匯出原始存檔、重置），不寫存檔；舊版存檔靈氣只放大一次，匯出再匯入不重複放大
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 global.atob=s=>Buffer.from(s,'base64').toString('binary');global.btoa=s=>Buffer.from(s,'binary').toString('base64');
 function load(store){const els={};let clk;global.window={__TEST:1,addEventListener(){},innerHeight:900};global.requestAnimationFrame=()=>{};
   const mk=i=>({id:i,innerHTML:'',textContent:'',value:'',style:{},dataset:{},classList:{toggle(){},add(){},remove(){},contains:()=>false},querySelectorAll:()=>[],querySelector:()=>null,getBoundingClientRect:()=>({width:0}),setAttribute(){},appendChild(){}});

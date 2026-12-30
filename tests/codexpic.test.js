@@ -26,13 +26,13 @@ assert(fs.existsSync(path.join(__dirname,'..','img','pill-cloud.webp')),'cloud s
 for(const [i,c] of [['p2',''],['p2q1','pq1'],['p8q2','pq2 pr-r'],['p6q2','pq2 pr-g'],['w0q1','']]){go({a:'info',i});assert(els.modal.innerHTML.includes('<i class="cx '+c+'"'),i+' cloud/ring');}
 console.log('codexpic ok');
 // 0.06.49 炎蜥丹、蛟龍珠重畫（不再有像品質標記的金環與白雲）：圖庫換版號，舊快取不會留著舊圖
-{const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=106,'codex cache version bumped');}
+{const v=+/img\/codex\.webp\?v=(\d+)/.exec(require('./src').html)[1];assert(v>=106,'codex cache version bumped');}
 // 0.06.51 圖鑑靈寵換回和洞府橫幅同一張的彩色像素圖：圖庫再換版號
-{const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=107,'codex cache version bumped for the pet pictures');}
+{const v=+/img\/codex\.webp\?v=(\d+)/.exec(require('./src').html)[1];assert(v>=107,'codex cache version bumped for the pet pictures');}
 // 0.06.52 回氣丹、養神丹改成霧面圓丸（和其他丹同輪廓、同描邊）：圖庫再換版號
-{const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=108,'codex cache version bumped for 回氣丹、養神丹');}
+{const v=+/img\/codex\.webp\?v=(\d+)/.exec(require('./src').html)[1];assert(v>=108,'codex cache version bumped for 回氣丹、養神丹');}
 // 0.06.55 九把劍加劍穗：圖庫再換版號
-{const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=109,'codex cache version bumped for the sword tassels');}
+{const v=+/img\/codex\.webp\?v=(\d+)/.exec(require('./src').html)[1];assert(v>=109,'codex cache version bumped for the sword tassels');}
 // 0.06.56 九件護甲換成中式甲冑：圖庫再換版號
-{const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=110,'codex cache version bumped for the armor pictures');}
-{const v=+/img\/codex\.webp\?v=(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'))[1];assert(v>=111,'codex cache version bumped for the cola bottle');}
+{const v=+/img\/codex\.webp\?v=(\d+)/.exec(require('./src').html)[1];assert(v>=110,'codex cache version bumped for the armor pictures');}
+{const v=+/img\/codex\.webp\?v=(\d+)/.exec(require('./src').html)[1];assert(v>=111,'codex cache version bumped for the cola bottle');}

@@ -1,6 +1,6 @@
 // 0.04.99 靈氣入帳飄「+數字」：累積、合併、每 0.5 秒最多一個、靈氣滿不飄、閉關結算不飄、灰階不動
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 const els={},made=[];global.window={__TEST:1,addEventListener(){},innerHeight:900};
 const mk=i=>({innerHTML:'',style:{},dataset:{},classList:{toggle(){}},querySelectorAll:()=>[],getBoundingClientRect:()=>i==='qi'?{left:200,top:120,right:260,bottom:140,width:60}:i==='loc'?{right:363}:{width:0}});
 global.document={documentElement:{dataset:{},clientWidth:393},getElementById:i=>els[i]||(els[i]=mk(i)),addEventListener(){},
@@ -20,7 +20,7 @@ assert(/if\(T\)T\.qi\+=g;else if\(g>0\)qiFx\+=g;/.test(js),'offline gains skip t
 // gray theme: still
 
 assert(/\+\(theme==='gray'\|\|rmStill\(\)\?' still':''\)/.test(js.split('function qiFloat')[1].split('\n')[3]),'gray / reduced motion: still');
-assert(/\.qfx\.still\{animation:none/.test(fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8')),'still css');
+assert(/\.qfx\.still\{animation:none/.test(require('./src').html),'still css');
 // 0.05.01 歷練擊敗妖獸不給靈氣
 {S.realm=1;S.layer=3;S.xp.sword=1e5;S.hp=d.maxHp();S.qi=Math.round(d.qiMax()/2);d.qiFx=0;S.act={t:'combat',z:0,prog:0,mp:0,rp:0,heat:0};d.encounter('mob');S.cm.hp=1;
  const k0=S.xp.sword;for(let i=0;i<20&&S.cm;i++)d.advance(500);assert(S.xp.sword>k0,'killed one '+[k0,S.xp.sword,!!S.cm]);assert.strictEqual(d.qiFx,0,'a kill adds no 靈氣');}

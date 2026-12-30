@@ -1,6 +1,6 @@
 // 手機時間被往回調（自動校時、手動改時間）時：動作照走、提示照常消失、坐下與攪湯的姿勢不會讀到不存在的格子
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 const ctx=()=>new Proxy({},{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{},set:(t,k,v)=>{t[k]=v;return true}});
 const els={};let raf;global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false}),requestAnimationFrame(){}};global.matchMedia=window.matchMedia;global.requestAnimationFrame=f=>{raf=f};
 global.Image=function(){this.naturalWidth=320;this.naturalHeight=180;};

@@ -58,7 +58,7 @@ console.log('egg dot ok');
  go({tab:'bag'});go({tab:'market'});assert.strictEqual(on(),'出售','a fillable order opens the selling page');
  const ks=[...P().matchAll(/class="mkn" data-a="info" data-i="([^"]+)"/g)].map(m=>m[1]);assert.deepStrictEqual(ks,['l3','w4','p4'],'fillable, then missing, then filled');
  assert(P().includes('data-k="2" data-n="all" data-hold')&&P().includes('全交得')&&/data-a="goTab"[^>]*>前往煉製/.test(P()),'sell all by holding, or go and make it');
- assert(/\.mkw\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis/.test(require('fs').readFileSync(__dirname+'/../index.html','utf8')),'掌櫃那句固定一行');
+ assert(/\.mkw\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis/.test(require('./src').html),'掌櫃那句固定一行');
  go({tab:'bag'});go({tab:'market'});go({a:'sub',sk:'market',g:'購買'});assert(P().includes('突破還缺 6')&&/data-i="0" data-n="6" data-hold>長按買齊 6/.test(P()),'buy just what the ascension lacks');
  assert(/data-i="1" data-n="3" data-hold>長按買 3/.test(P())&&!P().includes('data-i="3" data-n')&&P().includes('售罄'),'whole stock, nothing when sold out');
  const c=d.ITEMS.h3.p*3,s0=S.stones;go({a:'buy',i:'0',n:'6',hold:''});assert.strictEqual(S.inv.h3,14,'a tap is not enough');

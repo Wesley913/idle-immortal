@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 // old save without farm, came back after 2 h
@@ -63,4 +63,4 @@ S.farm.n=6;S.farm.p=[{i:0,t:N},{i:0,t:N-1000},{i:0,t:N-3*m},{i:1,t:N}];assert.de
 S.farm.p=[0,1,2,3,4,5].map(k=>({i:0,t:N-(6+k*9)*m}));assert.deepStrictEqual(rows(),['靈草 ×6'],'all ripe in one row');S.farm.p=[];assert.deepStrictEqual(rows(),['空地 ×6']);}
 console.log('farm ok');
 // 0.06.61 the button reads 採收＆播種 (always, even with too few seeds to replant); English Harvest & Replant
-{const h=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');require('assert')(h.includes("'>採收＆播種'+(ready?")&&!h.includes("'>全部收成'")&&h.includes('"採收＆播種":"Harvest & Replant"'),'harvest button renamed');}
+{const h=require('./src').html;require('assert')(h.includes("'>採收＆播種'+(ready?")&&!h.includes("'>全部收成'")&&h.includes('"採收＆播種":"Harvest & Replant"'),'harvest button renamed');}

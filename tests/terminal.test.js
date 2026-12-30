@@ -1,6 +1,6 @@
 // 0.06.18 終端元素清單：數字等寬、地點與狀態用 > 提示符、狀態標籤加方括號、浮字逐格跳；三個主題共用（規則不掛在主題底下）
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),css=h.split('<style>')[1].split('</style>')[0];
+const h=require('./src').html,css=h.split('<style>')[1].split('</style>')[0];
 const js=h.split('<script>')[1].split('</script>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
@@ -18,5 +18,5 @@ const html=Object.values(els).map(e=>e.innerHTML).join('');const tags=html.match
 assert(tags.length>=2&&tags.every(t=>t.endsWith('<span class="bk">')),'every status tag is bracketed: '+tags.length);
 // ④ 主題區塊外，三個主題都吃得到
 assert(!/html\[data-theme=[a-z]+\] \.num\{font-family/.test(css),'not tied to one theme');
-{const st=h=>h.indexOf('id="top"')<h.indexOf('id="st"')&&h.indexOf('id="st"')<h.indexOf('id="wl"');const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');assert(st(src)&&src.includes("setH($('st'),stLine())"),'狀態標籤在動作視窗的突破印章底下');}
+{const st=h=>h.indexOf('id="top"')<h.indexOf('id="st"')&&h.indexOf('id="st"')<h.indexOf('id="wl"');const src=require('./src').html;assert(st(src)&&src.includes("setH($('st'),stLine())"),'狀態標籤在動作視窗的突破印章底下');}
 console.log('terminal ok');

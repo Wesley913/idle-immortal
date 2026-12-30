@@ -1,6 +1,6 @@
 // 0.07.52 更新紀錄：遊戲只留最近幾十版，更早的在 docs/changelog.html；兩邊接起來一版不缺、不重複，設定頁有連結
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const rd=f=>fs.readFileSync(path.join(__dirname,'..',...f),'utf8'),h=rd(['index.html']);
+const rd=f=>fs.readFileSync(path.join(__dirname,'..',...f),'utf8'),h=require('./src').html;
 const notes=s=>{const a=s.indexOf('const PATCH_NOTES=[');return eval(s.slice(a+18,s.indexOf('];\nconst ',a)+1));};
 const g=notes(h),old=notes(rd(['docs','changelog.html'])),all=g.concat(old);
 assert(g.length<=60,'遊戲裡有 '+g.length+' 版，請跑 node tests/tools/trim-notes.js');

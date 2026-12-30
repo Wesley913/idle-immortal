@@ -1,6 +1,6 @@
 // 0.06.28 魔血／魔氣爆擊特效：靈氣浮字放大、藍綠（0.06.30，原本紫紅）、抖一下並標 ×5；修行畫面主角身上藍綠靈氣變亮（0.06.29 拿掉紫紅光圈）、光點多噴一批且只往上；灰階與減少動態只留浮字放大（灰階不上色）；離線不播；倍數照舊
 const fs=require('fs'),assert=require('assert'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),js=html.split('<script>')[1].split('</script>')[0];
+const html=require('./src').html,js=html.split('<script>')[1].split('</script>')[0];
 const els={},made=[];let RMO=false,clk;global.window={__TEST:1,addEventListener(){},innerHeight:900,matchMedia:()=>({matches:RMO})};global.matchMedia=window.matchMedia;
 let rec=[];const ctx=()=>{const st={};return new Proxy(st,{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop:(o,c)=>rec.push(['g',c])}):k==='fillRect'?()=>rec.push(['f',t.fillStyle]):k==='stroke'?()=>rec.push(['s',t.strokeStyle]):()=>{},set:(t,k,v)=>{t[k]=v;return true}});};
 const mk=i=>({innerHTML:'',style:{},dataset:{},classList:{toggle(){}},querySelectorAll:()=>[],getBoundingClientRect:()=>i==='qi'?{left:30,top:100,right:90,bottom:116,width:60,height:16}:{width:0}});

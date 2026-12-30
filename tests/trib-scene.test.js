@@ -1,7 +1,7 @@
 // 天劫像素演出：畫在動作視窗，八次突破三種場景都畫得出來（煉氣突破沒有天劫，演衝擊瓶頸，成敗都有）；每一雷記下有沒有靈氣護體；靈氣不夠擋一雷時不再寫成「靈氣護體」；
 // 天劫未過的結局天尊倒地；突破失敗且全程有靈氣護體時畫圈圈眼；灰階、減少動態只畫一格結局
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 let rec=[],pth=[];const ctx=()=>{const st={};return new Proxy(st,{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):k==='rotate'?a=>rec.push(['rot',a]):k==='drawImage'?(...a)=>rec.push(['img',...a]):k==='fillRect'?()=>rec.push(['fill',t.fillStyle]):k==='beginPath'?()=>{pth=[];}:k==='moveTo'||k==='lineTo'?(x,y)=>pth.push([x,y]):k==='stroke'?()=>rec.push(['ln',t.strokeStyle,pth]):()=>{},set:(t,k,v)=>{t[k]=v;return true}});};
 const cv=()=>({width:320,height:240,style:{},getContext:ctx});
 const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false})};global.matchMedia=window.matchMedia;
@@ -38,7 +38,7 @@ assert(swirl(at(mk('roll',1),d.tbTE(mk('roll',1))+1)),'swirl eyes when qi lasted
 assert(!swirl(at(mk('roll',0),d.tbTE(mk('roll',0))+1)),'no swirl eyes without 護體');
 assert(!swirl(at(mk('trib',1),d.tbTE(mk('trib',1))+1)),'no swirl eyes on 天劫未過');
 // 打坐中突破：全程（含金身）照打坐那一格畫；沒在打坐就照站姿
-{const at2=(b,t)=>at(b,t).filter(e=>e[0]==='img'),end=b=>d.tbTE(b)+1,pose=(b,t)=>at2(b,t).filter(e=>e[1].k!=null&&e[2]===-15).map(e=>e[1].k),HDS=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').match(/const HDS=(\[.*?\])\.map/)[1].match(/'[^']+'/g).map(s=>s.slice(1,-1).split(' ')),K=n=>{const i=HDS.findIndex(a=>a.includes(n));assert(i>=0,n);return i*16+HDS[i].indexOf(n);};
+{const at2=(b,t)=>at(b,t).filter(e=>e[0]==='img'),end=b=>d.tbTE(b)+1,pose=(b,t)=>at2(b,t).filter(e=>e[1].k!=null&&e[2]===-15).map(e=>e[1].k),HDS=require('./src').html.match(/const HDS=(\[.*?\])\.map/)[1].match(/'[^']+'/g).map(s=>s.slice(1,-1).split(' ')),K=n=>{const i=HDS.findIndex(a=>a.includes(n));assert(i>=0,n);return i*16+HDS[i].indexOf(n);};
  assert.deepStrictEqual(pose({...mk('ok',1),sit:true},end(mk('ok',1))),[K('k4'),K('k4')],'opens her arms, body and glow');
  const si=(r,s,t)=>pose({...mk(r,s),sit:true},t)[0],TS=d.tbTE(mk('ok',1))-1.4;assert.strictEqual(si('ok',1,1.6),K('g4'),'holds the shield');assert.strictEqual(si('ok',0,1.25),K('z1'),'struck');assert.strictEqual(si('trib',0,TS+.2),K('z2'));assert([K('l4'),K('l5')].includes(si('trib',0,TS+3)),'ends lying down');assert.strictEqual(si('roll',1,TS+3),K('sit'),'sits up for the swirl eyes');
  assert.deepStrictEqual(pose(mk('ok',1),end(mk('ok',1))),[0,0],'standing body and glow');

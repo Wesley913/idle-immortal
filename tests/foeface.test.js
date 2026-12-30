@@ -1,6 +1,6 @@
 // 0.06.48 妖獸一律臉朝主角：codex.webp 裡臉朝右的格子（CX_FLIP）在圖鑑、區域卡、戰鬥小圖用 scaleX(-1)，歷練場景縮放時就左右翻；其他格子不動
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 const tf=[];let last=null;
 const ctx=c=>new Proxy({c},{get:(t,k)=>{
   if(k==='setTransform')return (...a)=>{last=a;};

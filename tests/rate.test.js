@@ -1,6 +1,6 @@
 // 0.05.58 每小時收支：估算要跟引擎實際跑出來的接近；不適用的行動不顯示
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 let seed=7;Math.random=()=>(seed=(seed*16807)%2147483647)/2147483647;// fixed dice: same result every run
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};

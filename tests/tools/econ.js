@@ -1,4 +1,4 @@
-const fs=require('fs');let js=fs.readFileSync(require('path').join(__dirname,'..','..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const fs=require('fs');let js=require('.../src').html.split('<script>')[1].split('</script>')[0];
 const EXP='globalThis.X={DT_COST,dtCost,upCost,UPG,upMat,ringCost,RING_MAX,PLOT_COST,HOME_M,tcBuy,enhCost,mkRef,mkPrice,ZONES,ITEMS,SK,qiUse,USEIT,T_MAX,LZ_R:typeof LZ_R!=="undefined"?LZ_R:0};';js=js.replace('if(window.__TEST){window.__dbg=',EXP+'if(window.__TEST){window.__dbg=');
 const els={};global.window={__TEST:1,addEventListener(){}};global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener(){}};global.localStorage={getItem:()=>null,setItem(){}};global.setInterval=()=>{};eval(js);
 const d=window.__dbg,S=d.S,f=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':Math.round(n)+'';

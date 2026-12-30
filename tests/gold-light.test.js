@@ -1,6 +1,6 @@
 // 金身在亮場景：山水主題且天尊周圍底色亮時，金身改成深金色金像（深琥珀描邊、露出原本衣服、琥珀色光點）；暗場景、賽博、灰階照舊
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 let rec=[],lum=230;
 const ctx=()=>{const st={};return new Proxy(st,{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):k==='getImageData'?(x,y,w,hh)=>({data:new Uint8ClampedArray(Math.max(4,w*hh*4)).fill(lum)}):k==='fillRect'?()=>rec.push(t.fillStyle):k==='drawImage'?(...a)=>rec.push('img',a):()=>{},set:(t,k,v)=>{t[k]=v;return true}});};
 const cv=()=>({width:384,height:288,style:{},getContext:ctx});

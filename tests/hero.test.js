@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert'),path=require('path');
-const js=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 // 選主角（0.05.11，只換外觀）：開場頁 ‹ › 換人，進入洞府才寫進存檔；舊存檔一律天尊；各場景載的小人照主角換
 function load(store){
   const els={};let clk;global.window={__TEST:1,addEventListener(){}};

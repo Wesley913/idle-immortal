@@ -1,7 +1,7 @@
 // 神通轉世（0.05.26）：新局沒有神通，神通分頁灰掉；每一世踏入元嬰期（0.06.43 起；原本化神期），依 貪狼→祿存→廉貞→破軍→巨門→文曲→武曲 醒一道；
 // 修到煉虛期（0.06.43 起；原本大乘期）再重新開始（輸入 2887），已醒的神通帶著轉世，其餘歸零；還沒到煉虛期就重新開始，神通一併散去（0.05.27）；轉世途中關掉或換語言也不會弄丟；舊存檔七道全有
 const fs=require('fs'),assert=require('assert');
-const js=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const js=require('./src').html.split('<script>')[1].split('</script>')[0];
 const KEY='wendao_dongfu_v1',RB=KEY+'_rb',ORD=['tl','lz','wq','sf','jm','lc','wk'];
 function load(store){
   const els={};let clk;global.window={__TEST:1,addEventListener(){}};

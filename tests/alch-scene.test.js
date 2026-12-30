@@ -1,6 +1,6 @@
 // 煉丹場景：器具照靈草階級分三種（藥壺、丹爐、寶壺）；每張丹方整輪畫得出來；右邊那盆水等擺件不畫；灰階與減少動態靜止
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 let RMO=false,rec=null;const ctx=()=>new Proxy({},{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):k==='drawImage'?(im,...a)=>{for(const v of a)assert(Number.isFinite(v),'NaN');rec&&rec.push([im.src||'',...a].join());}:()=>{},set:(t,k,v)=>{t[k]=v;return true}});
 const cv=()=>({width:0,height:0,style:{},getContext:ctx});
 const els={};global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:RMO})};global.matchMedia=window.matchMedia;

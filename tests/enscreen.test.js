@@ -2,8 +2,8 @@
 // roll fate events, and check what gets written to the page and the journal. No Chinese may be left (only the
 // language switch, 天道版本 and the Chinese patch notes stay on purpose), and no two English words may run together.
 const fs=require('fs'),assert=require('assert');
-const src=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),pick=re=>src.match(re)[0];
-const trEN=new Function(pick(/const EN_DICT=\{.*?\};/)+pick(/const EN_PUNC=.*?let enRe=null;/)+pick(/function trEN\(h\)\{[\s\S]*?\n.*?\}/)+'return trEN;')();
+const src=require('./src').html,pick=re=>src.match(re)[0];
+const trEN=new Function(pick(/const EN_DICT=\{.*?\};/)+pick(/const EN_PUNC=\{.*?\};/)+"let enRe=null;"+pick(/function trEN\(h\)\{[\s\S]*?\n.*?\}/)+'return trEN;')();
 const js=src.split('<script>')[1].split('</script>')[0];
 const KEEP=/^(天道版本|語言 Language|Language 語言|中文|切換為中文)$/,GLUE=/[a-z][A-Z][a-z]|[a-z][.,;:][A-Za-z]/;
 const bad=new Map();let ctx='boot';

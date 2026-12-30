@@ -1,6 +1,6 @@
 // 0.06.35 場景妖獸描邊：收進圖鑑的小怪描 1 像素墨色邊（和主角同款）；整隻偏黑的提亮並描淡色邊；首領照舊金框、紫框；沒收集的黑影不描
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 let col=[200,120,40];const fills=[];
 const ctx=c=>new Proxy({c},{get:(t,k)=>{
   if(k==='getImageData')return (x,y,w,hh)=>{const d=new Uint8ClampedArray(w*hh*4);for(let yy=0;yy<hh;yy++)for(let xx=0;xx<w;xx++){const i=(yy*w+xx)*4;if(xx>=10&&xx<30&&yy>=8&&yy<38){d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2];d[i+3]=255;}}return {data:d};};

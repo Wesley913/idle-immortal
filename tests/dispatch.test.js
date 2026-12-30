@@ -42,7 +42,7 @@ S.xp.gather=1e12;const HT=top('靈草').out;for(const [k,g,lo] of [['herb','靈�
  const used=A.reduce((x,a)=>x+(one[a.out]||0)*a.iv,0);start();S.pet.dp.a=0;S.pet.dp.t-=6*H;home('dp');const all=S.pet.bag.it.h0*A[0].iv;assert(Math.abs(used/all-1)<0.002,'no time lost '+used/all);
  start();for(let i=0;i<6*60;i++){S.pet.dp.t=Date.now()-60e3;home('dp');}for(const a of A)assert(Math.abs((S.pet.bag.it[a.out]||0)-(one[a.out]||0))<=1,'1 min steps = one long absence');
  go({a:'dpTg'});go({a:'dpAim',i:'0'});assert(S.pet.dp.a===0);go({a:'dpAim',i:'min'});assert(S.pet.dp.a==='min','chosen by tapping');
- assert(/\.btn\.pri small\{color:inherit\}/.test(require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8')),'small print on a dark button is readable');S.pet.dp=null;S.pet.bag=null;S.inv={};}
+ assert(/\.btn\.pri small\{color:inherit\}/.test(require('./src').html),'small print on a dark button is readable');S.pet.dp=null;S.pet.bag=null;S.inv={};}
 // 親密度 80+: about 5% more shares, none below
 {const R0=Math.random,w=am=>{S.pet.am=am;S.pet.ad=Date.now();S.inv={};S.mx.gather={1:1e5};work('herb',1);return S.inv[HT];};const lo=w(79);let i=0;Math.random=()=>i++%20/20;const hi=w(80);Math.random=R0;assert(hi>lo&&Math.abs(hi/lo-1.05)<0.01,'gift '+[lo,hi]);assert(S.log[0].m.includes('份是牠多做的'),'says so');S.pet.am=75;}
 // switching jobs keeps the pouch; a full ring leaves materials there and loses nothing

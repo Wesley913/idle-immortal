@@ -1,6 +1,6 @@
 // 0.06.17 場景妖獸和圖鑑對齊：歷練場景用圖鑑同一張小圖；圖鑑沒收集到是黑影，打倒收進圖鑑後顯色；首領、稀有首領有冠，顯色後加圖鑑同色框；圖沒載好先用程式黑影
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 const log=[];let loaded=true,wide=false;
 // 假畫布：記下 drawImage 的來源格子；getImageData 給一塊 20×30 不透明彩色方塊加一圈半透明邊
 const ctx=c=>new Proxy({c},{get:(t,k)=>{

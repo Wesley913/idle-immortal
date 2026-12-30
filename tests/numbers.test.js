@@ -1,6 +1,6 @@
 // 0.04.68 數值表現力: 境界 ×4 + 層數 ×1.12, 靈氣 ×12 a realm (QK), 萬億兆 display, old saves rescaled, breakthrough numbers
 const fs=require('fs'),assert=require('assert');
-const src=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),js=src.split('<script>')[1].split('</script>')[0];
+const src=require('./src').html,js=src.split('<script>')[1].split('</script>')[0];
 const els={};global.window={__TEST:1,addEventListener(){}};let clk;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},querySelectorAll:()=>[]}),addEventListener:(t,f)=>{if(t==='click')clk=f}};
 const store={};global.localStorage={getItem:k=>store[k]??null,setItem(k,v){store[k]=v}};global.setInterval=()=>{};eval(js);
@@ -27,7 +27,7 @@ assert(/兆$/.test(d.fmt(d.qiMax())),'top qi cap '+d.fmt(d.qiMax()));S().dt=0;S(
  const w={__TEST:1,addEventListener(){}};global.window=w;eval(js);const f=w.__dbg.fmt;
  assert(f(12345)==='12.3K'&&f(1.3e9)==='1.3B'&&f(1.66e15)==='1.66Qa','en units '+[f(12345),f(1.3e9),f(1.66e15)]);}
 // 0.07.94 突破成功的數字一格一格跳：只停在固定幾格、一路往上、最後是真值；一行接一行，定住時倍率才亮
-{const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').match(/function cuRoll\(\)[\s\S]*?\n(?=\/\/)/)[0],Q=[],ord=[],mk=cu=>{const c=new Set();const li={classList:{add:k=>c.add(k),remove:k=>c.delete(k)},c};return {dataset:{cu},closest:()=>li,li,seen:[],set textContent(v){this.seen.push(v);ord.push(cu);}};};
+{const src=require('./src').html.match(/function cuRoll\(\)[\s\S]*?\n(?=\/\/)/)[0],Q=[],ord=[],mk=cu=>{const c=new Set();const li={classList:{add:k=>c.add(k),remove:k=>c.delete(k)},c};return {dataset:{cu},closest:()=>li,li,seen:[],set textContent(v){this.seen.push(v);ord.push(cu);}};};
  const E=[mk('100,800'),mk('5,12')];new Function('document','fmt','setTimeout',src+'cuRoll();')({querySelectorAll:()=>E},x=>x,(f,ms)=>Q.push([ms,f]));
  assert(E.every(e=>e.li.c.has('cuw')),'倍率先藏著');Q.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
  assert.deepStrictEqual(E[0].seen,[100,200,300,400,500,600,700,800]);assert.deepStrictEqual(E[1].seen,[5,6,7,8,9,10,11,12]);assert(E.every(e=>!e.li.c.has('cuw')&&e.li.c.has('shk')),'定住');

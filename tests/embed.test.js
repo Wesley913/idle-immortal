@@ -1,6 +1,6 @@
 // 0.05.36 內嵌捲動：在 iframe（itch.io）裡由 body 自己捲，GitHub 直接開不受影響
 const fs=require('fs'),assert=require('assert');
-const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+const html=require('./src').html;
 const css=html.split('<style>')[1].split('</style>')[0],js=html.split('<script>')[1].split('</script>')[0];
 assert(css.includes('html[data-embed]{height:100%;overflow:hidden}'),'embed: root viewport does not scroll');
 assert(/html\[data-embed\] body\{height:100%;overflow-y:auto/.test(css),'embed: body is the scroll container');

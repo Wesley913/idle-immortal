@@ -1,6 +1,6 @@
 // 突破演出（0.07.73 起整段在動作視窗裡）不先說出結果：播放中血條、靈氣只走到演到的那一雷，沒有彈出視窗；演完結局 2 秒才跳結果，訊息等關掉才出來；底部那條的字不分成敗；演出時頁面變暗、只有「略過」按得到
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const h=require('./src').html;
 const cls=()=>{const c=new Set();return {toggle:(k,on)=>on?c.add(k):c.delete(k),add:k=>c.add(k),remove:k=>c.delete(k),contains:k=>c.has(k)};};
 const els={},anim=[];let clk,q=[],now=1e6;global.window={__TEST:1,addEventListener(){},matchMedia:()=>({matches:false})};global.matchMedia=window.matchMedia;
 global.document={documentElement:{dataset:{}},getElementById:i=>els[i]||(els[i]={innerHTML:'',style:{},dataset:{},classList:cls(),querySelectorAll:()=>[],animate:(k,o)=>anim.push([i,o])}),querySelectorAll:()=>[],addEventListener:(t,f)=>{if(t==='click')clk=f}};
