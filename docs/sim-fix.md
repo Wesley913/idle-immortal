@@ -54,7 +54,7 @@
 - **群星之塔**：點星每種湊 33 個（或剩下的）就獻；登星去首領次數最少的區；摘星打無間界層。
 - **多世**：一世救世後用 `resetToGate(false)` 轉世、按「進入洞府」，帶著神通、神遊 Rank、靈寵進下一世，最後印「各世對照」表。
 
-輸出每一世都有：時間軸、各境界耗時、群星之塔三階完成時間、救世時間與分數、時間分配、**配方等待**（煉製等級夠了、材料來源還沒開放的配方與等了多久）、停滯狀態（24 小時沒升層、突破或完成塔階）。進度每 24 模擬小時印到 stderr。
+輸出每一世都有：時間軸、各境界耗時、群星之塔三階完成時間、救世時間與分數、時間分配、**配方等待**（只是記錄，不是卡點：煉製等級夠了、材料來源還沒開放的配方與等了多久；模擬本身只做突破和群星之塔要的東西）、停滯狀態（24 小時沒升層、突破或完成塔階）。進度每 24 模擬小時印到 stderr。
 
 工具用的、但 `__dbg` 沒有的函式（`tribPreview`、`equip`、`buyRing`、`rtGive`、`zQi`、`UPG`、`BREQ`…），一樣用插字串的方式帶成 `window.__nb`；點擊用遊戲自己的點擊處理（`press({a:'sh'})`、`'pip'`、`'buygl'`、`'gEnter'`）。找不到掛鉤就直接報錯，不會默默跑錯。
 
@@ -69,7 +69,7 @@ sha256sum tests/tools/sim.js tests/tools/newbie.js
 
    應該寫了 2 個檔，雜湊：
    - `tests/tools/sim.js` `19b103658d30c9ddd1e26e7a8b23eba9d0ec3f82b465ab09e2d12327ed3070c7`
-   - `tests/tools/newbie.js` `29bd7bf0f2b4397f47f98952a5d80c935598e9a1b97d77282bab45ef88712de6`
+   - `tests/tools/newbie.js` `67c380e54fadad41dc492faf1000a44cbd538450c3de0cab7eb13ffb6c0bd1f3`
 
 2. `tests/README.md` 第 83～84 行改成：
 
@@ -102,7 +102,7 @@ node tests/tools/newbie.js <每世最多小時> <目標> [亂數種子] [幾世]
 - **多世曲線偏平**：8 世從 212 降到 162～169 小時（約 −22%），渡劫期的點星與登星每世都要 110～125 小時，佔大半。神通沒帶來明顯的「高速成長期」，可能是這個玩法沒把神通用到位（例如祿存產錢，但這個玩法本來就不缺錢），也可能是後期內容本身是瓶頸，下一步要拆開看。
 - **療傷每世 40～60 小時**：渡劫期修行回血回滿要約 36 小時（化神 3 小時、合體 12 小時、大乘 19 小時）。治療要先打輸一次才開，歸元術要坊市剛好有貨。新手如果一直設撤退、沒打輸過，後期回血會非常慢。
 - **煉氣期休息佔 1/3**：煉氣期 4 小時裡約 1.4 小時在等疲憊、恍神恢復。
-- **寒鐵甲、赤鰭羹**：這次 8 世都沒等到。這個玩法煉製等級到 18 時，養殖（築基 6 層）早就開了。真正有等待的是 Lv 1 的凡鐵劍、凡鐵甲、烤青鱗：煉製一開就能看到，但要戰利品和魚，歷練要到築基 3 層才開，大約等 4 小時。專心練煉製的玩家會不會在築基 6 層前就到 Lv 18，下一步另外驗。
+- **寒鐵甲、赤鰭羹**：這次 8 世都沒等到，煉製等級到 18 時養殖（築基 6 層）早就開了。「配方等待」表只是記錄：模擬只做突破和群星之塔要的東西，不會去做非必要的武器、護甲、料理，所以表上的項目不是卡點、不擋主線。表裡出現的 Lv 1 凡鐵劍、凡鐵甲、烤青鱗，只表示煉製一開就看得到這三個配方，但要戰利品和魚，歷練（築基 3 層）開了才做得出來；玩家不做也不影響進度。專心練煉製的玩家會不會在築基 6 層前就到 Lv 18，下一步另外驗。
 
 ## 檔案內容
 
@@ -258,7 +258,8 @@ const SH_ON=['tl','jm'],PIPS=['lz','wq','lc','wk'];
 function useStars(){const s=S();for(const k of SH_ON)if((s.so||[]).includes(k)&&!s.sh[k])press({a:'sh',i:k});
   for(const k of PIPS)if((s.so||[]).includes(k)&&(s.sh[k]||0)>0){if(k==='wq'&&s.hp>=d.maxHp()*0.6&&!s.cond.q&&!s.cond.j&&!s.cond.s)continue;
     if(k==='wk'&&!(s.act&&s.act.t==='combat'))continue;if(k==='lc'&&s.qi>d.qiMax()*0.5)continue;press({a:'pip',i:k});}}
-// ---- 配方等待：煉製等級已經夠、材料的來源（養殖、釣魚、歷練）卻還沒開放的時間
+// ---- 配方等待（只記錄，不影響玩法）：煉製等級已經夠、材料的來源（養殖、釣魚、歷練）卻還沒開放的時間。
+//      模擬只做突破、群星之塔要的東西，這張表只用來看某個配方（例如寒鐵甲、赤鰭羹）在玩家想做時會不會等
 const inpOpen=k=>{if(GA[k])return ul(GRP_UL[GA[k].grp]);if(/^l\d|^b\d/.test(k))return ul('combat');return true;};
 function rcpTrack(R){for(const a of d.SK.craft.acts){if(!a.inp||R[a.id]&&R[a.id].ok!=null)continue;
   if(lv('craft')>=a.lv&&ul('craft')){const r=R[a.id]||(R[a.id]={n:a.n,lv:a.lv,at:t});if(Object.keys(a.inp).every(inpOpen))r.ok=t;}}}
@@ -325,7 +326,7 @@ function report(R){
   console.log('== 結束',hm(R.t),R.fin.realm,R.fin.layer+'層','靈石',R.fin.stones,'等級',JSON.stringify(R.fin.lv),'神通',R.so.join('、')||'無');
   console.log('== 時間分配');for(const k of Object.keys(R.spent).sort((a,b)=>R.spent[b]-R.spent[a]))console.log(k.padEnd(8),hm(R.spent[k]));
   const wait=Object.values(R.rcp).filter(x=>(x.ok??R.t)-x.at>=60e3);
-  if(wait.length){console.log('== 配方等待（煉製等級夠了、材料來源還沒開放）');for(const x of wait)console.log(x.n.padEnd(6),'Lv '+x.lv,'等級夠',hm(x.at),x.ok!=null?'材料開放 '+hm(x.ok)+'，等了 '+hm(x.ok-x.at):'這一世沒開放');}
+  if(wait.length){console.log('== 配方等待（只是記錄：煉製等級夠了、材料來源還沒開放的配方；模擬不會去做這些，不擋主線）');for(const x of wait)console.log(x.n.padEnd(6),'Lv '+x.lv,'等級夠',hm(x.at),x.ok!=null?'材料開放 '+hm(x.ok)+'，等了 '+hm(x.ok-x.at):'這一世沒開放');}
   if(R.stall)console.log('== 停滯狀態',JSON.stringify(R.stall));}
 // ---- 多世：每一世跑完（救世或到目標境界）就轉世，帶著神通、神遊 Rank、靈寵進下一世
 const all=[];
