@@ -34,5 +34,6 @@ d.hrClose(1);
 for(const [h,x] of [['tz','天尊把最後一顆星放回原位，回頭去找天外的那道目光。……找到了。'],['xm','玄命收劍。這一回，他走過的地方，沒有一處塌下。']]){S.hero=h;els.modal.innerHTML='';S.rt.end={...end,see:1};d.render();assert(els.modal.innerHTML.includes('<h3>群星歸位，此界得救</h3><p>'+x+'</p><ul>'),'結算 '+h);}
 // 0.08.71 英文用詞：再度歸位公告標題、劇情公告不再叫 Endless Layers
 assert.strictEqual(d.trEN('再度歸位公告'),'Notice: The Stars Return Again');
-for(const [,k,a,b] of mail)assert(!/Endless Layers/.test(d.trEN(b)),k);
+{const {EN_DICT,TKE}=new Function(require('fs').readFileSync(require('path').join(__dirname,'..','i18n-en.js'),'utf8')+';return {EN_DICT,TKE}')();// 整本字典都不准再出現舊譯名
+for(const [n,D] of [['EN_DICT',EN_DICT],['TKE',TKE]])for(const [k,v] of Object.entries(D))assert(!/Endless Layers/.test(v),n+'：'+k.slice(0,20));}
 console.log('story0870 ok');
