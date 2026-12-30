@@ -538,16 +538,18 @@ html:has(.mks [data-sk=market]) #toasts{right:calc(100% - max(16px,env(safe-area
 </div>
 <div id="hr" role="dialog" aria-modal="true" hidden></div><div id="tour" hidden><div class="tsh"></div><div class="trg"></div><div class="ttp" role="dialog" aria-label="新手引導" id="trT"></div></div><div id="zm" data-a="hrTap" hidden><canvas id="zmc" width="640" height="384" aria-hidden="true"></canvas></div><div id="modal"></div><div id="gate"></div><div id="toasts" aria-live="polite"></div>
 
-<script src="i18n-en.js?v=0.08.70"></script>
-<script src="data/stats.js?v=0.08.70"></script>
-<script src="data/realms.js?v=0.08.70"></script>
-<script src="data/items.js?v=0.08.70"></script>
-<script src="data/zones.js?v=0.08.70"></script>
+<script src="i18n-en.js?v=0.08.72"></script>
+<script src="data/stats.js?v=0.08.72"></script>
+<script src="data/realms.js?v=0.08.72"></script>
+<script src="data/items.js?v=0.08.72"></script>
+<script src="data/zones.js?v=0.08.72"></script>
 <script>
 (function(){
 'use strict';
-const VERSION='0.08.70';
+const VERSION='0.08.72';
 const PATCH_NOTES=[
+  ['0.08.72','2026-12-30',['英文版：群星之塔開放公告的「無間界層」也統一為 Avici Layer；中文沒有變動']],
+  ['0.08.71','2026-12-30',['英文版劇情用詞修正：無間界層統一為 Avici Layer、群星歸位續篇標題對齊，回憶碎片、閒聊、聊聊與公告的英文改得更通順；中文沒有變動']],
   ['0.08.70','2026-12-30',['劇情補完：開場頁多了「天外連線」的終端機字，天道信箱新增 6 封公告，救世後靈寵各寄一封來信','靜室的往事（救世後換說新的）、閒聊、聊聊各加幾句，回憶碎片說明、群星之塔頁與結算視窗補上新句子；只放進現有位置，沒有新畫面，舊句子都沒改']],
   ['0.08.69','2026-12-30',['製作配方改成同階主材＋前一階輔材＋一種不同類材料：丹藥加用礦材或蟲產、兵器加用戰利品、護甲改用部分蟲產、法寶加用靈草、烹飪改用前一階靈草加蟲產','售價連湊料時間一起算：低階材料照成品那一階的時間計價，魚算進上鉤率（魚約 5 倍、料理約 2 倍）']],
   ['0.08.68','2026-12-30',['程式整理：境界、物品、區域與各階數值的資料表拆成獨立檔案（data 資料夾），玩法、數值與存檔都不變']],
